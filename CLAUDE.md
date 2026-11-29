@@ -176,6 +176,14 @@ git push origin --delete issue-N # once CI is green on main
 ./scripts/lint                    # Airbnb style + Viewmaster limits; zero warnings
 ./scripts/coverage                # all tests + 95% Core coverage gate
 ./scripts/test                    # tests only (wires Swift Testing for the CLT; use over `swift test`)
+```
+
+**"plugin for module 'TestingMacros' not found" is never an answer on its own.** It's a real
+SwiftPM build-order behavior (see `scripts/test`), and it also hides real compile errors behind
+it; in Get Clear, treating it as "known" did exactly that. When it appears: rebuild through
+`./scripts/test` and confirm zero other errors and warnings before saying it's the toolchain.
+
+```bash
 swift build                       # debug build
 ./scripts/build-app               # signed release app → .build/Viewmaster.app
 open .build/Viewmaster.app
