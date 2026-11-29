@@ -5,5 +5,9 @@
 
 set -euo pipefail
 root="$(git rev-parse --show-toplevel)"
+
+# Git exports GIT_DIR and friends to hooks. SwiftPM runs git on its dependency checkouts,
+# and with these set, those commands hit this repo instead and the build fails.
+unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_PREFIX GIT_COMMON_DIR GIT_OBJECT_DIRECTORY
 "$root/scripts/lint"
 "$root/scripts/coverage"
