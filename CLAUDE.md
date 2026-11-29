@@ -30,9 +30,18 @@ fixes don't.
 1. `/speckit-specify <feature>` — the spec: what and why, no implementation. Creates a numbered
    feature branch and a folder under `specs/`.
 2. `/speckit-clarify` — settle ambiguities with Ken before planning.
-3. `/speckit-plan` — the technical plan: research, data model, contracts.
-4. `/speckit-tasks` — ordered tasks from the plan.
-5. `/speckit-implement` — build from the tasks.
+3. `/speckit-survey` — two agents survey the codebase for existing patterns, seams and risks;
+   writes `survey.md` into the feature folder. Ken reviews it before planning.
+4. `/speckit-plan` — the technical plan: research, data model, contracts.
+5. `/speckit-tasks` — ordered tasks from the plan.
+6. `/speckit-implement` — build from the tasks.
+
+`/critique` is the whole-codebase design review. It's a skeleton until a few features have
+landed.
+
+Both custom skills (`.claude/skills/speckit-survey`, `.claude/skills/critique`) carry a
+**Targets** section listing the package targets. When a target is added, renamed or removed,
+update both in the same commit. `critique`'s header comment lists what else to keep current.
 
 Don't skip steps. "It's a small feature" is exactly when features get built wrong. Each feature
 spec draws from `docs/spec.md`, the product spec; anything a feature spec settles that the
