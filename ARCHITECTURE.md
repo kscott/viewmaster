@@ -48,9 +48,19 @@ rule. Core imports no UI framework, so the package graph enforces the boundary.
 else → Quick Look. No content sniffing. `.txt` and `.html` deliberately go to Quick Look for
 now.
 
+**2026-11-29 — Spec Kit 1.4.5 with Python scripts.** Same workflow as Get Clear, current
+version. The shell variant of Spec Kit's scripts calls `sed` (`create-new-feature.sh`, a
+fallback in `common.sh`), which Ken's shim blocks in Claude sessions. `--script py` makes every
+skill call the Python scripts instead, which use none, so nothing has to be patched locally
+and upgrades stay clean. Installed with `uv tool install` from the release tarball, because
+installing from Git hits the same `sed` block in Git's submodule step.
+
 ---
 
 ## Improvement backlog
+
+- **Constitution.** `.specify/memory/constitution.md` is still the template. Write it with Ken
+  (`/speckit-constitution`) before the first `/speckit-specify`.
 
 - **Match Marked's Apex options.** `MarkdownRenderer` uses unified mode with header IDs and raw
   HTML allowed. Marked's exact settings are unknown; compare output on a few real notes.

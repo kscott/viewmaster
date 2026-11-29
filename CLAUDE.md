@@ -22,6 +22,28 @@ Read these every session, without exception:
 - `ARCHITECTURE.md`: how the app is built, the decision log, and the improvement backlog.
   Update it whenever something structural changes. The document is the memory across sessions.
 
+## New features require Spec Kit — no exceptions
+
+Every new feature goes through Spec Kit (1.4.5) before any implementation code is written. Bug
+fixes don't.
+
+1. `/speckit-specify <feature>` — the spec: what and why, no implementation. Creates a numbered
+   feature branch and a folder under `specs/`.
+2. `/speckit-clarify` — settle ambiguities with Ken before planning.
+3. `/speckit-plan` — the technical plan: research, data model, contracts.
+4. `/speckit-tasks` — ordered tasks from the plan.
+5. `/speckit-implement` — build from the tasks.
+
+Don't skip steps. "It's a small feature" is exactly when features get built wrong. Each feature
+spec draws from `docs/spec.md`, the product spec; anything a feature spec settles that the
+product spec left open gets written back into `docs/spec.md`.
+
+Spec Kit was set up with `--script py`: the skills call `.specify/scripts/python/`, which uses
+no `sed`. The `.specify/scripts/bash/` copies are installed too but unused, and they do call
+`sed`. Never run them. On a Spec Kit upgrade, re-run `specify init --here --force
+--integration claude --script py` and check `.claude/skills` still points only at the Python
+scripts.
+
 ## What this project is
 
 A native Mac app for reading a folder of Markdown files: a folder sidebar on the left, the
