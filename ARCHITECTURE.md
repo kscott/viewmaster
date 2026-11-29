@@ -52,10 +52,8 @@ now.
 version. The shell variant of Spec Kit's scripts calls `sed` (`create-new-feature.sh`, a
 fallback in `common.sh`), which Ken's shim blocks in Claude sessions. `--script py` makes every
 skill call the Python scripts instead, which use none, so nothing has to be patched locally
-and upgrades stay clean. Installed with `uv tool install` from the release tarball, because
-installing from Git hit the same `sed` block in Git's submodule step. (Later the same day the
-shim was changed to allow `git-submodule`'s own `sed` calls, so Git installs and
-`swift package resolve` now work in a session.)
+and upgrades stay clean. The `specify` CLI comes from Homebrew (`brew "specify"` in dotfiles
+`Brewfile.personal`).
 
 **2026-11-29 — Gates: zero lint warnings, 95% Core coverage.** Ken's bar: high standards,
 met. SwiftLint runs `--strict` (warnings fail), tighter than Get Clear's limits (functions 40
