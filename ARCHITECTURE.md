@@ -100,4 +100,5 @@ found"). The script passes it, plus Testing's framework paths, on every run.
 - **highlight.js** ships inside Marked too. Same question as the CSS: bundle our own copy
   (BSD-3) or read Marked's.
 - **Notarization.** `build-app` signs but doesn't notarize yet. Add `xcrun notarytool submit`
-  and stapling once there's something worth installing.
+  and stapling once there's something worth installing. Required, not optional: development
+  happens only on primo, and the work Mac gets the installed app, never a dev checkout.
