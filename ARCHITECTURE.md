@@ -59,7 +59,5 @@ now.
   Marked at runtime, or write Viewmaster's own theme.
 - **highlight.js** ships inside Marked too. Same question as the CSS: bundle our own copy
   (BSD-3) or read Marked's.
-- **CI runner.** `macos-latest` may not have the macOS 26 SDK. If CI fails on the platform
-  version, pin a `macos-26` runner.
 - **Notarization.** `build-app` signs but doesn't notarize yet. Add `xcrun notarytool submit`
   and stapling once there's something worth installing.
