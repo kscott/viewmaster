@@ -12,7 +12,7 @@ PATHS=(Sources Tests Package.swift)
 
 if [ ! -x "$SWIFTLINT" ] || [ -z "$SWIFTFORMAT" ] || [ ! -f "$AIRBNB_CONFIG/airbnb.swiftformat" ]; then
     echo "Airbnb style tools not found in .build. Resolve packages first:"
-    echo "  swift package resolve    (in your own terminal; see CLAUDE.md, Build and test)"
+    echo "  swift package resolve"
     exit 1
 fi
 

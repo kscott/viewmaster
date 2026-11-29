@@ -190,11 +190,10 @@ open .build/Viewmaster.app
 ```
 
 SwiftPM runs `git submodule update` on every dependency checkout (Apex, airbnb/swift), and
-Git's submodule script runs `sed` internally, which Ken's `sed` shim blocks inside Claude Code
-sessions. So the **first resolve after a fresh clone or any dependency change has to run in
-Ken's own terminal**:
-`cd ~/dev/viewmaster && swift package resolve`. After that, builds and tests run fine in a
-session. Never route around the shim (PATH tricks, calling `/usr/bin/sed`, editing the shim).
+Git's submodule script uses `sed` internally. Ken's `sed` shim (`~/dotfiles/bin/sed`) lets
+`git-submodule`'s own calls through as of 2026-11-29, so `swift package resolve` works in a
+session. Any other `sed` stays blocked. Never route around the shim (PATH tricks, calling
+`/usr/bin/sed`, editing it); a change to it is Ken's decision.
 
 ## Key files
 
