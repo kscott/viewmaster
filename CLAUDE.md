@@ -60,6 +60,22 @@ selected file rendered exactly as Marked renders it, an Inspector on the right, 
 terminal panel for running Claude Code beside the document. A viewer, with one exception:
 checking off task-list items saves the change to the file. Single user (Ken), his own Macs.
 
+## Coding standards — in this order
+
+1. **[Swift API Design Guidelines](https://swift.org/documentation/api-design-guidelines/)**
+   (Apple). Naming and API shape for everything, public Core API above all.
+2. **[Airbnb Swift Style Guide](https://github.com/airbnb/swift)**. Style, patterns, Swift
+   Testing conventions. It builds on the API Design Guidelines and never contradicts them.
+   - Enforced by `scripts/lint` with Airbnb's own SwiftFormat and SwiftLint configs and tool
+     binaries, pinned through the `airbnb/swift` package in `Package.swift`. `scripts/format`
+     applies it. Don't hand-tune their configs; move the pin to change rules.
+   - The guidance tools can't check is in the `swift` skill (`.claude/skills/swift/`, Airbnb's
+     own AI skill, unmodified). It loads for any Swift edit; read the rule files it points to.
+3. **Viewmaster's own rules**: the engineering expectations below, plus hard size and
+   complexity limits in `.swiftlint-metrics.yml` that Airbnb leaves out.
+
+Where they overlap, the stricter rule wins.
+
 ## Engineering expectations — held without being asked
 
 Same bar as Get Clear. Single-user doesn't earn a lighter process.
@@ -112,19 +128,22 @@ of one item and nothing else in the file.
 2. **Framework is Swift Testing** (`import Testing`), run with `swift test`. Toolchain-bundled; no
    Xcode, no XCTest.
 3. **One test file per source file**, named `<Source>Spec.swift`, mirroring the source layout.
-4. **Structure:** a top-level `@Suite` for the type under test, nested `@Suite`s for scenarios,
-   one `@Test` per behavior, one `#expect` / `#require` per `@Test`. Descriptions are plain
-   English sentences about the behavior, not restatements of the input. No two tests cover the
-   same behavior. Unimplemented behavior gets a test asserting the current result, with "not yet
-   supported" in its description.
+4. **Structure:** a top-level `enum <Source>Spec` namespace for the type under test, nested
+   `struct`s for scenarios (UpperCamelCase, e.g. `DelimitedFiles`), one `@Test` per behavior,
+   one `#expect` / `#require` per `@Test`. No display-name strings on `@Test` or `@Suite`
+   (Airbnb): the test *is* its name, a raw-identifier sentence about the behavior, not a
+   restatement of the input: ``func `a .csv file is a comma-delimited table`()``. No two tests
+   cover the same behavior. Unimplemented behavior gets a test asserting the current result,
+   with "not yet supported" in its name. No `guard` or force unwraps in tests; use `#require`.
 5. **Suites run in parallel.** No shared mutable state, no order dependence.
 6. **No test depends on live system state**: not `~/Notes`, not the real Marked install, not the
    network. Tests use files they create in a temporary directory.
 7. **Gates, enforced by the pre-push hook and CI.** Nothing merges red.
-   - `./scripts/lint`: SwiftLint `--strict` and SwiftFormat. **Zero warnings.** Fresh code
-     meets the rules outright: no `swiftlint:disable` comments, and no loosening
-     `.swiftlint.yml` to make a violation go away. A rule that's genuinely wrong for the
-     project gets changed in config with a comment saying why, and Ken agrees first.
+   - `./scripts/lint`: Airbnb's SwiftFormat and SwiftLint, then `.swiftlint-metrics.yml`,
+     all strict. **Zero warnings.** Fresh code meets the rules outright: no
+     `swiftlint:disable` comments (the script fails on any), and no loosening a config to make
+     a violation go away. A limit that's genuinely wrong for the project changes in
+     `.swiftlint-metrics.yml` with a comment saying why, and Ken agrees first.
    - `./scripts/coverage`: all tests, plus a **95% line-coverage gate on ViewmasterCore**.
      The gate rises when it can and comes down only on Ken's say-so. Uncovered lines are a
      design signal: code that resists coverage usually wants a different interface or layer.
@@ -153,17 +172,19 @@ git push origin --delete issue-N # once CI is green on main
 ## Build and test
 
 ```bash
-./scripts/lint                    # SwiftLint --strict + SwiftFormat; zero warnings
+./scripts/format                  # apply Airbnb style
+./scripts/lint                    # Airbnb style + Viewmaster limits; zero warnings
 ./scripts/coverage                # all tests + 95% Core coverage gate
-swift test                        # tests only
+./scripts/test                    # tests only (wires Swift Testing for the CLT; use over `swift test`)
 swift build                       # debug build
 ./scripts/build-app               # signed release app → .build/Viewmaster.app
 open .build/Viewmaster.app
 ```
 
-Apex comes in as a Swift package with Git submodules (cmark-gfm, libyaml). Git's submodule
-script runs `sed` internally, which Ken's `sed` shim blocks inside Claude Code sessions. So the
-**first resolve after a fresh clone or an Apex version bump has to run in Ken's own terminal**:
+SwiftPM runs `git submodule update` on every dependency checkout (Apex, airbnb/swift), and
+Git's submodule script runs `sed` internally, which Ken's `sed` shim blocks inside Claude Code
+sessions. So the **first resolve after a fresh clone or any dependency change has to run in
+Ken's own terminal**:
 `cd ~/dev/viewmaster && swift package resolve`. After that, builds and tests run fine in a
 session. Never route around the shim (PATH tricks, calling `/usr/bin/sed`, editing the shim).
 

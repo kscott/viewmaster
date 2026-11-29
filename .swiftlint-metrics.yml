@@ -1,0 +1,36 @@
+# Viewmaster's size and safety limits, on top of the Airbnb Swift Style Guide.
+#
+# Style is Airbnb's: scripts/lint runs its SwiftFormat config and SwiftLint config first.
+# This file adds only what Airbnb deliberately leaves out: hard limits on size, complexity
+# and force operations, over Sources/ (tests are held to Airbnb's test rules instead).
+# Run with --strict: any violation fails. No `swiftlint:disable` comments.
+
+included:
+  - Sources
+
+only_rules:
+  - force_unwrapping
+  - force_try
+  - force_cast
+  - function_body_length
+  - type_body_length
+  - file_length
+  - cyclomatic_complexity
+  - function_parameter_count
+  - nesting
+  - large_tuple
+
+function_body_length:
+  warning: 40
+
+type_body_length:
+  warning: 200
+
+file_length:
+  warning: 400
+
+cyclomatic_complexity:
+  warning: 10
+
+function_parameter_count:
+  warning: 5

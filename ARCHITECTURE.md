@@ -63,9 +63,29 @@ allows "viewmaster", the app's name. Coverage is gated on `ViewmasterCore` only;
 views are checked by live review. Enforced by `.githooks/pre-push` and CI, both calling
 `scripts/lint` and `scripts/coverage`.
 
+**2026-11-29 — Standards: Swift API Design Guidelines, then Airbnb, then ours.** Replaces the
+hand-written SwiftFormat/SwiftLint configs from earlier the same day. Airbnb's guide comes in
+as the `airbnb/swift` package, pinned to master commit b70e943 (2026-11-21): its last tag
+(1.2.0, Dec 2025) predates its Swift 6.4 config. `scripts/lint` and `scripts/format` call the
+package's downloaded SwiftFormat and SwiftLint binaries with its configs directly, not via
+`swift package format`: SwiftPM's plugin sandbox strips `DYLD_FRAMEWORK_PATH`, and SwiftLint
+needs it with only the Command Line Tools. No Homebrew tools, so no version drift. Viewmaster
+adds `.swiftlint-metrics.yml` (size, complexity, force operations) on Sources. Airbnb's AI
+skill is installed unmodified as `.claude/skills/swift/`. `swift-tools-version` went to 6.2
+so the formatter allows raw-identifier test names. Effects: 2-space indent; tests named as
+raw-identifier sentences with no display strings; `enum` namespaces for spec files.
+
+**2026-11-29 — `scripts/test` from Get Clear.** With only the Command Line Tools, SwiftPM
+sometimes omits Swift Testing's macro plugin path ("plugin for module 'TestingMacros' not
+found"). The script passes it, plus Testing's framework paths, on every run.
+
 ---
 
 ## Improvement backlog
+
+- **Moving the Airbnb pin.** Bump the `revision:` in `Package.swift` deliberately, run
+  `swift package resolve` in Ken's terminal, then `./scripts/format` and review the diff as
+  its own commit.
 
 - **Constitution.** `.specify/memory/constitution.md` is still the template. Write it with Ken
   (`/speckit-constitution`) before the first `/speckit-specify`.

@@ -12,7 +12,8 @@ cd "$(dirname "$0")/.."
 
 THRESHOLD=95
 
-swift test --enable-code-coverage --quiet
+# scripts/test wires in Swift Testing's paths for the Command Line Tools (see its header).
+./scripts/test --enable-code-coverage --quiet
 codecov=$(swift test --show-codecov-path)
 
 python3 - "$codecov" "$PWD/Sources/ViewmasterCore/" "$THRESHOLD" <<'PY'

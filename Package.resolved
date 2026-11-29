@@ -1,5 +1,5 @@
 {
-  "originHash" : "dcbf3aa902deb2ca7a59a4d91aad74e1ec1ae45da689fdbc90b44aef09c5ceb9",
+  "originHash" : "3014e7e6857876ca1d60802321a3687fb9875048e740688224b84bdbce31b8a7",
   "pins" : [
     {
       "identity" : "apex",
@@ -8,6 +8,23 @@
       "state" : {
         "revision" : "2cf22fc6d571b4b8ad978d994f339c1b7d51d038",
         "version" : "1.1.56"
+      }
+    },
+    {
+      "identity" : "swift",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/airbnb/swift",
+      "state" : {
+        "revision" : "b70e94302e6d92b7ea57ef5aa3d97bc719a64fad"
+      }
+    },
+    {
+      "identity" : "swift-argument-parser",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/apple/swift-argument-parser",
+      "state" : {
+        "revision" : "6a52f3251125d74daf04fcbd5e6f08a75d074382",
+        "version" : "1.8.2"
       }
     }
   ],

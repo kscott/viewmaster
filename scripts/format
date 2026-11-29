@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+# format — apply the Airbnb Swift Style Guide: SwiftFormat, then SwiftLint's autocorrect.
+# Same tools and configs as scripts/lint. Run it, then ./scripts/lint for what's left.
+#
+# Usage: ./scripts/format
+
+set -uo pipefail
+cd "$(dirname "$0")/.."
+source scripts/airbnb-tools
+
+"$SWIFTFORMAT" "${PATHS[@]}" --config "$AIRBNB_CONFIG/airbnb.swiftformat" --swiftversion "$SWIFT_VERSION"
+"$SWIFTLINT" lint --fix --quiet "${PATHS[@]}" --config "$AIRBNB_CONFIG/swiftlint.yml"

@@ -1,5 +1,0 @@
-# Test code: #require-style force unwraps and long spec suites are normal here.
-disabled_rules:
-  - force_unwrapping
-  - type_body_length
-  - file_length

@@ -1,41 +1,52 @@
 #!/usr/bin/env bash
-# lint — SwiftLint (strict: any warning fails) and SwiftFormat (lint mode).
+# lint — the Airbnb Swift Style Guide (SwiftFormat + SwiftLint) plus Viewmaster's metric limits.
+# Zero warnings is the bar: every check runs strict, and any finding fails.
 #
-# Single source of truth for linting: the pre-push hook and CI call this. Zero warnings is
-# the bar. Fix with `swiftlint --fix && swiftformat .`, then fix what's left by hand.
+# Single source of truth: the pre-push hook and CI call this; `scripts/format` fixes what it can.
+#
+# Tools and rules come from the pinned airbnb/swift package (Package.swift), not Homebrew:
+#   - SwiftFormat and SwiftLint binaries it downloaded, checksum-verified by SwiftPM
+#   - its airbnb.swiftformat and swiftlint.yml configs
+# We call them directly instead of `swift package format --lint` because SwiftPM's plugin
+# sandbox strips DYLD_FRAMEWORK_PATH, and SwiftLint needs it with only the Command Line Tools.
 #
 # Usage: ./scripts/lint
 
 set -uo pipefail
 cd "$(dirname "$0")/.."
-
-for tool in swiftlint swiftformat; do
-    command -v "$tool" &>/dev/null || { echo "$tool not found — run: brew install $tool"; exit 1; }
-done
-
-# With only the Command Line Tools (no Xcode), SwiftLint's SourceKitten can't find
-# sourcekitdInProc.framework on its own. Point it at the CLT copy. Harmless with Xcode.
-export DYLD_FRAMEWORK_PATH="$(xcode-select -p)/usr/lib${DYLD_FRAMEWORK_PATH:+:$DYLD_FRAMEWORK_PATH}"
+source scripts/airbnb-tools
 
 status=0
 
-echo "SwiftLint..."
-lint_output=$(swiftlint lint --strict --quiet 2>&1)
-lint_status=$?
-if echo "$lint_output" | grep -qE "Fatal error|Loading .* failed|Could not load"; then
-    echo "$lint_output" | grep -E "Fatal error|Loading .* failed|Could not load" | head -3
-    echo "SwiftLint crashed — it is not actually linting. Fix the toolchain."
-    exit 1
-fi
-if [ "$lint_status" -ne 0 ]; then
-    echo "$lint_output"
+echo "SwiftFormat (Airbnb)..."
+if ! "$SWIFTFORMAT" "${PATHS[@]}" --config "$AIRBNB_CONFIG/airbnb.swiftformat" \
+    --swiftversion "$SWIFT_VERSION" --lint --quiet; then
+    echo "Run: ./scripts/format"
     status=1
 fi
 
-echo "SwiftFormat..."
-if ! format_output=$(swiftformat --lint . 2>&1); then
-    echo "$format_output" | grep -E "warning|error" || echo "$format_output"
-    echo "Run: swiftformat ."
+run_swiftlint() {
+    local label=$1; shift
+    echo "SwiftLint ($label)..."
+    local output code
+    output=$("$SWIFTLINT" lint --strict --quiet "$@" 2>&1)
+    code=$?
+    if echo "$output" | grep -qE "Fatal error|Loading .* failed|Could not load"; then
+        echo "$output" | grep -E "Fatal error|Loading .* failed|Could not load" | head -3
+        echo "SwiftLint crashed — it is not actually linting. Fix the toolchain."
+        exit 1
+    fi
+    if [ "$code" -ne 0 ]; then
+        echo "$output"
+        status=1
+    fi
+}
+
+run_swiftlint "Airbnb" "${PATHS[@]}" --config "$AIRBNB_CONFIG/swiftlint.yml"
+run_swiftlint "Viewmaster limits" --config .swiftlint-metrics.yml
+
+if grep -rn "swiftlint:disable" Sources Tests; then
+    echo "No swiftlint:disable comments. Fix the code instead."
     status=1
 fi
 

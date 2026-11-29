@@ -12,10 +12,10 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
-      - name: Install lint tools
-        run: brew install swiftlint swiftformat
+      - name: Resolve packages (brings the pinned Airbnb style tools)
+        run: swift package resolve
 
-      - name: Lint (zero warnings)
+      - name: Lint (Airbnb style + Viewmaster limits, zero warnings)
         run: ./scripts/lint
 
       - name: Build
