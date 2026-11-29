@@ -7,7 +7,7 @@ public enum MarkdownRenderer {
         Apex.convert(markdown, mode: .unified, options: options)
     }
 
-    // Matching Marked's exact Apex settings is an open item (ARCHITECTURE.md, backlog).
+    /// Matching Marked's exact Apex settings is an open item (ARCHITECTURE.md, backlog).
     private static var options: ApexOptions {
         var options = ApexOptions()
         options.generateHeaderIDs = true

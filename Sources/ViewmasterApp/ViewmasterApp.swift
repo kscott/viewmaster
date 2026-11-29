@@ -1,5 +1,6 @@
 import SwiftUI
 
+/// The app's entry point: declares Viewmaster's windows.
 @main
 struct ViewmasterApp: App {
     var body: some Scene {

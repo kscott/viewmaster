@@ -1,0 +1,45 @@
+#!/usr/bin/env bash
+# lint — SwiftLint (strict: any warning fails) and SwiftFormat (lint mode).
+#
+# Single source of truth for linting: the pre-push hook and CI call this. Zero warnings is
+# the bar. Fix with `swiftlint --fix && swiftformat .`, then fix what's left by hand.
+#
+# Usage: ./scripts/lint
+
+set -uo pipefail
+cd "$(dirname "$0")/.."
+
+for tool in swiftlint swiftformat; do
+    command -v "$tool" &>/dev/null || { echo "$tool not found — run: brew install $tool"; exit 1; }
+done
+
+# With only the Command Line Tools (no Xcode), SwiftLint's SourceKitten can't find
+# sourcekitdInProc.framework on its own. Point it at the CLT copy. Harmless with Xcode.
+export DYLD_FRAMEWORK_PATH="$(xcode-select -p)/usr/lib${DYLD_FRAMEWORK_PATH:+:$DYLD_FRAMEWORK_PATH}"
+
+status=0
+
+echo "SwiftLint..."
+lint_output=$(swiftlint lint --strict --quiet 2>&1)
+lint_status=$?
+if echo "$lint_output" | grep -qE "Fatal error|Loading .* failed|Could not load"; then
+    echo "$lint_output" | grep -E "Fatal error|Loading .* failed|Could not load" | head -3
+    echo "SwiftLint crashed — it is not actually linting. Fix the toolchain."
+    exit 1
+fi
+if [ "$lint_status" -ne 0 ]; then
+    echo "$lint_output"
+    status=1
+fi
+
+echo "SwiftFormat..."
+if ! format_output=$(swiftformat --lint . 2>&1); then
+    echo "$format_output" | grep -E "warning|error" || echo "$format_output"
+    echo "Run: swiftformat ."
+    status=1
+fi
+
+if [ "$status" -eq 0 ]; then
+    echo "Lint clean."
+fi
+exit "$status"

@@ -78,6 +78,29 @@ target: say so without being asked.
 **Update ARCHITECTURE.md when something changes.** Decision log for decisions made. Improvement
 backlog for things noticed and not acted on.
 
+**Every file has one job.** Before creating a file, write the one sentence that says what it
+does; it becomes the file's header doc comment. `Helpers.swift` or `Utilities.swift` means the
+job hasn't been named yet.
+
+**Prefer pure functions.** Values in, value out. Side effects (disk, web view, process) stay
+thin and late, at the edge.
+
+**No duplication without a written reason.** Same logic in two places moves to one. Things that
+look alike but mean different things stay separate, with a comment saying so.
+
+**No dead code.** A stub that can't be implemented honestly gets deleted, call site and all.
+Removed features take their code and tests with them in the same commit.
+
+**New code conforms to existing code.** Read the nearest equivalent file first. A difference
+from what exists needs a reason.
+
+**No silent failures.** A file that can't be read, rendered or saved says so in the window.
+
+**No network without consent.** Viewmaster reads local files. Apex's remote-plugin and
+plugin features stay off.
+
+**Time and the file system come in as parameters** in Core, so tests can pin them.
+
 **Never write into the folder being viewed.** No settings, caches or indexes inside it. The only
 write the app ever makes there is a checkbox toggle, and that changes exactly the `[ ]` / `[x]`
 of one item and nothing else in the file.
@@ -97,7 +120,15 @@ of one item and nothing else in the file.
 5. **Suites run in parallel.** No shared mutable state, no order dependence.
 6. **No test depends on live system state**: not `~/Notes`, not the real Marked install, not the
    network. Tests use files they create in a temporary directory.
-7. **CI is a gate.** `swift build` and `swift test` run on every push to `main`. Nothing merges red.
+7. **Gates, enforced by the pre-push hook and CI.** Nothing merges red.
+   - `./scripts/lint`: SwiftLint `--strict` and SwiftFormat. **Zero warnings.** Fresh code
+     meets the rules outright: no `swiftlint:disable` comments, and no loosening
+     `.swiftlint.yml` to make a violation go away. A rule that's genuinely wrong for the
+     project gets changed in config with a comment saying why, and Ken agrees first.
+   - `./scripts/coverage`: all tests, plus a **95% line-coverage gate on ViewmasterCore**.
+     The gate rises when it can and comes down only on Ken's say-so. Uncovered lines are a
+     design signal: code that resists coverage usually wants a different interface or layer.
+   - The hook lives in `.githooks/`. Enable it once per clone: `git config core.hooksPath .githooks`.
 8. **Anything user-visible gets a live review.** Build the app, run it, and Ken confirms it's
    what he wants. Green tests check that the code did what it was told; the live review checks
    that it was the right thing.
@@ -122,7 +153,9 @@ git push origin --delete issue-N # once CI is green on main
 ## Build and test
 
 ```bash
-swift test                        # all tests
+./scripts/lint                    # SwiftLint --strict + SwiftFormat; zero warnings
+./scripts/coverage                # all tests + 95% Core coverage gate
+swift test                        # tests only
 swift build                       # debug build
 ./scripts/build-app               # signed release app → .build/Viewmaster.app
 open .build/Viewmaster.app

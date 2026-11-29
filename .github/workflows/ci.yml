@@ -6,14 +6,20 @@ on:
   pull_request:
 
 jobs:
-  test:
+  check:
     runs-on: macos-latest
 
     steps:
       - uses: actions/checkout@v5
 
+      - name: Install lint tools
+        run: brew install swiftlint swiftformat
+
+      - name: Lint (zero warnings)
+        run: ./scripts/lint
+
       - name: Build
         run: swift build
 
-      - name: Test
-        run: swift test
+      - name: Test with coverage gate (Core ≥ 95%)
+        run: ./scripts/coverage

@@ -1,0 +1,37 @@
+#!/usr/bin/env bash
+# coverage — run the tests with coverage and fail if ViewmasterCore is under the threshold.
+#
+# Gate: line coverage of Sources/ViewmasterCore/ >= THRESHOLD (95). Measured over Core only:
+# ViewmasterApp is SwiftUI views, verified by live review, not unit tests. The threshold goes
+# up when it can; it comes down only with Ken's say-so.
+#
+# Usage: ./scripts/coverage            (prints per-file coverage, exits 1 below the gate)
+
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+THRESHOLD=95
+
+swift test --enable-code-coverage --quiet
+codecov=$(swift test --show-codecov-path)
+
+python3 - "$codecov" "$PWD/Sources/ViewmasterCore/" "$THRESHOLD" <<'PY'
+import json, sys
+
+path, prefix, threshold = sys.argv[1], sys.argv[2], float(sys.argv[3])
+files = [f for f in json.load(open(path))["data"][0]["files"] if f["filename"].startswith(prefix)]
+if not files:
+    sys.exit(f"No coverage data for {prefix}")
+
+count = covered = 0
+for f in sorted(files, key=lambda f: f["filename"]):
+    lines = f["summary"]["lines"]
+    count += lines["count"]
+    covered += lines["covered"]
+    print(f'{lines["percent"]:6.1f}%  {f["filename"][len(prefix):]}')
+
+total = 100.0 * covered / count if count else 100.0
+print(f"{total:6.1f}%  ViewmasterCore (gate {threshold:.0f}%)")
+if total < threshold:
+    sys.exit(f"Coverage {total:.1f}% is below the {threshold:.0f}% gate.")
+PY

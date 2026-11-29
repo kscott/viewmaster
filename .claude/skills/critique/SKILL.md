@@ -41,6 +41,28 @@ Consider the user input before proceeding (if not empty).
 
 Docs every agent reads first: `docs/spec.md`, `ARCHITECTURE.md`, `CLAUDE.md`.
 
+## Gates first
+
+Run the mechanical checks before launching any agent, and report the results at the top of
+the critique:
+
+1. `./scripts/lint` — must be clean. Any warning or error is a finding.
+2. `./scripts/coverage` — Core must be at or above the gate (95%). Report per-file coverage;
+   any file under 100% gets its uncovered lines named, as a design signal.
+3. `grep -rn "swiftlint:disable" Sources Tests` — must be empty.
+4. Every file in `Sources/ViewmasterCore/` has a matching `Tests/ViewmasterCoreTests/*Spec.swift`.
+
+The pre-push hook and CI already block failures here, so a failing gate means something got
+around them. Say how.
+
+## Standards the agents check
+
+From `CLAUDE.md`'s engineering expectations: one job per file (named in its header doc comment),
+pure functions with side effects at the edge, no duplication without a written reason, no dead
+code, new code conforming to existing code, no silent failures, no network, time and file
+system passed into Core as parameters, and nothing written into the viewed folder except a
+checkbox toggle. Paste this list into each agent's prompt.
+
 ## Outline
 
 Run `git diff HEAD~1..HEAD --name-only` to see which areas were recently touched. Use them to

@@ -55,6 +55,14 @@ skill call the Python scripts instead, which use none, so nothing has to be patc
 and upgrades stay clean. Installed with `uv tool install` from the release tarball, because
 installing from Git hits the same `sed` block in Git's submodule step.
 
+**2026-11-29 — Gates: zero lint warnings, 95% Core coverage.** Ken's bar: high standards,
+met. SwiftLint runs `--strict` (warnings fail), tighter than Get Clear's limits (functions 40
+lines, complexity 10, lines 120). SwiftFormat on current defaults, no opt-outs. SwiftFormat
+owns brace placement and trailing commas, where the two tools conflict. `inclusive_language`
+allows "viewmaster", the app's name. Coverage is gated on `ViewmasterCore` only; the SwiftUI
+views are checked by live review. Enforced by `.githooks/pre-push` and CI, both calling
+`scripts/lint` and `scripts/coverage`.
+
 ---
 
 ## Improvement backlog

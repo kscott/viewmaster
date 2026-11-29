@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+# Blocks a push on any lint warning or error, a failing test, or Core coverage under the gate.
+# Logic lives in scripts/ (single source of truth; run them directly to check locally).
+# Enable once per clone: git config core.hooksPath .githooks
+
+set -euo pipefail
+root="$(git rev-parse --show-toplevel)"
+"$root/scripts/lint"
+"$root/scripts/coverage"
