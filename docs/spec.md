@@ -1,0 +1,86 @@
+# Viewmaster — Product Spec (draft)
+
+Started 2026-11-29. Named for the 1970s View-Master picture viewer: click through a reel of pictures, one at a time. Spelled Viewmaster, one word, lowercase m. (View-Master is a Mattel trademark; fine for a personal app, worth a second look if it's ever published.)
+
+## Icon
+
+Play off the View-Master reel: a disc with a ring of small picture windows around a center hole. The shape is the idea; color and material are open. The windows could hold tiny page or document shapes instead of photos.
+
+## What it is
+
+Marked with a sidebar. A native Mac app that shows a folder of Markdown files on the left and the selected file, rendered exactly as Marked renders it, on the right.
+
+## Why
+
+`~/Notes` is a few hundred Markdown files. Reading them well takes two apps today. Marked renders beautifully but shows one file at a time and has no way to browse. Editors with a sidebar (Lettera, FSNotes, iA Writer) show the source, not the rendered page, and none of them look like Marked.
+
+Finder with the preview pane is the closest thing so far. It browses fine, but it isn't a reading window. No outline, no search, no following links between notes.
+
+## Who
+
+Ken. One user, his own Macs. Not a product for anyone else.
+
+## Core workflow
+
+1. Open a folder, usually `~/Notes`.
+2. Browse the folder tree in the sidebar. Click a file.
+3. Read it, rendered with a Marked theme.
+4. Edit it elsewhere. The preview updates on save.
+
+## Requirements (first pass)
+
+- **Rendering matches Marked.** Same output, same theme. If it looks different from Marked, it's wrong.
+- **Sidebar is the real folder.** Subfolders, real filenames, no import, no database. Files added or removed on disk show up without a relaunch.
+- **Clicking a folder opens it.** An outline tree with no disclosure triangles. Clicking a folder selects it, expands it in the tree and shows it in the main pane; clicking it again collapses it. A small chevron hints that it opens. The main pane shows the folder's `README.md` or `index.md` if there is one, otherwise a folder overview: subfolders, then files with their first line or two and modified date. The Inspector follows the selection. Double-click opens the folder in its own window. The terminal doesn't move.
+- **Live update.** A file changed on disk re-renders in place and keeps the scroll position.
+- **Native Mac.** Feels like a Mac app: keyboard navigation, standard window behavior, light and dark mode.
+- **Native full screen.** The green button gives the app its own Space. Sidebar and toolbar slide away and reappear at the edge. Works in Split View beside an editor. The text column keeps its width; only the panels change.
+- **Panels: fixed places, resizable, toggleable.** Sidebar left, Inspector right. The terminal isn't fixed: on a wide window it sits beside the document, preview and terminal side by side; on a narrow one it goes below. A command flips it either way, and the app remembers the choice. Drag the dividers to resize; a keystroke shows or hides each panel. The app remembers sizes and visibility between launches, stored in its own settings, never in the folder. The folder sidebar in particular is one keystroke or one toolbar button to hide and bring back (the standard Mac Hide Sidebar, ⌃⌘S), so the document can take the whole window.
+- **Readable line length.** The text column stays near 75 characters wide no matter how wide the window is.
+- **Checkboxes work.** The one exception to read-only. Clicking a rendered task-list checkbox checks or unchecks it and saves the change to the file. Only that item's `[ ]` / `[x]` changes; nothing else in the file is touched or reformatted, so the git diff is that one item. If the file changed on disk since it was rendered, the app reloads it before saving rather than overwriting.
+- **CSV and TSV render as tables.** Comma- and tab-delimited files show as a table in the current theme, first row as the header.
+- **Code files render as highlighted source.** JSON, YAML, shell, Swift, Python and other code files show with syntax highlighting in the current theme, language picked from the extension. Minified JSON is pretty-printed for display only; the file isn't changed. Very large files fall back to plain text.
+- **PDFs use the Mac's own PDF viewer.** The same one Preview uses: scroll, zoom, find, text selection, page thumbnails.
+- **Everything else goes to Quick Look.** Images and any other file show as Finder's preview pane would. A starting point: revisit if it turns out to be too much.
+- **Open With, like Finder.** An "Open With" menu for the current file (and in the sidebar's right-click menu) listing the apps macOS has registered for that file type, the default app at the top, then the rest, then "Other…". Works for non-Markdown files too. One key command opens the current file straight in the default app (proposed: ⌘E).
+- **Front matter hidden, viewable on demand.** YAML front matter is hidden by default. A keystroke or button shows it rendered as a readable key/value table in its own view, not as raw YAML in the document.
+- **One folder per window, any folder.** Open as many folders as you like, each in its own window. Folders open from Finder, a drop on the Dock icon, Open Recent, or the command line (`open -a Viewmaster ~/Notes ~/dev/penventory/docs`). The same folder in two windows is allowed, but not something to design for.
+- **Inspector.** A right-side panel, like Xcode's or Pages', that slides in and out with a keystroke (proposed: ⌥⌘I). Shows the selected file or folder: name, kind, size, created and modified dates, Finder tags, location (click to show in Finder), default app. Plus what Finder can't show: word count, heading count, git status (last commit, uncommitted changes). Comes before Finder's Get Info.
+- **Get Info in Finder.** ⌘I, or Get Info in the right-click menu, on any sidebar item opens Finder's own Get Info window for it, for permissions and anything the Inspector doesn't cover.
+- **Never writes anything else.** No settings files, caches or indexes inside `~/Notes`, and no changes to files beyond checkbox toggles. (The nvALT `Notes & Settings` file is the thing to avoid.)
+
+## Non-goals
+
+- Not an editor. A viewer, except for checking off task-list items.
+- No sync, no iOS, no sharing.
+- No knowledge-graph features: no graph view, no tags database.
+
+## Open questions
+
+1. **Undo.** Should ⌘Z undo a checkbox click?
+2. **Quick Look fallback.** Showing everything else through Quick Look is a starting point. What would make it "too much," and what replaces it then: hiding those files, or dimming them?
+3. **Theme.** One theme everywhere, or switchable? Use whatever Marked is set to, or its own setting?
+4. **Search.** Filter the sidebar by filename only, or full-text search across the folder?
+5. **Links between notes.** Follow relative links and `[[wikilinks]]` inside the app? Back and forward like a browser?
+6. **Outline.** Show a table of contents for the current file (headings), like Marked's TOC? If so, as an Inspector tab (Info, Outline, Front Matter), the Xcode and Pages pattern?
+7. **Front matter view.** Hidden by default is settled. When shown: a tab in the Inspector, or a collapsible block above the document?
+8. **Later: `vm` command.** A small shell wrapper in `~/dotfiles/bin`: `vm` opens the current folder, `vm notes` opens a saved folder by nickname. Not part of the app itself.
+9. **Hand-off to Marked.** A command to open the current file in Marked itself, for export or printing?
+10. **Widescreen.** Which of these should use the extra width?
+    - Outline on the right: sidebar, document, table of contents
+    - Wide tables, code blocks and images extend past the text column
+    - Footnotes shown in the margin beside their paragraph
+    - Two documents side by side
+    - Panels that show or hide as the window gets wider or narrower
+    - Embedded terminal panel, opened in the current folder, side by side with the preview, for running Claude Code beside the document. Claude edits files; the viewer re-renders them live as they change. (The app itself still writes nothing; whatever runs in the terminal does.)
+11. **Later: layouts.** Not in the first version. If fixed panels feel limiting: let each panel pick its position (left, right, bottom), and save named layouts (e.g. Reading, Claude, Research) switchable by keystroke. Free drag-and-dock is out: custom-built and the most expensive thing in the app.
+12. **Pinned and Recent.** Outline tree with click-to-open is settled. Pinned and Recent sections above the tree: leaning no. Maybe instead as a toolbar dropdown list, out of the sidebar.
+
+## Technical notes (parked until the product is settled)
+
+Captured from the 2026-11-28 discussion so they aren't lost. Not decisions yet.
+
+- Marked 3.2.38 renders with Apex (`Apex.framework` in the app bundle), Brett Terpstra's MIT-licensed C library (github.com/ApexMarkdown/apex). Marked's themes are plain CSS in the bundle. Using both would make the output match Marked.
+- Buildable with Swift Package Manager and the Command Line Tools. Xcode isn't required.
+- Developer ID certificate and `notarytool` are both on primo, so the app can be signed and notarized.
+- Embedded terminal: SwiftTerm (github.com/migueldeicaza/SwiftTerm). Actively maintained (builds against Swift 6.4, Oct 2026); its `LocalProcessTerminalView` runs a shell in a pseudo-terminal inside an AppKit view. The app can't be sandboxed or the shell can't reach files, which is fine for Developer ID distribution. Check Claude Code's TUI rendering in it on the first prototype.

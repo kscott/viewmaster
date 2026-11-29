@@ -1,0 +1,34 @@
+#!/usr/bin/env bash
+# build-app — build, bundle and sign Viewmaster.app.
+#
+# Layout:
+#   Viewmaster.app/Contents/MacOS/Viewmaster    the ViewmasterApp executable
+#   Viewmaster.app/Contents/Info.plist          from Sources/ViewmasterApp, version from VERSION
+#   Viewmaster.app/Contents/Resources/          (icon and themes, once they exist)
+#
+# Usage: ./scripts/build-app            → .build/Viewmaster.app
+# Env:   SIGN_IDENTITY (default: the Developer ID Application certificate)
+
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+identity="${SIGN_IDENTITY:-Developer ID Application: Kenneth Scott (6Q96Q79QN8)}"
+version=$(<VERSION)
+app=".build/Viewmaster.app"
+contents="$app/Contents"
+
+swift build -c release --arch arm64
+bin=$(swift build -c release --arch arm64 --show-bin-path)
+
+rm -rf "$app"
+mkdir -p "$contents/MacOS" "$contents/Resources"
+
+cp "$bin/viewmaster-app" "$contents/MacOS/Viewmaster"
+
+plist="$contents/Info.plist"
+cp Sources/ViewmasterApp/Info.plist "$plist"
+/usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString $version" -c "Set :CFBundleVersion $version" "$plist"
+
+codesign --force --sign "$identity" --options runtime --timestamp "$app"
+codesign --verify --deep --strict "$app"
+echo "Built $app ($version)"

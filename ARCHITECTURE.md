@@ -1,0 +1,65 @@
+# Viewmaster — Architecture
+
+**Update this document when** a structural decision is made or a significant pattern is
+established. GitHub issues are the source of truth for work to be done; nothing task-like
+belongs here except the improvement backlog.
+
+---
+
+## Current structure
+
+Swift package, built with SwiftPM and the Command Line Tools. No Xcode project.
+
+| Target | Kind | Imports | Job |
+|---|---|---|---|
+| `ViewmasterCore` | library | Foundation, Apex | Every decision: file classification (`FileKind`), Markdown → HTML (`MarkdownRenderer`). Next: checkbox toggling, folder overview, CSV parsing. |
+| `ViewmasterApp` | executable | SwiftUI, AppKit, ViewmasterCore | Windows and views. Draws what Core decides. |
+| `ViewmasterCoreTests` | tests | Testing, ViewmasterCore | Swift Testing, one `*Spec.swift` per Core source file. |
+
+`scripts/build-app` builds release (arm64), assembles `.build/Viewmaster.app` with
+`Sources/ViewmasterApp/Info.plist`, stamps the version from `VERSION`, and signs with the
+Developer ID Application certificate and hardened runtime.
+
+---
+
+## Decision log
+
+**2026-11-29 — Render with Apex.** Marked 3.2.38 ships `Apex.framework`, Brett Terpstra's
+MIT-licensed processor (github.com/ApexMarkdown/apex). Using the same engine is the only way the
+"rendering matches Marked" requirement holds. Apex is a Swift package, so it comes in as a
+normal dependency, pinned `from: 1.1.56`. It brings two Git submodules (cmark-gfm, libyaml).
+
+**2026-11-29 — SwiftPM only, no Xcode.** Same toolchain as Get Clear. The app bundle is
+assembled and signed by `scripts/build-app`. Cost: no SwiftUI previews; rebuild to see layout
+changes.
+
+**2026-11-29 — macOS 26 minimum.** Ken runs macOS 26 on every Mac that matters. Gets current
+SwiftUI (inspector, split views, full screen) without availability checks.
+
+**2026-11-29 — Not sandboxed; Developer ID distribution.** The embedded terminal (SwiftTerm's
+`LocalProcessTerminalView`) runs a real shell that has to reach Ken's files, and the sandbox
+would block it. No App Store. Signed and notarized with Ken's Developer ID.
+
+**2026-11-29 — Two-layer split: Core decides, App draws.** Mirrors Get Clear's Lib/boundary
+rule. Core imports no UI framework, so the package graph enforces the boundary.
+
+**2026-11-29 — `FileKind` from extension only.** Markdown (`md`, `markdown`, `mdown`, `mkd`,
+`mmd`), CSV/TSV, PDF, a fixed map of code extensions to highlight.js language names, everything
+else → Quick Look. No content sniffing. `.txt` and `.html` deliberately go to Quick Look for
+now.
+
+---
+
+## Improvement backlog
+
+- **Match Marked's Apex options.** `MarkdownRenderer` uses unified mode with header IDs and raw
+  HTML allowed. Marked's exact settings are unknown; compare output on a few real notes.
+- **Marked's theme CSS.** Themes live in `/Applications/Marked.app/Contents/Resources/*.css`.
+  They're Marked's, so they don't get committed here. Decide: read them from the installed
+  Marked at runtime, or write Viewmaster's own theme.
+- **highlight.js** ships inside Marked too. Same question as the CSS: bundle our own copy
+  (BSD-3) or read Marked's.
+- **CI runner.** `macos-latest` may not have the macOS 26 SDK. If CI fails on the platform
+  version, pin a `macos-26` runner.
+- **Notarization.** `build-app` signs but doesn't notarize yet. Add `xcrun notarytool submit`
+  and stapling once there's something worth installing.

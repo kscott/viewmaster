@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Viewmaster — sidebar mockup</title>
+<style>
+  :root {
+    --bg: #ffffff; --side: #f3f3f5; --line: #dcdce0; --text: #1d1d1f; --muted: #6e6e73;
+    --sel: #0a64d8; --sel-text: #fff; --hover: #e6e6ea; --card: #fafafa;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #1e1e20; --side: #28282b; --line: #3a3a3e; --text: #ececee; --muted: #9a9aa0;
+            --sel: #2f6fd6; --hover: #333337; --card: #252528; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 13px -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif; color: var(--text); background: var(--bg); }
+  header { padding: 14px 20px; border-bottom: 1px solid var(--line); display: flex; gap: 18px; align-items: center; flex-wrap: wrap; }
+  header h1 { font-size: 15px; margin: 0; font-weight: 600; }
+  .modes { display: flex; border: 1px solid var(--line); border-radius: 7px; overflow: hidden; }
+  .modes button { font: inherit; color: var(--text); background: transparent; border: 0; padding: 6px 12px; cursor: pointer; }
+  .modes button + button { border-left: 1px solid var(--line); }
+  .modes button.on { background: var(--sel); color: var(--sel-text); }
+  .explain { color: var(--muted); max-width: 70ch; }
+  .window { display: grid; grid-template-columns: 250px 1fr; height: calc(100vh - 60px); }
+  aside { background: var(--side); border-right: 1px solid var(--line); overflow: auto; padding: 8px 6px; }
+  .crumb { padding: 4px 8px 8px; color: var(--muted); font-size: 12px; display: flex; gap: 4px; flex-wrap: wrap; }
+  .crumb a { color: var(--sel); cursor: pointer; text-decoration: none; }
+  .row { display: flex; align-items: center; gap: 4px; padding: 3px 6px; border-radius: 5px; cursor: default; white-space: nowrap; user-select: none; }
+  .row:hover { background: var(--hover); }
+  .row.sel { background: var(--sel); color: var(--sel-text); }
+  .row.sel .tri, .row.sel .ico { color: var(--sel-text); }
+  .tri { width: 14px; text-align: center; color: var(--muted); font-size: 10px; cursor: pointer; flex: none; }
+  .ico { width: 16px; text-align: center; flex: none; }
+  .chev { margin-left: auto; color: var(--muted); }
+  .row.sel .chev { color: var(--sel-text); }
+  main { overflow: auto; padding: 28px 40px; }
+  .col { max-width: 75ch; margin: 0 auto; }
+  main h2 { font-size: 22px; margin: 0 0 4px; }
+  .sub { color: var(--muted); margin-bottom: 20px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 10px 14px; margin-bottom: 8px; cursor: pointer; }
+  .card:hover { border-color: var(--sel); }
+  .card b { display: block; margin-bottom: 2px; }
+  .card span { color: var(--muted); font-size: 12px; }
+  .folderchip { display: inline-block; border: 1px solid var(--line); border-radius: 6px; padding: 4px 10px; margin: 0 6px 8px 0; cursor: pointer; }
+  .placeholder { color: var(--muted); font-style: italic; }
+  .doc p { line-height: 1.6; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Sidebar: what happens when you click a folder</h1>
+  <div class="modes">
+    <button data-mode="tri" class="on">A · Triangles</button>
+    <button data-mode="click">B · Click to open</button>
+    <button data-mode="drill">C · Drill down</button>
+  </div>
+  <div class="explain" id="explain"></div>
+</header>
+<div class="window">
+  <aside id="side"></aside>
+  <main id="main"></main>
+</div>
+<script>
+const tree = {
+  name: "Notes", kind: "folder", children: [
+    { name: "homelab", kind: "folder", children: [
+      { name: "archive", kind: "folder", children: [ { name: "old-network-notes.md", kind: "file" } ] },
+      { name: "ha-entities.md", kind: "file" },
+      { name: "home-infrastructure.md", kind: "file" },
+      { name: "homelab-punch-list.md", kind: "file" },
+    ]},
+    { name: "household", kind: "folder", children: [
+      { name: "auto", kind: "folder", children: [ { name: "maintenance.md", kind: "file" } ] },
+      { name: "insurance", kind: "folder", children: [ { name: "policies.md", kind: "file" } ] },
+    ]},
+    { name: "personal", kind: "folder", children: [
+      { name: "beliefs.md", kind: "file" },
+      { name: "bike-rides.md", kind: "file" },
+      { name: "52-new-things-to-do.md", kind: "file" },
+    ]},
+    { name: "projects", kind: "folder", children: [
+      { name: "viewmaster.md", kind: "file" },
+      { name: "grafana.md", kind: "file" },
+      { name: "media-automation.md", kind: "file" },
+    ]},
+    { name: "movies-to-acquire.csv", kind: "file" },
+    { name: "projects.md", kind: "file" },
+  ]
+};
+
+const explain = {
+  tri: "Finder list view / Xcode. The triangle opens and closes the folder. Clicking the name selects it and shows the folder overview, without opening it in the tree.",
+  click: "No triangles. Clicking a folder selects it, opens it in the tree and shows the overview. Click it again to close it. A small chevron hints that it opens.",
+  drill: "One folder at a time, like the iPhone Files app. Clicking a folder replaces the list with its contents. The path at the top takes you back up.",
+};
+
+let mode = "tri";
+let open = new Set();
+let selected = null;   // path string
+let drillPath = [];    // array of names for mode C
+
+const byPath = p => p.split("/").filter(Boolean).reduce((n, name) => n.children.find(c => c.name === name), tree);
+
+function render() {
+  document.getElementById("explain").textContent = explain[mode];
+  const side = document.getElementById("side");
+  side.innerHTML = "";
+  if (mode === "drill") renderDrill(side); else renderTree(side, tree, "", 0);
+  renderMain();
+}
+
+function renderTree(el, node, path, depth) {
+  for (const c of node.children) {
+    const p = path + "/" + c.name;
+    const r = document.createElement("div");
+    r.className = "row" + (selected === p ? " sel" : "");
+    r.style.paddingLeft = (6 + depth * 16) + "px";
+    const isOpen = open.has(p);
+    if (mode === "tri") {
+      const t = document.createElement("span");
+      t.className = "tri";
+      t.textContent = c.kind === "folder" ? (isOpen ? "▾" : "▸") : "";
+      t.onclick = e => { e.stopPropagation(); isOpen ? open.delete(p) : open.add(p); render(); };
+      r.appendChild(t);
+    }
+    r.insertAdjacentHTML("beforeend",
+      `<span class="ico">${c.kind === "folder" ? (isOpen ? "📂" : "📁") : (c.name.endsWith(".csv") ? "▦" : "📄")}</span><span>${c.name}</span>`);
+    if (mode === "click" && c.kind === "folder") r.insertAdjacentHTML("beforeend", `<span class="chev">${isOpen ? "⌄" : "›"}</span>`);
+    r.onclick = () => {
+      if (mode === "click" && c.kind === "folder") {
+        if (selected === p && isOpen) open.delete(p); else open.add(p);
+      }
+      selected = p; render();
+    };
+    el.appendChild(r);
+    if (c.kind === "folder" && isOpen) renderTree(el, c, p, depth + 1);
+  }
+}
+
+function renderDrill(el) {
+  const crumb = document.createElement("div");
+  crumb.className = "crumb";
+  const parts = ["Notes", ...drillPath];
+  parts.forEach((name, i) => {
+    if (i) crumb.insertAdjacentHTML("beforeend", "<span>›</span>");
+    const a = document.createElement(i === parts.length - 1 ? "span" : "a");
+    a.textContent = name;
+    if (i < parts.length - 1) a.onclick = () => { drillPath = drillPath.slice(0, i); selected = "/" + drillPath.join("/") || null; if (!drillPath.length) selected = null; render(); };
+    crumb.appendChild(a);
+  });
+  el.appendChild(crumb);
+  const node = byPath(drillPath.join("/"));
+  for (const c of node.children) {
+    const p = "/" + [...drillPath, c.name].join("/");
+    const r = document.createElement("div");
+    r.className = "row" + (selected === p ? " sel" : "");
+    r.innerHTML = `<span class="ico">${c.kind === "folder" ? "📁" : (c.name.endsWith(".csv") ? "▦" : "📄")}</span><span>${c.name}</span>${c.kind === "folder" ? '<span class="chev">›</span>' : ""}`;
+    r.onclick = () => {
+      if (c.kind === "folder") { drillPath.push(c.name); selected = p; }
+      else selected = p;
+      render();
+    };
+    el.appendChild(r);
+  }
+}
+
+function renderMain() {
+  const m = document.getElementById("main");
+  if (!selected) {
+    m.innerHTML = `<div class="col"><h2>Notes</h2><div class="sub">Click a folder or a file in the sidebar.</div></div>`;
+    return;
+  }
+  const node = byPath(selected);
+  if (node.kind === "file") {
+    m.innerHTML = `<div class="col doc"><h2>${node.name}</h2><div class="sub">${selected.slice(1)}</div>
+      <p class="placeholder">The rendered document would appear here, in the Marked theme.</p></div>`;
+    return;
+  }
+  const folders = node.children.filter(c => c.kind === "folder");
+  const files = node.children.filter(c => c.kind === "file");
+  m.innerHTML = `<div class="col"><h2>${node.name}</h2>
+    <div class="sub">Folder overview · ${files.length} file${files.length === 1 ? "" : "s"}${folders.length ? `, ${folders.length} folder${folders.length === 1 ? "" : "s"}` : ""} · (a README.md here would show instead)</div>
+    ${folders.map(f => `<span class="folderchip" data-n="${f.name}">📁 ${f.name}</span>`).join("")}
+    ${files.map(f => `<div class="card" data-n="${f.name}"><b>${f.name}</b><span>First line or two of the note would show here · modified date</span></div>`).join("")}
+  </div>`;
+  m.querySelectorAll("[data-n]").forEach(el => el.onclick = () => {
+    const p = selected + "/" + el.dataset.n;
+    if (mode === "drill" && byPath(p).kind === "folder") drillPath.push(el.dataset.n);
+    if (mode !== "drill") open.add(selected);
+    if (mode === "click" && byPath(p).kind === "folder") open.add(p);
+    selected = p; render();
+  });
+}
+
+document.querySelectorAll(".modes button").forEach(b => b.onclick = () => {
+  document.querySelectorAll(".modes button").forEach(x => x.classList.toggle("on", x === b));
+  mode = b.dataset.mode; open = new Set(); selected = null; drillPath = []; render();
+});
+render();
+</script>
+</body>
+</html>

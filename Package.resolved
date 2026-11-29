@@ -1,0 +1,15 @@
+{
+  "originHash" : "dcbf3aa902deb2ca7a59a4d91aad74e1ec1ae45da689fdbc90b44aef09c5ceb9",
+  "pins" : [
+    {
+      "identity" : "apex",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/ApexMarkdown/apex.git",
+      "state" : {
+        "revision" : "2cf22fc6d571b4b8ad978d994f339c1b7d51d038",
+        "version" : "1.1.56"
+      }
+    }
+  ],
+  "version" : 3
+}

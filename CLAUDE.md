@@ -1,0 +1,115 @@
+# Viewmaster — Claude Instructions
+
+## Start every session
+
+Read the session log before doing anything else:
+
+```
+~/Library/Mobile Documents/com~apple~CloudDocs/Productivity/session-log.md
+```
+
+Current ISO week only, resets each Monday, syncs across machines. Older weeks archive monthly at
+`.../Productivity/Archive/session-logs/session-log-YYYY-MM.md`. Reconstruct context from it before
+asking Ken to re-explain anything already there.
+
+## Before writing any code
+
+Read these every session, without exception:
+
+- `docs/spec.md`: the product. What Viewmaster is, the settled requirements, non-goals, and the
+  open questions. Source of truth for product decisions. An open question gets settled with Ken
+  and written into the spec before anyone builds against it.
+- `ARCHITECTURE.md`: how the app is built, the decision log, and the improvement backlog.
+  Update it whenever something structural changes. The document is the memory across sessions.
+
+## What this project is
+
+A native Mac app for reading a folder of Markdown files: a folder sidebar on the left, the
+selected file rendered exactly as Marked renders it, an Inspector on the right, and an optional
+terminal panel for running Claude Code beside the document. A viewer, with one exception:
+checking off task-list items saves the change to the file. Single user (Ken), his own Macs.
+
+## Engineering expectations — held without being asked
+
+Same bar as Get Clear. Single-user doesn't earn a lighter process.
+
+**Core makes the decisions; the app draws them.** Anything that decides something (what kind
+of file this is, how to render it, which line a checkbox lives on, what the overview lists) goes
+in `ViewmasterCore`, which imports no AppKit or SwiftUI. `ViewmasterApp` builds views from Core's
+answers. A conditional in a view that isn't about layout is logic that leaked out of Core.
+
+**Design the interface before the implementation.** Define inputs and outputs. Write the test.
+Then write the code.
+
+**Flag quality issues proactively.** Long functions, duplicated patterns, logic in the wrong
+target: say so without being asked.
+
+**Update ARCHITECTURE.md when something changes.** Decision log for decisions made. Improvement
+backlog for things noticed and not acted on.
+
+**Never write into the folder being viewed.** No settings, caches or indexes inside it. The only
+write the app ever makes there is a checkbox toggle, and that changes exactly the `[ ]` / `[x]`
+of one item and nothing else in the file.
+
+## Testing discipline — held without exception
+
+1. **Tests ship with the code.** New source file and its test file land in the same commit. Edge
+   cases and bad input are first-class tests, not follow-ups.
+2. **Framework is Swift Testing** (`import Testing`), run with `swift test`. Toolchain-bundled; no
+   Xcode, no XCTest.
+3. **One test file per source file**, named `<Source>Spec.swift`, mirroring the source layout.
+4. **Structure:** a top-level `@Suite` for the type under test, nested `@Suite`s for scenarios,
+   one `@Test` per behavior, one `#expect` / `#require` per `@Test`. Descriptions are plain
+   English sentences about the behavior, not restatements of the input. No two tests cover the
+   same behavior. Unimplemented behavior gets a test asserting the current result, with "not yet
+   supported" in its description.
+5. **Suites run in parallel.** No shared mutable state, no order dependence.
+6. **No test depends on live system state**: not `~/Notes`, not the real Marked install, not the
+   network. Tests use files they create in a temporary directory.
+7. **CI is a gate.** `swift build` and `swift test` run on every push to `main`. Nothing merges red.
+8. **Anything user-visible gets a live review.** Build the app, run it, and Ken confirms it's
+   what he wants. Green tests check that the code did what it was told; the live review checks
+   that it was the right thing.
+
+## Development workflow
+
+One issue at a time on a local feature branch:
+
+```bash
+git checkout -b issue-N          # start
+# work, commit...
+                                  # review against the spec, pick nits until satisfied
+                                  # user-visible: ./scripts/build-app, open it, Ken reviews live
+gh issue close N                 # close BEFORE merging
+git checkout main && git merge issue-N && git branch -d issue-N
+git push origin main
+git push origin --delete issue-N # once CI is green on main
+```
+
+`gh` CLI for all GitHub operations. `git push origin` to push.
+
+## Build and test
+
+```bash
+swift test                        # all tests
+swift build                       # debug build
+./scripts/build-app               # signed release app → .build/Viewmaster.app
+open .build/Viewmaster.app
+```
+
+Apex comes in as a Swift package with Git submodules (cmark-gfm, libyaml). Git's submodule
+script runs `sed` internally, which Ken's `sed` shim blocks inside Claude Code sessions. So the
+**first resolve after a fresh clone or an Apex version bump has to run in Ken's own terminal**:
+`cd ~/dev/viewmaster && swift package resolve`. After that, builds and tests run fine in a
+session. Never route around the shim (PATH tricks, calling `/usr/bin/sed`, editing the shim).
+
+## Key files
+
+| File | Purpose |
+|---|---|
+| `docs/spec.md` | Product spec — read every session |
+| `ARCHITECTURE.md` | Structure, decisions, backlog — read every session |
+| `docs/mockups/` | Clickable HTML mockups used to settle UI questions |
+| `Sources/ViewmasterCore/` | All decisions, framework-free |
+| `Sources/ViewmasterApp/` | SwiftUI/AppKit app; `Info.plist` lives here |
+| `scripts/build-app` | Builds, bundles and signs `Viewmaster.app` |
