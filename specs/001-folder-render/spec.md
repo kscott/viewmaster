@@ -85,7 +85,7 @@ Besides File > Open…, a folder opens from Finder, from a drop on the Dock icon
 ### Edge Cases
 
 - **A file that isn't Markdown** (PDF, CSV, image, code, anything else) is listed in the sidebar, since the sidebar is the real folder. Selecting it shows a message naming the file and saying this kind isn't previewed yet. Those previews are later features.
-- **Hidden items**: files and folders whose names start with `.` (including `.git`) aren't listed, matching Finder's default.
+- **Hidden items**: files and folders whose names start with `.` (including `.git`) aren't listed, matching Finder's default. Showing them on demand is a later feature (`docs/spec.md`, "Hidden files on demand").
 - **An unreadable file** (permissions, not valid text) shows a message in the main pane with the file's name and what went wrong. Never a blank pane.
 - **An unreadable subfolder** is listed but shows, when opened, that its contents can't be read and why.
 - **The opened folder itself disappears** (deleted, renamed, unmounted): the window says so, naming the folder.
@@ -164,7 +164,7 @@ Besides File > Open…, a folder opens from Finder, from a drop on the Dock icon
 
 - **Single user.** Ken, on his own Macs, macOS 26 or later.
 - **Markdown files** are the extensions Core already recognizes: `md`, `markdown`, `mdown`, `mkd`, `mmd`.
-- **Out of scope for this feature**, each its own feature later: checkbox toggling, the folder overview, CSV/TSV tables, code-file highlighting, PDF viewing, Quick Look for other files, the Inspector, the terminal panel, front matter viewing, Open With and ⌘E, Get Info, following links between notes, search, outline/TOC, full-screen polish beyond standard behavior, and theme switching.
+- **Out of scope for this feature**, each its own feature later: checkbox toggling, the folder overview, showing hidden files, CSV/TSV tables, code-file highlighting, PDF viewing, Quick Look for other files, the Inspector, the terminal panel, front matter viewing, Open With and ⌘E, Get Info, following links between notes, search, outline/TOC, full-screen polish beyond standard behavior, and theme switching.
 - **Links between notes** aren't followed yet; clicking one does nothing in this feature. Web links open in the default browser, which is the browser making the request, not the app.
 - **Marked's render options** are matched as closely as they can be found; the existing backlog item ("Match Marked's Apex options") is part of meeting SC-001.
 - **One theme** in this feature. Whether themes become switchable is spec open question 3 and stays open.
