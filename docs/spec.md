@@ -30,7 +30,7 @@ Ken. One user, his own Macs. Not a product for anyone else.
 ## Requirements (first pass)
 
 - **Rendering matches Marked.** Same output, same theme. If it looks different from Marked, it's wrong.
-- **The theme ships with the app.** Viewmaster bundles its own CSS and highlight.js; it never reads them from an installed Marked. The CSS is copied from Marked's themes and other stylesheets, with each source noted in the file. Copying Marked's CSS is fine for a private, personal app; like the name, worth a second look if it's ever published.
+- **The theme ships with the app.** Viewmaster bundles its own CSS and highlight.js; it never reads them from an installed Marked. The CSS is copied from Marked's themes and other stylesheets, with each source noted in the file. The first theme is a copy of Marked's GitHub theme. Copying Marked's CSS is fine for a private, personal app; like the name, worth a second look if it's ever published.
 - **Sidebar is the real folder.** Subfolders, real filenames, no import, no database. Files added or removed on disk show up without a relaunch.
 - **Clicking a folder opens it.** An outline tree with no disclosure triangles. Clicking a folder selects it, expands it in the tree and shows it in the main pane; clicking it again collapses it. A small chevron hints that it opens. The main pane shows the folder's `README.md` or `index.md` if there is one, otherwise a folder overview: subfolders, then files with their first line or two and modified date. The Inspector follows the selection. Double-click opens the folder in its own window. The terminal doesn't move.
 - **Live update.** A file changed on disk re-renders in place and keeps the scroll position.
