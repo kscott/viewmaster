@@ -6,7 +6,6 @@ metadata:
   author: "kscott"
   source: "adapted from get-clear .claude/commands/critique.md"
 user-invocable: true
-disable-model-invocation: true
 ---
 
 <!--
