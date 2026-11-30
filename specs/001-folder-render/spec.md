@@ -8,6 +8,16 @@
 
 **Input**: User description: "Folder + render: open a folder, browse it in the sidebar, and read the selected Markdown file rendered as Marked renders it"
 
+## Clarifications
+
+### Session 2026-11-29
+
+- Q: When a note's relative link to another file in the folder is clicked, what happens in this feature? → A: Nothing. Following links is a later feature; it will likely select the linked item in the sidebar, or open it in its default app depending on what the item is.
+- Q: When a folder window first opens with nothing selected, what does the main pane show? → A: The top folder as if selected: its `README.md` or `index.md` rendered, or the folder placeholder.
+- Q: What happens when Viewmaster launches with no folder windows to bring back? → A: It opens the default folder chosen in Settings, unless something else says where to start (a folder passed in from Finder, the Dock or the command line, or windows restored from last time). With no default set, the Open dialog appears; cancelling it leaves an empty window (menus, an empty sidebar, and a main pane saying no folder is open). A folder opened from the empty window fills it. If the default folder is missing, Ken is told, naming it, and Settings opens.
+- Q: What happens when the last window closes? → A: The app quits.
+- Q: How do files that aren't Markdown appear until their previews are built? → A: Listed normally. Selecting one shows the file's name and "No preview available". Other views (file info, git status) still fill in for it once those features exist.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Read a Markdown file from a folder (Priority: P1)
@@ -20,7 +30,7 @@ Ken opens a folder (usually `~/Notes`). The window shows the folder's contents i
 
 **Acceptance Scenarios**:
 
-1. **Given** the app is running, **When** Ken chooses File > Open… and picks a folder, **Then** a window opens with that folder's name in the title and its contents in the sidebar.
+1. **Given** the app is running, **When** Ken chooses File > Open… and picks a folder, **Then** a window opens with that folder's name in the title and its contents in the sidebar, and the main pane shows the top folder as if it were selected (its README or index, or the folder placeholder).
 2. **Given** a folder window, **When** Ken clicks a Markdown file, **Then** the main pane shows it rendered with the bundled theme.
 3. **Given** a rendered file with headings, lists, tables, code blocks, footnotes and task-list items, **When** it's shown beside the same file in Marked, **Then** the two match in structure and styling.
 4. **Given** a file with YAML front matter, **When** it's rendered, **Then** the front matter doesn't appear in the page.
@@ -79,12 +89,17 @@ Besides File > Open…, a folder opens from Finder, from a drop on the Dock icon
 2. **Given** a folder, **When** it's dropped on the Dock icon or opened from Finder with Viewmaster, **Then** it opens in a new window.
 3. **Given** folders opened before, **When** Ken opens File > Open Recent, **Then** they're listed and each one reopens.
 4. **Given** open folder windows, **When** the app quits and relaunches, **Then** the same windows reopen with their folder, selection and sidebar state.
+5. **Given** a default folder set in Settings and no windows to restore, **When** the app launches with no folder handed to it, **Then** the default folder opens in a window.
+6. **Given** no default folder set, **When** the app launches with nothing to restore or open, **Then** the Open dialog appears.
+7. **Given** that launch Open dialog, **When** Ken cancels it, **Then** an empty window appears: the full menus, an empty sidebar, and a main pane saying no folder is open. File > Open… and Open Recent work from it.
+8. **Given** a default folder that no longer exists, **When** the app would open it, **Then** it tells Ken the folder is missing, naming it, and then opens Settings.
+9. **Given** an empty window, **When** Ken opens a folder from it, **Then** the folder opens in that window rather than a new one.
 
 ---
 
 ### Edge Cases
 
-- **A file that isn't Markdown** (PDF, CSV, image, code, anything else) is listed in the sidebar, since the sidebar is the real folder. Selecting it shows a message naming the file and saying this kind isn't previewed yet. Those previews are later features.
+- **A file that isn't Markdown** (PDF, CSV, image, code, anything else) is listed normally in the sidebar, since the sidebar is the real folder. Selecting it shows the file's name and "No preview available". Those previews are later features; other views, such as the Inspector's file info and git status, still fill in for the file once they exist.
 - **Hidden items**: files and folders whose names start with `.` (including `.git`) aren't listed, matching Finder's default. Showing them on demand is a later feature (`docs/spec.md`, "Hidden files on demand").
 - **An unreadable file** (permissions, not valid text) shows a message in the main pane with the file's name and what went wrong. Never a blank pane.
 - **An unreadable subfolder** is listed but shows, when opened, that its contents can't be read and why.
@@ -109,6 +124,8 @@ Besides File > Open…, a folder opens from Finder, from a drop on the Dock icon
 - **FR-002**: The app MUST open folders handed to it by Finder, a drop on the Dock icon, and the command line (`open -a Viewmaster <folder>…`), one window per folder.
 - **FR-003**: The app MUST list recently opened folders under File > Open Recent.
 - **FR-004**: The app MUST reopen its folder windows after a relaunch, with each window's folder, selection, and sidebar width and visibility.
+- **FR-004a**: Settings (⌘,) MUST let Ken choose a default folder, stored in the app's own settings. At launch, with no windows to restore and no folder handed to the app, the default folder MUST open. With no default set, the Open dialog MUST appear; cancelling it MUST leave an empty window with the full menus, an empty sidebar and a main pane saying no folder is open. A default folder that no longer exists MUST be reported by name, then Settings MUST open. A folder opened from an empty window MUST open in that window.
+- **FR-004b**: Closing the last window MUST quit the app.
 
 **Sidebar**
 
@@ -126,8 +143,8 @@ Besides File > Open…, a folder opens from Finder, from a drop on the Dock icon
 - **FR-013**: The rendered text column MUST stay near 75 characters wide regardless of window width.
 - **FR-014**: YAML front matter MUST NOT appear in the rendered page.
 - **FR-015**: Code blocks MUST be syntax-highlighted with a highlighter bundled with the app.
-- **FR-016**: Selecting a folder MUST show its `README.md`, or else its `index.md`, rendered. A folder with neither MUST show a placeholder naming the folder and counting its subfolders and files.
-- **FR-017**: Selecting a file that isn't Markdown MUST show a message naming the file and saying its kind isn't previewed yet.
+- **FR-016**: Selecting a folder MUST show its `README.md`, or else its `index.md`, rendered. A folder with neither MUST show a placeholder naming the folder and counting its subfolders and files. A newly opened window with nothing selected MUST show the top folder this way.
+- **FR-017**: Selecting a file that isn't Markdown MUST show the file's name and "No preview available". The selection MUST otherwise behave like any other, so later views (Inspector, git status) fill in for it.
 - **FR-018**: When the displayed file changes on disk, the page MUST re-render within one second and keep its scroll position.
 - **FR-019**: When a file, subfolder or the opened folder can't be read, or disappears, the window MUST say so, naming the item and what went wrong. The app MUST NOT show a blank pane or a stale render in its place.
 
@@ -141,11 +158,13 @@ Besides File > Open…, a folder opens from Finder, from a drop on the Dock icon
 ### Key Entities
 
 - **Folder window**: one opened folder. Holds which folder it is, the selected item, which subfolders are expanded, and the sidebar's width and visibility.
+- **Empty window**: a window with no folder: full menus, an empty sidebar, and a main pane saying no folder is open. Opening a folder from it fills it.
 - **Folder tree**: the folder's contents as the sidebar shows them: subfolders and files, their names, order and nesting, and which items can't be read.
 - **Selection**: the one item shown in the main pane: a Markdown file, a folder (shown through its README or index, or the placeholder), or another kind of file.
 - **Rendered page**: what the main pane shows for a Markdown file: the file's content as Marked would render it, without front matter, in the bundled theme, plus notes for remote or missing images.
-- **Pane message**: what the main pane shows instead of a page: an unreadable item, a missing item, an empty folder, a file kind not yet previewed. Always names the item.
+- **Pane message**: what the main pane shows instead of a page: an unreadable item, a missing item, an empty folder, "No preview available". Always names the item.
 - **Recent folders**: folders opened before, most recent first, kept in the app's own storage.
+- **Default folder**: the folder chosen in Settings to open at launch when nothing else says where to start. May be unset.
 
 ## Success Criteria *(mandatory)*
 
