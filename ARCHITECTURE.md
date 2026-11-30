@@ -79,6 +79,12 @@ raw-identifier sentences with no display strings; `enum` namespaces for spec fil
 sometimes omits Swift Testing's macro plugin path ("plugin for module 'TestingMacros' not
 found"). The script passes it, plus Testing's framework paths, on every run.
 
+**2026-11-29 — Bundle our own theme CSS and highlight.js.** Ken's call. Nothing is read from
+`/Applications/Marked.app` at runtime, so the app works without Marked installed and isn't
+broken by a Marked update. The CSS starts as copies of Marked's themes (to keep "rendering
+matches Marked") and borrows from other stylesheets as needed; each file's header names its
+sources. highlight.js is BSD-3, bundled with its license.
+
 ---
 
 ## Improvement backlog
@@ -89,11 +95,6 @@ found"). The script passes it, plus Testing's framework paths, on every run.
 
 - **Match Marked's Apex options.** `MarkdownRenderer` uses unified mode with header IDs and raw
   HTML allowed. Marked's exact settings are unknown; compare output on a few real notes.
-- **Marked's theme CSS.** Themes live in `/Applications/Marked.app/Contents/Resources/*.css`.
-  They're Marked's, so they don't get committed here. Decide: read them from the installed
-  Marked at runtime, or write Viewmaster's own theme.
-- **highlight.js** ships inside Marked too. Same question as the CSS: bundle our own copy
-  (BSD-3) or read Marked's.
 - **Notarization.** `build-app` signs but doesn't notarize yet. Add `xcrun notarytool submit`
   and stapling once there's something worth installing. Required, not optional: development
   happens only on primo, and the work Mac gets the installed app, never a dev checkout.

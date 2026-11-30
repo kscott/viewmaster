@@ -30,6 +30,7 @@ Ken. One user, his own Macs. Not a product for anyone else.
 ## Requirements (first pass)
 
 - **Rendering matches Marked.** Same output, same theme. If it looks different from Marked, it's wrong.
+- **The theme ships with the app.** Viewmaster bundles its own CSS and highlight.js; it never reads them from an installed Marked. The CSS is copied from Marked's themes and other stylesheets, with each source noted in the file. Copying Marked's CSS is fine for a private, personal app; like the name, worth a second look if it's ever published.
 - **Sidebar is the real folder.** Subfolders, real filenames, no import, no database. Files added or removed on disk show up without a relaunch.
 - **Clicking a folder opens it.** An outline tree with no disclosure triangles. Clicking a folder selects it, expands it in the tree and shows it in the main pane; clicking it again collapses it. A small chevron hints that it opens. The main pane shows the folder's `README.md` or `index.md` if there is one, otherwise a folder overview: subfolders, then files with their first line or two and modified date. The Inspector follows the selection. Double-click opens the folder in its own window. The terminal doesn't move.
 - **Live update.** A file changed on disk re-renders in place and keeps the scroll position.
@@ -60,7 +61,7 @@ Ken. One user, his own Macs. Not a product for anyone else.
 
 1. **Undo.** Should ⌘Z undo a checkbox click?
 2. **Quick Look fallback.** Showing everything else through Quick Look is a starting point. What would make it "too much," and what replaces it then: hiding those files, or dimming them?
-3. **Theme.** One theme everywhere, or switchable? Use whatever Marked is set to, or its own setting?
+3. **Theme.** One theme everywhere, or switchable? (Where it comes from is settled: bundled, not read from Marked.)
 4. **Search.** Filter the sidebar by filename only, or full-text search across the folder?
 5. **Links between notes.** Follow relative links and `[[wikilinks]]` inside the app? Back and forward like a browser?
 6. **Outline.** Show a table of contents for the current file (headings), like Marked's TOC? If so, as an Inspector tab (Info, Outline, Front Matter), the Xcode and Pages pattern?
