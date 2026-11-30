@@ -18,6 +18,19 @@ public enum PaneContent: Equatable, Sendable {
 
   /// The empty window: no folder open.
   case noFolderOpen
+
+  // MARK: Public
+
+  /// What a placeholder folder holds, in words: "2 folders, 1 file".
+  public static func contentsSummary(folderCount: Int, fileCount: Int) -> String {
+    "\(counted(folderCount, "folder")), \(counted(fileCount, "file"))"
+  }
+
+  // MARK: Private
+
+  private static func counted(_ number: Int, _ noun: String) -> String {
+    number == 1 ? "1 \(noun)" : "\(number) \(noun)s"
+  }
 }
 
 // MARK: - PaneProblem

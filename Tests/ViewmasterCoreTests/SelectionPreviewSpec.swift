@@ -6,6 +6,39 @@ enum SelectionPreviewSpec {
 
   // MARK: Internal
 
+  struct Window {
+    @Test
+    func `a window with no folder says no folder is open`() throws {
+      let content = SelectionPreview.content(for: nil, in: nil, reader: FolderReader(), theme: .success(try theme()))
+
+      #expect(content == .noFolderOpen)
+    }
+
+    @Test
+    func `a missing theme is shown instead of the folder`() throws {
+      let notes = try TemporaryFolder()
+      let missing = PaneProblem(itemName: "github.css", kind: .themeMissing)
+
+      let content = SelectionPreview.content(for: nil, in: notes.url, reader: FolderReader(), theme: .failure(missing))
+
+      #expect(content == .problem(missing))
+    }
+
+    @Test
+    func `with a theme the opened folder is shown`() throws {
+      let notes = try TemporaryFolder()
+
+      let content = SelectionPreview.content(
+        for: nil,
+        in: Optional(notes.url),
+        reader: FolderReader(),
+        theme: .success(try theme()),
+      )
+
+      #expect(content == .folderPlaceholder(name: notes.url.lastPathComponent, folderCount: 0, fileCount: 0))
+    }
+  }
+
   struct TopFolder {
     @Test
     func `with nothing selected the opened folder's README is shown`() throws {

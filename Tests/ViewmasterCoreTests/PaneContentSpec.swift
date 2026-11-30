@@ -2,6 +2,18 @@ import Testing
 @testable import ViewmasterCore
 
 enum PaneContentSpec {
+  struct ContentsSummary {
+    @Test
+    func `counts read as plurals`() {
+      #expect(PaneContent.contentsSummary(folderCount: 2, fileCount: 0) == "2 folders, 0 files")
+    }
+
+    @Test
+    func `a count of one reads as singular`() {
+      #expect(PaneContent.contentsSummary(folderCount: 1, fileCount: 1) == "1 folder, 1 file")
+    }
+  }
+
   struct Messages {
     @Test
     func `an unreadable item names itself and gives the reason`() {

@@ -5,9 +5,10 @@ public struct RenderedPage: Equatable, Sendable {
 
   // MARK: Lifecycle
 
-  public init(html: String, fragment: String) {
+  public init(html: String, fragment: String, folder: URL) {
     self.html = html
     self.fragment = fragment
+    self.folder = folder
   }
 
   // MARK: Public
@@ -17,5 +18,8 @@ public struct RenderedPage: Equatable, Sendable {
 
   /// Apex's output alone, for `viewmaster.update` when the same file changes.
   public let fragment: String
+
+  /// The page's base: where its relative links, images and `#id` links resolve.
+  public let folder: URL
 
 }

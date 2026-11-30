@@ -5,6 +5,25 @@ public enum SelectionPreview {
 
   // MARK: Public
 
+  /// The window's pane: no folder open, the theme missing, or the selection's content.
+  public static func content(
+    for selection: FolderItem?,
+    in root: URL?,
+    reader: FolderReader,
+    theme: Result<ThemeFiles, PaneProblem>,
+  ) -> PaneContent {
+    guard let root else {
+      return .noFolderOpen
+    }
+
+    switch theme {
+    case .success(let theme):
+      return content(for: selection, in: root, reader: reader, theme: theme)
+    case .failure(let problem):
+      return .problem(problem)
+    }
+  }
+
   /// `selection` nil means the opened folder itself (spec clarification 2).
   public static func content(
     for selection: FolderItem?,

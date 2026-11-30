@@ -12,12 +12,13 @@ Swift package, built with SwiftPM and the Command Line Tools. No Xcode project.
 
 | Target | Kind | Imports | Job |
 |---|---|---|---|
-| `ViewmasterCore` | library | Foundation, Apex | Every decision: file classification (`FileKind`), Markdown → HTML (`MarkdownRenderer`). Next: checkbox toggling, folder overview, CSV parsing. |
-| `ViewmasterApp` | executable | SwiftUI, AppKit, ViewmasterCore | Windows and views. Draws what Core decides. |
+| `ViewmasterCore` | library | Foundation, Apex | Every decision: file classification (`FileKind`), reading folders (`FolderReader`, `FolderListing`), Marked's render settings and the themed page (`RenderSettings`, `MarkdownRenderer`, `PageBuilder`), what the pane shows (`SelectionPreview`, `FolderLanding`, `PaneContent`), links (`LinkPolicy`). Resources: the bundled theme (`Resources/Theme/`). |
+| `ViewmasterApp` | executable | SwiftUI, AppKit, WebKit, ViewmasterCore | `AppDelegate` owns folder windows (`FolderWindowController` hosting SwiftUI `FolderWindow`); `PageView` is the web view. Draws what Core decides. |
 | `ViewmasterCoreTests` | tests | Testing, ViewmasterCore | Swift Testing, one `*Spec.swift` per Core source file. |
 
 `scripts/build-app` builds release (arm64), assembles `.build/Viewmaster.app` with
-`Sources/ViewmasterApp/Info.plist`, stamps the version from `VERSION`, and signs with the
+`Sources/ViewmasterApp/Info.plist`, copies Core's resource bundle into `Contents/Resources`
+(failing if the theme isn't there), stamps the version from `VERSION`, and signs with the
 Developer ID Application certificate and hardened runtime.
 
 ---
@@ -86,6 +87,35 @@ matches Marked") and borrows from other stylesheets as needed; each file's heade
 sources. highlight.js is BSD-3, bundled with its license. Owning the CSS is also the path to
 Viewmaster's own look later (spec open question 13), away from Marked's basic styles.
 
+**2026-11-29 — Apex through its C API, with Marked's settings in `RenderSettings`.** The
+Swift `ApexOptions` can't set `base_directory`, so includes and images couldn't resolve from
+the note's folder. Core builds a C `apex_options` from unified mode, sets header IDs, raw
+HTML, includes and front-matter stripping, and switches plugins, external plugin detection
+and external highlighters off for every render (constitution VI). Each setting has a test.
+Replaces the backlog item "Match Marked's Apex options"; differences found in live review
+become `RenderSettings` changes. (Spec 001, research R1–R2.)
+
+**2026-11-29 — The theme ships as Core's resource bundle; Core is told where it is.**
+`Resources/Theme/` (Marked 3.2.38's GitHub CSS, Highlight.js 11.10.0 and its GitHub sheets,
+Viewmaster's own `viewmaster.css` and `viewmaster.js`; `SOURCES.md` records each). The app
+passes `Bundle.main.resourceURL` and `ThemeFiles` finds the bundle there. Core never uses
+`Bundle.module`, whose fallback to the absolute build path would make a broken app look fine
+on primo. (Research R3–R4.)
+
+**2026-11-29 — Pages load from the app's Caches folder, offline by CSP.** `PageBuilder` makes
+a complete document (`<base href>` of the note's folder, theme linked by `file:` URL, a CSP
+allowing only local files and inline data). `PageView` writes it to
+`~/Library/Caches/<bundle id>/` and loads it with read access to `/`, so local images load.
+The same file changing calls `viewmaster.update(fragment)` instead of reloading, keeping the
+scroll position. Images that don't load become a broken-image icon whose hover gives alt
+text and source. Link clicks go through `LinkPolicy`. (Research R5–R7.)
+
+**2026-11-29 — The app delegate owns folder windows; no `WindowGroup`.** A spike showed
+SwiftUI's `WindowGroup(for:)` opening its own empty window for every folder handed in and
+restoring windows without their values. Folder windows are `NSWindow`s hosting SwiftUI; the
+`App` declares only `Settings` and commands. Reopening after ⌘Q will be Viewmaster's own
+list of open folders in `UserDefaults` (spec 001, US4). (Research R8.)
+
 ---
 
 ## Improvement backlog
@@ -94,8 +124,6 @@ Viewmaster's own look later (spec open question 13), away from Marked's basic st
   `swift package resolve` in Ken's terminal, then `./scripts/format` and review the diff as
   its own commit.
 
-- **Match Marked's Apex options.** `MarkdownRenderer` uses unified mode with header IDs and raw
-  HTML allowed. Marked's exact settings are unknown; compare output on a few real notes.
 - **Notarization.** `build-app` signs but doesn't notarize yet. Add `xcrun notarytool submit`
   and stapling once there's something worth installing. Required, not optional: development
   happens only on primo, and the work Mac gets the installed app, never a dev checkout.

@@ -36,7 +36,7 @@ public enum PageBuilder {
       </html>
       """
 
-    return RenderedPage(html: html, fragment: fragment)
+    return RenderedPage(html: html, fragment: fragment, folder: folder)
   }
 
   // MARK: Private
