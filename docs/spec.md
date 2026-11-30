@@ -77,6 +77,7 @@ Ken. One user, his own Macs. Not a product for anyone else.
     - Embedded terminal panel, opened in the current folder, side by side with the preview, for running Claude Code beside the document. Claude edits files; the viewer re-renders them live as they change. (The app itself still writes nothing; whatever runs in the terminal does.)
 11. **Later: layouts.** Not in the first version. If fixed panels feel limiting: let each panel pick its position (left, right, bottom), and save named layouts (e.g. Reading, Claude, Research) switchable by keystroke. Free drag-and-dock is out: custom-built and the most expensive thing in the app.
 12. **Pinned and Recent.** Outline tree with click-to-open is settled. Pinned and Recent sections above the tree: leaning no. Maybe instead as a toolbar dropdown list, out of the sidebar.
+13. **Later: Viewmaster's own look.** Ken ultimately wants to move away from Marked's basic styles. Not a priority. Doing it means revisiting "Rendering matches Marked" here and constitution principle I first: the Apex output should still match, while the theme becomes Viewmaster's own.
 
 ## Technical notes (parked until the product is settled)
 

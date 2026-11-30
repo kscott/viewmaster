@@ -83,7 +83,8 @@ found"). The script passes it, plus Testing's framework paths, on every run.
 `/Applications/Marked.app` at runtime, so the app works without Marked installed and isn't
 broken by a Marked update. The CSS starts as copies of Marked's themes (to keep "rendering
 matches Marked") and borrows from other stylesheets as needed; each file's header names its
-sources. highlight.js is BSD-3, bundled with its license.
+sources. highlight.js is BSD-3, bundled with its license. Owning the CSS is also the path to
+Viewmaster's own look later (spec open question 13), away from Marked's basic styles.
 
 ---
 
