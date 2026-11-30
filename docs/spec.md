@@ -47,6 +47,7 @@ Ken. One user, his own Macs. Not a product for anyone else.
 - **One folder per window, any folder.** Open as many folders as you like, each in its own window. Folders open from Finder, a drop on the Dock icon, Open Recent, or the command line (`open -a Viewmaster ~/Notes ~/dev/penventory/docs`). The same folder in two windows is allowed, but not something to design for.
 - **Inspector.** A right-side panel, like Xcode's or Pages', that slides in and out with a keystroke (proposed: ⌥⌘I). Shows the selected file or folder: name, kind, size, created and modified dates, Finder tags, location (click to show in Finder), default app. Plus what Finder can't show: word count, heading count, git status (last commit, uncommitted changes). Comes before Finder's Get Info.
 - **Get Info in Finder.** ⌘I, or Get Info in the right-click menu, on any sidebar item opens Finder's own Get Info window for it, for permissions and anything the Inspector doesn't cover.
+- **No remote images.** Images a document uses are downloaded into the folder beside it, by whatever edits the note. A remote image URL never loads; its place in the page says it's remote and wasn't loaded.
 - **Never writes anything else.** No settings files, caches or indexes inside `~/Notes`, and no changes to files beyond checkbox toggles. (The nvALT `Notes & Settings` file is the thing to avoid.)
 
 ## Non-goals

@@ -87,9 +87,6 @@ found"). The script passes it, plus Testing's framework paths, on every run.
   `swift package resolve` in Ken's terminal, then `./scripts/format` and review the diff as
   its own commit.
 
-- **Constitution.** `.specify/memory/constitution.md` is still the template. Write it with Ken
-  (`/speckit-constitution`) before the first `/speckit-specify`.
-
 - **Match Marked's Apex options.** `MarkdownRenderer` uses unified mode with header IDs and raw
   HTML allowed. Marked's exact settings are unknown; compare output on a few real notes.
 - **Marked's theme CSS.** Themes live in `/Applications/Marked.app/Contents/Resources/*.css`.
