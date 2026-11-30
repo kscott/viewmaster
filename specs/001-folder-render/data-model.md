@@ -1,0 +1,163 @@
+# Data Model: 001 Folder + Render
+
+All types are in `ViewmasterCore` unless marked **App**. Values are `Sendable` and `Equatable`;
+anything stored is `Codable`. Paths are file `URL`s, standardized.
+
+## Folder contents
+
+### FolderEntry
+One raw item as the file system reports it. Produced by `FolderReader`, consumed by
+`FolderListing`. Holds no decisions.
+
+| Field | Type | Notes |
+|---|---|---|
+| `url` | URL | Location inside the opened folder (not resolved) |
+| `name` | String | File name as on disk |
+| `isFolder` | Bool | After following a symlink |
+| `resolvedURL` | URL | Symlinks followed; equals `url` otherwise |
+
+### FolderItem
+An item as the sidebar shows it.
+
+| Field | Type | Notes |
+|---|---|---|
+| `url`, `name` | URL, String | From the entry |
+| `kind` | `.folder` or `.file(FileKind)` | `FileKind(fileName:)` for files |
+| `resolvedURL` | URL | For loop detection |
+
+### FolderListing (pure)
+`items(from entries: [FolderEntry]) -> [FolderItem]`
+- Drops names starting with `.` (FR-006).
+- Folders first, then files; each group by `localizedStandardCompare` (FR-005).
+
+### FolderContents
+What one folder holds once read: `.items([FolderItem])`, `.unreadable(reason: String)`, or
+`.loop(ancestorName: String)`. An empty `.items` is an empty folder.
+
+### FolderTree
+The loaded part of one opened folder.
+
+| Field | Type | Notes |
+|---|---|---|
+| `root` | URL | The opened folder |
+| `contents` | `[URL: FolderContents]` | Only folders that have been read |
+
+- `replacingContents(of: URL, with: FolderContents) -> FolderTree`: used on first expand and on
+  every watched change.
+- `contents(of:)`: nil means not read yet.
+- Loop rule: listing a folder whose `resolvedURL` equals an ancestor's resolved URL yields
+  `.loop`.
+
+### FolderReader (edge)
+FileManager adapter. `entries(in: URL) throws -> [FolderEntry]` and
+`text(of: URL) throws -> String` (UTF-8; anything else throws "isn't UTF-8 text"). Errors carry
+the item name and a plain reason. Tested against files it creates in a temp folder; no protocol
+until a second implementation is needed.
+
+## Sidebar
+
+### OutlineRow
+`item: FolderItem`, `depth: Int`, `isExpanded: Bool`. Plus a `note` row type for a folder's
+"Can't read…" or "Empty folder" line under an expanded folder.
+
+### Outline (pure)
+- `rows(tree: FolderTree, expanded: Set<URL>) -> [OutlineRow]`: depth-first over expanded,
+  loaded folders.
+- `clicked(_ url: URL, state: WindowState) -> WindowState`: selecting a folder expands it;
+  clicking the selected, expanded folder collapses it (FR-007).
+- `key(_ key: OutlineKey, state: WindowState, rows: [OutlineRow]) -> WindowState` for `.up`,
+  `.down`, `.right` (expand), `.left` (collapse, else select the parent) (FR-008).
+- Folders needing a read after a change: `foldersToLoad(state:tree:) -> [URL]`.
+
+## Window
+
+### FolderLocation
+`Codable`, `Hashable` wrapper around the folder URL: the `WindowGroup` value. Nil value means
+the empty window.
+
+### WindowState
+Codable; kept per window with `@SceneStorage` (**App** storage, never the folder).
+
+| Field | Type | Default |
+|---|---|---|
+| `selection` | URL? | nil → the top folder is shown (clarification 2) |
+| `expanded` | Set<URL> | empty |
+| `sidebarWidth` | Double | 240 |
+| `isSidebarVisible` | Bool | true |
+
+- `reconciled(with: FolderTree) -> WindowState`: drops expanded folders that no longer exist in
+  loaded contents; keeps `selection` even when gone, so the pane can say so (US3.3).
+
+## Main pane
+
+### PaneContent
+What the main pane shows. Every case that isn't a page names its item (constitution V).
+
+| Case | Shown when |
+|---|---|
+| `.page(RenderedPage)` | A Markdown file, or a folder's README/index |
+| `.folderPlaceholder(name:, folderCount:, fileCount:)` | A folder with neither (FR-016) |
+| `.noPreview(name:)` | A file that isn't Markdown: "No preview available" (FR-017) |
+| `.problem(PaneProblem)` | Something couldn't be shown |
+| `.noFolderOpen` | The empty window |
+
+### PaneProblem
+`itemName: String` and `kind`: `.unreadable(reason:)`, `.missing` (deleted or moved),
+`.folderMissing` (the opened folder itself), `.emptyFolder`, `.themeMissing(file:)`.
+
+### SelectionPreview (decision)
+`content(for selection: URL?, tree: FolderTree, reader: FolderReader, theme: ThemeFiles) ->
+PaneContent`. Nil selection means the top folder. Folder → `FolderLanding`. Markdown → read,
+render, build page. Other → `.noPreview`. Read failures → `.problem`.
+
+### FolderLanding (pure)
+`landing(for items: [FolderItem], folderName: String) -> .file(URL) | .placeholder(name, folders,
+files)`. `README.md` before `index.md`, matching case-insensitively, any Markdown extension from
+`FileKind` (FR-016).
+
+## Rendering
+
+### MarkdownSource
+`text: String`, `folder: URL` (the file's folder, for includes and images).
+
+### RenderSettings
+Marked's Apex profile. Static `.marked`. Produces a C `apex_options` for one call, keeping the
+`base_directory` C string alive for that call. Fields per research R2, each tested.
+
+### MarkdownRenderer
+`html(from: MarkdownSource, settings: RenderSettings = .marked) -> String`: Apex's body fragment,
+unchanged.
+
+### Theme
+`name`, and the resource files: stylesheet, light and dark syntax sheets, script. Static
+`.github`. One value for now (spec open question 3 stays open).
+
+### ThemeFiles
+The theme's file contents read from a directory passed in (research R4). Fails with
+`.themeMissing(file:)` naming the missing file.
+
+### PageBuilder (pure)
+`page(fragment: String, folder: URL, theme: ThemeFiles) -> RenderedPage`.
+
+### RenderedPage
+`html: String` (complete document: CSP meta, `<base href>` of `folder`, inlined CSS and JS,
+`<body class="normal"><div id="wrapper">fragment</div>`), and `fragment: String` for in-place
+updates.
+
+## Launch and links
+
+### LaunchPlan (pure)
+Inputs: `handedIn: [URL]`, `restoredWindowCount: Int`, `defaultFolder: URL?`,
+`defaultFolderExists: Bool`. Result:
+
+| Result | When |
+|---|---|
+| `.open([URL])` | Folders were handed in |
+| `.keepRestored` | Windows were restored and nothing was handed in |
+| `.open([default])` | Neither, and the default folder exists |
+| `.reportMissingDefault(URL)` | The default is set but gone: tell Ken, then open Settings |
+| `.askForFolder` | No default set: Open dialog; cancel leaves the empty window |
+
+### LinkPolicy (pure)
+`action(for url: URL, pageURL: URL) -> .allowInPage | .openExternally | .ignore`. Fragment on the
+same page → allow. `http`, `https`, `mailto` → open externally. Anything else → ignore.
