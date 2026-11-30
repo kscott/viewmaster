@@ -1,0 +1,95 @@
+import Foundation
+import Testing
+@testable import ViewmasterCore
+
+enum FolderReaderSpec {
+  struct Entries {
+    @Test
+    func `every item in the folder is listed, hidden ones included`() throws {
+      let folder = try TemporaryFolder()
+      try folder.file("plan.md")
+      try folder.file(".DS_Store")
+      try folder.folder("projects")
+
+      let names = try FolderReader().entries(in: folder.url).map(\.name)
+
+      #expect(Set(names) == ["plan.md", ".DS_Store", "projects"])
+    }
+
+    @Test
+    func `a subfolder is reported as a folder`() throws {
+      let folder = try TemporaryFolder()
+      try folder.folder("projects")
+
+      let entry = try #require(try FolderReader().entries(in: folder.url).first)
+
+      #expect(entry.isFolder)
+    }
+
+    @Test
+    func `a symlink to a folder is a folder resolved to its target`() throws {
+      let folder = try TemporaryFolder()
+      let target = try folder.folder("real")
+      try folder.symlink("alias", to: target)
+
+      let entries = try FolderReader().entries(in: folder.url)
+      let alias = try #require(entries.first { $0.name == "alias" })
+
+      #expect(alias.isFolder && alias.resolvedURL == target.resolvingSymlinksInPath())
+    }
+
+    @Test
+    func `a folder that isn't there says it's no longer there`() throws {
+      let folder = try TemporaryFolder()
+      let gone = folder.url.appendingPathComponent("gone")
+
+      #expect(throws: FolderReader.ReadError(itemName: "gone", reason: "It's no longer there.")) {
+        try FolderReader().entries(in: gone)
+      }
+    }
+
+    @Test
+    func `a folder without read permission says permission was denied`() throws {
+      let folder = try TemporaryFolder()
+      let locked = try folder.folder("locked")
+      try FileManager.default.setAttributes([.posixPermissions: 0o000], ofItemAtPath: locked.path)
+      defer { try? FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: locked.path) }
+
+      #expect(throws: FolderReader.ReadError(itemName: "locked", reason: "Permission denied.")) {
+        try FolderReader().entries(in: locked)
+      }
+    }
+  }
+
+  struct Text {
+    @Test
+    func `a UTF-8 file's text is read as written`() throws {
+      let folder = try TemporaryFolder()
+      let file = try folder.file("plan.md", "# Plan — café")
+
+      #expect(try FolderReader().text(of: file) == "# Plan — café")
+    }
+
+    @Test
+    func `a file that isn't UTF-8 says so`() throws {
+      let folder = try TemporaryFolder()
+      let file = try folder.data("latin1.md", Data([0xFF, 0xFE, 0xFD]))
+
+      #expect(throws: FolderReader.ReadError(itemName: "latin1.md", reason: "It isn't UTF-8 text.")) {
+        try FolderReader().text(of: file)
+      }
+    }
+
+    @Test
+    func `reading a folder as text reports the system's reason`() throws {
+      let folder = try TemporaryFolder()
+      let subfolder = try folder.folder("projects")
+
+      let error = try #require(throws: FolderReader.ReadError.self) {
+        try FolderReader().text(of: subfolder)
+      }
+
+      #expect(error.itemName == "projects" && !error.reason.isEmpty)
+    }
+  }
+}

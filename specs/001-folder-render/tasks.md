@@ -34,12 +34,12 @@ raw-identifier `@Test`, temp folders only). App files are checked by live review
 
 ## Phase 2: Foundational (blocks every story)
 
-- [ ] T005 [P] `FolderEntry` in `Sources/ViewmasterCore/FolderEntry.swift` (data-model.md FolderEntry.url, .name, .isFolder, .resolvedURL) with its spec
-- [ ] T006 [P] `FolderItem` in `Sources/ViewmasterCore/FolderItem.swift` (data-model.md FolderItem.kind, .resolvedURL; kind from `FileKind(fileName:)`) with its spec
-- [ ] T007 `FolderReader` in `Sources/ViewmasterCore/FolderReader.swift`: `entries(in:)` and `text(of:)` per data-model.md FolderReader; errors name the item and a plain reason; non-UTF-8 throws. Spec builds real files, folders, a symlink and a `chmod 000` folder in a per-test temp directory
-- [ ] T008 `FolderListing` in `Sources/ViewmasterCore/FolderListing.swift`: drop names starting with `.`, folders first, `localizedStandardCompare` (FR-005, FR-006) with its spec (case, numbers, mixed kinds, empty input)
-- [ ] T009 [P] `PaneContent` and `PaneProblem` in `Sources/ViewmasterCore/PaneContent.swift` (data-model.md PaneContent cases, PaneProblem.itemName, PaneProblem.kind) with its spec (each case carries the item's name)
-- [ ] T010 `WindowState` in `Sources/ViewmasterCore/WindowState.swift`: data-model.md WindowState.selection, .expanded, .sidebarWidth, .isSidebarVisible with their defaults; Codable round-trip in its spec (`reconciled(with:)` comes in T029)
+- [X] T005 [P] `FolderEntry` in `Sources/ViewmasterCore/FolderEntry.swift` (data-model.md FolderEntry.url, .name, .isFolder, .resolvedURL) with its spec
+- [X] T006 [P] `FolderItem` in `Sources/ViewmasterCore/FolderItem.swift` (data-model.md FolderItem.kind, .resolvedURL; kind from `FileKind(fileName:)`) with its spec
+- [X] T007 `FolderReader` in `Sources/ViewmasterCore/FolderReader.swift`: `entries(in:)` and `text(of:)` per data-model.md FolderReader; errors name the item and a plain reason; non-UTF-8 throws. Spec builds real files, folders, a symlink and a `chmod 000` folder in a per-test temp directory
+- [X] T008 `FolderListing` in `Sources/ViewmasterCore/FolderListing.swift`: drop names starting with `.`, folders first, `localizedStandardCompare` (FR-005, FR-006) with its spec (case, numbers, mixed kinds, empty input)
+- [X] T009 [P] `PaneContent` and `PaneProblem` in `Sources/ViewmasterCore/PaneContent.swift` (data-model.md PaneContent cases, PaneProblem.itemName, PaneProblem.kind) with its spec (each problem's message names the item); `RenderedPage` in its own `Sources/ViewmasterCore/RenderedPage.swift`, tested through `PageBuilder` (T017)
+- [X] T010 `WindowState` in `Sources/ViewmasterCore/WindowState.swift`: data-model.md WindowState.selection, .expanded, .sidebarWidth, .isSidebarVisible with their defaults; Codable round-trip in its spec (`reconciled(with:)` comes in T029)
 
 **Checkpoint**: Core can list a folder the Finder way and say what the pane would show.
 
