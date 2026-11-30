@@ -26,9 +26,9 @@ raw-identifier `@Test`, temp folders only). App files are checked by live review
 ## Phase 1: Setup
 
 - [X] T001 Spike (throwaway, never merged; done 2026-11-29, findings in research.md R5 and R8: windows move from `WindowGroup` to the app delegate): in a scratch `Sources/ViewmasterApp/Spike.swift`, log the order of SwiftUI window restoration, the initial nil-valued `WindowGroup(for:)` window and `application(_:open:)` at launch (cold launch, relaunch with windows, `open -a` with two folders, Dock drop); and load a page via `loadFileURL(_:allowingReadAccessTo:)` from `~/Library/Caches` with a `<base href>` to a folder and check a relative local image loads. Write findings into research.md R5 and R8 ("Verified" lines), adjust `LaunchPlan` inputs in data-model.md if the order differs, then delete the spike file
-- [ ] T002 Copy theme resources into `Sources/ViewmasterCore/Resources/Theme/` per research.md R3: `github.css`, `syntax-github.css`, `syntax-github-dark.css`, `highlight.min.js`, `LICENSE-highlight.js.txt` (Highlight.js BSD-3 text), and `SOURCES.md` (source path, Marked 3.2.38, Highlight.js 11.10.0, license for each). Headers left intact
-- [ ] T003 Declare `resources: [.copy("Resources/Theme")]` on `ViewmasterCore` in `Package.swift`
-- [ ] T004 `scripts/build-app`: copy `Viewmaster_ViewmasterCore.bundle` from the bin path into `Contents/Resources/` before signing; fail if `Contents/Resources/Viewmaster_ViewmasterCore.bundle/Theme/github.css` is missing; update the layout comment (research.md R4)
+- [X] T002 Copy theme resources into `Sources/ViewmasterCore/Resources/Theme/` per research.md R3: `github.css`, `syntax-github.css`, `syntax-github-dark.css`, `highlight.min.js`, `LICENSE-highlight.js.txt` (Highlight.js BSD-3 text), and `SOURCES.md` (source path, Marked 3.2.38, Highlight.js 11.10.0, license for each). Headers left intact
+- [X] T003 Declare `resources: [.copy("Resources/Theme")]` on `ViewmasterCore` in `Package.swift`
+- [X] T004 `scripts/build-app`: copy `Viewmaster_ViewmasterCore.bundle` from the bin path into `Contents/Resources/` before signing; fail if `Contents/Resources/Viewmaster_ViewmasterCore.bundle/Contents/Resources/Theme/github.css` is missing (the bundle has its own `Contents/Resources`; the app opens it with `Bundle(url:)`); update the layout comment (research.md R4)
 
 ---
 
