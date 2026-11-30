@@ -41,7 +41,7 @@ per-test temp folders. App views by live review ([quickstart.md](quickstart.md))
 **Performance Goals**: Sidebar for `~/Notes` in under 1s (SC-002); a note under 50 KB rendered
 in under 0.5s (SC-003); changes on disk shown within 1s (SC-004, FR-010, FR-018).
 
-**Constraints**: No network (CSP and content rules); no writes to the viewed folder; lint limits
+**Constraints**: No network (CSP); no writes to the viewed folder; lint limits
 (functions 40 lines, complexity 10, 5 parameters, types 200, files 400); Core ≥ 95% line
 coverage.
 
@@ -58,7 +58,7 @@ coverage.
 | III. Core decides, the app draws | Listing, order, hidden names, outline clicks and keys, README/index, pane content, launch, links, page HTML: all Core (data model). App views switch on Core values only. |
 | IV. Native Mac behavior | `WindowGroup` windows and restoration, `SidebarCommands` (⌃⌘S), `Settings` scene (⌘,), AppKit Open Recent, document types for Finder and the Dock, light and dark mode. |
 | V. No silent failures | `PaneProblem` names the item for every failure, including a missing theme file; sidebar note rows for unreadable and empty folders. |
-| VI. Local only | Plugins, external plugin detection and external highlighters off explicitly (R2); CSP plus content rules (R6); remote images say so. Quickstart row 18. |
+| VI. Local only | Plugins, external plugin detection and external highlighters off explicitly (R2); a CSP in the page (R6); an image that doesn't load says so. Quickstart row 18. |
 | VII. Tests ship with the code | One `Spec` per Core file, same commit; temp folders only; interfaces in the contract first. |
 | VIII. Live review | [quickstart.md](quickstart.md), including the moved-build-folder check (row 19). |
 | Technical constraints | No new Swift packages. Marked's CSS and Highlight.js are vendored web files with version, source and license in `SOURCES.md` (constitution 1.0.1). |
@@ -112,7 +112,7 @@ Sources/ViewmasterApp/
 ├── FolderWindowModel.swift        @Observable: tree, state, pane content; calls Core
 ├── SidebarView.swift              List of OutlineRows, chevron rows, key handling
 ├── PaneView.swift                 switches on PaneContent
-├── PageView.swift                 WKWebView: content rules, nav delegate, in-place update
+├── PageView.swift                 WKWebView: nav delegate, in-place update
 ├── PaneMessageView.swift          problems, placeholder, no preview, no folder open
 ├── FolderWatcher.swift            FSEvents wrapper
 ├── SettingsView.swift             default folder chooser
@@ -134,7 +134,7 @@ Each step is usable on its own and gets a live look before the next. Matches the
 priorities.
 
 1. **Spike (App)**: log the launch order (restored windows, initial nil window,
-   `application(_:open:)`), and confirm local images load and remote ones don't with R5/R6.
+   `application(_:open:)`), and confirm local images load with R5.
    Throwaway; deleted before step 2 merges, findings written into research.md.
 2. **Render (US1)**: `RenderSettings`, `MarkdownSource`, renderer change, `Theme`, `ThemeFiles`,
    `PageBuilder`, resources, `build-app` copy and check, `PageView`. Open one hard-coded note.

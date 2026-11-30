@@ -31,7 +31,7 @@ YAML front matter, a local image beside it, a missing image and an `https` image
 | 3 | File > Open… the fixture | Fills the same window; README shown | US2.3, clarifications |
 | 4 | Click each note; compare with Marked | Same look; front matter hidden; 75ch column | US1, SC-001 |
 | 5 | Toggle dark mode | Page follows live | FR-012 |
-| 6 | Images | Local shows; missing and remote say so | FR-020/021 |
+| 6 | Images | Local shows; one that doesn't load is a one-line note | FR-020/021 |
 | 7 | Click a web link, a footnote, a link to another note | Browser; jumps in page; nothing | FR-022 |
 | 8 | Keyboard only: reach `Deeper/note.md` | Arrows work; right expands, left collapses | SC-008 |
 | 9 | ⌃⌘S; drag the divider; relaunch | Hides/shows; width remembered | FR-009, FR-004 |

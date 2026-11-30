@@ -81,20 +81,19 @@ files on primo unless noted; nothing here was taken on inference without saying 
   file is the app's own storage, never the viewed folder (constitution II).
 - **Alternatives**: A custom `WKURLSchemeHandler` serving files: more code for the same result.
   Reload and restore `scrollY`: flickers and jumps when content above changes.
-- **To verify early** (first App task): local images load and remote ones don't, under this setup.
+- **To verify early** (first App task): local images load under this setup.
 
 ## R6. No network (FR-020, SC-007)
 
-- **Decision**: Two layers. A CSP of `default-src 'none'; img-src file: data:; style-src
-  'unsafe-inline'; script-src 'unsafe-inline'; font-src file: data:`, plus a `WKContentRuleList`
-  blocking `^https?://` and `^wss?://`, compiled and installed before the first load. Remote and
-  missing images are marked in the page by `viewmaster.js`: an `<img>` whose `src` is remote
-  becomes a note "Remote image not loaded: <url>", and one that fails to load becomes "Missing
-  image: <path>".
-- **Rationale**: Either layer alone would do; together a mistake in one doesn't leak. Marking
-  images in the page, not by rewriting Apex's HTML, keeps constitution I: the HTML is exactly what
-  Apex produced; the page shows what happened to each image.
-- **Alternatives**: Rewrite `<img>` in Core: a post-processing step Marked doesn't do.
+- **Decision**: One CSP meta tag in the page: `default-src 'none'; img-src file: data:;
+  style-src 'unsafe-inline'; script-src 'unsafe-inline'; font-src file: data:`. An image that
+  doesn't load (remote or missing) is replaced by a one-line note naming its `src`, from a single
+  `error` handler in `viewmaster.js`.
+- **Rationale**: Ken's notes are Markdown with local images; remote images are rare. The CSP is
+  enough to keep the app off the network, and one rule covers both kinds of image note. Marking
+  in the page, not rewriting Apex's HTML, keeps constitution I (Ken confirmed).
+- **Alternatives**: A `WKContentRuleList` as a second layer: more setup for a case that barely
+  occurs; add it if SC-007 ever shows a leak.
 
 ## R7. Links (FR-022, clarification 1)
 

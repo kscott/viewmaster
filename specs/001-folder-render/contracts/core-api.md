@@ -40,4 +40,5 @@ public enum LinkPolicy { static func action(for: URL, pageURL: URL) -> LinkActio
 - The document defines `window.viewmaster.update(fragmentHTML)`, which replaces `#wrapper`'s
   contents, re-runs highlighting and image notes, and keeps the scroll position.
 - The App calls only that function, with `PageBuilder`'s `fragment`, JSON-encoded.
-- The document makes no network requests: CSP in the page, content rules in the web view.
+- The document makes no network requests: a CSP in the page. An image that fails to load is
+  replaced by a one-line note naming its `src`.
