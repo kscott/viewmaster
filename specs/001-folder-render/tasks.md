@@ -25,7 +25,7 @@ raw-identifier `@Test`, temp folders only). App files are checked by live review
 
 ## Phase 1: Setup
 
-- [ ] T001 Spike (throwaway, never merged): in a scratch `Sources/ViewmasterApp/Spike.swift`, log the order of SwiftUI window restoration, the initial nil-valued `WindowGroup(for:)` window and `application(_:open:)` at launch (cold launch, relaunch with windows, `open -a` with two folders, Dock drop); and load a page via `loadFileURL(_:allowingReadAccessTo:)` from `~/Library/Caches` with a `<base href>` to a folder and check a relative local image loads. Write findings into research.md R5 and R8 ("Verified" lines), adjust `LaunchPlan` inputs in data-model.md if the order differs, then delete the spike file
+- [X] T001 Spike (throwaway, never merged; done 2026-11-29, findings in research.md R5 and R8: windows move from `WindowGroup` to the app delegate): in a scratch `Sources/ViewmasterApp/Spike.swift`, log the order of SwiftUI window restoration, the initial nil-valued `WindowGroup(for:)` window and `application(_:open:)` at launch (cold launch, relaunch with windows, `open -a` with two folders, Dock drop); and load a page via `loadFileURL(_:allowingReadAccessTo:)` from `~/Library/Caches` with a `<base href>` to a folder and check a relative local image loads. Write findings into research.md R5 and R8 ("Verified" lines), adjust `LaunchPlan` inputs in data-model.md if the order differs, then delete the spike file
 - [ ] T002 Copy theme resources into `Sources/ViewmasterCore/Resources/Theme/` per research.md R3: `github.css`, `syntax-github.css`, `syntax-github-dark.css`, `highlight.min.js`, `LICENSE-highlight.js.txt` (Highlight.js BSD-3 text), and `SOURCES.md` (source path, Marked 3.2.38, Highlight.js 11.10.0, license for each). Headers left intact
 - [ ] T003 Declare `resources: [.copy("Resources/Theme")]` on `ViewmasterCore` in `Package.swift`
 - [ ] T004 `scripts/build-app`: copy `Viewmaster_ViewmasterCore.bundle` from the bin path into `Contents/Resources/` before signing; fail if `Contents/Resources/Viewmaster_ViewmasterCore.bundle/Theme/github.css` is missing; update the layout comment (research.md R4)
@@ -39,7 +39,7 @@ raw-identifier `@Test`, temp folders only). App files are checked by live review
 - [ ] T007 `FolderReader` in `Sources/ViewmasterCore/FolderReader.swift`: `entries(in:)` and `text(of:)` per data-model.md FolderReader; errors name the item and a plain reason; non-UTF-8 throws. Spec builds real files, folders, a symlink and a `chmod 000` folder in a per-test temp directory
 - [ ] T008 `FolderListing` in `Sources/ViewmasterCore/FolderListing.swift`: drop names starting with `.`, folders first, `localizedStandardCompare` (FR-005, FR-006) with its spec (case, numbers, mixed kinds, empty input)
 - [ ] T009 [P] `PaneContent` and `PaneProblem` in `Sources/ViewmasterCore/PaneContent.swift` (data-model.md PaneContent cases, PaneProblem.itemName, PaneProblem.kind) with its spec (each case carries the item's name)
-- [ ] T010 [P] `FolderLocation` in `Sources/ViewmasterCore/FolderLocation.swift` (data-model.md FolderLocation.url; Codable, Hashable) with its spec (round-trips through JSON)
+- [ ] T010 `WindowState` in `Sources/ViewmasterCore/WindowState.swift`: data-model.md WindowState.selection, .expanded, .sidebarWidth, .isSidebarVisible with their defaults; Codable round-trip in its spec (`reconciled(with:)` comes in T029)
 
 **Checkpoint**: Core can list a folder the Finder way and say what the pane would show.
 
@@ -63,8 +63,8 @@ raw-identifier `@Test`, temp folders only). App files are checked by live review
 - [ ] T020 [US1] `PageView` in `Sources/ViewmasterApp/PageView.swift`: `WKWebView` in `NSViewRepresentable`; writes `RenderedPage.html` to `~/Library/Caches/<bundle id>/page-<window>.html` and loads it with read access to `/` (research.md R5); later updates for the same file go through `viewmaster.update` with the JSON-encoded fragment
 - [ ] T021 [P] [US1] `PaneMessageView` in `Sources/ViewmasterApp/PaneMessageView.swift`: draws `.folderPlaceholder`, `.noPreview` (name + "No preview available"), `.problem`, `.noFolderOpen`
 - [ ] T022 [US1] `PaneView` in `Sources/ViewmasterApp/PaneView.swift`: switches on `PaneContent` to `PageView` or `PaneMessageView`
-- [ ] T023 [US1] `FolderWindowModel` in `Sources/ViewmasterApp/FolderWindowModel.swift` (`@Observable`: folder, tree, `WindowState`, current `PaneContent`; calls Core only) and `FolderWindow` in `Sources/ViewmasterApp/FolderWindow.swift` (split view with the sidebar column still empty, `PaneView` in the detail)
-- [ ] T024 [US1] `ViewmasterApp.swift`: `WindowGroup(for: FolderLocation.self)`, File > Open… choosing a folder; window title is the folder name; remove the placeholder `ContentView`; theme directory from `Bundle.main.resourceURL` per research.md R4
+- [ ] T023 [US1] `FolderWindowModel` in `Sources/ViewmasterApp/FolderWindowModel.swift` (`@Observable`: folder (optional: nil is the empty window), tree, `WindowState`, current `PaneContent`; calls Core only) and `FolderWindow` in `Sources/ViewmasterApp/FolderWindow.swift` (split view with the sidebar column still empty, `PaneView` in the detail)
+- [ ] T024 [US1] App shell per research.md R8: `FolderWindowController` in `Sources/ViewmasterApp/FolderWindowController.swift` (an `NSWindow` hosting `FolderWindow`, titled with the folder name, frame autosave per folder); `AppDelegate` in `Sources/ViewmasterApp/AppDelegate.swift` owning the controllers and quitting after the last window closes (FR-004b); `ViewmasterApp.swift` reduced to the delegate adaptor, a `Settings` placeholder and a File > Open… command that opens a folder in a new window (or fills the empty one); remove the placeholder `ContentView`; theme directory from `Bundle.main.resourceURL` per research.md R4
 - [ ] T025 [US1] ARCHITECTURE.md decision log: Apex via C API with `RenderSettings` (move "Match Marked's Apex options" out of the backlog); theme resources and how they ship; page loading and the CSP
 - [ ] T026 [US1] Live review: `./scripts/build-app`, quickstart.md rows 3–6 and 19; Ken compares with Marked (SC-001 sample of 20 notes); differences become `RenderSettings` changes with tests
 
@@ -80,13 +80,13 @@ raw-identifier `@Test`, temp folders only). App files are checked by live review
 
 - [ ] T027 [P] [US2] `FolderContents` in `Sources/ViewmasterCore/FolderContents.swift` (data-model.md FolderContents cases) with its spec
 - [ ] T028 [US2] `FolderTree` in `Sources/ViewmasterCore/FolderTree.swift`: data-model.md FolderTree.root, .contents, `replacingContents(of:with:)`, loop rule via FolderItem.resolvedURL, with its spec
-- [ ] T029 [US2] `WindowState` in `Sources/ViewmasterCore/WindowState.swift`: data-model.md WindowState.selection, .expanded, .sidebarWidth, .isSidebarVisible with their defaults; `reconciled(with:)` keeps selection, drops missing expansions; spec includes Codable round-trip
+- [ ] T029 [US2] `WindowState.reconciled(with:)` in `Sources/ViewmasterCore/WindowState.swift`: keeps selection, drops missing expansions, with its tests
 - [ ] T030 [P] [US2] `OutlineRow` in `Sources/ViewmasterCore/OutlineRow.swift` (data-model.md OutlineRow.item, .depth, .isExpanded, note rows) with its spec
 - [ ] T031 [US2] `Outline` in `Sources/ViewmasterCore/Outline.swift`: `rows`, `clicked` (FR-007), `key` for up/down/right/left (FR-008), `foldersToLoad`; spec covers each key at the top, bottom, on files, on collapsed and expanded folders. Split into small functions to stay under complexity 10
 - [ ] T032 [P] [US2] `LinkPolicy` in `Sources/ViewmasterCore/LinkPolicy.swift`: same-page fragment → allow; `http`/`https`/`mailto` → open externally; else ignore (research.md R7, FR-022, clarification 1) with its spec
 - [ ] T033 [US2] `SidebarView` in `Sources/ViewmasterApp/SidebarView.swift`: `List` of `Outline.rows`, indent by depth, chevron per `docs/mockups/sidebar-click-styles.html`, no disclosure triangles; clicks and arrow keys go to `Outline`; note rows for unreadable and empty folders
 - [ ] T034 [US2] `PageView` navigation delegate asks `LinkPolicy`; external links open with `NSWorkspace` in `Sources/ViewmasterApp/PageView.swift`
-- [ ] T035 [US2] `FolderWindow`: sidebar column with `SidebarView`; width and visibility from `WindowState`, kept in `@SceneStorage`; `SidebarCommands` in `ViewmasterApp.swift` for ⌃⌘S and the toolbar button (FR-009)
+- [ ] T035 [US2] `FolderWindow`: sidebar column with `SidebarView`; width and visibility from `WindowState`; `SidebarCommands` in `ViewmasterApp.swift` for ⌃⌘S and the toolbar button (FR-009)
 - [ ] T036 [US2] Live review: quickstart.md rows 7–9 and 12
 
 ---
@@ -109,10 +109,10 @@ raw-identifier `@Test`, temp folders only). App files are checked by live review
 
 **Independent test**: quickstart.md rows 1–2 and 13–16.
 
-- [ ] T040 [US4] `LaunchPlan` in `Sources/ViewmasterCore/LaunchPlan.swift`: data-model.md LaunchPlan inputs and results, adjusted by T001's findings, with a spec per row of its table
+- [ ] T040 [US4] `LaunchPlan` in `Sources/ViewmasterCore/LaunchPlan.swift` (data-model.md LaunchPlan inputs and results, a spec per row of its table) and `OpenFolders` in `Sources/ViewmasterCore/OpenFolders.swift` (data-model.md OpenFolders; opening, closing, updating, closing the last leaves it empty) with its spec
 - [ ] T041 [US4] `Info.plist`: `CFBundleDocumentTypes` for `public.folder`, role Viewer (FR-002) in `Sources/ViewmasterApp/Info.plist`
-- [ ] T042 [US4] `AppDelegate` in `Sources/ViewmasterApp/AppDelegate.swift` via `NSApplicationDelegateAdaptor`: `application(_:open:)` collects handed-in folders; `applicationShouldTerminateAfterLastWindowClosed` → true (FR-004b); passes inputs to `LaunchPlan` and carries out the result (open windows, alert naming a missing default then open Settings, Open dialog, empty window on cancel)
-- [ ] T043 [US4] Every folder open calls `NSDocumentController.shared.noteNewRecentDocumentURL` and Open Recent appears in the File menu (FR-003); opening from the empty window sets that window's value (clarification 3) in `Sources/ViewmasterApp/ViewmasterApp.swift`
+- [ ] T042 [US4] `AppDelegate`: `application(_:open:)` collects folders before `didFinishLaunching` and opens windows for any after; at `didFinishLaunching`, passes inputs to `LaunchPlan` and carries out the result (open windows, alert naming a missing default then open Settings, Open dialog, empty window on cancel); keeps `OpenFolders` in `UserDefaults` current as windows open, change and close (FR-004)
+- [ ] T043 [US4] Every folder open calls `NSDocumentController.shared.noteNewRecentDocumentURL` and Open Recent appears in the File menu (FR-003); opening from the empty window fills that window (clarification 3) in `Sources/ViewmasterApp/ViewmasterApp.swift`
 - [ ] T044 [P] [US4] `SettingsView` in `Sources/ViewmasterApp/SettingsView.swift`: `Settings` scene with a default-folder chooser stored in `UserDefaults` (FR-004a)
 - [ ] T045 [US4] ARCHITECTURE.md decision log: windows, restoration and launch (research.md R8)
 - [ ] T046 [US4] Live review: quickstart.md rows 1–2 and 13–16
@@ -137,7 +137,7 @@ raw-identifier `@Test`, temp folders only). App files are checked by live review
 
 ## Parallel examples
 
-- Foundational: T005, T006, T009, T010 together; then T007 → T008.
+- Foundational: T005, T006, T009 together; then T007 → T008; T010 any time.
 - US1: T011 and T014 together; T015 alongside T012–T013; T021 alongside T020.
 - US2: T027, T030, T032 together, before T028 → T029 → T031.
 - US4: T044 alongside T040–T041.

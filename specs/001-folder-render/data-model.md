@@ -71,12 +71,13 @@ until a second implementation is needed.
 
 ## Window
 
-### FolderLocation
-`Codable`, `Hashable` wrapper around the folder URL: the `WindowGroup` value. Nil value means
-the empty window.
+### OpenFolders
+Codable; the folders whose windows are open, in order, and each one's `WindowState`. Kept in
+`UserDefaults` (**App** storage, never the folder). `opening(_:)`, `closing(_:)`,
+`updating(_:state:)`; closing the last folder leaves it empty.
 
 ### WindowState
-Codable; kept per window with `@SceneStorage` (**App** storage, never the folder).
+Codable; one per open folder, kept in `OpenFolders`.
 
 | Field | Type | Default |
 |---|---|---|
@@ -147,13 +148,14 @@ updates.
 ## Launch and links
 
 ### LaunchPlan (pure)
-Inputs: `handedIn: [URL]`, `restoredWindowCount: Int`, `defaultFolder: URL?`,
-`defaultFolderExists: Bool`. Result:
+Runs once at `didFinishLaunching` (research R8). Inputs: `handedIn: [URL]`,
+`previouslyOpen: [URL]` (from `OpenFolders`), `defaultFolder: URL?`, `defaultFolderExists:
+Bool`. Result:
 
 | Result | When |
 |---|---|
 | `.open([URL])` | Folders were handed in |
-| `.keepRestored` | Windows were restored and nothing was handed in |
+| `.open(previouslyOpen)` | Nothing handed in, and windows were open at the last ⌘Q |
 | `.open([default])` | Neither, and the default folder exists |
 | `.reportMissingDefault(URL)` | The default is set but gone: tell Ken, then open Settings |
 | `.askForFolder` | No default set: Open dialog; cancel leaves the empty window |

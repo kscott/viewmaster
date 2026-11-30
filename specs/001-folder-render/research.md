@@ -81,7 +81,9 @@ files on primo unless noted; nothing here was taken on inference without saying 
   file is the app's own storage, never the viewed folder (constitution II).
 - **Alternatives**: A custom `WKURLSchemeHandler` serving files: more code for the same result.
   Reload and restore `scrollY`: flickers and jumps when content above changes.
-- **To verify early** (first App task): local images load under this setup.
+- **Verified** (T001 spike, 2026-11-29): a page in `~/Library/Caches/com.kenscott.viewmaster/`
+  with a `<base href>` to another folder loads that folder's relative image
+  (`naturalWidth` 1); an `https` image under the CSP doesn't load (0).
 
 ## R6. No network (FR-020, SC-007)
 
@@ -107,14 +109,29 @@ files on primo unless noted; nothing here was taken on inference without saying 
 
 ## R8. Windows, opening and launch
 
-- **Decision**:
-  - `WindowGroup(for: FolderLocation.self)`: one window per value; the value is the folder.
-    SwiftUI restores these windows and their values on relaunch (FR-004). A window whose value
-    is nil is the empty window; opening a folder from it sets its value, so it fills in place.
+- **Decision** (revised after the T001 spike):
+  - **The app delegate owns folder windows.** Each is an `NSWindow` hosting the SwiftUI
+    `FolderWindow` in an `NSHostingView`. The SwiftUI `App` declares only the `Settings` scene and
+    menu commands; there is no `WindowGroup`.
+  - **Restoring is ours, not SwiftUI's.** The app keeps the list of open folders, and each
+    folder's `WindowState`, in `UserDefaults`, updated as windows open, change and close. ⌘Q
+    leaves the list as it was, so those windows come back (FR-004). Closing the last window
+    empties the list and quits (FR-004b), so the next launch goes to the default folder. Window
+    frames use `setFrameAutosaveName` per folder.
+  - The empty window is a folder window with no folder; opening a folder from it fills it.
   - Per-window UI state (selection, expanded folders, sidebar width and visibility) is Core's
-    `WindowState`, Codable, kept with `@SceneStorage`. App storage, not the folder.
-  - An `NSApplicationDelegate` adaptor receives `application(_:open:)` (Finder, Dock drop,
-    `open -a`), and `applicationShouldTerminateAfterLastWindowClosed` returns true (FR-004b).
+    `WindowState`, Codable. App storage, not the folder.
+  - `application(_:open:)` receives Finder, Dock drop and `open -a` folders;
+    `applicationShouldTerminateAfterLastWindowClosed` returns true.
+- **Verified** (T001 spike, 2026-11-29, four launch scenarios):
+  - With a `WindowGroup(for:)`, SwiftUI opened its own nil-valued window for every folder handed
+    in, before `application(_:open:)` ran, and restored windows without their values. That rules
+    the `WindowGroup` design out.
+  - With only a `Settings` scene: a plain launch has zero windows at `didFinishLaunching`.
+    Folders handed in at launch reach `application(_:open:)` **before** `didFinishLaunching`.
+    Folders handed in while running arrive any time later. No stray windows.
+  - So `LaunchPlan` runs at `didFinishLaunching` with the folders collected so far; later open
+    events just open windows.
   - `Info.plist` gains `CFBundleDocumentTypes` for `public.folder` (role Viewer) so Finder, the
     Dock and `open -a` hand folders over (FR-002).
   - Open Recent is AppKit's own: `NSDocumentController.shared.noteNewRecentDocumentURL` on each
@@ -124,9 +141,6 @@ files on primo unless noted; nothing here was taken on inference without saying 
     carries out the result.
   - Settings is a SwiftUI `Settings` scene with a folder chooser; the default folder is stored
     in `UserDefaults`.
-- **To verify early**: how SwiftUI sequences restored windows, the initial nil window, and
-  `application(_:open:)` at launch. The first App task is a spike that logs this order before
-  the launch code is written, because `LaunchPlan`'s inputs depend on it.
 
 ## R9. Sidebar
 

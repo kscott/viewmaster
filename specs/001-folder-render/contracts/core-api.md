@@ -18,7 +18,7 @@ public enum Outline {
 }
 
 // Window
-public struct FolderLocation: Codable, Hashable { let url: URL }
+public struct OpenFolders: Codable { func opening(_: URL) -> Self; func closing(_: URL) -> Self; func updating(_: URL, state: WindowState) -> Self }
 public struct WindowState: Codable { func reconciled(with: FolderTree) -> WindowState }
 
 // Main pane
@@ -31,7 +31,7 @@ public enum MarkdownRenderer { static func html(from: MarkdownSource, settings: 
 public enum PageBuilder { static func page(fragment: String, folder: URL, theme: ThemeFiles) -> RenderedPage }
 
 // Launch and links
-public enum LaunchPlan { static func decide(handedIn:restoredWindowCount:defaultFolder:defaultFolderExists:) -> LaunchAction }
+public enum LaunchPlan { static func decide(handedIn:previouslyOpen:defaultFolder:defaultFolderExists:) -> LaunchAction }
 public enum LinkPolicy { static func action(for: URL, pageURL: URL) -> LinkAction }
 ```
 

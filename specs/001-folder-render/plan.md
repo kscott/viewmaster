@@ -27,7 +27,7 @@ an FSEvents watcher and the app delegate. Decisions and their reasons are in
 SwiftUI, AppKit, WebKit (system). Vendored, not packages: Marked's GitHub theme CSS and
 Highlight.js 11.10.0 (BSD-3) as Core resources. No new Swift packages.
 
-**Storage**: `UserDefaults` (default folder), `@SceneStorage` (per-window `WindowState`),
+**Storage**: `UserDefaults` (default folder; `OpenFolders` with each window's `WindowState`),
 AppKit's recent-documents list, `~/Library/Caches/<bundle id>/` (the page file). Nothing in the
 viewed folder.
 
@@ -54,9 +54,9 @@ coverage.
 | Principle | How the plan meets it |
 |---|---|
 | I. Rendering matches Marked | Apex unified mode with Marked's settings in one tested value (R2); Marked's own GitHub CSS and syntax sheets, unchanged, in Marked's page skeleton (R3). Apex's HTML goes into the page untouched. Image notes and dark-mode class are set by the page script, which is display, not Markdown processing (R6). Ken confirmed this reading, 2026-11-29. |
-| II. A viewer, not an editor | No writes anywhere in the folder. State in `@SceneStorage`, `UserDefaults`, AppKit recents; the page file in the app's Caches. Quickstart row 17 checks with `git status`. |
+| II. A viewer, not an editor | No writes anywhere in the folder. State in `UserDefaults` and AppKit recents; the page file in the app's Caches. Quickstart row 17 checks with `git status`. |
 | III. Core decides, the app draws | Listing, order, hidden names, outline clicks and keys, README/index, pane content, launch, links, page HTML: all Core (data model). App views switch on Core values only. |
-| IV. Native Mac behavior | `WindowGroup` windows and restoration, `SidebarCommands` (⌃⌘S), `Settings` scene (⌘,), AppKit Open Recent, document types for Finder and the Dock, light and dark mode. |
+| IV. Native Mac behavior | Standard `NSWindow`s with frame autosave, windows reopened after ⌘Q, `SidebarCommands` (⌃⌘S), `Settings` scene (⌘,), AppKit Open Recent, document types for Finder and the Dock, light and dark mode. |
 | V. No silent failures | `PaneProblem` names the item for every failure, including a missing theme file; sidebar note rows for unreadable and empty folders. |
 | VI. Local only | Plugins, external plugin detection and external highlighters off explicitly (R2); a CSP in the page (R6); an image that doesn't load shows a broken-image icon with a hover saying what it was. Quickstart row 18. |
 | VII. Tests ship with the code | One `Spec` per Core file, same commit; temp folders only; interfaces in the contract first. |
@@ -94,7 +94,7 @@ Sources/ViewmasterCore/
 ├── FolderTree.swift
 ├── Outline.swift                  visible rows, clicks, arrow keys
 ├── OutlineRow.swift
-├── FolderLocation.swift
+├── OpenFolders.swift               open folders and their window states, for reopening
 ├── WindowState.swift
 ├── FolderLanding.swift            README / index / placeholder
 ├── PaneContent.swift              PaneContent and PaneProblem
@@ -106,8 +106,9 @@ Sources/ViewmasterCore/
                                    SOURCES.md
 
 Sources/ViewmasterApp/
-├── ViewmasterApp.swift            scenes: WindowGroup(for: FolderLocation), Settings, commands
-├── AppDelegate.swift              open events, quit after last window, runs LaunchPlan
+├── ViewmasterApp.swift            Settings scene and menu commands only (no WindowGroup)
+├── AppDelegate.swift              owns folder windows; open events, LaunchPlan, quit after last
+├── FolderWindowController.swift   one NSWindow hosting FolderWindow; frame autosave
 ├── FolderWindow.swift             one window: split view, state, watcher hookup
 ├── FolderWindowModel.swift        @Observable: tree, state, pane content; calls Core
 ├── SidebarView.swift              List of OutlineRows, chevron rows, key handling
@@ -124,7 +125,7 @@ Package.swift                      + Core resources: .copy("Resources/Theme")
 ```
 
 **Structure Decision**: The existing two-target split. Twenty new or changed Core files, each one
-job, each with its spec; ten App files. The App's `FolderWindowModel` holds state and calls Core
+job, each with its spec; eleven App files. The App's `FolderWindowModel` holds state and calls Core
 but decides nothing; anything conditional in it beyond "call Core, store the result" is a sign
 something belongs in Core.
 
@@ -133,9 +134,8 @@ something belongs in Core.
 Each step is usable on its own and gets a live look before the next. Matches the spec's
 priorities.
 
-1. **Spike (App)**: log the launch order (restored windows, initial nil window,
-   `application(_:open:)`), and confirm local images load with R5.
-   Throwaway; deleted before step 2 merges, findings written into research.md.
+1. **Spike (App)**, done: launch order and local images (research R5, R8). It moved window
+   management from `WindowGroup` to the app delegate.
 2. **Render (US1)**: `RenderSettings`, `MarkdownSource`, renderer change, `Theme`, `ThemeFiles`,
    `PageBuilder`, resources, `build-app` copy and check, `PageView`. Open one hard-coded note.
    Live look: compare with Marked.
