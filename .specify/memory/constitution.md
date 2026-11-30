@@ -94,8 +94,10 @@ thing.
 - **Distribution.** Not sandboxed (the embedded terminal runs a real shell). Signed with Ken's
   Developer ID and notarized. Development happens on primo; other Macs get the notarized app,
   never a dev checkout.
-- **Dependencies.** Every dependency is a pinned Swift package. A new dependency is a decision
-  logged in `ARCHITECTURE.md` with its reason and license. Lint and format tools come from the
+- **Dependencies.** Every Swift code dependency is a pinned Swift package. Bundled web files
+  (CSS, JavaScript) are vendored, with their version, source and license recorded beside them. A
+  new dependency of either kind is a decision logged in `ARCHITECTURE.md` with its reason and
+  license. Lint and format tools come from the
   pinned `airbnb/swift` package, not Homebrew.
 - **Standards.** Swift API Design Guidelines, then the Airbnb Swift Style Guide, then
   `.swiftlint-metrics.yml`. The stricter rule wins.
@@ -132,4 +134,4 @@ clarifications.
 Compliance: `/speckit-plan` runs the Constitution Check, `/speckit-analyze` flags conflicts with it,
 and `/critique` reviews the whole codebase against it once features have landed.
 
-**Version**: 1.0.0 | **Ratified**: 2026-11-29 | **Last Amended**: 2026-11-29
+**Version**: 1.0.1 | **Ratified**: 2026-11-29 | **Last Amended**: 2026-11-29

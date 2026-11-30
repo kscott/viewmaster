@@ -53,7 +53,7 @@ coverage.
 
 | Principle | How the plan meets it |
 |---|---|
-| I. Rendering matches Marked | Apex unified mode with Marked's settings in one tested value (R2); Marked's own GitHub CSS and syntax sheets, unchanged, in Marked's page skeleton (R3). Apex's HTML goes into the page untouched. Image notes and dark-mode class are set by the page script, which is display, not Markdown processing (R6). **Ken to confirm this reading.** |
+| I. Rendering matches Marked | Apex unified mode with Marked's settings in one tested value (R2); Marked's own GitHub CSS and syntax sheets, unchanged, in Marked's page skeleton (R3). Apex's HTML goes into the page untouched. Image notes and dark-mode class are set by the page script, which is display, not Markdown processing (R6). Ken confirmed this reading, 2026-11-29. |
 | II. A viewer, not an editor | No writes anywhere in the folder. State in `@SceneStorage`, `UserDefaults`, AppKit recents; the page file in the app's Caches. Quickstart row 17 checks with `git status`. |
 | III. Core decides, the app draws | Listing, order, hidden names, outline clicks and keys, README/index, pane content, launch, links, page HTML: all Core (data model). App views switch on Core values only. |
 | IV. Native Mac behavior | `WindowGroup` windows and restoration, `SidebarCommands` (⌃⌘S), `Settings` scene (⌘,), AppKit Open Recent, document types for Finder and the Dock, light and dark mode. |
@@ -61,7 +61,7 @@ coverage.
 | VI. Local only | Plugins, external plugin detection and external highlighters off explicitly (R2); CSP plus content rules (R6); remote images say so. Quickstart row 18. |
 | VII. Tests ship with the code | One `Spec` per Core file, same commit; temp folders only; interfaces in the contract first. |
 | VIII. Live review | [quickstart.md](quickstart.md), including the moved-build-folder check (row 19). |
-| Technical constraints | Dependencies: **one deviation**, see Complexity Tracking. |
+| Technical constraints | No new Swift packages. Marked's CSS and Highlight.js are vendored web files with version, source and license in `SOURCES.md` (constitution 1.0.1). |
 
 ## Project Structure
 
@@ -152,6 +152,5 @@ when R2's settings land.
 
 ## Complexity Tracking
 
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|---|---|---|
-| Technical Constraints: "Every dependency is a pinned Swift package." Highlight.js 11.10.0 and Marked's CSS are vendored files in Core's resources, not packages. | ARCHITECTURE decision 2026-11-29 bundles our own theme and highlighter copied from Marked. Neither exists as a Swift package; they're browser assets. Pinned by version and source in `SOURCES.md` and each file's header; license file shipped. | A Swift package wrapping JS and CSS would add a dependency to pin nothing. Reading Marked's copies at runtime was rejected by Ken. **Needs Ken's approval** (constitution: recorded violations). |
+None. The one candidate, vendoring CSS and JS outside SwiftPM, was resolved by clarifying the
+constitution's Dependencies rule (1.0.1) rather than recording an exception.
