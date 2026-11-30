@@ -105,9 +105,9 @@ Besides File > Open…, a folder opens from Finder, from a drop on the Dock icon
 - **An unreadable subfolder** is listed but shows, when opened, that its contents can't be read and why.
 - **The opened folder itself disappears** (deleted, renamed, unmounted): the window says so, naming the folder.
 - **An empty folder** shows an empty sidebar with a note that the folder is empty.
-- **A remote image** (`http`/`https` URL) doesn't load; a one-line note naming its URL takes its place (constitution VI).
+- **A remote image** (`http`/`https` URL) doesn't load; a broken-image icon takes its place, and hovering shows what it was: its alt text and URL (constitution VI).
 - **A local image** referenced by a relative path loads from beside the file.
-- **A missing local image** gets the same one-line note, naming its path.
+- **A missing local image** gets the same broken-image icon; the hover shows its alt text and path.
 - **Links**: a web link opens in the default browser. A link to another note or file isn't followed inside the app in this feature (spec open question 5); clicking it does nothing.
 - **Task-list checkboxes** render as Marked renders them but can't be toggled yet; toggling is a later feature.
 - **A very large Markdown file** (several MB) still renders; the window stays responsive while it does.
@@ -150,7 +150,7 @@ Besides File > Open…, a folder opens from Finder, from a drop on the Dock icon
 
 **Local only and read only**
 
-- **FR-020**: The app MUST make no network requests. Remote images MUST NOT load. Any image that doesn't load, remote or missing, MUST be replaced by a one-line note naming its source.
+- **FR-020**: The app MUST make no network requests. Remote images MUST NOT load. Any image that doesn't load, remote or missing, MUST show a broken-image icon in its place, with a hover that shows its alt text and source.
 - **FR-021**: Local images referenced by relative path MUST load from the file's folder.
 - **FR-022**: Web links MUST open in the default browser rather than inside the app.
 - **FR-023**: The app MUST NOT write anything into the opened folder: no settings, caches, indexes or lock files. All remembered state lives in the app's own storage.

@@ -87,10 +87,12 @@ files on primo unless noted; nothing here was taken on inference without saying 
 
 - **Decision**: One CSP meta tag in the page: `default-src 'none'; img-src file: data:;
   style-src 'unsafe-inline'; script-src 'unsafe-inline'; font-src file: data:`. An image that
-  doesn't load (remote or missing) is replaced by a one-line note naming its `src`, from a single
-  `error` handler in `viewmaster.js`.
+  doesn't load (remote or missing) shows a broken-image icon in its place, with a hover tooltip
+  of its alt text and `src`: a single `error` handler in `viewmaster.js` sets a class (icon from
+  `viewmaster.css`, inline SVG) and the `title`.
 - **Rationale**: Ken's notes are Markdown with local images; remote images are rare. The CSP is
-  enough to keep the app off the network, and one rule covers both kinds of image note. Marking
+  enough to keep the app off the network, and one rule covers both kinds of broken image. WebKit's own broken-image display isn't
+  reliable (often nothing shows), so the icon is ours. Marking
   in the page, not rewriting Apex's HTML, keeps constitution I (Ken confirmed).
 - **Alternatives**: A `WKContentRuleList` as a second layer: more setup for a case that barely
   occurs; add it if SC-007 ever shows a leak.

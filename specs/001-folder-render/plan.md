@@ -58,7 +58,7 @@ coverage.
 | III. Core decides, the app draws | Listing, order, hidden names, outline clicks and keys, README/index, pane content, launch, links, page HTML: all Core (data model). App views switch on Core values only. |
 | IV. Native Mac behavior | `WindowGroup` windows and restoration, `SidebarCommands` (⌃⌘S), `Settings` scene (⌘,), AppKit Open Recent, document types for Finder and the Dock, light and dark mode. |
 | V. No silent failures | `PaneProblem` names the item for every failure, including a missing theme file; sidebar note rows for unreadable and empty folders. |
-| VI. Local only | Plugins, external plugin detection and external highlighters off explicitly (R2); a CSP in the page (R6); an image that doesn't load says so. Quickstart row 18. |
+| VI. Local only | Plugins, external plugin detection and external highlighters off explicitly (R2); a CSP in the page (R6); an image that doesn't load shows a broken-image icon with a hover saying what it was. Quickstart row 18. |
 | VII. Tests ship with the code | One `Spec` per Core file, same commit; temp folders only; interfaces in the contract first. |
 | VIII. Live review | [quickstart.md](quickstart.md), including the moved-build-folder check (row 19). |
 | Technical constraints | No new Swift packages. Marked's CSS and Highlight.js are vendored web files with version, source and license in `SOURCES.md` (constitution 1.0.1). |
