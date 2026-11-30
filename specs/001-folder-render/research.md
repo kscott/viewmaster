@@ -69,8 +69,9 @@ files on primo unless noted; nothing here was taken on inference without saying 
 
 ## R5. Loading the page
 
-- **Decision**: Core builds a complete HTML document with the CSS and JS inlined, a
-  `<base href>` of the note's folder, and a Content-Security-Policy meta tag. The app writes it
+- **Decision**: Core builds a complete HTML document that links the theme's CSS and JS by
+  their `file:` URLs inside the app (not inlined: Highlight.js alone is about 1 MB), with a
+  `<base href>` of the note's folder and a Content-Security-Policy meta tag. The app writes it
   to `~/Library/Caches/<bundle id>/page-<window>.html` and loads it with
   `loadFileURL(_:allowingReadAccessTo: /)`. Later changes to the same file call
   `viewmaster.update(html)` through `evaluateJavaScript`, replacing `#wrapper`'s contents.
@@ -88,7 +89,8 @@ files on primo unless noted; nothing here was taken on inference without saying 
 ## R6. No network (FR-020, SC-007)
 
 - **Decision**: One CSP meta tag in the page: `default-src 'none'; img-src file: data:;
-  style-src 'unsafe-inline'; script-src 'unsafe-inline'; font-src file: data:`. An image that
+  style-src file: 'unsafe-inline'; script-src file: 'unsafe-inline'; font-src file: data:`
+  (`PageBuilder.contentSecurityPolicy`). An image that
   doesn't load (remote or missing) shows a broken-image icon in its place, with a hover tooltip
   of its alt text and `src`: a single `error` handler in `viewmaster.js` sets a class (icon from
   `viewmaster.css`, inline SVG) and the `title`.

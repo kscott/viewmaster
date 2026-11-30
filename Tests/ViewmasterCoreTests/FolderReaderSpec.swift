@@ -43,7 +43,7 @@ enum FolderReaderSpec {
       let folder = try TemporaryFolder()
       let gone = folder.url.appendingPathComponent("gone")
 
-      #expect(throws: FolderReader.ReadError(itemName: "gone", reason: "It's no longer there.")) {
+      #expect(throws: FolderReadError(itemName: "gone", cause: .missing)) {
         try FolderReader().entries(in: gone)
       }
     }
@@ -55,7 +55,7 @@ enum FolderReaderSpec {
       try FileManager.default.setAttributes([.posixPermissions: 0o000], ofItemAtPath: locked.path)
       defer { try? FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: locked.path) }
 
-      #expect(throws: FolderReader.ReadError(itemName: "locked", reason: "Permission denied.")) {
+      #expect(throws: FolderReadError(itemName: "locked", cause: .permissionDenied)) {
         try FolderReader().entries(in: locked)
       }
     }
@@ -75,7 +75,7 @@ enum FolderReaderSpec {
       let folder = try TemporaryFolder()
       let file = try folder.data("latin1.md", Data([0xFF, 0xFE, 0xFD]))
 
-      #expect(throws: FolderReader.ReadError(itemName: "latin1.md", reason: "It isn't UTF-8 text.")) {
+      #expect(throws: FolderReadError(itemName: "latin1.md", cause: .notText)) {
         try FolderReader().text(of: file)
       }
     }
@@ -85,11 +85,28 @@ enum FolderReaderSpec {
       let folder = try TemporaryFolder()
       let subfolder = try folder.folder("projects")
 
-      let error = try #require(throws: FolderReader.ReadError.self) {
+      let error = try #require(throws: FolderReadError.self) {
         try FolderReader().text(of: subfolder)
       }
 
       #expect(error.itemName == "projects" && !error.reason.isEmpty)
+    }
+  }
+
+  struct Reasons {
+    @Test
+    func `a missing item says it's no longer there`() {
+      #expect(FolderReadError(itemName: "a", cause: .missing).reason == "It’s no longer there.")
+    }
+
+    @Test
+    func `a permission problem says permission was denied`() {
+      #expect(FolderReadError(itemName: "a", cause: .permissionDenied).reason == "Permission denied.")
+    }
+
+    @Test
+    func `a file that isn't text says it isn't UTF-8`() {
+      #expect(FolderReadError(itemName: "a", cause: .notText).reason == "It isn’t UTF-8 text.")
     }
   }
 }

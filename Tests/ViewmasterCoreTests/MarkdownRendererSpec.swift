@@ -1,18 +1,27 @@
+import Foundation
 import Testing
 @testable import ViewmasterCore
 
 enum MarkdownRendererSpec {
+
+  // MARK: Internal
+
   struct Headings {
     @Test
     func `a top-level heading becomes an h1`() {
-      #expect(MarkdownRenderer.html(from: "# Viewmaster").contains("<h1"))
+      #expect(rendered("# Viewmaster").contains("<h1"))
+    }
+
+    @Test
+    func `a heading gets an ID for links to it`() {
+      #expect(rendered("# Reading list").contains("id=\"reading-list\""))
     }
   }
 
   struct TaskLists {
     @Test
     func `an unchecked task item renders a checkbox`() {
-      #expect(MarkdownRenderer.html(from: "- [ ] buy film").contains("type=\"checkbox\""))
+      #expect(rendered("- [ ] buy film").contains("type=\"checkbox\""))
     }
   }
 
@@ -25,14 +34,53 @@ enum MarkdownRendererSpec {
         | Heat | 1995 |
         """
 
-      #expect(MarkdownRenderer.html(from: markdown).contains("<table"))
+      #expect(rendered(markdown).contains("<table"))
+    }
+  }
+
+  struct Footnotes {
+    @Test
+    func `a footnote renders a link to its note`() {
+      #expect(rendered("Film.[^1]\n\n[^1]: Kodak Portra.").contains("href=\"#fn"))
+    }
+  }
+
+  struct CodeFences {
+    @Test
+    func `a fenced code block carries its language for highlighting`() {
+      #expect(rendered("```swift\nlet reel = 7\n```").contains("<pre lang=\"swift\">"))
+    }
+  }
+
+  struct FrontMatter {
+    @Test
+    func `YAML front matter doesn't appear in the page`() {
+      #expect(!rendered("---\ntitle: Secret\n---\n\n# Body").contains("Secret"))
+    }
+  }
+
+  struct Includes {
+    @Test
+    func `an include is read from the note's own folder`() throws {
+      let folder = try TemporaryFolder()
+      try folder.file("part.md", "Included paragraph.")
+      let source = MarkdownSource(text: "<<[part.md]", folder: folder.url)
+
+      #expect(MarkdownRenderer.html(from: source).contains("Included paragraph."))
     }
   }
 
   struct EmptyInput {
     @Test
     func `an empty document renders no elements`() {
-      #expect(!MarkdownRenderer.html(from: "").contains("<"))
+      #expect(!rendered("").contains("<"))
     }
   }
+
+  // MARK: Private
+
+  private static func rendered(_ markdown: String) -> String {
+    MarkdownRenderer.html(from: MarkdownSource(text: markdown, folder: URL(fileURLWithPath: "/notes")))
+  }
+
 }

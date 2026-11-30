@@ -1,0 +1,90 @@
+import Foundation
+import Testing
+@testable import ViewmasterCore
+
+enum PageBuilderSpec {
+
+  // MARK: Internal
+
+  struct Network {
+    @Test
+    func `the page allows nothing from the network`() throws {
+      let html = try page().html
+
+      #expect(html.contains("content=\"\(PageBuilder.contentSecurityPolicy)\""))
+    }
+
+    @Test
+    func `the policy loads only local files and inline data`() {
+      #expect(!PageBuilder.contentSecurityPolicy.contains("http"))
+    }
+  }
+
+  struct Folder {
+    @Test
+    func `relative links and images resolve from the note's folder`() throws {
+      let html = try page(folder: URL(fileURLWithPath: "/notes/My Projects", isDirectory: true)).html
+
+      #expect(html.contains("<base href=\"file:///notes/My%20Projects/\">"))
+    }
+  }
+
+  struct Body {
+    @Test
+    func `Apex's fragment sits inside Marked's wrapper`() throws {
+      #expect(try page(fragment: "<h1>Reel</h1>").html.contains("<div id=\"wrapper\"><h1>Reel</h1></div>"))
+    }
+
+    @Test
+    func `the fragment is kept for updating the page in place`() throws {
+      #expect(try page(fragment: "<p>Seven</p>").fragment == "<p>Seven</p>")
+    }
+
+    @Test
+    func `the page starts in Marked's light appearance`() throws {
+      #expect(try page().html.contains("<body class=\"normal\">"))
+    }
+  }
+
+  struct Theme {
+    @Test
+    func `dark code colors apply only in dark mode`() throws {
+      let html = try page().html
+
+      #expect(html.contains("syntax-github-dark.css\" media=\"(prefers-color-scheme: dark)\""))
+    }
+
+    @Test
+    func `a quote in a file location can't break out of its attribute`() throws {
+      let folder = try TemporaryFolder()
+      let odd = try folder.folder("say \"hi\"")
+
+      for name in [
+        "github.css",
+        "syntax-github.css",
+        "syntax-github-dark.css",
+        "viewmaster.css",
+        "highlight.min.js",
+        "viewmaster.js",
+      ] {
+        try folder.file("say \"hi\"/\(name)")
+      }
+
+      let theme = try ThemeFiles(theme: .github, directory: odd)
+
+      #expect(!PageBuilder.page(fragment: "", folder: odd, theme: theme).html.contains("say \"hi\""))
+    }
+  }
+
+  // MARK: Private
+
+  private static func page(
+    fragment: String = "<p>Body</p>",
+    folder: URL = URL(fileURLWithPath: "/notes", isDirectory: true),
+  ) throws -> RenderedPage {
+    let resources = Bundle.module.bundleURL.deletingLastPathComponent()
+    let theme = try ThemeFiles(theme: .github, resources: resources)
+    return PageBuilder.page(fragment: fragment, folder: folder, theme: theme)
+  }
+
+}

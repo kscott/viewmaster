@@ -1,5 +1,7 @@
 import Foundation
 
+// MARK: - FolderReader
+
 /// Reads folders and text files from disk: the one place Core touches the file system.
 public struct FolderReader: Sendable {
 
@@ -9,14 +11,8 @@ public struct FolderReader: Sendable {
 
   // MARK: Public
 
-  /// Why an item couldn't be read, in words for the window.
-  public struct ReadError: Error, Equatable, Sendable {
-    public let itemName: String
-    public let reason: String
-  }
-
   /// Every item in `folder`, hidden ones included; deciding what to show is `FolderListing`'s job.
-  public func entries(in folder: URL) throws(ReadError) -> [FolderEntry] {
+  public func entries(in folder: URL) throws(FolderReadError) -> [FolderEntry] {
     let urls: [URL]
     do {
       urls = try FileManager.default.contentsOfDirectory(
@@ -32,7 +28,7 @@ public struct FolderReader: Sendable {
   }
 
   /// The file's contents as UTF-8 text.
-  public func text(of file: URL) throws(ReadError) -> String {
+  public func text(of file: URL) throws(FolderReadError) -> String {
     let data: Data
     do {
       data = try Data(contentsOf: file)
@@ -41,7 +37,7 @@ public struct FolderReader: Sendable {
     }
 
     guard let text = String(data: data, encoding: .utf8) else {
-      throw ReadError(itemName: file.lastPathComponent, reason: "It isn't UTF-8 text.")
+      throw FolderReadError(itemName: file.lastPathComponent, cause: .notText)
     }
 
     return text
@@ -55,20 +51,47 @@ public struct FolderReader: Sendable {
     return FolderEntry(url: url, isFolder: isFolder, resolvedURL: resolved)
   }
 
-  private static func readError(for url: URL, _ error: any Error) -> ReadError {
-    ReadError(itemName: url.lastPathComponent, reason: reason(for: error))
+  private static func readError(for url: URL, _ error: any Error) -> FolderReadError {
+    FolderReadError(itemName: url.lastPathComponent, cause: cause(of: error))
   }
 
-  private static func reason(for error: any Error) -> String {
+  private static func cause(of error: any Error) -> FolderReadError.Cause {
     let cocoa = error as NSError
     switch (cocoa.domain, cocoa.code) {
     case (NSCocoaErrorDomain, NSFileReadNoPermissionError):
-      return "Permission denied."
+      return .permissionDenied
     case (NSCocoaErrorDomain, NSFileReadNoSuchFileError),
          (NSCocoaErrorDomain, NSFileNoSuchFileError):
-      return "It's no longer there."
+      return .missing
     default:
-      return cocoa.localizedDescription
+      return .other(description: cocoa.localizedDescription)
+    }
+  }
+
+}
+
+// MARK: - FolderReadError
+
+/// Why `FolderReader` couldn't read an item.
+public struct FolderReadError: Error, Equatable, Sendable {
+
+  public enum Cause: Equatable, Sendable {
+    case missing
+    case permissionDenied
+    case notText
+    case other(description: String)
+  }
+
+  public let itemName: String
+  public let cause: Cause
+
+  /// In words for the window.
+  public var reason: String {
+    switch cause {
+    case .missing: "It’s no longer there."
+    case .permissionDenied: "Permission denied."
+    case .notText: "It isn’t UTF-8 text."
+    case .other(let description): description
     }
   }
 

@@ -134,14 +134,20 @@ unchanged.
 `.github`. One value for now (spec open question 3 stays open).
 
 ### ThemeFiles
-The theme's file contents read from a directory passed in (research R4). Fails with
-`.themeMissing(file:)` naming the missing file.
+The locations of the theme's files and the page's own `viewmaster.css` and `viewmaster.js`,
+found in a directory passed in, or inside Core's resource bundle beside the `resources` URL the
+app passes in (research R4). Fails with `PaneProblem` `.themeMissing`, naming the missing file.
+
+### FolderReadError
+`itemName` and `cause`: `.missing`, `.permissionDenied`, `.notText`, `.other(description:)`;
+`reason` is the sentence for the window. `SelectionPreview` maps `.missing` to the pane's
+missing kinds and everything else to `.unreadable(reason:)`.
 
 ### PageBuilder (pure)
 `page(fragment: String, folder: URL, theme: ThemeFiles) -> RenderedPage`.
 
 ### RenderedPage
-`html: String` (complete document: CSP meta, `<base href>` of `folder`, inlined CSS and JS,
+`html: String` (complete document: CSP meta, `<base href>` of `folder`, theme CSS and JS linked by `file:` URL,
 `<body class="normal"><div id="wrapper">fragment</div>`), and `fragment: String` for in-place
 updates.
 
