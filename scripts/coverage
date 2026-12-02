@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # coverage — run the tests with coverage and fail if ViewmasterCore is under the threshold.
 #
-# Gate: line coverage of Sources/ViewmasterCore/ >= THRESHOLD (95). Measured over Core only:
+# Gate: line coverage of Sources/ViewmasterCore/ >= THRESHOLD (98). Measured over Core only:
 # ViewmasterApp is SwiftUI views, verified by live review, not unit tests. The threshold goes
 # up when it can; it comes down only with Ken's say-so.
 #
@@ -10,7 +10,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-THRESHOLD=95
+THRESHOLD=98
 
 # scripts/test wires in Swift Testing's paths for the Command Line Tools (see its header).
 ./scripts/test --enable-code-coverage --quiet

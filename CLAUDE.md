@@ -146,7 +146,7 @@ of one item and nothing else in the file.
      `swiftlint:disable` comments (the script fails on any), and no loosening a config to make
      a violation go away. A limit that's genuinely wrong for the project changes in
      `.swiftlint-metrics.yml` with a comment saying why, and Ken agrees first.
-   - `./scripts/coverage`: all tests, plus a **95% line-coverage gate on ViewmasterCore**.
+   - `./scripts/coverage`: all tests, plus a **98% line-coverage gate on ViewmasterCore**.
      The gate rises when it can and comes down only on Ken's say-so. Uncovered lines are a
      design signal: code that resists coverage usually wants a different interface or layer.
    - The hook lives in `.githooks/`. Enable it once per clone: `git config core.hooksPath .githooks`.
@@ -176,7 +176,7 @@ git push origin --delete issue-N # once CI is green on main
 ```bash
 ./scripts/format                  # apply Airbnb style
 ./scripts/lint                    # Airbnb style + Viewmaster limits; zero warnings
-./scripts/coverage                # all tests + 95% Core coverage gate
+./scripts/coverage                # all tests + 98% Core coverage gate
 ./scripts/test                    # tests only (wires Swift Testing for the CLT; use over `swift test`)
 ```
 

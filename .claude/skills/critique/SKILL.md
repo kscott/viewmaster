@@ -46,7 +46,7 @@ Run the mechanical checks before launching any agent, and report the results at 
 the critique:
 
 1. `./scripts/lint` — must be clean. Any warning or error is a finding.
-2. `./scripts/coverage` — Core must be at or above the gate (95%). Report per-file coverage;
+2. `./scripts/coverage` — Core must be at or above the gate (98%). Report per-file coverage;
    any file under 100% gets its uncovered lines named, as a design signal.
 3. `grep -rn "swiftlint:disable" Sources Tests` — must be empty.
 4. Every file in `Sources/ViewmasterCore/` has a matching `Tests/ViewmasterCoreTests/*Spec.swift`.

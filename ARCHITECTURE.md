@@ -62,7 +62,7 @@ lines, complexity 10, lines 120). SwiftFormat on current defaults, no opt-outs. 
 owns brace placement and trailing commas, where the two tools conflict. `inclusive_language`
 allows "viewmaster", the app's name. Coverage is gated on `ViewmasterCore` only; the SwiftUI
 views are checked by live review. Enforced by `.githooks/pre-push` and CI, both calling
-`scripts/lint` and `scripts/coverage`.
+`scripts/lint` and `scripts/coverage`. Raised to 98% on 2026-12-01 (Ken), with Core at 98.9%.
 
 **2026-11-29 — Standards: Swift API Design Guidelines, then Airbnb, then ours.** Replaces the
 hand-written SwiftFormat/SwiftLint configs from earlier the same day. Airbnb's guide comes in
