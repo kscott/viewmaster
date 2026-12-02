@@ -83,6 +83,7 @@ Ken. One user, his own Macs. Not a product for anyone else.
 12. **Pinned and Recent.** Outline tree with click-to-open is settled. Pinned and Recent sections above the tree: leaning no. Maybe instead as a toolbar dropdown list, out of the sidebar.
 13. **Later: Viewmaster's own look.** Ken ultimately wants to move away from Marked's basic styles. Not a priority. Doing it means revisiting "Rendering matches Marked" here and constitution principle I first: the Apex output should still match, while the theme becomes Viewmaster's own.
 14. **Double-click a folder.** Should double-clicking a folder in the sidebar open it in its own window? It was in the requirements until 2026-12-01; Ken doesn't remember asking for it and is undecided.
+15. **Window tabs.** macOS gives the app View > Show Tab Bar, so folders can share a window as tabs. Left alone for now; on Ken's short list to remove, but too early to decide.
 
 ## Technical notes (parked until the product is settled)
 
