@@ -137,6 +137,7 @@ a rule above footnotes, header cells left-aligned unless the table says otherwis
   doesn't notarize yet. Required, not optional: development happens only on primo, and the
   work Mac gets the installed app, never a dev checkout. Ken's call (2026-12-01): a
   drag-to-Applications `.dmg` (the app plus an Applications alias), signed and notarized,
-  attached to a GitHub Release. A `scripts/release` on primo builds, notarizes, staples and
+  attached to a GitHub Release. Never Homebrew: not a cask, not a tap, not a fallback (Ken,
+  2026-12-01). A `scripts/release` on primo builds, notarizes, staples and
   publishes; the certificate and notary credentials stay in primo's keychain, never in CI.
   Item 1 in `docs/roadmap.md`, with the app icon.
