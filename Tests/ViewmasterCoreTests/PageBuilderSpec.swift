@@ -6,17 +6,22 @@ enum PageBuilderSpec {
 
   // MARK: Internal
 
-  struct Network {
+  struct ContentPolicy {
     @Test
-    func `the page allows nothing from the network`() throws {
+    func `the page carries its content policy`() throws {
       let html = try page().html
 
       #expect(html.contains("content=\"\(PageBuilder.contentSecurityPolicy)\""))
     }
 
     @Test
-    func `the policy loads only local files and inline data`() {
-      #expect(!PageBuilder.contentSecurityPolicy.contains("http"))
+    func `images load from the web as well as from disk`() {
+      #expect(PageBuilder.contentSecurityPolicy.contains("img-src file: data: https: http:"))
+    }
+
+    @Test
+    func `scripts load only from the theme's own files`() {
+      #expect(PageBuilder.contentSecurityPolicy.contains("script-src file: 'unsafe-inline';"))
     }
   }
 

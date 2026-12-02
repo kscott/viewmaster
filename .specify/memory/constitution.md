@@ -60,15 +60,7 @@ blank pane, a stale render or a swallowed error is a bug.
 
 Why: a viewer that quietly shows old content gets trusted when it shouldn't be.
 
-### VI. Local only
-
-Viewmaster reads local files and makes no network requests. Apex's remote-plugin and plugin
-features stay off. Images a document uses are local files beside it; a remote image URL never
-loads, and its place in the page says so (principle V).
-
-Why: notes hold private material; a viewer has no reason to call out.
-
-### VII. Tests ship with the code
+### VI. Tests ship with the code
 
 Behavior is designed interface first: inputs, outputs, the test, then the code. A new source file
 and its `<Source>Spec.swift` land in the same commit. Edge cases and bad input are first-class
@@ -78,7 +70,7 @@ follows `CLAUDE.md`.
 
 Why: the coverage gate only means something if the tests are real and independent.
 
-### VIII. Live review for anything visible
+### VII. Live review for anything visible
 
 Green tests aren't acceptance. Any user-visible change is built with `./scripts/build-app`, run,
 and confirmed by Ken before its issue closes.
@@ -115,7 +107,7 @@ thing.
   passes with ViewmasterCore at 95% line coverage or higher. The pre-push hook and CI both enforce
   them; nothing merges red. The coverage gate rises when it can and drops only on Ken's say-so. A
   lint limit changes only with Ken's agreement and a comment saying why.
-- **Constitution Check.** Every plan checks itself against principles I–VIII. A violation is
+- **Constitution Check.** Every plan checks itself against principles I–VII. A violation is
   either redesigned away or written up in the plan's Complexity Tracking table with why the
   simpler option fails. Ken approves any recorded violation.
 - **Architecture record.** A structural decision goes into the `ARCHITECTURE.md` decision log in
@@ -134,4 +126,4 @@ clarifications.
 Compliance: `/speckit-plan` runs the Constitution Check, `/speckit-analyze` flags conflicts with it,
 and `/critique` reviews the whole codebase against it once features have landed.
 
-**Version**: 1.0.1 | **Ratified**: 2026-11-29 | **Last Amended**: 2026-11-29
+**Version**: 2.0.0 | **Ratified**: 2026-11-29 | **Last Amended**: 2026-12-01

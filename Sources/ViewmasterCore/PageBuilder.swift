@@ -5,10 +5,11 @@ public enum PageBuilder {
 
   // MARK: Public
 
-  /// Nothing loads from the network; theme files and the folder's images load from disk.
+  /// Images load as the note has them, from disk or the web; styles, scripts and fonts come
+  /// only from the theme's own files.
   public static let contentSecurityPolicy = [
     "default-src 'none'",
-    "img-src file: data:",
+    "img-src file: data: https: http:",
     "style-src file: 'unsafe-inline'",
     "script-src file: 'unsafe-inline'",
     "font-src file: data:",

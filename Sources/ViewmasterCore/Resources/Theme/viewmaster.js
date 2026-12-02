@@ -4,7 +4,7 @@
  *
  * - Light or dark: sets Marked's body.inverted from the system appearance, live (FR-012).
  * - Code: highlights fenced blocks Apex marked with <pre lang="…">.
- * - Images: one that fails to load (remote or missing) becomes an icon whose hover gives its
+ * - Images: one that fails to load (missing, or unreachable on the web) becomes an icon whose hover gives its
  *   alt text and source (FR-020, FR-021).
  * - viewmaster.update(html): replaces the page body in place, keeping the scroll position (FR-018).
  */

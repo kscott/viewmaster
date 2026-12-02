@@ -105,7 +105,8 @@ Besides File > Open…, a folder opens from Finder, from a drop on the Dock icon
 - **An unreadable subfolder** is listed but shows, when opened, that its contents can't be read and why.
 - **The opened folder itself disappears** (deleted, renamed, unmounted): the window says so, naming the folder.
 - **An empty folder** shows an empty sidebar with a note that the folder is empty.
-- **A remote image** (`http`/`https` URL) doesn't load; a broken-image icon takes its place, and hovering shows what it was: its alt text and URL (constitution VI).
+- **A remote image** (`http`/`https` URL) loads like any other image; if it can't be reached, it gets the broken-image icon.
+- **A file in iCloud Drive that isn't downloaded yet** is listed like any other; selecting it downloads it and shows it once it arrives, saying it's downloading meanwhile.
 - **A local image** referenced by a relative path loads from beside the file.
 - **A missing local image** gets the same broken-image icon; the hover shows its alt text and path.
 - **Links**: a web link opens in the default browser. A link to another note or file isn't followed inside the app in this feature (spec open question 5); clicking it does nothing.
@@ -148,9 +149,9 @@ Besides File > Open…, a folder opens from Finder, from a drop on the Dock icon
 - **FR-018**: When the displayed file changes on disk, the page MUST re-render within one second and keep its scroll position.
 - **FR-019**: When a file, subfolder or the opened folder can't be read, or disappears, the window MUST say so, naming the item and what went wrong. The app MUST NOT show a blank pane or a stale render in its place.
 
-**Local only and read only**
+**Images, links and writes**
 
-- **FR-020**: The app MUST make no network requests. Remote images MUST NOT load. Any image that doesn't load, remote or missing, MUST show a broken-image icon in its place, with a hover that shows its alt text and source.
+- **FR-020**: Any image that doesn't load MUST show a broken-image icon in its place, with a hover that shows its alt text and source.
 - **FR-021**: Local images referenced by relative path MUST load from the file's folder.
 - **FR-022**: Web links MUST open in the default browser rather than inside the app.
 - **FR-023**: The app MUST NOT write anything into the opened folder: no settings, caches, indexes or lock files. All remembered state lives in the app's own storage.
@@ -161,7 +162,7 @@ Besides File > Open…, a folder opens from Finder, from a drop on the Dock icon
 - **Empty window**: a window with no folder: full menus, an empty sidebar, and a main pane saying no folder is open. Opening a folder from it fills it.
 - **Folder tree**: the folder's contents as the sidebar shows them: subfolders and files, their names, order and nesting, and which items can't be read.
 - **Selection**: the one item shown in the main pane: a Markdown file, a folder (shown through its README or index, or the placeholder), or another kind of file.
-- **Rendered page**: what the main pane shows for a Markdown file: the file's content as Marked would render it, without front matter, in the bundled theme, plus notes for remote or missing images.
+- **Rendered page**: what the main pane shows for a Markdown file: the file's content as Marked would render it, without front matter, in the bundled theme, plus notes for images that don't load.
 - **Pane message**: what the main pane shows instead of a page: an unreadable item, a missing item, an empty folder, "No preview available". Always names the item.
 - **Recent folders**: folders opened before, most recent first, kept in the app's own storage.
 - **Default folder**: the folder chosen in Settings to open at launch when nothing else says where to start. May be unset.
@@ -176,7 +177,6 @@ Besides File > Open…, a folder opens from Finder, from a drop on the Dock icon
 - **SC-004**: A save in another app shows in the page within one second, at the same scroll position.
 - **SC-005**: Every error case in Edge Cases produces a message naming the item; none produces a blank pane.
 - **SC-006**: After using the app on a folder that's a git repo, `git status` in that folder shows nothing the app created or changed.
-- **SC-007**: With network monitoring on, opening and reading notes, including ones with remote images, makes zero network requests from the app.
 - **SC-008**: Ken can open a folder, find a note three levels deep and read it using only the keyboard.
 
 ## Assumptions

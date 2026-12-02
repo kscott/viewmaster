@@ -114,8 +114,7 @@ from what exists needs a reason.
 
 **No silent failures.** A file that can't be read, rendered or saved says so in the window.
 
-**No network without consent.** Viewmaster reads local files. Apex's remote-plugin and
-plugin features stay off.
+**Apex plugins stay off.** Rendering never runs another program or fetches plugins.
 
 **Time and the file system come in as parameters** in Core, so tests can pin them.
 

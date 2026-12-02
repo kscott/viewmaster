@@ -76,7 +76,7 @@ th:not([align]) {
   text-align: left;
 }
 
-/* An image that didn't load (remote or missing): an icon in its place; the hover says what it was. */
+/* An image that didn't load (missing, or unreachable on the web): an icon in its place; the hover says what it was. */
 .viewmaster-broken-image {
   display: inline-block;
   width: 2em;

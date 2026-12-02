@@ -41,9 +41,9 @@ per-test temp folders. App views by live review ([quickstart.md](quickstart.md))
 **Performance Goals**: Sidebar for `~/Notes` in under 1s (SC-002); a note under 50 KB rendered
 in under 0.5s (SC-003); changes on disk shown within 1s (SC-004, FR-010, FR-018).
 
-**Constraints**: No network (CSP); no writes to the viewed folder; lint limits
-(functions 40 lines, complexity 10, 5 parameters, types 200, files 400); Core ≥ 95% line
-coverage.
+**Constraints**: No writes to the viewed folder; lint limits (functions 40 lines, complexity
+10, 5 parameters, types 200, files 400); Core ≥ 98% line coverage. (Amended 2026-12-01:
+"No network" removed with constitution 2.0.0; the gate raised from 95%.)
 
 **Scale/Scope**: A few hundred files, a few levels deep; notes up to a few MB.
 
@@ -58,9 +58,8 @@ coverage.
 | III. Core decides, the app draws | Listing, order, hidden names, outline clicks and keys, README/index, pane content, launch, links, page HTML: all Core (data model). App views switch on Core values only. |
 | IV. Native Mac behavior | Standard `NSWindow`s with frame autosave, windows reopened after ⌘Q, `SidebarCommands` (⌃⌘S), `Settings` scene (⌘,), AppKit Open Recent, document types for Finder and the Dock, light and dark mode. |
 | V. No silent failures | `PaneProblem` names the item for every failure, including a missing theme file; sidebar note rows for unreadable and empty folders. |
-| VI. Local only | Plugins, external plugin detection and external highlighters off explicitly (R2); a CSP in the page (R6); an image that doesn't load shows a broken-image icon with a hover saying what it was. Quickstart row 18. |
-| VII. Tests ship with the code | One `Spec` per Core file, same commit; temp folders only; interfaces in the contract first. |
-| VIII. Live review | [quickstart.md](quickstart.md), including the moved-build-folder check (row 19). |
+| VI. Tests ship with the code | One `Spec` per Core file, same commit; temp folders only; interfaces in the contract first. |
+| VII. Live review | [quickstart.md](quickstart.md), including the moved-build-folder check (row 19). |
 | Technical constraints | No new Swift packages. Marked's CSS and Highlight.js are vendored web files with version, source and license in `SOURCES.md` (constitution 1.0.1). |
 
 ## Project Structure

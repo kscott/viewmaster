@@ -44,7 +44,7 @@ public struct RenderSettings: Equatable, Sendable {
 
   // MARK: Private
 
-  /// Nothing that runs another program or reaches the network (constitution VI). Not a setting:
+  /// Rendering a note never runs another program or fetches Apex plugins. Not a setting:
   /// these are off for every render.
   private static func keepLocal(_ options: inout apex_options) {
     options.enable_plugins = false
