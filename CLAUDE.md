@@ -21,6 +21,8 @@ Read these every session, without exception:
   and written into the spec before anyone builds against it.
 - `ARCHITECTURE.md`: how the app is built, the decision log, and the improvement backlog.
   Update it whenever something structural changes. The document is the memory across sessions.
+- `docs/roadmap.md`: every requirement and where it's planned, or that it isn't. Nothing
+  leaves the plan by being left off it. Update it when work is planned, finished or changed.
 
 ## New features require Spec Kit — no exceptions
 
@@ -200,6 +202,7 @@ session. Any other `sed` stays blocked. Never route around the shim (PATH tricks
 | File | Purpose |
 |---|---|
 | `docs/spec.md` | Product spec — read every session |
+| `docs/roadmap.md` | Every requirement and where it's planned — read every session |
 | `ARCHITECTURE.md` | Structure, decisions, backlog — read every session |
 | `docs/mockups/` | Clickable HTML mockups used to settle UI questions |
 | `Sources/ViewmasterCore/` | All decisions, framework-free |

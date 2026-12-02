@@ -139,4 +139,4 @@ a rule above footnotes, header cells left-aligned unless the table says otherwis
   drag-to-Applications `.dmg` (the app plus an Applications alias), signed and notarized,
   attached to a GitHub Release. A `scripts/release` on primo builds, notarizes, staples and
   publishes; the certificate and notary credentials stay in primo's keychain, never in CI.
-  An issue and branch, not a Spec Kit feature: nothing user-visible in the app changes.
+  Item 1 in `docs/roadmap.md`, with the app icon.
