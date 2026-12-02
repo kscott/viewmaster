@@ -91,10 +91,9 @@ Unplanned items and unplaced open questions get an order from Ken.
 
 ## Process gaps found 2026-12-01
 
-- **Spec Kit only for features.** The constitution limits Spec Kit to features (bug fixes
-  exempt), which left distribution, CI and the icon with no plan at all. Ken: that doesn't cut
-  it. Proposed: every piece of work goes through Spec Kit except bug fixes; a constitution
-  amendment, needing Ken's approval.
+- **Requirements outside a feature went untracked.** Distribution, CI and the icon had no plan
+  because nothing listed every requirement; "Spec Kit is for features" was treated as "not
+  planned". This document is the fix. Spec Kit's scope stays as the constitution has it.
 - **No GitHub issues.** `CLAUDE.md`'s workflow is one issue per branch; there are none.
 - **CI never ran on spec 001's branch.** No pull request, so only the local pre-push hook
   checked it.
