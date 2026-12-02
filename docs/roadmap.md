@@ -79,18 +79,20 @@ From `docs/spec.md`; each is settled with Ken before its feature's plan.
 
 ## Order
 
-0. **Spec 001** — finish US1 review, US2–US4, polish, merge.
-1. **Distribution and icon** — notarized `.dmg` release from primo; the app icon, since a
-   release shows it.
-2. **Folder overview** — the placeholder 001 left in its place.
-3. **Checkboxes** — the one write the app makes.
-4. **Hidden files on demand.**
-5. **Inspector** — with Get Info, front matter view, and its panel memory.
-6. **Open With and ⌘E.**
-7. **Other file kinds** — CSV/TSV, code, PDF, Quick Look.
-8. **Terminal panel.**
+Each step is a GitHub milestone, created when the step starts; its issues are filed then.
 
-Unplanned items and unplaced open questions get an order from Ken.
+0. **First version** (milestone 1, issues #2–#5) — spec 001: rendering, sidebar, live
+   updates, launch.
+1. **Ship it** (milestone 2) — icon, notarized `.dmg`, Sparkle updates.
+2. **Links between notes.**
+3. **Search.**
+4. **Outline / table of contents.**
+5. **Checkboxes.**
+6. **Terminal panel.**
+7. **Inspector** — with Get Info, front matter view, folder overview.
+8. **The rest** — other file kinds, Open With, hidden files, appearance control.
+
+Everything else listed above matters (Ken, 2026-12-01) and gets a place as these land.
 
 ## Process gaps found 2026-12-01
 
