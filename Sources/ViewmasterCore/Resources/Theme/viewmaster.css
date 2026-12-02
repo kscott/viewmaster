@@ -41,6 +41,15 @@ li > input[type="checkbox"]:first-child:checked {
   background: #0969da center / 80% no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 8.5l3 3 6-7'/%3E%3C/svg%3E");
 }
 
+/* A footnote reference reads [1], as Marked's MultiMarkdown shows it (Ken's preference). */
+sup.footnote-ref a::before {
+  content: "[";
+}
+
+sup.footnote-ref a::after {
+  content: "]";
+}
+
 /* Footnotes sit below a rule, set close together. */
 section.footnotes {
   margin-top: 2em;
