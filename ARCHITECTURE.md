@@ -116,6 +116,15 @@ restoring windows without their values. Folder windows are `NSWindow`s hosting S
 `App` declares only `Settings` and commands. Reopening after ⌘Q will be Viewmaster's own
 list of open folders in `UserDefaults` (spec 001, US4). (Research R8.)
 
+**2026-12-01 — Compare against Marked's Apex mode; `~` and `^` stay literal.** The US1 live
+review compared against Marked set to Apex (beta), not its MultiMarkdown default; with that,
+Viewmaster's text rendering matched. One deliberate difference: `enable_sup_sub` is off, so
+`~600` and `^J` stay as typed. Apex reads them as subscript and superscript, its `\~` escape
+is broken (ApexMarkdown/apex#35, open), and Ken's notes have about 90 lines with a `~` before
+a word or number. Marked has no switch for it. Marked's own styles that the copied theme
+lacks are in `viewmaster.css`: one box for highlighted code, checkboxes in place of bullets,
+a rule above footnotes, header cells left-aligned unless the table says otherwise.
+
 ---
 
 ## Improvement backlog

@@ -36,6 +36,13 @@ enum RenderSettingsSpec {
     }
   }
 
+  struct DepartsFromMarked {
+    @Test
+    func `tilde and caret don't mark subscript or superscript`() {
+      #expect(!option(\.enable_sup_sub))
+    }
+  }
+
   struct StaysLocal {
     @Test
     func `plugins are off`() {

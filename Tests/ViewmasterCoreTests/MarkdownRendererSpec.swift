@@ -52,6 +52,18 @@ enum MarkdownRendererSpec {
     }
   }
 
+  struct LiteralMarks {
+    @Test
+    func `a tilde before a number stays a tilde`() {
+      #expect(rendered("About ~600+ entries.").contains("~600+"))
+    }
+
+    @Test
+    func `a caret in key notation stays a caret`() {
+      #expect(rendered("Press J^J to join.").contains("J^J"))
+    }
+  }
+
   struct FrontMatter {
     @Test
     func `YAML front matter doesn't appear in the page`() {

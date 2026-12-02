@@ -1,5 +1,6 @@
 /*
- * Viewmaster's own layer over the copied theme: the reading column and broken images.
+ * Viewmaster's own layer over the copied theme: the reading column, broken images, and the
+ * few places Marked's own styles change how the theme draws a note (live review, 2026-12-01).
  * Loaded after the theme so these win where they overlap.
  */
 
@@ -9,6 +10,55 @@
   max-width: 75ch;
   margin: 0 auto;
   padding: 2em 1.5em 4em;
+}
+
+/* A highlighted code block is one box, the highlighter's, not the theme's gray box around it. */
+#wrapper pre:has(> code.hljs) {
+  padding: 0;
+  margin-bottom: 1em;
+  background: transparent;
+}
+
+/* Task items: the checkbox stands where the bullet would, drawn the same in light and dark. */
+li:has(> input[type="checkbox"]:first-child) {
+  list-style: none;
+}
+
+li > input[type="checkbox"]:first-child {
+  appearance: none;
+  width: 0.9em;
+  height: 0.9em;
+  margin: 0 0.4em 0 -1.3em;
+  vertical-align: -0.1em;
+  border: 1px solid #8c959f;
+  border-radius: 3px;
+  background: #fff;
+  opacity: 1;
+}
+
+li > input[type="checkbox"]:first-child:checked {
+  border-color: #0969da;
+  background: #0969da center / 80% no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 8.5l3 3 6-7'/%3E%3C/svg%3E");
+}
+
+/* Footnotes sit below a rule, set close together. */
+section.footnotes {
+  margin-top: 2em;
+  padding-top: 1em;
+  border-top: 1px solid #ddd;
+}
+
+section.footnotes li > p {
+  margin: 0;
+}
+
+.inverted section.footnotes {
+  border-color: #555;
+}
+
+/* A header cell with no alignment of its own reads from the left, like its column. */
+th:not([align]) {
+  text-align: left;
 }
 
 /* An image that didn't load (remote or missing): an icon in its place; the hover says what it was. */
