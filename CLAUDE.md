@@ -159,14 +159,14 @@ One issue at a time on a local feature branch:
 
 ```bash
 git checkout -b issue-N          # start
-# work, commit...
-                                  # review against the spec, pick nits until satisfied
+git push -u origin issue-N && gh pr create --draft   # PR titled "<title> (#N)", body "Closes #N"
+# work, commit, push: CI runs on the PR
                                   # user-visible: ./scripts/build-app, open it, Ken reviews live
-gh issue close N                 # close BEFORE merging
-git checkout main && git merge issue-N && git branch -d issue-N
-git push origin main
-git push origin --delete issue-N # once CI is green on main
+gh pr ready && gh pr merge --squash --delete-branch  # once Ken's OK and CI is green
+git checkout main && git pull
 ```
+
+One issue, one branch, one PR. Squash merges only: never a merge commit or a rebase merge.
 
 `gh` CLI for all GitHub operations. `git push origin` to push.
 
