@@ -65,6 +65,12 @@ section.footnotes li > p {
   border-color: #555;
 }
 
+/* The theme's own dark-mode link color: its `#wrapper a` rule outranks `.inverted a`, leaving
+   light-mode blue on the dark page. */
+.inverted #wrapper a {
+  color: rgb(172, 209, 213);
+}
+
 /* A header cell with no alignment of its own reads from the left, like its column. */
 th:not([align]) {
   text-align: left;
