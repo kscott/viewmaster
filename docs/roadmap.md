@@ -25,7 +25,6 @@ Started 2026-12-01. Status: **done**, **in 001** (spec 001 has tasks for it), **
 | Default folder; empty window; quit on last close | in 001 | US4 |
 | Never writes into the folder | in 001 | FR-023, quickstart row 17 |
 | Folder overview (subfolders, files with first lines and dates) | planned | 2 |
-| Double-click a folder opens it in its own window | unplanned | |
 | Checkboxes work (toggle saves one item) | planned | 3, needs open question 1 |
 | Hidden files on demand (⌘⇧., `.git` dimmed) | planned | 4 |
 | Inspector (file info, counts, git status) | planned | 5 |
@@ -73,6 +72,7 @@ From `docs/spec.md`; each is settled with Ken before its feature's plan.
 | 11 Named layouts | later, after 8 |
 | 12 Pinned and Recent | not yet placed |
 | 13 Viewmaster's own look | later; reopens principle I |
+| 14 Double-click a folder to open its own window | not yet placed; Ken undecided |
 
 ## Order
 
