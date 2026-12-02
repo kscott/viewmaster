@@ -133,6 +133,10 @@ a rule above footnotes, header cells left-aligned unless the table says otherwis
   `swift package resolve` in Ken's terminal, then `./scripts/format` and review the diff as
   its own commit.
 
-- **Notarization.** `build-app` signs but doesn't notarize yet. Add `xcrun notarytool submit`
-  and stapling once there's something worth installing. Required, not optional: development
-  happens only on primo, and the work Mac gets the installed app, never a dev checkout.
+- **Distribution: next after spec 001 merges, before spec 002.** `build-app` signs but
+  doesn't notarize yet. Required, not optional: development happens only on primo, and the
+  work Mac gets the installed app, never a dev checkout. Ken's call (2026-12-01): a
+  drag-to-Applications `.dmg` (the app plus an Applications alias), signed and notarized,
+  attached to a GitHub Release. A `scripts/release` on primo builds, notarizes, staples and
+  publishes; the certificate and notary credentials stay in primo's keychain, never in CI.
+  An issue and branch, not a Spec Kit feature: nothing user-visible in the app changes.
