@@ -19,6 +19,7 @@ Started 2026-12-01. Status: **done**, **in 001** (spec 001 has tasks for it), **
 | Updates through an in-app feed (Sparkle) | planned | 1 |
 | Front matter hidden | done | 001 US1 |
 | Light and dark, switching live | done | 001 US1 |
+| View > Appearance: Match System, Light, Dark (Ken, 2026-12-01) | planned | after 001; place in order with Ken |
 | Sidebar is the real folder | in 001 | US2 |
 | Clicking a folder opens it (chevron, README/index) | in 001 | US2 |
 | Sidebar hide/show (⌃⌘S), resizable | in 001 | US2 |
