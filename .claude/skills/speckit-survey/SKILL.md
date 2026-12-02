@@ -7,7 +7,6 @@ metadata:
   author: "kscott"
   source: "ported from get-clear .claude/commands/speckit.survey.md"
 user-invocable: true
-disable-model-invocation: true
 ---
 
 ## User Input

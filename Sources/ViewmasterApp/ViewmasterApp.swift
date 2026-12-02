@@ -1,32 +1,27 @@
 import SwiftUI
 
-// MARK: - ViewmasterApp
-
-/// The app's entry point: declares Viewmaster's windows.
+/// The app's entry point: Settings and the menu commands. Folder windows belong to `AppDelegate`.
 @main
 struct ViewmasterApp: App {
+
+  // MARK: Internal
+
   var body: some Scene {
-    WindowGroup {
-      ContentView()
+    Settings {
+      SettingsView()
+    }
+    .commands {
+      CommandGroup(replacing: .newItem) {
+        Button("Open…") {
+          appDelegate.chooseFolders()
+        }
+        .keyboardShortcut("o")
+      }
     }
   }
-}
 
-// MARK: - ContentView
+  // MARK: Private
 
-/// Placeholder window: sidebar, document, Inspector. Real content arrives one issue at a time.
-struct ContentView: View {
-  var body: some View {
-    NavigationSplitView {
-      Text("Folder")
-        .foregroundStyle(.secondary)
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-    } detail: {
-      Text("Viewmaster")
-        .font(.largeTitle)
-        .foregroundStyle(.secondary)
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-    }
-    .frame(minWidth: 700, minHeight: 450)
-  }
+  @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
+
 }

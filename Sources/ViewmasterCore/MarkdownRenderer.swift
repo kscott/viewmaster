@@ -1,17 +1,18 @@
 import Apex
+import Foundation
 
-/// Turns Markdown into an HTML fragment with Apex, the processor Marked 3 uses.
-/// Wrapping it in a themed page is the app's job; this returns the body only.
+/// Turns a Markdown file into Apex's HTML body fragment, exactly as Apex produces it.
 public enum MarkdownRenderer {
-  public static func html(from markdown: String) -> String {
-    Apex.convert(markdown, mode: .unified, options: options)
-  }
+  public static func html(from source: MarkdownSource, settings: RenderSettings = .marked) -> String {
+    settings.withOptions(folder: source.folder) { options in
+      source.text.withCString { markdown in
+        guard let html = apex_markdown_to_html(markdown, strlen(markdown), &options) else {
+          return ""
+        }
 
-  /// Matching Marked's exact Apex settings is an open item (ARCHITECTURE.md, backlog).
-  private static var options: ApexOptions {
-    var options = ApexOptions()
-    options.generateHeaderIDs = true
-    options.unsafe = true
-    return options
+        defer { apex_free_string(html) }
+        return String(cString: html)
+      }
+    }
   }
 }

@@ -1,0 +1,49 @@
+import SwiftUI
+import ViewmasterCore
+
+// MARK: - PaneMessageView
+
+/// Draws the main pane when it isn't a page: a placeholder, "No preview available", or a problem.
+struct PaneMessageView: View {
+
+  // MARK: Internal
+
+  let title: String
+  let detail: String?
+  let systemImage: String
+
+  var body: some View {
+    ContentUnavailableView {
+      Label(title, systemImage: systemImage)
+    } description: {
+      if let detail {
+        Text(detail)
+      }
+    }
+  }
+
+}
+
+extension PaneMessageView {
+  static let noFolderOpen = PaneMessageView(
+    title: "No folder open",
+    detail: "Choose File > Open… to pick a folder.",
+    systemImage: "folder.badge.questionmark",
+  )
+
+  static func placeholder(name: String, folderCount: Int, fileCount: Int) -> Self {
+    PaneMessageView(
+      title: name,
+      detail: PaneContent.contentsSummary(folderCount: folderCount, fileCount: fileCount),
+      systemImage: "folder",
+    )
+  }
+
+  static func noPreview(name: String) -> Self {
+    PaneMessageView(title: name, detail: "No preview available", systemImage: "doc")
+  }
+
+  static func problem(_ problem: PaneProblem) -> Self {
+    PaneMessageView(title: problem.itemName, detail: problem.message, systemImage: "exclamationmark.triangle")
+  }
+}

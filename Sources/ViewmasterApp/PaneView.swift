@@ -1,0 +1,23 @@
+import SwiftUI
+import ViewmasterCore
+
+/// The main pane: draws whatever Core decided it shows.
+struct PaneView: View {
+  let content: PaneContent
+  let documentID: String
+
+  var body: some View {
+    switch content {
+    case .page(let page):
+      PageView(page: page, documentID: documentID)
+    case .folderPlaceholder(let name, let folderCount, let fileCount):
+      PaneMessageView.placeholder(name: name, folderCount: folderCount, fileCount: fileCount)
+    case .noPreview(let name):
+      PaneMessageView.noPreview(name: name)
+    case .problem(let problem):
+      PaneMessageView.problem(problem)
+    case .noFolderOpen:
+      PaneMessageView.noFolderOpen
+    }
+  }
+}

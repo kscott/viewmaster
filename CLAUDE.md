@@ -21,6 +21,8 @@ Read these every session, without exception:
   and written into the spec before anyone builds against it.
 - `ARCHITECTURE.md`: how the app is built, the decision log, and the improvement backlog.
   Update it whenever something structural changes. The document is the memory across sessions.
+- `docs/roadmap.md`: every requirement and where it's planned, or that it isn't. Nothing
+  leaves the plan by being left off it. Update it when work is planned, finished or changed.
 
 ## New features require Spec Kit — no exceptions
 
@@ -112,8 +114,7 @@ from what exists needs a reason.
 
 **No silent failures.** A file that can't be read, rendered or saved says so in the window.
 
-**No network without consent.** Viewmaster reads local files. Apex's remote-plugin and
-plugin features stay off.
+**Apex plugins stay off.** Rendering never runs another program or fetches plugins.
 
 **Time and the file system come in as parameters** in Core, so tests can pin them.
 
@@ -144,7 +145,7 @@ of one item and nothing else in the file.
      `swiftlint:disable` comments (the script fails on any), and no loosening a config to make
      a violation go away. A limit that's genuinely wrong for the project changes in
      `.swiftlint-metrics.yml` with a comment saying why, and Ken agrees first.
-   - `./scripts/coverage`: all tests, plus a **95% line-coverage gate on ViewmasterCore**.
+   - `./scripts/coverage`: all tests, plus a **98% line-coverage gate on ViewmasterCore**.
      The gate rises when it can and comes down only on Ken's say-so. Uncovered lines are a
      design signal: code that resists coverage usually wants a different interface or layer.
    - The hook lives in `.githooks/`. Enable it once per clone: `git config core.hooksPath .githooks`.
@@ -174,7 +175,7 @@ git push origin --delete issue-N # once CI is green on main
 ```bash
 ./scripts/format                  # apply Airbnb style
 ./scripts/lint                    # Airbnb style + Viewmaster limits; zero warnings
-./scripts/coverage                # all tests + 95% Core coverage gate
+./scripts/coverage                # all tests + 98% Core coverage gate
 ./scripts/test                    # tests only (wires Swift Testing for the CLT; use over `swift test`)
 ```
 
@@ -200,6 +201,7 @@ session. Any other `sed` stays blocked. Never route around the shim (PATH tricks
 | File | Purpose |
 |---|---|
 | `docs/spec.md` | Product spec — read every session |
+| `docs/roadmap.md` | Every requirement and where it's planned — read every session |
 | `ARCHITECTURE.md` | Structure, decisions, backlog — read every session |
 | `docs/mockups/` | Clickable HTML mockups used to settle UI questions |
 | `Sources/ViewmasterCore/` | All decisions, framework-free |

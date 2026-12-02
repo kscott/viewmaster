@@ -1,0 +1,77 @@
+import Foundation
+
+// MARK: - PaneContent
+
+/// What the main pane shows. Everything that isn't a page names its item (constitution V).
+public enum PaneContent: Equatable, Sendable {
+  /// A rendered Markdown file, or a folder's README or index.
+  case page(RenderedPage)
+
+  /// A folder with no README or index (FR-016).
+  case folderPlaceholder(name: String, folderCount: Int, fileCount: Int)
+
+  /// A file Viewmaster doesn't preview yet (FR-017).
+  case noPreview(name: String)
+
+  /// Something that couldn't be shown, and why.
+  case problem(PaneProblem)
+
+  /// The empty window: no folder open.
+  case noFolderOpen
+
+  // MARK: Public
+
+  /// What a placeholder folder holds, in words: "2 folders, 1 file".
+  public static func contentsSummary(folderCount: Int, fileCount: Int) -> String {
+    "\(counted(folderCount, "folder")), \(counted(fileCount, "file"))"
+  }
+
+  // MARK: Private
+
+  private static func counted(_ number: Int, _ noun: String) -> String {
+    number == 1 ? "1 \(noun)" : "\(number) \(noun)s"
+  }
+}
+
+// MARK: - PaneProblem
+
+/// Something the pane couldn't show, with the words the window uses to say so.
+public struct PaneProblem: Error, Equatable, Sendable {
+
+  // MARK: Lifecycle
+
+  public init(itemName: String, kind: Kind) {
+    self.itemName = itemName
+    self.kind = kind
+  }
+
+  // MARK: Public
+
+  public enum Kind: Equatable, Sendable {
+    case unreadable(reason: String)
+    case missing
+    case folderMissing
+    case emptyFolder
+    case themeMissing
+  }
+
+  public let itemName: String
+  public let kind: Kind
+
+  /// One sentence for the window, naming the item.
+  public var message: String {
+    switch kind {
+    case .unreadable(let reason):
+      "Can’t read “\(itemName)”. \(reason)"
+    case .missing:
+      "“\(itemName)” is no longer there."
+    case .folderMissing:
+      "The folder “\(itemName)” is no longer there."
+    case .emptyFolder:
+      "“\(itemName)” is empty."
+    case .themeMissing:
+      "Viewmaster’s theme file “\(itemName)” is missing. Reinstall the app."
+    }
+  }
+
+}

@@ -21,5 +21,5 @@ jobs:
       - name: Build
         run: swift build
 
-      - name: Test with coverage gate (Core ≥ 95%)
+      - name: Test with coverage gate (Core ≥ 98%)
         run: ./scripts/coverage

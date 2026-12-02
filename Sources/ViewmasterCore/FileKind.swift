@@ -1,7 +1,7 @@
 import Foundation
 
 /// How Viewmaster displays a file, decided from its extension (docs/spec.md, Requirements).
-public enum FileKind: Equatable, Sendable {
+public enum FileKind: Equatable, Hashable, Sendable {
   /// Rendered with Apex in the Marked theme.
   case markdown
 
@@ -38,7 +38,7 @@ public enum FileKind: Equatable, Sendable {
 
   // MARK: Public
 
-  public enum Delimiter: Equatable, Sendable {
+  public enum Delimiter: Equatable, Hashable, Sendable {
     case comma
     case tab
   }

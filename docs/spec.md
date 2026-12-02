@@ -30,9 +30,10 @@ Ken. One user, his own Macs. Not a product for anyone else.
 ## Requirements (first pass)
 
 - **Rendering matches Marked.** Same output, same theme. If it looks different from Marked, it's wrong.
-- **The theme ships with the app.** Viewmaster bundles its own CSS and highlight.js; it never reads them from an installed Marked. The CSS is copied from Marked's themes and other stylesheets, with each source noted in the file. Copying Marked's CSS is fine for a private, personal app; like the name, worth a second look if it's ever published.
+- **The theme ships with the app.** Viewmaster bundles its own CSS and highlight.js; it never reads them from an installed Marked. The CSS is copied from Marked's themes and other stylesheets, with each source noted in the file. The first theme is a copy of Marked's GitHub theme. Copying Marked's CSS is fine for a private, personal app; like the name, worth a second look if it's ever published.
 - **Sidebar is the real folder.** Subfolders, real filenames, no import, no database. Files added or removed on disk show up without a relaunch.
-- **Clicking a folder opens it.** An outline tree with no disclosure triangles. Clicking a folder selects it, expands it in the tree and shows it in the main pane; clicking it again collapses it. A small chevron hints that it opens. The main pane shows the folder's `README.md` or `index.md` if there is one, otherwise a folder overview: subfolders, then files with their first line or two and modified date. The Inspector follows the selection. Double-click opens the folder in its own window. The terminal doesn't move.
+- **Hidden files on demand.** Items whose names start with `.` are hidden by default, as in Finder. A toggle shows all files so the hidden ones are available, using Finder's own shortcut (⌘⇧.), remembered per window. With hidden files shown, a `.git` folder appears in its place but dimmed: it doesn't expand, and its contents are never listed or previewed. Viewmaster isn't a source control tool. Not in the first feature.
+- **Clicking a folder opens it.** An outline tree with no disclosure triangles. Clicking a folder selects it, expands it in the tree and shows it in the main pane; clicking it again collapses it. A small chevron hints that it opens. The main pane shows the folder's `README.md` or `index.md` if there is one, otherwise a folder overview: subfolders, then files with their first line or two and modified date. The Inspector follows the selection. The terminal doesn't move.
 - **Live update.** A file changed on disk re-renders in place and keeps the scroll position.
 - **Native Mac.** Feels like a Mac app: keyboard navigation, standard window behavior, light and dark mode.
 - **Native full screen.** The green button gives the app its own Space. Sidebar and toolbar slide away and reappear at the edge. Works in Split View beside an editor. The text column keeps its width; only the panels change.
@@ -46,9 +47,12 @@ Ken. One user, his own Macs. Not a product for anyone else.
 - **Open With, like Finder.** An "Open With" menu for the current file (and in the sidebar's right-click menu) listing the apps macOS has registered for that file type, the default app at the top, then the rest, then "Other…". Works for non-Markdown files too. One key command opens the current file straight in the default app (proposed: ⌘E).
 - **Front matter hidden, viewable on demand.** YAML front matter is hidden by default. A keystroke or button shows it rendered as a readable key/value table in its own view, not as raw YAML in the document.
 - **One folder per window, any folder.** Open as many folders as you like, each in its own window. Folders open from Finder, a drop on the Dock icon, Open Recent, or the command line (`open -a Viewmaster ~/Notes ~/dev/penventory/docs`). The same folder in two windows is allowed, but not something to design for.
-- **Inspector.** A right-side panel, like Xcode's or Pages', that slides in and out with a keystroke (proposed: ⌥⌘I). Shows the selected file or folder: name, kind, size, created and modified dates, Finder tags, location (click to show in Finder), default app. Plus what Finder can't show: word count, heading count, git status (last commit, uncommitted changes). Comes before Finder's Get Info.
+- **Default folder.** Settings holds a default folder (usually `~/Notes`). It opens at launch unless something else says where to start: a folder handed in from Finder, the Dock or the command line, or windows restored from last time. With no default set, the Open dialog appears; cancelling it leaves an empty window (menus, empty sidebar, a main pane saying no folder is open), and a folder opened from it fills that window. A missing default folder is reported by name, then Settings opens. Closing the last window quits the app.
+- **Inspector.** A right-side panel, like Xcode's or Pages', that slides in and out with a keystroke (proposed: ⌥⌘I). Shows the selected file or folder: name, kind, size, created and modified dates, Finder tags, location (click to show in Finder), default app. Plus what Finder can't show: word count, heading count, git status (last commit, uncommitted changes); leaning both per file and summarized for a folder, to settle when the Inspector is specified. Comes before Finder's Get Info.
 - **Get Info in Finder.** ⌘I, or Get Info in the right-click menu, on any sidebar item opens Finder's own Get Info window for it, for permissions and anything the Inspector doesn't cover.
-- **No remote images.** Images a document uses are downloaded into the folder beside it, by whatever edits the note. A remote image URL never loads; its place in the page says it's remote and wasn't loaded.
+- **Images show as the note has them.** Local or remote. Any image that doesn't load shows a broken-image icon; hovering shows its alt text and source.
+- **iCloud Drive files work.** A file macOS hasn't downloaded yet is listed like any other and downloads when selected.
+- **Updates come to the app.** Installed by dragging a notarized `.dmg` to Applications; new versions arrive through an in-app feed (Sparkle). Never Homebrew.
 - **Never writes anything else.** No settings files, caches or indexes inside `~/Notes`, and no changes to files beyond checkbox toggles. (The nvALT `Notes & Settings` file is the thing to avoid.)
 
 ## Non-goals
@@ -63,7 +67,7 @@ Ken. One user, his own Macs. Not a product for anyone else.
 2. **Quick Look fallback.** Showing everything else through Quick Look is a starting point. What would make it "too much," and what replaces it then: hiding those files, or dimming them?
 3. **Theme.** One theme everywhere, or switchable? (Where it comes from is settled: bundled, not read from Marked.)
 4. **Search.** Filter the sidebar by filename only, or full-text search across the folder?
-5. **Links between notes.** Follow relative links and `[[wikilinks]]` inside the app? Back and forward like a browser?
+5. **Links between notes.** Follow relative links and `[[wikilinks]]` inside the app? Back and forward like a browser? Leaning: it depends on the linked item. Some links select it in the sidebar and show it; others open it in its default app. Links do nothing in the first feature.
 6. **Outline.** Show a table of contents for the current file (headings), like Marked's TOC? If so, as an Inspector tab (Info, Outline, Front Matter), the Xcode and Pages pattern?
 7. **Front matter view.** Hidden by default is settled. When shown: a tab in the Inspector, or a collapsible block above the document?
 8. **Later: `vm` command.** A small shell wrapper in `~/dotfiles/bin`: `vm` opens the current folder, `vm notes` opens a saved folder by nickname. Not part of the app itself.
@@ -78,6 +82,9 @@ Ken. One user, his own Macs. Not a product for anyone else.
 11. **Later: layouts.** Not in the first version. If fixed panels feel limiting: let each panel pick its position (left, right, bottom), and save named layouts (e.g. Reading, Claude, Research) switchable by keystroke. Free drag-and-dock is out: custom-built and the most expensive thing in the app.
 12. **Pinned and Recent.** Outline tree with click-to-open is settled. Pinned and Recent sections above the tree: leaning no. Maybe instead as a toolbar dropdown list, out of the sidebar.
 13. **Later: Viewmaster's own look.** Ken ultimately wants to move away from Marked's basic styles. Not a priority. Doing it means revisiting "Rendering matches Marked" here and constitution principle I first: the Apex output should still match, while the theme becomes Viewmaster's own.
+14. **Double-click a folder.** Should double-clicking a folder in the sidebar open it in its own window? It was in the requirements until 2026-12-01; Ken doesn't remember asking for it and is undecided.
+15. **Window tabs.** macOS gives the app View > Show Tab Bar, so folders can share a window as tabs. Left alone for now; on Ken's short list to remove, but too early to decide.
+16. **File > Open….** Ken hates it as it is (2026-12-01): a folder-only dialog that shows files greyed out. One idea: accept a Markdown file too, opening its folder with that file selected. To revisit.
 
 ## Technical notes (parked until the product is settled)
 

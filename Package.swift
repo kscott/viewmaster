@@ -19,6 +19,8 @@ let package = Package(
     .target(
       name: "ViewmasterCore",
       dependencies: [.product(name: "Apex", package: "apex")],
+      // The bundled theme: CSS and highlight.js copied from Marked (Resources/Theme/SOURCES.md).
+      resources: [.copy("Resources/Theme")],
     ),
     // SwiftUI and AppKit only. Builds views from Core's answers; makes no decisions of its own.
     .executableTarget(

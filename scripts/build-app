@@ -4,7 +4,11 @@
 # Layout:
 #   Viewmaster.app/Contents/MacOS/Viewmaster    the ViewmasterApp executable
 #   Viewmaster.app/Contents/Info.plist          from Sources/ViewmasterApp, version from VERSION
-#   Viewmaster.app/Contents/Resources/          (icon and themes, once they exist)
+#   Viewmaster.app/Contents/Resources/          Core's resource bundle (the theme); icon later
+#
+# The resource bundle must be inside the app: SwiftPM's Bundle.module would otherwise fall back
+# to the absolute build path, which works on primo and nowhere else. Core is handed the theme
+# directory by the app; it never uses Bundle.module itself.
 #
 # Usage: ./scripts/build-app            → .build/Viewmaster.app
 # Env:   SIGN_IDENTITY (default: the Developer ID Application certificate)
@@ -24,6 +28,14 @@ rm -rf "$app"
 mkdir -p "$contents/MacOS" "$contents/Resources"
 
 cp "$bin/viewmaster-app" "$contents/MacOS/Viewmaster"
+
+resources_bundle="Viewmaster_ViewmasterCore.bundle"
+cp -R "$bin/$resources_bundle" "$contents/Resources/$resources_bundle"
+theme_check="$contents/Resources/$resources_bundle/Contents/Resources/Theme/github.css"
+if [[ ! -f "$theme_check" ]]; then
+  echo "build-app: theme missing from the app ($theme_check)" >&2
+  exit 1
+fi
 
 plist="$contents/Info.plist"
 cp Sources/ViewmasterApp/Info.plist "$plist"
