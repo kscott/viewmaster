@@ -10,7 +10,7 @@ struct SidebarView: View {
 
   let rows: [OutlineRow]
   let selection: URL?
-  let didClick: (FolderItem) -> Void
+  let didClick: (OutlineRow) -> Void
   let didPress: (OutlineKey) -> Void
 
   var body: some View {
@@ -18,9 +18,9 @@ struct SidebarView: View {
     List(selection: .constant(selection?.path)) {
       ForEach(rows) { row in
         if let item = row.item {
-          SidebarItemRow(item: item, depth: row.depth, isExpanded: row.isExpanded)
+          SidebarItemRow(item: item, depth: row.depth, isExpanded: row.isExpanded, marker: row.marker)
             .tag(Optional(item.url.path))
-            .simultaneousGesture(TapGesture().onEnded { didClick(item) })
+            .simultaneousGesture(TapGesture().onEnded { didClick(row) })
         } else if case .note(let note, _) = row.content {
           SidebarNoteRow(note: note, depth: row.depth)
             .selectionDisabled()
@@ -52,11 +52,15 @@ struct SidebarView: View {
 
 // MARK: - SidebarItemRow
 
-/// A file or folder: icon, name, and for a folder the chevron that hints it opens (no disclosure triangle).
+/// A file or folder: icon, name, and Core's trailing marker (chevron, or can't read; no disclosure triangle).
 private struct SidebarItemRow: View {
+
+  // MARK: Internal
+
   let item: FolderItem
   let depth: Int
   let isExpanded: Bool
+  let marker: OutlineRow.Marker
 
   var body: some View {
     HStack(spacing: 6) {
@@ -70,20 +74,38 @@ private struct SidebarItemRow: View {
 
       Spacer(minLength: 4)
 
-      if item.isFolder {
-        Image(systemName: isExpanded ? "chevron.down" : "chevron.right")
-          .font(.caption2.weight(.semibold))
-          .foregroundStyle(.tertiary)
-      }
+      markerView
     }
     .padding(.leading, CGFloat(depth) * SidebarLayout.indent)
     .contentShape(Rectangle())
   }
+
+  // MARK: Private
+
+  @ViewBuilder
+  private var markerView: some View {
+    switch marker {
+    case .none:
+      EmptyView()
+
+    case .chevron:
+      Image(systemName: isExpanded ? "chevron.down" : "chevron.right")
+        .font(.caption2.weight(.semibold))
+        .foregroundStyle(.tertiary)
+
+    case .cannotRead:
+      Image(systemName: "xmark.circle.fill")
+        .font(.caption)
+        .foregroundStyle(.red)
+        .help("Can’t be read; select it to see why.")
+    }
+  }
+
 }
 
 // MARK: - SidebarNoteRow
 
-/// "Empty folder", or why a folder can't be listed, under that folder.
+/// "Empty folder", or why the opened folder can't be listed, in place of its items.
 private struct SidebarNoteRow: View {
   let note: String
   let depth: Int

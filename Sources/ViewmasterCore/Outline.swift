@@ -22,13 +22,17 @@ public enum Outline {
     rows(in: tree.root, depth: 0, tree: tree, expanded: expanded)
   }
 
-  /// A click selects the item; on a folder it also expands it, or collapses it when it was
-  /// already selected and expanded.
-  public static func clicked(_ item: FolderItem, state: WindowState) -> WindowState {
+  /// A click selects the row's item; on a folder that opens it also expands it, or collapses it
+  /// when it was already selected and expanded.
+  public static func clicked(_ row: OutlineRow, state: WindowState) -> WindowState {
+    guard let item = row.item else {
+      return state
+    }
+
     var next = state
     next.selection = item.url
 
-    guard item.isFolder else {
+    guard row.canExpand else {
       return next
     }
 
@@ -62,25 +66,28 @@ public enum Outline {
     }
   }
 
-  /// Folders that should be read now: the opened folder, then expanded folders on view not yet read.
+  /// Folders to read next: the opened folder and every folder on view, or, once read, their
+  /// subfolders. Two levels ahead, so a folder opens at once with its chevrons already right.
   public static func foldersToLoad(state: WindowState, tree: FolderTree) -> [URL] {
-    let root = tree.contents(of: tree.root) == nil ? [tree.root] : []
-
-    let expanded = rows(tree: tree, expanded: state.expanded).compactMap { row -> URL? in
-      guard row.isExpanded, let url = row.item?.url, tree.contents(of: url) == nil else {
-        return nil
-      }
-
-      return url
-    }
-
-    return root + expanded
+    let onView = rows(tree: tree, expanded: state.expanded).compactMap { $0.item?.isFolder == true ? $0.item?.url : nil }
+    return ([tree.root] + onView).flatMap { unread(in: $0, tree: tree) }
   }
 
   // MARK: Private
 
-  private static func rows(in folder: URL, depth: Int, tree: FolderTree, expanded: Set<URL>) -> [OutlineRow] {
+  /// `folder` itself if it hasn't been read; otherwise its subfolders that haven't.
+  private static func unread(in folder: URL, tree: FolderTree) -> [URL] {
     guard let contents = tree.contents(of: folder) else {
+      return [folder]
+    }
+
+    return contents.items.filter { $0.isFolder && tree.contents(of: $0.url) == nil }.map(\.url)
+  }
+
+  /// A folder's items show only once it and each of its subfolders have been read, so every
+  /// chevron is right when it's first drawn and none appears or disappears afterward.
+  private static func rows(in folder: URL, depth: Int, tree: FolderTree, expanded: Set<URL>) -> [OutlineRow] {
+    guard let contents = tree.contents(of: folder), unread(in: folder, tree: tree).isEmpty else {
       return []
     }
 
@@ -89,10 +96,25 @@ public enum Outline {
     }
 
     return contents.items.flatMap { item in
-      let isExpanded = item.isFolder && expanded.contains(item.url)
-      let row = OutlineRow(item: item, depth: depth, isExpanded: isExpanded)
+      let marker = marker(for: item, tree: tree)
+      let isExpanded = marker == .chevron && expanded.contains(item.url)
+      let row = OutlineRow(item: item, depth: depth, isExpanded: isExpanded, marker: marker)
       let children = isExpanded ? rows(in: item.url, depth: depth + 1, tree: tree, expanded: expanded) : []
       return [row] + children
+    }
+  }
+
+  /// A chevron only for a folder with something in it; a folder that can't be listed says so.
+  private static func marker(for item: FolderItem, tree: FolderTree) -> OutlineRow.Marker {
+    // Rows show only once every subfolder has been read, so a folder's contents are known here.
+    guard item.isFolder, let contents = tree.contents(of: item.url) else {
+      return .none
+    }
+
+    switch contents {
+    case .items(let items): return items.isEmpty ? .none : .chevron
+    case .unreadable,
+         .loop: return .cannotRead
     }
   }
 
@@ -103,12 +125,12 @@ public enum Outline {
   }
 
   private static func expanding(_ row: OutlineRow, in state: WindowState) -> WindowState {
-    guard let item = row.item, item.isFolder else {
+    guard row.canExpand, let url = row.item?.url else {
       return state
     }
 
     var next = state
-    next.expanded.insert(item.url)
+    next.expanded.insert(url)
     return next
   }
 

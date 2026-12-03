@@ -22,7 +22,8 @@ public enum FolderContents: Equatable, Sendable {
     }
   }
 
-  /// The line the sidebar shows under the expanded folder in place of items, if any.
+  /// The line the sidebar shows in place of the folder's items, if any. Subfolders that are
+  /// empty or can't be read don't open, so this shows only for the opened folder itself.
   public var note: String? {
     switch self {
     case .items(let items): items.isEmpty ? "Empty folder" : nil

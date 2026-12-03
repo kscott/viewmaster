@@ -40,8 +40,8 @@ final class FolderWindowModel {
     refresh()
   }
 
-  func didClick(_ item: FolderItem) {
-    apply(Outline.clicked(item, state: state))
+  func didClick(_ row: OutlineRow) {
+    apply(Outline.clicked(row, state: state))
   }
 
   func didPress(_ key: OutlineKey) {
@@ -58,6 +58,19 @@ final class FolderWindowModel {
   private let reader = FolderReader()
   private var tree: FolderTree?
 
+  /// The background read under way, if any; one at a time.
+  private var loading: Task<Void, Never>?
+
+  /// Reads `folders` into `tree` off the main thread.
+  @concurrent
+  private nonisolated static func reading(
+    _ folders: [URL],
+    into tree: FolderTree,
+    with reader: FolderReader,
+  ) async -> FolderTree {
+    folders.reduce(tree) { $0.loading($1, with: reader) }
+  }
+
   private func apply(_ next: WindowState) {
     let isNewSelection = next.selection != state.selection
     state = next
@@ -73,22 +86,35 @@ final class FolderWindowModel {
     showSelection()
   }
 
-  /// Reads whatever the outline now needs, until nothing on view is left unread.
+  /// Draws what's read so far, then reads what the outline needs next in the background.
   private func loadOutline() {
-    guard var tree else {
+    guard let tree else {
       rows = []
       return
     }
 
-    var pending = Outline.foldersToLoad(state: state, tree: tree)
-    while !pending.isEmpty {
-      tree = pending.reduce(tree) { $0.loading($1, with: reader) }
-      pending = Outline.foldersToLoad(state: state, tree: tree)
-    }
-
-    self.tree = tree
     state = state.reconciled(with: tree)
     rows = Outline.rows(tree: tree, expanded: state.expanded)
+
+    let pending = Outline.foldersToLoad(state: state, tree: tree)
+    guard loading == nil, !pending.isEmpty else {
+      return
+    }
+
+    loading = Task { [reader] in
+      didRead(await Self.reading(pending, into: tree, with: reader))
+    }
+  }
+
+  /// Keeps the result unless another folder was opened meanwhile, then reads on until nothing is left.
+  private func didRead(_ read: FolderTree) {
+    loading = nil
+
+    if read.root == tree?.root {
+      tree = read
+    }
+
+    loadOutline()
   }
 
   private func showSelection() {
