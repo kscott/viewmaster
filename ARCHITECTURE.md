@@ -166,3 +166,13 @@ sidebar draws a folder or document symbol on the system's glass sidebar.
   2026-12-01). A `scripts/release` on primo builds, notarizes, staples and
   publishes; the certificate and notary credentials stay in primo's keychain, never in CI.
   Item 1 in `docs/roadmap.md`, with the app icon.
+
+- **Sidebar view: `NSOutlineView` if SwiftUI's `List` keeps fighting.** Making `List` act as an
+  outline cost a click fix (rows own their taps; the sidebar takes focus on open) and a
+  first-click hosting view. `NSOutlineView` gives native clicks, arrows and focus; its disclosure
+  triangle can be replaced by the chevron. Core's `Outline` stays as is either way; only
+  `SidebarView` would change. Noted 2026-12-02, not needed yet.
+
+- **The pane still reads and renders on the main thread.** Folders read in the background; a
+  note or a folder's README is read and rendered on the main actor. Fine for notes so far;
+  move it to the background task if a large note ever stalls a click.
