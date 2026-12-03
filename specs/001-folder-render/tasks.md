@@ -97,9 +97,9 @@ raw-identifier `@Test`, temp folders only). App files are checked by live review
 
 **Independent test**: quickstart.md rows 10–11.
 
-- [ ] T037 [US3] `FolderWatcher` in `Sources/ViewmasterApp/FolderWatcher.swift`: FSEvents on the opened folder, recursive, file events, ~0.2s latency; delivers changed paths on the main actor; stops when the window closes (research.md R10)
-- [ ] T038 [US3] `FolderWindowModel`: on changes, re-list changed loaded folders (`FolderTree.replacingContents`), `WindowState.reconciled`, re-read the shown file and update the page in place; the opened folder disappearing → `.problem(.folderMissing)`; the shown file disappearing → `.problem(.missing)` (US3.3)
-- [ ] T039 [US3] Live review: quickstart.md rows 10–11
+- [X] T037 [US3] `FolderWatcher` in `Sources/ViewmasterApp/FolderWatcher.swift`: FSEvents on the opened folder, recursive, file events, ~0.2s latency; delivers changed paths on the main actor; stops when the window closes (research.md R10)
+- [X] T038 [US3] `FolderWindowModel`: on changes, re-list changed loaded folders (`FolderTree.replacingContents`), `WindowState.reconciled`, re-read the shown file and update the page in place; the opened folder disappearing → `.problem(.folderMissing)`; the shown file disappearing → `.problem(.missing)` (US3.3)
+- [X] T039 [US3] (Ken, 2026-12-02) Live review: quickstart.md rows 10–11
 
 ---
 
