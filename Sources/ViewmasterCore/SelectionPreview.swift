@@ -69,7 +69,9 @@ public enum SelectionPreview {
       case .unreadable:
         return content(for: nil, in: tree.root, reader: reader, theme: theme)
       default:
-        return .problem(PaneProblem(itemName: name, kind: .missing))
+        // Named by the outermost part that's gone: a deleted folder, not the note inside it.
+        let gone = tree.outermostGone(selection)?.lastPathComponent ?? name
+        return .problem(PaneProblem(itemName: gone, kind: .missing))
       }
     }
 

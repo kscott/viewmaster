@@ -157,6 +157,40 @@ enum FolderTreeSpec {
     }
   }
 
+  struct OutermostGone {
+
+    // MARK: Internal
+
+    @Test
+    func `a note in a deleted folder names the folder`() {
+      #expect(withoutProjects.outermostGone(note)?.lastPathComponent == "Projects")
+    }
+
+    @Test
+    func `a deleted note in a folder still there names the note`() {
+      #expect(listed.outermostGone(notes.appendingPathComponent("old.md"))?.lastPathComponent == "old.md")
+    }
+
+    @Test
+    func `a note still listed isn't gone`() {
+      #expect(listed.outermostGone(plan) == nil)
+    }
+
+    @Test
+    func `a note in a folder never read isn't known to be gone`() {
+      #expect(FolderTree(root: notes).outermostGone(note) == nil)
+    }
+
+    // MARK: Private
+
+    private let note = URL(fileURLWithPath: "/notes/Projects/Deep/README.md")
+
+    private var withoutProjects: FolderTree {
+      FolderTree(root: notes).replacingContents(of: notes, with: .items([]))
+    }
+
+  }
+
   struct Gone {
     @Test
     func `an item its listed folder no longer holds is gone`() {

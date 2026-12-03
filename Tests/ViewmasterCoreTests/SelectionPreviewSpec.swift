@@ -62,6 +62,25 @@ enum SelectionPreviewSpec {
     }
 
     @Test
+    func `a selection in a folder not yet read names itself`() throws {
+      let notes = try TemporaryFolder()
+      let tree = FolderTree(root: notes.url)
+
+      let content = try sidebarPreview(notes.url.appendingPathComponent("Later/plan.md"), in: tree)
+
+      #expect(content == .problem(PaneProblem(itemName: "plan.md", kind: .missing)))
+    }
+
+    @Test
+    func `a note whose folder was deleted names the folder`() throws {
+      let notes = try TemporaryFolder()
+      let tree = FolderTree(root: notes.url).loading(notes.url, with: FolderReader())
+      let note = notes.url.appendingPathComponent("Projects/README.md")
+
+      #expect(try sidebarPreview(note, in: tree) == .problem(PaneProblem(itemName: "Projects", kind: .missing)))
+    }
+
+    @Test
     func `a selection inside an opened folder that's gone says the folder is gone`() throws {
       let notes = try TemporaryFolder()
       let gone = notes.url.appendingPathComponent("gone", isDirectory: true)

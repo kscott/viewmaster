@@ -59,6 +59,14 @@ public struct FolderTree: Equatable, Sendable {
     return !items.contains { Self.key($0.url) == key }
   }
 
+  /// The outermost of `url` and the folders above it, below the root, that the tree knows is
+  /// gone: a note whose folder was deleted names the folder.
+  public func outermostGone(_ url: URL) -> URL? {
+    let rootKey = Self.key(root)
+    let chain = [url] + Self.ancestors(of: url, under: root).filter { Self.key($0) != rootKey }
+    return chain.reversed().first(where: isGone)
+  }
+
   // MARK: Internal
 
   /// One spelling per location, so `/notes/a/` and `/notes/a` are the same folder.
