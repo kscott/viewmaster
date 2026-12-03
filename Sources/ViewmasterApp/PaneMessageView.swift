@@ -44,6 +44,6 @@ extension PaneMessageView {
   }
 
   static func problem(_ problem: PaneProblem) -> Self {
-    PaneMessageView(title: problem.itemName, detail: problem.message, systemImage: "exclamationmark.triangle")
+    PaneMessageView(title: problem.headline, detail: problem.detail, systemImage: "questionmark.folder")
   }
 }

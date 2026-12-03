@@ -58,19 +58,25 @@ public struct PaneProblem: Error, Equatable, Sendable {
   public let itemName: String
   public let kind: Kind
 
-  /// One sentence for the window, naming the item.
-  public var message: String {
+  /// The pane's heading, naming the item: "“Projects” was removed" (Ken, 2026-12-02).
+  public var headline: String {
     switch kind {
-    case .unreadable(let reason):
-      "Can’t read “\(itemName)”. \(reason)"
-    case .missing:
-      "“\(itemName)” is no longer there."
-    case .folderMissing:
-      "The folder “\(itemName)” is no longer there."
-    case .emptyFolder:
-      "“\(itemName)” is empty."
-    case .themeMissing:
-      "Viewmaster’s theme file “\(itemName)” is missing. Reinstall the app."
+    case .unreadable: "Can’t read “\(itemName)”"
+    case .missing: "“\(itemName)” was removed"
+    case .folderMissing: "The folder “\(itemName)” was removed"
+    case .emptyFolder: "“\(itemName)” is empty"
+    case .themeMissing: "Viewmaster’s theme file “\(itemName)” is missing"
+    }
+  }
+
+  /// A line under the heading, only when there's more to say than the heading does.
+  public var detail: String? {
+    switch kind {
+    case .unreadable(let reason): reason
+    case .themeMissing: "Reinstall the app."
+    case .missing,
+         .folderMissing,
+         .emptyFolder: nil
     }
   }
 
