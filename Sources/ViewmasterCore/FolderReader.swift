@@ -45,6 +45,17 @@ public struct FolderReader: Sendable {
     url.resolvingSymlinksInPath()
   }
 
+  /// `url` as the file system spells it in change events: symlinks followed and `/private`
+  /// kept. A path that doesn't exist comes back as it was given.
+  public func canonicalURL(of url: URL) -> URL {
+    guard let real = realpath(url.path, nil) else {
+      return url
+    }
+
+    defer { free(real) }
+    return URL(fileURLWithPath: String(cString: real), isDirectory: url.hasDirectoryPath)
+  }
+
   // MARK: Private
 
   private static func entry(for url: URL) -> FolderEntry {

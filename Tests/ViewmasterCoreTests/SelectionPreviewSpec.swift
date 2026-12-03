@@ -62,6 +62,17 @@ enum SelectionPreviewSpec {
     }
 
     @Test
+    func `a selection inside an opened folder that's gone says the folder is gone`() throws {
+      let notes = try TemporaryFolder()
+      let gone = notes.url.appendingPathComponent("gone", isDirectory: true)
+      let tree = FolderTree(root: gone).loading(gone, with: FolderReader())
+
+      let content = try sidebarPreview(gone.appendingPathComponent("plan.md"), in: tree)
+
+      #expect(content == .problem(PaneProblem(itemName: "gone", kind: .folderMissing)))
+    }
+
+    @Test
     func `a folder that loops back names the folder it leads to`() throws {
       let notes = try TemporaryFolder()
       let loop = try notes.symlink("again", to: notes.url)

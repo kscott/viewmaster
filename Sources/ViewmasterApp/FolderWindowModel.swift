@@ -13,6 +13,7 @@ final class FolderWindowModel {
     self.folder = folder
     self.theme = theme
     tree = folder.map(FolderTree.init(root:))
+    watch()
     refresh()
   }
 
@@ -37,6 +38,9 @@ final class FolderWindowModel {
     self.folder = folder
     tree = FolderTree(root: folder)
     state = WindowState()
+    stale = []
+    isPaneStale = false
+    watch()
     refresh()
   }
 
@@ -60,6 +64,18 @@ final class FolderWindowModel {
 
   /// The background read under way, if any; one at a time.
   private var loading: Task<Void, Never>?
+
+  /// Watches the opened folder while the window is open; released with the window.
+  private var watcher: FolderWatcher?
+
+  /// The opened folder as the watcher spells changed paths.
+  private var watchedRoot: URL?
+
+  /// Folders changed on disk, waiting for the next background read.
+  private var stale = [URL]()
+
+  /// The pane's item changed on disk; it's shown again once the changed folders are read.
+  private var isPaneStale = false
 
   /// Reads `folders` into `tree` off the main thread.
   @concurrent
@@ -96,10 +112,17 @@ final class FolderWindowModel {
     state = state.reconciled(with: tree)
     rows = Outline.rows(tree: tree, expanded: state.expanded)
 
-    let pending = Outline.foldersToLoad(state: state, tree: tree)
-    guard loading == nil, !pending.isEmpty else {
+    guard loading == nil else {
       return
     }
+
+    let pending = stale + Outline.foldersToLoad(state: state, tree: tree)
+    guard !pending.isEmpty else {
+      showSelectionIfStale()
+      return
+    }
+
+    stale = []
 
     loading = Task { [reader] in
       didRead(await Self.reading(pending, into: tree, with: reader))
@@ -115,6 +138,37 @@ final class FolderWindowModel {
     }
 
     loadOutline()
+  }
+
+  /// Starts watching the opened folder; the old watcher, if any, stops as it's released.
+  private func watch() {
+    watchedRoot = folder.map(reader.canonicalURL(of:))
+
+    watcher = watchedRoot.flatMap { root in
+      FolderWatcher(folder: root) { [weak self] paths in
+        self?.didChangeOnDisk(paths)
+      }
+    }
+  }
+
+  private func didChangeOnDisk(_ paths: [String]) {
+    guard let tree, let watchedRoot else {
+      return
+    }
+
+    let changes = DiskChanges(paths: paths, watchedRoot: watchedRoot, tree: tree, selection: state.selection)
+    stale += changes.foldersToReread
+    isPaneStale = isPaneStale || changes.isPaneAffected
+    loadOutline()
+  }
+
+  private func showSelectionIfStale() {
+    guard isPaneStale else {
+      return
+    }
+
+    isPaneStale = false
+    showSelection()
   }
 
   private func showSelection() {

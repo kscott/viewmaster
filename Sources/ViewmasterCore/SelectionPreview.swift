@@ -64,7 +64,13 @@ public enum SelectionPreview {
     }
 
     guard let item = tree.item(at: selection) else {
-      return .problem(PaneProblem(itemName: name, kind: .missing))
+      // The opened folder itself gone or unreadable says so, rather than "missing" for the item.
+      switch tree.contents(of: tree.root) {
+      case .unreadable:
+        return content(for: nil, in: tree.root, reader: reader, theme: theme)
+      default:
+        return .problem(PaneProblem(itemName: name, kind: .missing))
+      }
     }
 
     return content(for: item, in: tree.root, reader: reader, theme: theme)

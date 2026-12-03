@@ -84,6 +84,30 @@ enum FolderReaderSpec {
 
       #expect(FolderReader().resolvedURL(of: link).path == target.path)
     }
+
+    @Test
+    func `a symlink's canonical path is its target's real path`() throws {
+      let folder = try TemporaryFolder()
+      let target = try folder.folder("target")
+      let link = try folder.symlink("link", to: target)
+      let reader = FolderReader()
+
+      #expect(reader.canonicalURL(of: link).path == reader.canonicalURL(of: target).path)
+    }
+
+    @Test
+    func `a canonical path keeps the private prefix the file system reports`() throws {
+      let folder = try TemporaryFolder()
+
+      #expect(FolderReader().canonicalURL(of: folder.url).path.hasPrefix("/private/"))
+    }
+
+    @Test
+    func `a path that doesn't exist is its own canonical path`() {
+      let gone = URL(fileURLWithPath: "/no/such/place")
+
+      #expect(FolderReader().canonicalURL(of: gone) == gone)
+    }
   }
 
   struct Text {

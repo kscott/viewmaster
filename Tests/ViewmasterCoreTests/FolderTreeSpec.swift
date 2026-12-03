@@ -27,6 +27,57 @@ enum FolderTreeSpec {
     }
   }
 
+  struct Rereading {
+
+    // MARK: Internal
+
+    @Test
+    func `a subfolder that's gone loses what was read inside it`() {
+      let deep = projects.appendingPathComponent("Deep", isDirectory: true)
+      let tree = withProjects
+        .replacingContents(of: projects, with: .items([]))
+        .replacingContents(of: deep, with: .items([]))
+        .replacingContents(of: notes, with: .items([]))
+
+      #expect(tree.contents(of: deep) == nil)
+    }
+
+    @Test
+    func `a subfolder that's still there keeps what was read inside it`() {
+      let tree = withProjects
+        .replacingContents(of: projects, with: .items([]))
+        .replacingContents(of: notes, with: withProjects.contents(of: notes) ?? .items([]))
+
+      #expect(tree.contents(of: projects) == .items([]))
+    }
+
+    @Test
+    func `a folder whose name starts the same isn't dropped with it`() {
+      let tree = withProjects
+        .replacingContents(of: projectsOld, with: .items([]))
+        .replacingContents(of: notes, with: .items([folderItem(projectsOld)]))
+
+      #expect(tree.contents(of: projectsOld) == .items([]))
+    }
+
+    // MARK: Private
+
+    private let projects = URL(fileURLWithPath: "/notes/Projects", isDirectory: true)
+    private let projectsOld = URL(fileURLWithPath: "/notes/Projects old", isDirectory: true)
+
+    private var withProjects: FolderTree {
+      FolderTree(root: notes).replacingContents(
+        of: notes,
+        with: .items([folderItem(projects), folderItem(projectsOld)]),
+      )
+    }
+
+    private func folderItem(_ url: URL) -> FolderItem {
+      FolderItem(entry: FolderEntry(url: url, isFolder: true, resolvedURL: url))
+    }
+
+  }
+
   struct Loading {
     @Test
     func `loading a folder lists it as the sidebar shows it`() throws {
