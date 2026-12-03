@@ -20,9 +20,9 @@ Started 2026-12-01. Status: **done**, **in 001** (spec 001 has tasks for it), **
 | Front matter hidden | done | 001 US1 |
 | Light and dark, switching live | done | 001 US1 |
 | View > Appearance: Match System, Light, Dark (Ken, 2026-12-01) | planned | after 001; place in order with Ken |
-| Sidebar is the real folder | in 001 | US2 |
-| Clicking a folder opens it (chevron, README/index) | in 001 | US2 |
-| Sidebar hide/show (⌃⌘S), resizable | in 001 | US2 |
+| Sidebar is the real folder | done; changes on disk in US3 | 001 US2 |
+| Clicking a folder opens it (chevron, README/index) | done | 001 US2 |
+| Sidebar hide/show (⌃⌘S), resizable | done; remembered across launches in US4 | 001 US2 |
 | Live update keeping scroll position | in 001 | US3 |
 | One folder per window; Finder, Dock, Open Recent, command line | in 001 | US4 |
 | Default folder; empty window; quit on last close | in 001 | US4 |
@@ -64,7 +64,7 @@ From `docs/spec.md`; each is settled with Ken before its feature's plan.
 |---|---|
 | 1 Undo for checkboxes | 3 |
 | 2 What "too much" Quick Look means | 7 |
-| 3 One theme or switchable | not yet placed |
+| 3 One theme or switchable | settled 2026-12-02: switchable themes covering page and sidebar; default built in 001. Switching not yet placed |
 | 4 Search: filenames or full text | not yet placed |
 | 5 Links between notes | not yet placed |
 | 6 Outline / table of contents | 5 if an Inspector tab |
@@ -74,8 +74,9 @@ From `docs/spec.md`; each is settled with Ken before its feature's plan.
 | 10 Widescreen uses | 8 |
 | 11 Named layouts | later, after 8 |
 | 12 Pinned and Recent | not yet placed |
-| 13 Viewmaster's own look | later; reopens principle I |
+| 13 Viewmaster's own look | through themes; default theme now; moving the page off Marked's styles reopens principle I |
 | 14 Double-click a folder to open its own window | not yet placed; Ken undecided |
+| 17 Sidebar in the default theme: icons, symlink badge, glass or page-colored | default theme, 001 live review or after; Ken undecided |
 
 ## Order
 

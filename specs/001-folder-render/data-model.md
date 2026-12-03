@@ -57,17 +57,22 @@ until a second implementation is needed.
 ## Sidebar
 
 ### OutlineRow
-`item: FolderItem`, `depth: Int`, `isExpanded: Bool`. Plus a `note` row type for a folder's
-"Can't read…" or "Empty folder" line under an expanded folder.
+`item: FolderItem`, `depth: Int`, `isExpanded: Bool`, `marker`: `.chevron` (a folder with
+something in it; the only rows that open), `.none` (files, empty folders), `.cannotRead`
+(unreadable or looping folders; a red circled X, Ken 2026-12-02). Plus a `note` row in place
+of the opened folder's items: "Empty folder" or "Can't read…".
 
 ### Outline (pure)
-- `rows(tree: FolderTree, expanded: Set<URL>) -> [OutlineRow]`: depth-first over expanded,
-  loaded folders.
-- `clicked(_ url: URL, state: WindowState) -> WindowState`: selecting a folder expands it;
-  clicking the selected, expanded folder collapses it (FR-007).
+- `rows(tree: FolderTree, expanded: Set<URL>) -> [OutlineRow]`: depth-first over expanded
+  folders. A folder's items show only once it and each of its subfolders have been read, so
+  every marker is right when first drawn and never changes afterward (Ken, 2026-12-02).
+- `clicked(_ row: OutlineRow, state: WindowState) -> WindowState`: selects; a folder that opens
+  also expands, and clicking it again while selected and expanded collapses it (FR-007).
 - `key(_ key: OutlineKey, state: WindowState, rows: [OutlineRow]) -> WindowState` for `.up`,
   `.down`, `.right` (expand), `.left` (collapse, else select the parent) (FR-008).
-- Folders needing a read after a change: `foldersToLoad(state:tree:) -> [URL]`.
+- `foldersToLoad(state:tree:) -> [URL]`: the opened folder and every folder on view, or once
+  read, their subfolders: two levels ahead, so a click opens at once. The app reads them on a
+  background task.
 
 ## Window
 

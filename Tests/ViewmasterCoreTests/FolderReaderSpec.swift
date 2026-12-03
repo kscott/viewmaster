@@ -61,6 +61,31 @@ enum FolderReaderSpec {
     }
   }
 
+  struct SymlinkedFolders {
+    @Test
+    func `a symlinked folder's items are listed under the link`() throws {
+      let folder = try TemporaryFolder()
+      let elsewhere = try TemporaryFolder()
+      try elsewhere.file("away.md")
+      let link = try folder.symlink("link", to: elsewhere.url)
+
+      let entries = try FolderReader().entries(in: link)
+
+      #expect(entries.map(\.url) == [link.appendingPathComponent("away.md")])
+    }
+  }
+
+  struct Resolving {
+    @Test
+    func `a symlink resolves to the folder it points at`() throws {
+      let folder = try TemporaryFolder()
+      let target = try folder.folder("target")
+      let link = try folder.symlink("link", to: target)
+
+      #expect(FolderReader().resolvedURL(of: link).path == target.path)
+    }
+  }
+
   struct Text {
     @Test
     func `a UTF-8 file's text is read as written`() throws {

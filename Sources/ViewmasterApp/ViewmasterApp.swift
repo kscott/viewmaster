@@ -17,6 +17,8 @@ struct ViewmasterApp: App {
         }
         .keyboardShortcut("o")
       }
+
+      SidebarCommands()
     }
   }
 

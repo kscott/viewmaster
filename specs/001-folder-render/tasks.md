@@ -78,16 +78,16 @@ raw-identifier `@Test`, temp folders only). App files are checked by live review
 
 **Independent test**: quickstart.md rows 7–9 and 12.
 
-- [ ] T027 [P] [US2] `FolderContents` in `Sources/ViewmasterCore/FolderContents.swift` (data-model.md FolderContents cases) with its spec
-- [ ] T028 [US2] `FolderTree` in `Sources/ViewmasterCore/FolderTree.swift`: data-model.md FolderTree.root, .contents, `replacingContents(of:with:)`, loop rule via FolderItem.resolvedURL, with its spec
-- [ ] T029 [US2] `WindowState.reconciled(with:)` in `Sources/ViewmasterCore/WindowState.swift`: keeps selection, drops missing expansions, with its tests
-- [ ] T030 [P] [US2] `OutlineRow` in `Sources/ViewmasterCore/OutlineRow.swift` (data-model.md OutlineRow.item, .depth, .isExpanded, note rows) with its spec
-- [ ] T031 [US2] `Outline` in `Sources/ViewmasterCore/Outline.swift`: `rows`, `clicked` (FR-007), `key` for up/down/right/left (FR-008), `foldersToLoad`; spec covers each key at the top, bottom, on files, on collapsed and expanded folders. Split into small functions to stay under complexity 10
+- [X] T027 [P] [US2] `FolderContents` in `Sources/ViewmasterCore/FolderContents.swift` (data-model.md FolderContents cases) with its spec
+- [X] T028 [US2] `FolderTree` in `Sources/ViewmasterCore/FolderTree.swift`: data-model.md FolderTree.root, .contents, `replacingContents(of:with:)`, loop rule via FolderItem.resolvedURL, with its spec
+- [X] T029 [US2] `WindowState.reconciled(with:)` in `Sources/ViewmasterCore/WindowState.swift`: keeps selection, drops missing expansions, with its tests
+- [X] T030 [P] [US2] `OutlineRow` in `Sources/ViewmasterCore/OutlineRow.swift` (data-model.md OutlineRow.item, .depth, .isExpanded, note rows) with its spec
+- [X] T031 [US2] `Outline` in `Sources/ViewmasterCore/Outline.swift`: `rows`, `clicked` (FR-007), `key` for up/down/right/left (FR-008), `foldersToLoad`; spec covers each key at the top, bottom, on files, on collapsed and expanded folders. Split into small functions to stay under complexity 10
 - [X] T032 [P] [US2] (done early, with US1) `LinkPolicy` in `Sources/ViewmasterCore/LinkPolicy.swift`: same-page fragment → scroll in the page (the base href is the folder, so `#id` resolves to `folder/#id`); `http`/`https`/`mailto` → open externally; else ignore (research.md R7, FR-022, clarification 1) with its spec
-- [ ] T033 [US2] `SidebarView` in `Sources/ViewmasterApp/SidebarView.swift`: `List` of `Outline.rows`, indent by depth, chevron per `docs/mockups/sidebar-click-styles.html`, no disclosure triangles; clicks and arrow keys go to `Outline`; note rows for unreadable and empty folders
+- [X] T033 [US2] `SidebarView` in `Sources/ViewmasterApp/SidebarView.swift`: `List` of `Outline.rows`, indent by depth, chevron per `docs/mockups/sidebar-click-styles.html`, no disclosure triangles; clicks and arrow keys go to `Outline`; note rows for unreadable and empty folders
 - [X] T034 [US2] (done early, with US1) `PageView` navigation delegate asks `LinkPolicy`; external links open with `NSWorkspace` in `Sources/ViewmasterApp/PageView.swift`
-- [ ] T035 [US2] `FolderWindow`: sidebar column with `SidebarView`; width and visibility from `WindowState`; `SidebarCommands` in `ViewmasterApp.swift` for ⌃⌘S and the toolbar button (FR-009)
-- [ ] T036 [US2] Live review: quickstart.md rows 7–9 and 12
+- [X] T035 [US2] `FolderWindow`: sidebar column with `SidebarView`; width and visibility from `WindowState`; `SidebarCommands` in `ViewmasterApp.swift` for ⌃⌘S and the toolbar button (FR-009). Remembering width and visibility across launches lands with `OpenFolders` (T040, T042)
+- [X] T036 [US2] Live review: quickstart.md rows 7–9 and 12 (Ken, 2026-12-02; row 9's "width remembered" waits on US4)
 
 ---
 
