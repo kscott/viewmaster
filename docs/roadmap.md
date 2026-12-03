@@ -76,6 +76,7 @@ From `docs/spec.md`; each is settled with Ken before its feature's plan.
 | 12 Pinned and Recent | not yet placed |
 | 13 Viewmaster's own look | later; reopens principle I |
 | 14 Double-click a folder to open its own window | not yet placed; Ken undecided |
+| 17 Sidebar icons, symlink badge, glass or page-colored | not yet placed; Ken undecided |
 
 ## Order
 

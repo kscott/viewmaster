@@ -85,6 +85,7 @@ Ken. One user, his own Macs. Not a product for anyone else.
 14. **Double-click a folder.** Should double-clicking a folder in the sidebar open it in its own window? It was in the requirements until 2026-12-01; Ken doesn't remember asking for it and is undecided.
 15. **Window tabs.** macOS gives the app View > Show Tab Bar, so folders can share a window as tabs. Left alone for now; on Ken's short list to remove, but too early to decide.
 16. **File > Open….** Ken hates it as it is (2026-12-01): a folder-only dialog that shows files greyed out. One idea: accept a Markdown file too, opening its folder with that file selected. To revisit.
+17. **Sidebar icons and look.** The first sidebar uses a plain folder and document symbol and the system's glass sidebar. Undecided (2026-12-02): icons per file kind (Markdown, CSV, PDF, code, other) or Finder's own icons; whether a symlink gets Finder's arrow badge; and whether the sidebar stays system glass or matches the page's background, light and dark. Ties in with 13.
 
 ## Technical notes (parked until the product is settled)
 
