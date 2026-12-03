@@ -24,6 +24,11 @@ struct PageView: NSViewRepresentable {
   func makeNSView(context: Context) -> WKWebView {
     let webView = WKWebView(frame: .zero, configuration: WKWebViewConfiguration())
     webView.navigationDelegate = context.coordinator
+
+    // A new web view backs itself in white and can show it before the first page draws; this
+    // matches the window instead, light or dark. Hidden until the first page finishes too.
+    webView.underPageBackgroundColor = .windowBackgroundColor
+    webView.isHidden = true
     return webView
   }
 
@@ -71,6 +76,14 @@ final class PageCoordinator: NSObject, WKNavigationDelegate {
 
     decisionHandler(.cancel)
     follow(link, policy: LinkPolicy(link: link, folder: shown.page.folder), in: action.targetFrame?.webView)
+  }
+
+  func webView(_ webView: WKWebView, didFinish _: WKNavigation?) {
+    webView.isHidden = false
+  }
+
+  func webView(_ webView: WKWebView, didFail _: WKNavigation?, withError _: any Error) {
+    webView.isHidden = false
   }
 
   // MARK: Private
