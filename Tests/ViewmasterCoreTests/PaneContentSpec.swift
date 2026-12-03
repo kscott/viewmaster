@@ -2,6 +2,9 @@ import Testing
 @testable import ViewmasterCore
 
 enum PaneContentSpec {
+
+  // MARK: Internal
+
   struct ContentsSummary {
     @Test
     func `counts read as plurals`() {
@@ -14,36 +17,53 @@ enum PaneContentSpec {
     }
   }
 
-  struct Messages {
+  struct Headlines {
     @Test
-    func `an unreadable item names itself and gives the reason`() {
-      let problem = PaneProblem(itemName: "plan.md", kind: .unreadable(reason: "Permission denied."))
-
-      #expect(problem.message == "Can’t read “plan.md”. Permission denied.")
+    func `an unreadable item says it can't be read`() {
+      #expect(unreadable.headline == "Can’t read “plan.md”")
     }
 
     @Test
-    func `a missing item says it's no longer there`() {
-      #expect(PaneProblem(itemName: "plan.md", kind: .missing).message == "“plan.md” is no longer there.")
+    func `a removed item says it was removed`() {
+      #expect(PaneProblem(itemName: "Projects", kind: .missing).headline == "“Projects” was removed")
     }
 
     @Test
-    func `a missing opened folder says the folder is no longer there`() {
-      let problem = PaneProblem(itemName: "Notes", kind: .folderMissing)
-
-      #expect(problem.message == "The folder “Notes” is no longer there.")
+    func `a removed opened folder says the folder was removed`() {
+      #expect(PaneProblem(itemName: "Notes", kind: .folderMissing).headline == "The folder “Notes” was removed")
     }
 
     @Test
     func `an empty folder says it's empty`() {
-      #expect(PaneProblem(itemName: "Archive", kind: .emptyFolder).message == "“Archive” is empty.")
+      #expect(PaneProblem(itemName: "Archive", kind: .emptyFolder).headline == "“Archive” is empty")
     }
 
     @Test
-    func `a missing theme file names the file and says to reinstall`() {
-      let problem = PaneProblem(itemName: "github.css", kind: .themeMissing)
-
-      #expect(problem.message == "Viewmaster’s theme file “github.css” is missing. Reinstall the app.")
+    func `a missing theme file names the file`() {
+      #expect(themeMissing.headline == "Viewmaster’s theme file “github.css” is missing")
     }
   }
+
+  struct Details {
+    @Test
+    func `an unreadable item gives the reason`() {
+      #expect(unreadable.detail == "Permission denied.")
+    }
+
+    @Test
+    func `a missing theme file says to reinstall`() {
+      #expect(themeMissing.detail == "Reinstall the app.")
+    }
+
+    @Test
+    func `a removed item says nothing more than its headline`() {
+      #expect(PaneProblem(itemName: "Projects", kind: .missing).detail == nil)
+    }
+  }
+
+  // MARK: Private
+
+  private static let unreadable = PaneProblem(itemName: "plan.md", kind: .unreadable(reason: "Permission denied."))
+  private static let themeMissing = PaneProblem(itemName: "github.css", kind: .themeMissing)
+
 }

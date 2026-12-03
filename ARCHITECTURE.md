@@ -125,6 +125,16 @@ a word or number. Marked has no switch for it. Marked's own styles that the copi
 lacks are in `viewmaster.css`: one box for highlighted code, checkboxes in place of bullets,
 a rule above footnotes, header cells left-aligned unless the table says otherwise.
 
+**2026-12-02 — Live updates: FSEvents in the app, what it means in Core.** `FolderWatcher`
+watches the opened folder (file events, watch root, 0.2s latency) and hands changed paths to
+the window's model. Core's `DiskChanges` decides which read folders to read again and whether
+the pane's item changed; the re-read goes through the same background task as the sidebar, and
+the pane is shown again once it lands. FSEvents spells paths canonically (`/private/tmp/…`)
+while Foundation drops `/private` only for paths that exist, so the watched folder's canonical
+path comes from `realpath` (`FolderReader.canonicalURL`) and is compared as given, never
+standardized. `FolderTree.replacingContents` drops what was read inside subfolders that are
+gone. Symlinked folders outside the opened folder aren't watched.
+
 **2026-12-02 — Sidebar folders read in the background, two levels ahead.** Ken: no wrong
 chevrons and no disappearing ones. `Outline` shows a folder's items only once it and every
 subfolder have been read, so each row's marker (chevron, none, can't read) is known when
@@ -156,3 +166,13 @@ sidebar draws a folder or document symbol on the system's glass sidebar.
   2026-12-01). A `scripts/release` on primo builds, notarizes, staples and
   publishes; the certificate and notary credentials stay in primo's keychain, never in CI.
   Item 1 in `docs/roadmap.md`, with the app icon.
+
+- **Sidebar view: `NSOutlineView` if SwiftUI's `List` keeps fighting.** Making `List` act as an
+  outline cost a click fix (rows own their taps; the sidebar takes focus on open) and a
+  first-click hosting view. `NSOutlineView` gives native clicks, arrows and focus; its disclosure
+  triangle can be replaced by the chevron. Core's `Outline` stays as is either way; only
+  `SidebarView` would change. Noted 2026-12-02, not needed yet.
+
+- **The pane still reads and renders on the main thread.** Folders read in the background; a
+  note or a folder's README is read and rendered on the main actor. Fine for notes so far;
+  move it to the background task if a large note ever stalls a click.

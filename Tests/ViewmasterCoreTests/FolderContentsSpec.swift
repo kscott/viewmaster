@@ -35,13 +35,13 @@ enum FolderContentsSpec {
     }
 
     @Test
-    func `a folder that couldn't be read says why`() {
-      #expect(FolderContents.unreadable(reason: "Permission denied.").note == "Can’t read. Permission denied.")
+    func `a folder that couldn't be read leaves the explaining to the pane`() {
+      #expect(FolderContents.unreadable(reason: "Permission denied.").note == nil)
     }
 
     @Test
-    func `a folder that loops back names the folder it leads to`() {
-      #expect(FolderContents.loop(ancestorName: "Notes").note == "Loops back to “Notes”.")
+    func `a folder that loops back leaves the explaining to the pane`() {
+      #expect(FolderContents.loop(ancestorName: "Notes").note == nil)
     }
   }
 

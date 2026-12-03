@@ -32,7 +32,7 @@ public struct OutlineRow: Equatable, Hashable, Identifiable, Sendable {
   public enum Content: Equatable, Hashable, Sendable {
     case item(FolderItem, isExpanded: Bool, marker: Marker)
 
-    /// "Empty folder", or why `folder` can't be listed.
+    /// "Empty folder", for an empty opened folder.
     case note(String, folder: URL)
   }
 

@@ -27,6 +27,57 @@ enum FolderTreeSpec {
     }
   }
 
+  struct Rereading {
+
+    // MARK: Internal
+
+    @Test
+    func `a subfolder that's gone loses what was read inside it`() {
+      let deep = projects.appendingPathComponent("Deep", isDirectory: true)
+      let tree = withProjects
+        .replacingContents(of: projects, with: .items([]))
+        .replacingContents(of: deep, with: .items([]))
+        .replacingContents(of: notes, with: .items([]))
+
+      #expect(tree.contents(of: deep) == nil)
+    }
+
+    @Test
+    func `a subfolder that's still there keeps what was read inside it`() {
+      let tree = withProjects
+        .replacingContents(of: projects, with: .items([]))
+        .replacingContents(of: notes, with: withProjects.contents(of: notes) ?? .items([]))
+
+      #expect(tree.contents(of: projects) == .items([]))
+    }
+
+    @Test
+    func `a folder whose name starts the same isn't dropped with it`() {
+      let tree = withProjects
+        .replacingContents(of: projectsOld, with: .items([]))
+        .replacingContents(of: notes, with: .items([folderItem(projectsOld)]))
+
+      #expect(tree.contents(of: projectsOld) == .items([]))
+    }
+
+    // MARK: Private
+
+    private let projects = URL(fileURLWithPath: "/notes/Projects", isDirectory: true)
+    private let projectsOld = URL(fileURLWithPath: "/notes/Projects old", isDirectory: true)
+
+    private var withProjects: FolderTree {
+      FolderTree(root: notes).replacingContents(
+        of: notes,
+        with: .items([folderItem(projects), folderItem(projectsOld)]),
+      )
+    }
+
+    private func folderItem(_ url: URL) -> FolderItem {
+      FolderItem(entry: FolderEntry(url: url, isFolder: true, resolvedURL: url))
+    }
+
+  }
+
   struct Loading {
     @Test
     func `loading a folder lists it as the sidebar shows it`() throws {
@@ -104,6 +155,76 @@ enum FolderTreeSpec {
     func `an item in a folder not yet read isn't found`() {
       #expect(FolderTree(root: notes).item(at: plan) == nil)
     }
+  }
+
+  struct FoldersAbove {
+
+    // MARK: Internal
+
+    @Test
+    func `the listed folders holding an item come outermost first`() {
+      let deep = projects.appendingPathComponent("Deep", isDirectory: true)
+      let tree = FolderTree(root: notes)
+        .replacingContents(of: notes, with: .items([folderItem(projects)]))
+        .replacingContents(of: projects, with: .items([folderItem(deep)]))
+
+      #expect(tree.listedFolders(above: deep.appendingPathComponent("a.md")) == [projects, deep])
+    }
+
+    @Test
+    func `a folder that isn't listed is left out`() {
+      let tree = FolderTree(root: notes).replacingContents(of: notes, with: .items([]))
+
+      #expect(tree.listedFolders(above: projects.appendingPathComponent("a.md")).isEmpty)
+    }
+
+    @Test
+    func `an item at the top has no folders above it`() {
+      #expect(listed.listedFolders(above: plan).isEmpty)
+    }
+
+    // MARK: Private
+
+    private let projects = URL(fileURLWithPath: "/notes/Projects", isDirectory: true)
+
+    private func folderItem(_ url: URL) -> FolderItem {
+      FolderItem(entry: FolderEntry(url: url, isFolder: true, resolvedURL: url))
+    }
+
+  }
+
+  struct OutermostGone {
+
+    // MARK: Internal
+
+    @Test
+    func `a note in a deleted folder names the folder`() {
+      #expect(withoutProjects.outermostGone(note)?.lastPathComponent == "Projects")
+    }
+
+    @Test
+    func `a deleted note in a folder still there names the note`() {
+      #expect(listed.outermostGone(notes.appendingPathComponent("old.md"))?.lastPathComponent == "old.md")
+    }
+
+    @Test
+    func `a note still listed isn't gone`() {
+      #expect(listed.outermostGone(plan) == nil)
+    }
+
+    @Test
+    func `a note in a folder never read isn't known to be gone`() {
+      #expect(FolderTree(root: notes).outermostGone(note) == nil)
+    }
+
+    // MARK: Private
+
+    private let note = URL(fileURLWithPath: "/notes/Projects/Deep/README.md")
+
+    private var withoutProjects: FolderTree {
+      FolderTree(root: notes).replacingContents(of: notes, with: .items([]))
+    }
+
   }
 
   struct Gone {

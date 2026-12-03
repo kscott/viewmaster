@@ -64,7 +64,15 @@ public enum SelectionPreview {
     }
 
     guard let item = tree.item(at: selection) else {
-      return .problem(PaneProblem(itemName: name, kind: .missing))
+      // The opened folder itself gone or unreadable says so, rather than "missing" for the item.
+      switch tree.contents(of: tree.root) {
+      case .unreadable:
+        return content(for: nil, in: tree.root, reader: reader, theme: theme)
+      default:
+        // Named by the outermost part that's gone: a deleted folder, not the note inside it.
+        let gone = tree.outermostGone(selection)?.lastPathComponent ?? name
+        return .problem(PaneProblem(itemName: gone, kind: .missing))
+      }
     }
 
     return content(for: item, in: tree.root, reader: reader, theme: theme)

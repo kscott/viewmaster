@@ -51,12 +51,10 @@ enum OutlineSpec {
     }
 
     @Test
-    func `an opened folder that can't be read shows why`() {
-      let locked = FolderTree(root: notes).replacingContents(of: notes, with: .unreadable(reason: "Permission denied."))
+    func `an opened folder that's gone or can't be read leaves the sidebar empty`() {
+      let gone = FolderTree(root: notes).replacingContents(of: notes, with: .unreadable(reason: "It’s no longer there."))
 
-      let rows = Outline.rows(tree: locked, expanded: [])
-
-      #expect(rows == [OutlineRow(note: "Can’t read. Permission denied.", in: notes, depth: 0)])
+      #expect(Outline.rows(tree: gone, expanded: []).isEmpty)
     }
   }
 

@@ -19,9 +19,9 @@ final class FolderWindowController: NSWindowController, NSWindowDelegate {
       defer: false,
     )
 
-    let hosting = NSHostingController(rootView: FolderWindow(model: model))
+    let hosting = FirstClickHostingView(rootView: FolderWindow(model: model))
     hosting.sceneBridgingOptions = [.toolbars]
-    window.contentViewController = hosting
+    window.contentView = hosting
     window.center()
     super.init(window: window)
     window.delegate = self

@@ -21,9 +21,19 @@ public struct FolderTree: Equatable, Sendable {
     contentsByPath[Self.key(folder)]
   }
 
-  /// This tree with `folder`'s contents set: on first expand and on every change on disk.
+  /// This tree with `folder`'s contents set: on first read and on every change on disk. What was
+  /// read inside subfolders it no longer holds is dropped, so a folder made again starts fresh.
   public func replacingContents(of folder: URL, with contents: FolderContents) -> FolderTree {
+    let kept = Set(contents.items.map { Self.key($0.url) })
+    let dropped = (self.contents(of: folder)?.items ?? [])
+      .map { Self.key($0.url) }
+      .filter { !kept.contains($0) }
+
     var tree = self
+    tree.contentsByPath = contentsByPath.filter { path, _ in
+      !dropped.contains { path == $0 || path.hasPrefix($0 + "/") }
+    }
+
     tree.contentsByPath[Self.key(folder)] = contents
     return tree
   }
@@ -49,14 +59,34 @@ public struct FolderTree: Equatable, Sendable {
     return !items.contains { Self.key($0.url) == key }
   }
 
+  /// The listed folders holding `url`, outermost first, below the root: what has to be open for
+  /// it to show in the sidebar. Spelled as listed, so they match the outline's items.
+  public func listedFolders(above url: URL) -> [URL] {
+    let rootKey = Self.key(root)
+    return Self.ancestors(of: url, under: root)
+      .filter { Self.key($0) != rootKey }
+      .reversed()
+      .compactMap { item(at: $0)?.url }
+  }
+
+  /// The outermost of `url` and the folders above it, below the root, that the tree knows is
+  /// gone: a note whose folder was deleted names the folder.
+  public func outermostGone(_ url: URL) -> URL? {
+    let rootKey = Self.key(root)
+    let chain = [url] + Self.ancestors(of: url, under: root).filter { Self.key($0) != rootKey }
+    return chain.reversed().first(where: isGone)
+  }
+
+  // MARK: Internal
+
+  /// One spelling per location, so `/notes/a/` and `/notes/a` are the same folder.
+  static func key(_ url: URL) -> String {
+    url.standardizedFileURL.path
+  }
+
   // MARK: Private
 
   private var contentsByPath: [String: FolderContents]
-
-  /// One spelling per location, so `/notes/a/` and `/notes/a` are the same folder.
-  private static func key(_ url: URL) -> String {
-    url.standardizedFileURL.path
-  }
 
   private static func read(_ folder: URL, under root: URL, with reader: FolderReader) -> FolderContents {
     if let ancestor = loopAncestor(of: folder, under: root, with: reader) {

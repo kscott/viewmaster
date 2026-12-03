@@ -113,7 +113,7 @@ private struct SidebarItemRow: View {
 
 // MARK: - SidebarNoteRow
 
-/// "Empty folder", or why the opened folder can't be listed, in place of its items.
+/// "Empty folder", in place of an empty opened folder's items.
 private struct SidebarNoteRow: View {
   let note: String
   let depth: Int
