@@ -14,13 +14,17 @@ struct SidebarView: View {
   let didPress: (OutlineKey) -> Void
 
   var body: some View {
-    // The binding only draws the selection; clicks and keys go through Core.
+    // The binding only draws the selection; clicks and keys go through Core. Rows own their
+    // clicks outright: a simultaneous tap lost the first clicks to the List's own handling.
     List(selection: .constant(selection?.path)) {
       ForEach(rows) { row in
         if let item = row.item {
           SidebarItemRow(item: item, depth: row.depth, isExpanded: row.isExpanded, marker: row.marker)
             .tag(Optional(item.url.path))
-            .simultaneousGesture(TapGesture().onEnded { didClick(row) })
+            .onTapGesture {
+              isFocused = true
+              didClick(row)
+            }
         } else if case .note(let note, _) = row.content {
           SidebarNoteRow(note: note, depth: row.depth)
             .selectionDisabled()
@@ -28,6 +32,8 @@ struct SidebarView: View {
       }
     }
     .listStyle(.sidebar)
+    .focused($isFocused)
+    .onAppear { isFocused = true }
     .onKeyPress(keys: Self.arrowKeys) { press in
       Self.outlineKey(for: press.key).map(didPress)
       return .handled
@@ -37,6 +43,8 @@ struct SidebarView: View {
   // MARK: Private
 
   private static let arrowKeys: Set<KeyEquivalent> = [.upArrow, .downArrow, .leftArrow, .rightArrow]
+
+  @FocusState private var isFocused: Bool
 
   private static func outlineKey(for key: KeyEquivalent) -> OutlineKey? {
     switch key {
