@@ -1,0 +1,94 @@
+import Foundation
+
+/// The part of one opened folder read so far: each loaded folder's contents, keyed by path.
+public struct FolderTree: Equatable, Sendable {
+
+  // MARK: Lifecycle
+
+  /// A tree with nothing read yet.
+  public init(root: URL) {
+    self.root = root
+    contentsByPath = [:]
+  }
+
+  // MARK: Public
+
+  /// The opened folder.
+  public let root: URL
+
+  /// What `folder` holds; nil means it hasn't been read yet.
+  public func contents(of folder: URL) -> FolderContents? {
+    contentsByPath[Self.key(folder)]
+  }
+
+  /// This tree with `folder`'s contents set: on first expand and on every change on disk.
+  public func replacingContents(of folder: URL, with contents: FolderContents) -> FolderTree {
+    var tree = self
+    tree.contentsByPath[Self.key(folder)] = contents
+    return tree
+  }
+
+  /// This tree with `folder` read from disk. A folder leading back to one above it isn't read.
+  public func loading(_ folder: URL, with reader: FolderReader) -> FolderTree {
+    replacingContents(of: folder, with: Self.read(folder, under: root, with: reader))
+  }
+
+  /// The listed item at `url`, if its folder has been read and lists it.
+  public func item(at url: URL) -> FolderItem? {
+    let key = Self.key(url)
+    return contents(of: url.deletingLastPathComponent())?.items.first { Self.key($0.url) == key }
+  }
+
+  /// Whether the tree knows `url` is gone: its folder has been listed and doesn't hold it.
+  public func isGone(_ url: URL) -> Bool {
+    guard case .items(let items) = contents(of: url.deletingLastPathComponent()) else {
+      return false
+    }
+
+    let key = Self.key(url)
+    return !items.contains { Self.key($0.url) == key }
+  }
+
+  // MARK: Private
+
+  private var contentsByPath: [String: FolderContents]
+
+  /// One spelling per location, so `/notes/a/` and `/notes/a` are the same folder.
+  private static func key(_ url: URL) -> String {
+    url.standardizedFileURL.path
+  }
+
+  private static func read(_ folder: URL, under root: URL, with reader: FolderReader) -> FolderContents {
+    if let ancestor = loopAncestor(of: folder, under: root, with: reader) {
+      return .loop(ancestorName: ancestor.lastPathComponent)
+    }
+
+    do {
+      return .items(FolderListing.items(from: try reader.entries(in: folder)))
+    } catch {
+      return .unreadable(reason: error.reason)
+    }
+  }
+
+  /// The folder above `folder`, up to the root, that it resolves to, if any (research R10).
+  private static func loopAncestor(of folder: URL, under root: URL, with reader: FolderReader) -> URL? {
+    let resolved = key(reader.resolvedURL(of: folder))
+    return ancestors(of: folder, under: root).first { key(reader.resolvedURL(of: $0)) == resolved }
+  }
+
+  /// `folder`'s parent, its parent, and so on up to and including the root; none for the root.
+  private static func ancestors(of folder: URL, under root: URL) -> [URL] {
+    let rootKey = key(root)
+    guard key(folder) != rootKey else {
+      return []
+    }
+
+    let chain = sequence(first: folder.deletingLastPathComponent()) { url in
+      let urlKey = key(url)
+      return urlKey == rootKey || urlKey == "/" ? nil : url.deletingLastPathComponent()
+    }
+
+    return Array(chain)
+  }
+
+}

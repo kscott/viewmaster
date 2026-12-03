@@ -25,6 +25,43 @@ enum WindowStateSpec {
     }
   }
 
+  struct Reconciling {
+
+    // MARK: Internal
+
+    @Test
+    func `an expanded folder that's gone stops being expanded`() {
+      let state = WindowState(expanded: [projects, archive])
+
+      #expect(state.reconciled(with: listingOnlyProjects).expanded == [projects])
+    }
+
+    @Test
+    func `a selection that's gone is kept so the pane can say so`() {
+      let state = WindowState(selection: archive)
+
+      #expect(state.reconciled(with: listingOnlyProjects).selection == archive)
+    }
+
+    // MARK: Private
+
+    private let notes = URL(fileURLWithPath: "/notes", isDirectory: true)
+
+    private var projects: URL {
+      notes.appendingPathComponent("Projects", isDirectory: true)
+    }
+
+    private var archive: URL {
+      notes.appendingPathComponent("Archive", isDirectory: true)
+    }
+
+    private var listingOnlyProjects: FolderTree {
+      let item = FolderItem(entry: FolderEntry(url: projects, isFolder: true, resolvedURL: projects))
+      return FolderTree(root: notes).replacingContents(of: notes, with: .items([item]))
+    }
+
+  }
+
   struct Storage {
     @Test
     func `a window's state survives being stored and read back`() throws {

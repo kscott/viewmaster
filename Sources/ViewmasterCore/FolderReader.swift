@@ -12,19 +12,16 @@ public struct FolderReader: Sendable {
   // MARK: Public
 
   /// Every item in `folder`, hidden ones included; deciding what to show is `FolderListing`'s job.
+  /// A symlinked folder is listed through its target, with items still located under the link.
   public func entries(in folder: URL) throws(FolderReadError) -> [FolderEntry] {
-    let urls: [URL]
+    let names: [String]
     do {
-      urls = try FileManager.default.contentsOfDirectory(
-        at: folder,
-        includingPropertiesForKeys: [.isDirectoryKey],
-        options: [],
-      )
+      names = try FileManager.default.contentsOfDirectory(atPath: resolvedURL(of: folder).path)
     } catch {
       throw Self.readError(for: folder, error)
     }
 
-    return urls.map(Self.entry(for:))
+    return names.map { Self.entry(for: folder.appendingPathComponent($0)) }
   }
 
   /// The file's contents as UTF-8 text.
@@ -41,6 +38,11 @@ public struct FolderReader: Sendable {
     }
 
     return text
+  }
+
+  /// `url` with symlinks followed, for telling whether two paths are the same folder.
+  public func resolvedURL(of url: URL) -> URL {
+    url.resolvingSymlinksInPath()
   }
 
   // MARK: Private

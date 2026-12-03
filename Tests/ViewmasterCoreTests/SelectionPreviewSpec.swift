@@ -19,7 +19,12 @@ enum SelectionPreviewSpec {
       let notes = try TemporaryFolder()
       let missing = PaneProblem(itemName: "github.css", kind: .themeMissing)
 
-      let content = SelectionPreview.content(for: nil, in: notes.url, reader: FolderReader(), theme: .failure(missing))
+      let content = SelectionPreview.content(
+        for: nil,
+        in: FolderTree(root: notes.url),
+        reader: FolderReader(),
+        theme: .failure(missing),
+      )
 
       #expect(content == .problem(missing))
     }
@@ -28,14 +33,45 @@ enum SelectionPreviewSpec {
     func `with a theme the opened folder is shown`() throws {
       let notes = try TemporaryFolder()
 
-      let content = SelectionPreview.content(
-        for: nil,
-        in: Optional(notes.url),
-        reader: FolderReader(),
-        theme: .success(try theme()),
-      )
+      let content = try sidebarPreview(nil, in: FolderTree(root: notes.url))
 
       #expect(content == .folderPlaceholder(name: notes.url.lastPathComponent, folderCount: 0, fileCount: 0))
+    }
+  }
+
+  struct SidebarSelection {
+    @Test
+    func `a selected item the sidebar lists is shown`() throws {
+      let notes = try TemporaryFolder()
+      let plan = try notes.file("plan.md", "# The plan")
+      let tree = FolderTree(root: notes.url).loading(notes.url, with: FolderReader())
+
+      let content = try sidebarPreview(plan, in: tree)
+
+      #expect(page(content)?.fragment.contains("The plan") == true)
+    }
+
+    @Test
+    func `a selection the sidebar no longer lists says it's no longer there`() throws {
+      let notes = try TemporaryFolder()
+      let tree = FolderTree(root: notes.url).loading(notes.url, with: FolderReader())
+
+      let content = try sidebarPreview(notes.url.appendingPathComponent("gone.md"), in: tree)
+
+      #expect(content == .problem(PaneProblem(itemName: "gone.md", kind: .missing)))
+    }
+
+    @Test
+    func `a folder that loops back names the folder it leads to`() throws {
+      let notes = try TemporaryFolder()
+      let loop = try notes.symlink("again", to: notes.url)
+      let reader = FolderReader()
+      let tree = FolderTree(root: notes.url).loading(notes.url, with: reader).loading(loop, with: reader)
+
+      let content = try sidebarPreview(loop, in: tree)
+
+      let reason = "It loops back to “\(notes.url.lastPathComponent)”."
+      #expect(content == .problem(PaneProblem(itemName: "again", kind: .unreadable(reason: reason))))
     }
   }
 
@@ -135,6 +171,10 @@ enum SelectionPreviewSpec {
 
   private static func preview(_ selection: FolderItem?, in folder: TemporaryFolder) throws -> PaneContent {
     SelectionPreview.content(for: selection, in: folder.url, reader: FolderReader(), theme: try theme())
+  }
+
+  private static func sidebarPreview(_ selection: URL?, in tree: FolderTree) throws -> PaneContent {
+    SelectionPreview.content(for: selection, in: tree, reader: FolderReader(), theme: .success(try theme()))
   }
 
   private static func theme() throws -> ThemeFiles {

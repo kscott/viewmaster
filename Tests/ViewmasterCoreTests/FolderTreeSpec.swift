@@ -1,0 +1,143 @@
+import Foundation
+import Testing
+@testable import ViewmasterCore
+
+enum FolderTreeSpec {
+
+  // MARK: Internal
+
+  struct Contents {
+    @Test
+    func `a folder not yet read has no contents`() {
+      #expect(FolderTree(root: notes).contents(of: notes) == nil)
+    }
+
+    @Test
+    func `replacing a folder's contents records them`() {
+      let tree = FolderTree(root: notes).replacingContents(of: notes, with: .items([]))
+
+      #expect(tree.contents(of: notes) == .items([]))
+    }
+
+    @Test
+    func `a folder is found with or without a trailing slash`() {
+      let tree = FolderTree(root: notes).replacingContents(of: URL(fileURLWithPath: "/notes/a/"), with: .items([]))
+
+      #expect(tree.contents(of: URL(fileURLWithPath: "/notes/a")) == .items([]))
+    }
+  }
+
+  struct Loading {
+    @Test
+    func `loading a folder lists it as the sidebar shows it`() throws {
+      let folder = try TemporaryFolder()
+      try folder.file("b.md")
+      try folder.file(".hidden")
+      try folder.folder("A")
+
+      let tree = FolderTree(root: folder.url).loading(folder.url, with: FolderReader())
+
+      #expect(tree.contents(of: folder.url)?.items.map(\.name) == ["A", "b.md"])
+    }
+
+    @Test
+    func `a folder that can't be read is unreadable with the reason`() throws {
+      let folder = try TemporaryFolder()
+      let gone = folder.url.appendingPathComponent("gone", isDirectory: true)
+
+      let tree = FolderTree(root: folder.url).loading(gone, with: FolderReader())
+
+      #expect(tree.contents(of: gone) == .unreadable(reason: "It’s no longer there."))
+    }
+
+    @Test
+    func `a symlink back to the opened folder is a loop naming it`() throws {
+      let folder = try TemporaryFolder()
+      let loop = try folder.symlink("again", to: folder.url)
+
+      let tree = FolderTree(root: folder.url).loading(loop, with: FolderReader())
+
+      #expect(tree.contents(of: loop) == .loop(ancestorName: folder.url.lastPathComponent))
+    }
+
+    @Test
+    func `a symlink back to a folder between it and the root is a loop naming that folder`() throws {
+      let folder = try TemporaryFolder()
+      let projects = try folder.folder("Projects")
+      try folder.folder("Projects/Deeper")
+      let loop = try folder.symlink("Projects/Deeper/up", to: projects)
+
+      let tree = FolderTree(root: folder.url).loading(loop, with: FolderReader())
+
+      #expect(tree.contents(of: loop) == .loop(ancestorName: "Projects"))
+    }
+
+    @Test
+    func `a symlink to a folder elsewhere is listed`() throws {
+      let folder = try TemporaryFolder()
+      let elsewhere = try TemporaryFolder()
+      try elsewhere.file("away.md")
+      let link = try folder.symlink("link", to: elsewhere.url)
+
+      let tree = FolderTree(root: folder.url).loading(link, with: FolderReader())
+
+      #expect(tree.contents(of: link)?.items.map(\.name) == ["away.md"])
+    }
+
+    @Test
+    func `the opened folder never loops`() throws {
+      let folder = try TemporaryFolder()
+
+      let tree = FolderTree(root: folder.url).loading(folder.url, with: FolderReader())
+
+      #expect(tree.contents(of: folder.url) == .items([]))
+    }
+  }
+
+  struct Items {
+    @Test
+    func `a listed item is found by its location`() {
+      #expect(listed.item(at: plan)?.name == "plan.md")
+    }
+
+    @Test
+    func `an item in a folder not yet read isn't found`() {
+      #expect(FolderTree(root: notes).item(at: plan) == nil)
+    }
+  }
+
+  struct Gone {
+    @Test
+    func `an item its listed folder no longer holds is gone`() {
+      #expect(listed.isGone(notes.appendingPathComponent("old.md")))
+    }
+
+    @Test
+    func `an item its folder still lists isn't gone`() {
+      #expect(!listed.isGone(plan))
+    }
+
+    @Test
+    func `an item in a folder not yet read isn't known to be gone`() {
+      #expect(!FolderTree(root: notes).isGone(plan))
+    }
+
+    @Test
+    func `an item in a folder that couldn't be read isn't known to be gone`() {
+      let tree = FolderTree(root: notes).replacingContents(of: notes, with: .unreadable(reason: "No."))
+
+      #expect(!tree.isGone(plan))
+    }
+  }
+
+  // MARK: Private
+
+  private static let notes = URL(fileURLWithPath: "/notes", isDirectory: true)
+  private static let plan = notes.appendingPathComponent("plan.md")
+
+  private static var listed: FolderTree {
+    let item = FolderItem(entry: FolderEntry(url: plan, isFolder: false, resolvedURL: plan))
+    return FolderTree(root: notes).replacingContents(of: notes, with: .items([item]))
+  }
+
+}

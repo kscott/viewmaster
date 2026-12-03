@@ -5,20 +5,20 @@ public enum SelectionPreview {
 
   // MARK: Public
 
-  /// The window's pane: no folder open, the theme missing, or the selection's content.
+  /// The window's pane: no folder open, the theme missing, or the sidebar selection's content.
   public static func content(
-    for selection: FolderItem?,
-    in root: URL?,
+    for selection: URL?,
+    in tree: FolderTree?,
     reader: FolderReader,
     theme: Result<ThemeFiles, PaneProblem>,
   ) -> PaneContent {
-    guard let root else {
+    guard let tree else {
       return .noFolderOpen
     }
 
     switch theme {
     case .success(let theme):
-      return content(for: selection, in: root, reader: reader, theme: theme)
+      return selected(selection, in: tree, reader: reader, theme: theme)
     case .failure(let problem):
       return .problem(problem)
     }
@@ -46,6 +46,29 @@ public enum SelectionPreview {
   }
 
   // MARK: Private
+
+  /// A selection the tree doesn't list is gone; one that loops back is named, not followed.
+  private static func selected(
+    _ selection: URL?,
+    in tree: FolderTree,
+    reader: FolderReader,
+    theme: ThemeFiles,
+  ) -> PaneContent {
+    guard let selection else {
+      return content(for: nil, in: tree.root, reader: reader, theme: theme)
+    }
+
+    let name = selection.lastPathComponent
+    if case .loop(let ancestorName) = tree.contents(of: selection) {
+      return .problem(PaneProblem(itemName: name, kind: .unreadable(reason: "It loops back to “\(ancestorName)”.")))
+    }
+
+    guard let item = tree.item(at: selection) else {
+      return .problem(PaneProblem(itemName: name, kind: .missing))
+    }
+
+    return content(for: item, in: tree.root, reader: reader, theme: theme)
+  }
 
   private static func folderContent(
     _ folder: URL,
