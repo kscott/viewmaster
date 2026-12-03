@@ -31,8 +31,10 @@ public struct DiskChanges: Equatable, Sendable {
   // MARK: Private
 
   /// `path` re-spelled under the window's `root`, or nil when it's outside the watched folder.
+  /// The watched path is used as given: standardizing it would drop `/private` from a folder
+  /// that exists, and FSEvents keeps it.
   private static func url(for path: String, watchedRoot: URL, root: URL) -> URL? {
-    let watched = watchedRoot.standardizedFileURL.path
+    let watched = watchedRoot.path
     if path == watched {
       return root
     }

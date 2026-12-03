@@ -37,6 +37,23 @@ enum DiskChangesSpec {
     }
 
     @Test
+    func `a change in a real folder, spelled as the file system reports it, is read again`() throws {
+      let folder = try TemporaryFolder()
+      let reader = FolderReader()
+      let watched = reader.canonicalURL(of: folder.url)
+      let tree = FolderTree(root: folder.url).loading(folder.url, with: reader)
+
+      let changes = DiskChanges(
+        paths: [watched.appendingPathComponent("new.md").path],
+        watchedRoot: watched,
+        tree: tree,
+        selection: nil,
+      )
+
+      #expect(changes.foldersToReread.map(\.path) == [folder.url.path])
+    }
+
+    @Test
     func `changes outside the watched folder are ignored`() {
       #expect(changes(["/private/notesbook/a.md", "/elsewhere/b.md"]).foldersToReread.isEmpty)
     }
