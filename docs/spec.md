@@ -65,7 +65,7 @@ Ken. One user, his own Macs. Not a product for anyone else.
 
 1. **Undo.** Should ⌘Z undo a checkbox click?
 2. **Quick Look fallback.** Showing everything else through Quick Look is a starting point. What would make it "too much," and what replaces it then: hiding those files, or dimming them?
-3. **Theme.** One theme everywhere, or switchable? (Where it comes from is settled: bundled, not read from Marked.)
+3. **Theme.** Settled (Ken, 2026-12-02): Viewmaster gets its own look through themes, switchable. A theme covers the whole window, page and sidebar. The default theme is the one being built now, in spec 001. (Where themes come from is settled: bundled, not read from Marked.)
 4. **Search.** Filter the sidebar by filename only, or full-text search across the folder?
 5. **Links between notes.** Follow relative links and `[[wikilinks]]` inside the app? Back and forward like a browser? Leaning: it depends on the linked item. Some links select it in the sidebar and show it; others open it in its default app. Links do nothing in the first feature.
 6. **Outline.** Show a table of contents for the current file (headings), like Marked's TOC? If so, as an Inspector tab (Info, Outline, Front Matter), the Xcode and Pages pattern?
@@ -81,11 +81,11 @@ Ken. One user, his own Macs. Not a product for anyone else.
     - Embedded terminal panel, opened in the current folder, side by side with the preview, for running Claude Code beside the document. Claude edits files; the viewer re-renders them live as they change. (The app itself still writes nothing; whatever runs in the terminal does.)
 11. **Later: layouts.** Not in the first version. If fixed panels feel limiting: let each panel pick its position (left, right, bottom), and save named layouts (e.g. Reading, Claude, Research) switchable by keystroke. Free drag-and-dock is out: custom-built and the most expensive thing in the app.
 12. **Pinned and Recent.** Outline tree with click-to-open is settled. Pinned and Recent sections above the tree: leaning no. Maybe instead as a toolbar dropdown list, out of the sidebar.
-13. **Later: Viewmaster's own look.** Ken ultimately wants to move away from Marked's basic styles. Not a priority. Doing it means revisiting "Rendering matches Marked" here and constitution principle I first: the Apex output should still match, while the theme becomes Viewmaster's own.
+13. **Viewmaster's own look.** Ken ultimately wants to move away from Marked's basic styles. It comes through themes (3); the default theme starts now and grows as features land. Moving the page itself away from Marked's styles means revisiting "Rendering matches Marked" here and constitution principle I first: the Apex output should still match, while the theme becomes Viewmaster's own.
 14. **Double-click a folder.** Should double-clicking a folder in the sidebar open it in its own window? It was in the requirements until 2026-12-01; Ken doesn't remember asking for it and is undecided.
 15. **Window tabs.** macOS gives the app View > Show Tab Bar, so folders can share a window as tabs. Left alone for now; on Ken's short list to remove, but too early to decide.
 16. **File > Open….** Ken hates it as it is (2026-12-01): a folder-only dialog that shows files greyed out. One idea: accept a Markdown file too, opening its folder with that file selected. To revisit.
-17. **Sidebar icons and look.** The first sidebar uses a plain folder and document symbol and the system's glass sidebar. Undecided (2026-12-02): icons per file kind (Markdown, CSV, PDF, code, other) or Finder's own icons; whether a symlink gets Finder's arrow badge; and whether the sidebar stays system glass or matches the page's background, light and dark. Ties in with 13.
+17. **Sidebar in the default theme.** The sidebar's look belongs to the theme (3). The default theme's first sidebar uses a plain folder and document symbol and the system's glass sidebar. Undecided (2026-12-02): icons per file kind (Markdown, CSV, PDF, code, other) or Finder's own icons; whether a symlink gets Finder's arrow badge; and whether the sidebar stays system glass or matches the page's background, light and dark.
 
 ## Technical notes (parked until the product is settled)
 

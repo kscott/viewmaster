@@ -125,6 +125,13 @@ a word or number. Marked has no switch for it. Marked's own styles that the copi
 lacks are in `viewmaster.css`: one box for highlighted code, checkboxes in place of bullets,
 a rule above footnotes, header cells left-aligned unless the table says otherwise.
 
+**2026-12-02 — A theme is the whole look, page and sidebar.** Ken: Viewmaster gets its own
+look through switchable themes, and the default is being built now (spec open questions 3,
+13, 17). Core's `Theme` holds only the page's stylesheets and script today. When the default's
+sidebar look is decided (icons, symlink badge, glass or page-colored), those choices go in
+`Theme` as values Core hands to `SidebarView`, not as constants in the view. Until then the
+sidebar draws a folder or document symbol on the system's glass sidebar.
+
 ---
 
 ## Improvement backlog

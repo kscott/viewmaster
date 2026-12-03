@@ -64,7 +64,7 @@ From `docs/spec.md`; each is settled with Ken before its feature's plan.
 |---|---|
 | 1 Undo for checkboxes | 3 |
 | 2 What "too much" Quick Look means | 7 |
-| 3 One theme or switchable | not yet placed |
+| 3 One theme or switchable | settled 2026-12-02: switchable themes covering page and sidebar; default built in 001. Switching not yet placed |
 | 4 Search: filenames or full text | not yet placed |
 | 5 Links between notes | not yet placed |
 | 6 Outline / table of contents | 5 if an Inspector tab |
@@ -74,9 +74,9 @@ From `docs/spec.md`; each is settled with Ken before its feature's plan.
 | 10 Widescreen uses | 8 |
 | 11 Named layouts | later, after 8 |
 | 12 Pinned and Recent | not yet placed |
-| 13 Viewmaster's own look | later; reopens principle I |
+| 13 Viewmaster's own look | through themes; default theme now; moving the page off Marked's styles reopens principle I |
 | 14 Double-click a folder to open its own window | not yet placed; Ken undecided |
-| 17 Sidebar icons, symlink badge, glass or page-colored | not yet placed; Ken undecided |
+| 17 Sidebar in the default theme: icons, symlink badge, glass or page-colored | default theme, 001 live review or after; Ken undecided |
 
 ## Order
 
