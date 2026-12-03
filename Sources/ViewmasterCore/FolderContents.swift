@@ -23,12 +23,14 @@ public enum FolderContents: Equatable, Sendable {
   }
 
   /// The line the sidebar shows in place of the folder's items, if any. Subfolders that are
-  /// empty or can't be read don't open, so this shows only for the opened folder itself.
+  /// empty or can't be read don't open, so this shows only for the opened folder itself, and
+  /// only when it's empty: one that's gone or can't be read leaves the sidebar empty and the
+  /// pane says why (Ken, 2026-12-02).
   public var note: String? {
     switch self {
     case .items(let items): items.isEmpty ? "Empty folder" : nil
-    case .unreadable(let reason): "Can’t read. \(reason)"
-    case .loop(let ancestorName): "Loops back to “\(ancestorName)”."
+    case .unreadable,
+         .loop: nil
     }
   }
 }
