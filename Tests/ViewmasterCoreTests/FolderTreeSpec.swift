@@ -157,6 +157,42 @@ enum FolderTreeSpec {
     }
   }
 
+  struct FoldersAbove {
+
+    // MARK: Internal
+
+    @Test
+    func `the listed folders holding an item come outermost first`() {
+      let deep = projects.appendingPathComponent("Deep", isDirectory: true)
+      let tree = FolderTree(root: notes)
+        .replacingContents(of: notes, with: .items([folderItem(projects)]))
+        .replacingContents(of: projects, with: .items([folderItem(deep)]))
+
+      #expect(tree.listedFolders(above: deep.appendingPathComponent("a.md")) == [projects, deep])
+    }
+
+    @Test
+    func `a folder that isn't listed is left out`() {
+      let tree = FolderTree(root: notes).replacingContents(of: notes, with: .items([]))
+
+      #expect(tree.listedFolders(above: projects.appendingPathComponent("a.md")).isEmpty)
+    }
+
+    @Test
+    func `an item at the top has no folders above it`() {
+      #expect(listed.listedFolders(above: plan).isEmpty)
+    }
+
+    // MARK: Private
+
+    private let projects = URL(fileURLWithPath: "/notes/Projects", isDirectory: true)
+
+    private func folderItem(_ url: URL) -> FolderItem {
+      FolderItem(entry: FolderEntry(url: url, isFolder: true, resolvedURL: url))
+    }
+
+  }
+
   struct OutermostGone {
 
     // MARK: Internal

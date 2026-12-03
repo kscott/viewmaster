@@ -43,6 +43,20 @@ enum WindowStateSpec {
       #expect(state.reconciled(with: listingOnlyProjects).selection == archive)
     }
 
+    @Test
+    func `the listed folder holding the selection is opened so the selection shows`() {
+      let state = WindowState(selection: projects.appendingPathComponent("README.md"))
+
+      #expect(state.reconciled(with: listingOnlyProjects).expanded == [projects])
+    }
+
+    @Test
+    func `a folder holding the selection that's gone stays closed`() {
+      let state = WindowState(selection: archive.appendingPathComponent("old.md"))
+
+      #expect(state.reconciled(with: listingOnlyProjects).expanded.isEmpty)
+    }
+
     // MARK: Private
 
     private let notes = URL(fileURLWithPath: "/notes", isDirectory: true)

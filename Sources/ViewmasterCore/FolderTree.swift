@@ -59,6 +59,16 @@ public struct FolderTree: Equatable, Sendable {
     return !items.contains { Self.key($0.url) == key }
   }
 
+  /// The listed folders holding `url`, outermost first, below the root: what has to be open for
+  /// it to show in the sidebar. Spelled as listed, so they match the outline's items.
+  public func listedFolders(above url: URL) -> [URL] {
+    let rootKey = Self.key(root)
+    return Self.ancestors(of: url, under: root)
+      .filter { Self.key($0) != rootKey }
+      .reversed()
+      .compactMap { item(at: $0)?.url }
+  }
+
   /// The outermost of `url` and the folders above it, below the root, that the tree knows is
   /// gone: a note whose folder was deleted names the folder.
   public func outermostGone(_ url: URL) -> URL? {
