@@ -20,9 +20,9 @@ Started 2026-12-01. Status: **done**, **in 001** (spec 001 has tasks for it), **
 | Front matter hidden | done | 001 US1 |
 | Light and dark, switching live | done | 001 US1 |
 | View > Appearance: Match System, Light, Dark (Ken, 2026-12-01) | planned | after 001; place in order with Ken |
-| Sidebar is the real folder | in 001 | US2 |
-| Clicking a folder opens it (chevron, README/index) | in 001 | US2 |
-| Sidebar hide/show (⌃⌘S), resizable | in 001 | US2 |
+| Sidebar is the real folder | done; changes on disk in US3 | 001 US2 |
+| Clicking a folder opens it (chevron, README/index) | done | 001 US2 |
+| Sidebar hide/show (⌃⌘S), resizable | done; remembered across launches in US4 | 001 US2 |
 | Live update keeping scroll position | in 001 | US3 |
 | One folder per window; Finder, Dock, Open Recent, command line | in 001 | US4 |
 | Default folder; empty window; quit on last close | in 001 | US4 |
