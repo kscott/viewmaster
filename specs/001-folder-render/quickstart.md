@@ -11,10 +11,12 @@ open .build/Viewmaster.app
 
 ## Fixture folder
 
-Make one outside `~/Notes` (the app must work on any folder):
+Make one outside `~/Notes` (the app must work on any folder), and outside iCloud Drive: with
+Desktop & Documents syncing, iCloud resets a `chmod 000` folder to `drwx------` within a second
+(found 2026-12-02), so the unreadable folder wouldn't stay unreadable.
 
 ```bash
-fx=~/Desktop/vm-fixture && mkdir -p "$fx/Projects/Deep/Deeper" "$fx/.hidden"
+fx=~/vm-fixture && mkdir -p "$fx/Projects/Deep/Deeper" "$fx/.hidden"
 ```
 
 Put in it: a `README.md`; a note with headings, a table, a code fence, footnotes, a task list,
@@ -38,7 +40,7 @@ YAML front matter, a local image beside it, a missing image and an `https` image
 | 10 | Edit a note elsewhere, scrolled halfway | Re-renders under a second, same place | SC-004 |
 | 11 | Add, rename, delete files from Finder | Sidebar follows; deleted selected file says it's gone | US3 |
 | 12 | Select the PDF; the empty-README folder; the unreadable folder; the loop | "No preview available"; placeholder with counts; reasons named | FR-016/017/019 |
-| 13 | `open -a Viewmaster ~/Notes ~/Desktop/vm-fixture` | Two windows | FR-002 |
+| 13 | `open -a Viewmaster ~/Notes ~/vm-fixture` | Two windows | FR-002 |
 | 14 | Set the default to `~/Notes`; close all windows | App quits | FR-004b |
 | 15 | Launch | `~/Notes` opens | FR-004a |
 | 16 | Rename the default folder away; launch | Told it's missing, Settings opens | FR-004a |
