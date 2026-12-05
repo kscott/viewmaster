@@ -14,7 +14,7 @@ public struct ReleaseNotes: Equatable, Sendable {
 
     self.markdown = markdown
     self.version = version
-    html = MarkdownRenderer.html(from: MarkdownSource(text: markdown, folder: folder))
+    html = MarkdownRenderer.html(from: MarkdownSource(text: markdown, folder: folder), settings: .releaseNotes)
   }
 
   // MARK: Public

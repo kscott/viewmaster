@@ -18,6 +18,11 @@ enum ReleaseNotesSpec {
     }
 
     @Test
+    func `a first line shaped like metadata stays in the notes`() throws {
+      #expect(try notes("The first version: a viewer.\n\n- New.\n").html.contains("The first version: a viewer."))
+    }
+
+    @Test
     func `the notes know their version`() throws {
       #expect(try notes(markdown).version == version)
     }
