@@ -57,9 +57,10 @@ final class FolderWindowController: NSWindowController, NSWindowDelegate, NSTool
     onClose(self)
   }
 
-  /// The standard Toggle Sidebar button, kept over the sidebar as it resizes.
+  /// The standard Toggle Sidebar button at the sidebar's trailing edge, where macOS 26 puts it
+  /// for a SwiftUI split view; the tracking separator keeps it there as the sidebar resizes.
   func toolbarDefaultItemIdentifiers(_: NSToolbar) -> [NSToolbarItem.Identifier] {
-    [.toggleSidebar, .sidebarTrackingSeparator]
+    [.flexibleSpace, .toggleSidebar, .sidebarTrackingSeparator]
   }
 
   func toolbarAllowedItemIdentifiers(_ toolbar: NSToolbar) -> [NSToolbarItem.Identifier] {
