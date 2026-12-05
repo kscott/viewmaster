@@ -92,7 +92,9 @@ Each step is a GitHub milestone, created when the step starts; its issues are fi
    spec of its own. The whole window held to the HIG (`~/Notes/engineering/apple-hig/`) and
    checked against Finder, Mail and Notes: the default theme's page and sidebar (open
    questions 13 and 17), the empty window, Settings, the toolbar, spacing, materials and
-   type, on all three of Ken's screens.
+   type, on all three of Ken's screens. Starts from `docs/hig-review.md` (2026-12-05), whose
+   two bugs are fixed ahead of it and whose missing standard commands (Find, text size, Print,
+   drag out of the sidebar) are features to plan here.
 3. **Links between notes.**
 4. **Search.**
 5. **Outline / table of contents.**
