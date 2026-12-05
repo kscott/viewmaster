@@ -195,7 +195,8 @@ open .build/Viewmaster.app
 
 **Releasing.** Raise `VERSION` above the last Release, and draft
 `Distribution/release-notes/<VERSION>.md` yourself: what changed for someone using the app, not
-for a developer. Ken approves the notes by merging them; `scripts/release` refuses to run
+for a developer. Never describe Viewmaster by another product ("like Marked"); matching Marked
+is an internal requirement, not a selling point. Ken approves the notes by merging them; `scripts/release` refuses to run
 without them. It signs the update with the Sparkle EdDSA key in primo's login keychain (backup
 in `Secure Documents.dmg`); that key never goes in CI or a repo. The release's checks and feed
 come from `viewmaster-release` (`Sources/ViewmasterRelease/`).
