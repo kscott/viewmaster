@@ -28,10 +28,8 @@ final class FolderWindowModel {
   private(set) var rows = [OutlineRow]()
   private(set) var content = PaneContent.noFolderOpen
 
-  /// The sidebar row the List highlights. The List writes it itself, as on ⌘-click, and it's
-  /// reset to the selection whenever that changes. A constant binding threw the List's writes
-  /// away, and its highlight drifted from the selection until clicks showed the reverse (#21).
-  var highlightedPath: String?
+  /// The sidebar row the List highlights: always the selection, once each event is done.
+  private(set) var highlightedPath: String?
 
   private(set) var folder: URL? {
     didSet { didChange?() }
@@ -71,6 +69,18 @@ final class FolderWindowModel {
 
   func didClick(_ row: OutlineRow, holdingCommand: Bool) {
     apply(Outline.clicked(row, state: state, holdingCommand: holdingCommand))
+  }
+
+  /// The List changed its own highlight, as it does on ⌘-click. It's taken, so the List's record
+  /// matches what it draws, then put back to the selection once the event is done. The List can
+  /// toggle after the row's click is handled: ignoring its write (a constant binding) left the
+  /// highlight the reverse of the selection (#21).
+  func listDidHighlight(_ path: String?) {
+    highlightedPath = path
+
+    Task { @MainActor [weak self] in
+      self?.highlightedPath = self?.state.selection?.path
+    }
   }
 
   func didPress(_ key: OutlineKey) {

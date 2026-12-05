@@ -11,8 +11,8 @@ struct SidebarView: View {
 
   let rows: [OutlineRow]
 
-  /// The path the List highlights: the List may write it, and the model resets it to Core's
-  /// selection on every change (`FolderWindowModel.highlightedPath`).
+  /// The path the List highlights: the List may write it, and the model puts it back to Core's
+  /// selection (`FolderWindowModel.listDidHighlight`).
   let highlighted: Binding<String?>
 
   /// The row, and whether ⌘ was held.

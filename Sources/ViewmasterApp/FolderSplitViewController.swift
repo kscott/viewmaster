@@ -106,7 +106,7 @@ private struct SidebarColumn: View {
   var body: some View {
     SidebarView(
       rows: model.rows,
-      highlighted: Binding { model.highlightedPath } set: { model.highlightedPath = $0 },
+      highlighted: Binding { model.highlightedPath } set: { model.listDidHighlight($0) },
       didClick: model.didClick,
       didPress: model.didPress,
     )
