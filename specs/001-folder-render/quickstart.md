@@ -31,7 +31,7 @@ YAML front matter, a local image beside it, a missing image and an `https` image
 | 1 | Set no default folder; launch | Open dialog | FR-004a |
 | 2 | Cancel it | Empty window: menus, empty sidebar, "No folder open" | FR-004a |
 | 3 | File > Open… the fixture | Fills the same window; README shown | US2.3, clarifications |
-| 4 | Click each note; compare with Marked | Same look; front matter hidden; 75ch column | US1, SC-001 |
+| 4 | Click each note; compare with Marked | Same look; front matter hidden; text fills the pane | US1, SC-001 |
 | 5 | Toggle dark mode | Page follows live | FR-012 |
 | 6 | Images | Local shows; one that doesn't load is a broken-image icon whose hover gives its alt text and source | FR-020/021 |
 | 7 | Click a web link, a footnote, a link to another note | Browser; jumps in page; nothing | FR-022 |

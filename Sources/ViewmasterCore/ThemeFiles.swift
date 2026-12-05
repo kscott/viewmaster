@@ -41,7 +41,7 @@ public struct ThemeFiles: Equatable, Sendable {
   public let lightSyntax: URL
   public let darkSyntax: URL
 
-  /// Viewmaster's own layer: the text column and broken-image icon.
+  /// Viewmaster's own layer: page padding and the broken-image icon.
   public let pageStylesheet: URL
 
   /// Highlight.js.

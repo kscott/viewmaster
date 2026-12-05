@@ -13,7 +13,7 @@ Started 2026-12-01. Status: **done**, **in 001** (spec 001 has tasks for it), **
 |---|---|---|
 | Rendering matches Marked | done, review open | 001 US1, T026 |
 | Theme ships with the app | done | 001 setup |
-| Readable line length (~75ch) | done | 001 US1 |
+| The page fills its pane (75ch column removed, #15) | done | 001 US1 |
 | Images as the note has them; broken-image icon | done | 001 US1 |
 | iCloud files not yet downloaded | done | 001 US2, US3 |
 | Updates through an in-app feed (Sparkle) | planned | 1 |
