@@ -77,10 +77,10 @@ executable is the app.
   folder.
 - **Network.** `ARCHITECTURE.md:107` has no blanket no-network rule; the feed fetch is allowed.
   Tests stay network-free, so feed logic is tested on in-memory XML.
-- **Window restore.** Sparkle's relaunch goes through `terminate`, so windows come back
-  (`AppDelegate.swift:46-48`). But closing the last window quits without storing windows, so an
-  update installed on that quit leads to the default folder next launch, as any relaunch would.
-  Check in live review.
+- **Window restore.** Sparkle's relaunch goes through `terminate`, so windows open at the time
+  come back (`AppDelegate.swift:46-48`), as after any ⌘Q. Closing the last window quits with no
+  windows open, so there are none to restore and the default folder opens, with or without an
+  update (docs/spec.md: closing the last window quits). Nothing to change; check in live review.
 - **Stale records.** `ARCHITECTURE.md:211-214` still says the repo is private; it becomes a
   decision-log entry (repo public, Ken 2026-12-05). `docs/roadmap.md:19, 90` updates.
 - **Coverage gate wording.** The constitution says 95% (line 107); `CLAUDE.md` and
