@@ -63,7 +63,7 @@ Ken. One user, his own Macs. Not a product for anyone else.
 
 ## Open questions
 
-1. **Undo.** Settled (Ken, 2026-12-05): ⌘Z doesn't undo a checkbox click. Clicking it again is the only way back.
+1. **Undo.** Settled (Ken, 2026-12-05): ⌘Z doesn't undo a checkbox click. Clicking it again is the only way back. Leaning (Ken, 2026-12-05): no keyboard way to check a box either, only the click. WebKit lets Tab and Space reach a checkbox when macOS keyboard navigation is on, so this would mean turning that off; settle it when checkboxes are specified.
 2. **Quick Look fallback.** Showing everything else through Quick Look is a starting point. What would make it "too much," and what replaces it then: hiding those files, or dimming them?
 3. **Theme.** Settled (Ken, 2026-12-02): Viewmaster gets its own look through themes, switchable. A theme covers the whole window, page and sidebar. The default theme is the one being built now, in spec 001. (Where themes come from is settled: bundled, not read from Marked.)
 4. **Search.** Filter the sidebar by filename only, or full-text search across the folder?
