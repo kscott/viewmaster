@@ -196,7 +196,8 @@ cite it.
   attached to a GitHub Release. Never Homebrew: not a cask, not a tap, not a fallback (Ken,
   2026-12-01). A `scripts/release` on primo builds, notarizes, staples and
   publishes; the certificate and notary credentials stay in primo's keychain, never in CI.
-  Item 1 in `docs/roadmap.md`, with the app icon.
+  Item 1 in `docs/roadmap.md`. The app icon is done (#19): `AppIcon.svg` is the source,
+  `scripts/make-icon` renders the committed `AppIcon.icns`, and `build-app` only copies it.
 
 - **Sidebar view: `NSOutlineView` if SwiftUI's `List` keeps fighting.** Making `List` act as an
   outline cost a click fix (rows own their taps; the sidebar takes focus on open) and a
