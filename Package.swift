@@ -6,7 +6,8 @@ let package = Package(
   name: "Viewmaster",
   platforms: [.macOS("26.0")],
   products: [
-    .executable(name: "viewmaster-app", targets: ["ViewmasterApp"])
+    .executable(name: "viewmaster-app", targets: ["ViewmasterApp"]),
+    .executable(name: "viewmaster-release", targets: ["ViewmasterRelease"]),
   ],
   dependencies: [
     .package(url: "https://github.com/ApexMarkdown/apex.git", from: "1.1.56"),
@@ -33,6 +34,11 @@ let package = Package(
       // build-app puts Sparkle.framework in Contents/Frameworks; SwiftPM links it but never
       // bundles it, and its own rpath only reaches the build folder.
       linkerSettings: [.unsafeFlags(["-Xlinker", "-rpath", "-Xlinker", "@executable_path/../Frameworks"])],
+    ),
+    // scripts/release's way into Core's release decisions: reads arguments, prints Core's answers.
+    .executableTarget(
+      name: "ViewmasterRelease",
+      dependencies: ["ViewmasterCore"],
     ),
     .testTarget(
       name: "ViewmasterCoreTests",

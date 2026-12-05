@@ -6,13 +6,20 @@
 #   Viewmaster.app/Contents/Info.plist          from Sources/ViewmasterApp, version from VERSION
 #   Viewmaster.app/Contents/Resources/          Core's resource bundle (the theme), and
 #                                               AppIcon.icns (made by scripts/make-icon)
+#   Viewmaster.app/Contents/Frameworks/         Sparkle.framework, for updates (spec 002)
+#
+# SwiftPM links Sparkle but never bundles it: it's copied here, without its XPC services (they
+# serve sandboxed apps; Viewmaster isn't one), and its nested code is signed inside out with the
+# same identity before the app. A hardened-runtime app won't load a framework signed by another
+# team, and notarization rejects nested code that isn't signed and hardened.
 #
 # The resource bundle must be inside the app: SwiftPM's Bundle.module would otherwise fall back
 # to the absolute build path, which works on primo and nowhere else. Core is handed the theme
 # directory by the app; it never uses Bundle.module itself.
 #
 # Usage: ./scripts/build-app            → .build/Viewmaster.app
-# Env:   SIGN_IDENTITY (default: the Developer ID Application certificate)
+# Env:   SIGN_IDENTITY (default: the Developer ID Application certificate; "-" signs ad hoc,
+#        without a timestamp, as CI does)
 
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -30,6 +37,11 @@ mkdir -p "$contents/MacOS" "$contents/Resources"
 
 cp "$bin/viewmaster-app" "$contents/MacOS/Viewmaster"
 
+sparkle="$contents/Frameworks/Sparkle.framework"
+mkdir -p "$contents/Frameworks"
+ditto "$bin/Sparkle.framework" "$sparkle"
+rm -rf "$sparkle/XPCServices" "$sparkle/Versions/B/XPCServices"
+
 resources_bundle="Viewmaster_ViewmasterCore.bundle"
 cp -R "$bin/$resources_bundle" "$contents/Resources/$resources_bundle"
 theme_check="$contents/Resources/$resources_bundle/Contents/Resources/Theme/github.css"
@@ -44,6 +56,18 @@ plist="$contents/Info.plist"
 cp Sources/ViewmasterApp/Info.plist "$plist"
 /usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString $version" -c "Set :CFBundleVersion $version" "$plist"
 
-codesign --force --sign "$identity" --options runtime --timestamp "$app"
+sign() {
+  if [[ "$identity" == "-" ]]; then
+    codesign --force --sign - --options runtime "$1"
+  else
+    codesign --force --sign "$identity" --options runtime --timestamp "$1"
+  fi
+}
+
+# Inside out: Sparkle's helpers, the framework, then the app.
+sign "$sparkle/Versions/B/Autoupdate"
+sign "$sparkle/Versions/B/Updater.app"
+sign "$sparkle"
+sign "$app"
 codesign --verify --deep --strict "$app"
 echo "Built $app ($version)"

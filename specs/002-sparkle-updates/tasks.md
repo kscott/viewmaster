@@ -56,12 +56,12 @@ Specs use in-memory strings and XML, never the network.
 - [X] T008 `Appcast.xml` in `Sources/ViewmasterCore/Appcast.swift` with `AppcastSpec.swift`:
   the format in `contracts/appcast.md`; values escaped; CDATA with `]]>` split; RFC 822 date in
   UTC (data-model.md `Appcast.xml`)
-- [ ] T009 `ViewmasterRelease` executable target in `Package.swift` and
+- [X] T009 `ViewmasterRelease` executable target in `Package.swift` and
   `Sources/ViewmasterRelease/main.swift` with the `notes` and `appcast` commands
   (`contracts/release-tool.md`); argument parsing only, decisions in Core; add the target to
   the Targets sections of `.claude/skills/speckit-survey/SKILL.md` and
   `.claude/skills/critique/SKILL.md` in the same commit
-- [ ] T010 `scripts/build-app`: create `Contents/Frameworks`, `ditto` `Sparkle.framework` from
+- [X] T010 `scripts/build-app`: create `Contents/Frameworks`, `ditto` `Sparkle.framework` from
   the build products, remove its `XPCServices`, sign `Versions/B/Autoupdate`, then
   `Versions/B/Updater.app`, then the framework, with the same identity,
   `--options runtime --timestamp`, before the app (research R2, R3); update the header comment;
