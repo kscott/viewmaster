@@ -1,5 +1,5 @@
 {
-  "originHash" : "3014e7e6857876ca1d60802321a3687fb9875048e740688224b84bdbce31b8a7",
+  "originHash" : "0e86ee9506244b1e2acc9ec32916e0a62355088c85e8e01fdaef6396ec6c9bb0",
   "pins" : [
     {
       "identity" : "apex",
@@ -8,6 +8,15 @@
       "state" : {
         "revision" : "2cf22fc6d571b4b8ad978d994f339c1b7d51d038",
         "version" : "1.1.56"
+      }
+    },
+    {
+      "identity" : "sparkle",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/sparkle-project/Sparkle",
+      "state" : {
+        "revision" : "ab7d71291238df6e0492143b120c9b696a35f603",
+        "version" : "2.10.1"
       }
     },
     {

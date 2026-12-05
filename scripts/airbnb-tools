@@ -1,16 +1,18 @@
 # airbnb-tools — sourced by scripts/lint and scripts/format. Locates the pinned Airbnb
 # toolchain inside .build and sets the shared variables. Not executable on its own.
 
+source scripts/artifact-tool
+
 AIRBNB_CONFIG=".build/checkouts/swift/Sources/AirbnbSwiftFormatTool"
-SWIFTLINT=".build/artifacts/swift/SwiftLintBinary/SwiftLintBinary.artifactbundle/macos/swiftlint"
-SWIFTFORMAT=$(ls .build/artifacts/swift/swiftformat/swiftformat.artifactbundle/swiftformat-*-macos/bin/swiftformat 2>/dev/null | head -1)
+SWIFTLINT=$(artifact_tool "swift/SwiftLintBinary/SwiftLintBinary.artifactbundle/macos/swiftlint") || exit 1
+SWIFTFORMAT=$(artifact_tool "swift/swiftformat/swiftformat.artifactbundle/swiftformat-*-macos/bin/swiftformat") || exit 1
 
 # The minimum Swift version, from the first line of Package.swift (`// swift-tools-version: X`).
 SWIFT_VERSION=$(head -1 Package.swift | grep -oE '[0-9]+\.[0-9]+')
 
 PATHS=(Sources Tests Package.swift)
 
-if [ ! -x "$SWIFTLINT" ] || [ -z "$SWIFTFORMAT" ] || [ ! -f "$AIRBNB_CONFIG/airbnb.swiftformat" ]; then
+if [ ! -f "$AIRBNB_CONFIG/airbnb.swiftformat" ]; then
     echo "Airbnb style tools not found in .build. Resolve packages first:"
     echo "  swift package resolve"
     exit 1

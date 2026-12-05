@@ -24,14 +24,14 @@ Specs use in-memory strings and XML, never the network.
 
 ## Phase 1: Setup
 
-- [ ] T001 Add Sparkle `exact: "2.10.1"` to `Package.swift`, as a dependency of `ViewmasterApp`
+- [X] T001 Add Sparkle `exact: "2.10.1"` to `Package.swift`, as a dependency of `ViewmasterApp`
   only, with the `-rpath @executable_path/../Frameworks` linker setting on that target and a
   comment saying why (research R1, R2); `swift package resolve` and confirm
   `.build/artifacts/sparkle/Sparkle/bin/sign_update` exists
-- [ ] T002 Generalize `scripts/airbnb-tools`' lookup into a shared locator for pinned binaries in
+- [X] T002 Generalize `scripts/airbnb-tools`' lookup into a shared locator for pinned binaries in
   `.build/artifacts` (one job, header comment), used by both Airbnb's tools and Sparkle's
   `sign_update` (survey: generalize, don't copy)
-- [ ] T003 Add the `SU*` keys to `Sources/ViewmasterApp/Info.plist` per `contracts/appcast.md`
+- [X] T003 Add the `SU*` keys to `Sources/ViewmasterApp/Info.plist` per `contracts/appcast.md`
   (`SUFeedURL`, `SUPublicEDKey`, `SUEnableAutomaticChecks`, `SUScheduledCheckInterval`,
   `SUAllowsAutomaticUpdates`)
 
@@ -39,21 +39,21 @@ Specs use in-memory strings and XML, never the network.
 
 ## Phase 2: Foundational (blocks every story)
 
-- [ ] T004 [P] `AppVersion` in `Sources/ViewmasterCore/AppVersion.swift` with
+- [X] T004 [P] `AppVersion` in `Sources/ViewmasterCore/AppVersion.swift` with
   `Tests/ViewmasterCoreTests/AppVersionSpec.swift`: data-model.md `AppVersion.init?(_:)`,
   `AppVersion` Comparable, `AppVersion.description`; bad input (`1.2`, `1.2.x`, `-1.0.0`,
   empty) is `nil`
-- [ ] T005 [P] `ReleaseProblem` in `Sources/ViewmasterCore/ReleaseProblem.swift` with
+- [X] T005 [P] `ReleaseProblem` in `Sources/ViewmasterCore/ReleaseProblem.swift` with
   `ReleaseProblemSpec.swift`: each case and its message (data-model.md `ReleaseProblem`)
-- [ ] T006 `ReleaseNotes` in `Sources/ViewmasterCore/ReleaseNotes.swift` with
+- [X] T006 `ReleaseNotes` in `Sources/ViewmasterCore/ReleaseNotes.swift` with
   `ReleaseNotesSpec.swift`: data-model.md `ReleaseNotes.init(markdown:version:)` (empty or
   whitespace throws `notesEmpty`), `ReleaseNotes.markdown`, `ReleaseNotes.html` through
   `MarkdownRenderer`
-- [ ] T007 `AppcastItem` in `Sources/ViewmasterCore/AppcastItem.swift` with
+- [X] T007 `AppcastItem` in `Sources/ViewmasterCore/AppcastItem.swift` with
   `AppcastItemSpec.swift`: data-model.md `AppcastItem.length` > 0, `AppcastItem.signature`
   non-empty, `AppcastItem.downloadURL` https, `AppcastItem.publishedAt` passed in,
   `AppcastItem.minimumSystemVersion` (`26.0`)
-- [ ] T008 `Appcast.xml` in `Sources/ViewmasterCore/Appcast.swift` with `AppcastSpec.swift`:
+- [X] T008 `Appcast.xml` in `Sources/ViewmasterCore/Appcast.swift` with `AppcastSpec.swift`:
   the format in `contracts/appcast.md`; values escaped; CDATA with `]]>` split; RFC 822 date in
   UTC (data-model.md `Appcast.xml`)
 - [ ] T009 `ViewmasterRelease` executable target in `Package.swift` and

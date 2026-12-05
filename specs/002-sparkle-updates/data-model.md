@@ -26,8 +26,9 @@ Whether the app starts Sparkle (R8).
 
 The approved "what's new" for one version (FR-011).
 
-- `init(markdown: String, version: AppVersion) throws`: empty or whitespace-only notes throw
-  `ReleaseProblem.notesEmpty(version)`.
+- `init(markdown: String, version: AppVersion, folder: URL) throws`: empty or whitespace-only
+  notes throw `ReleaseProblem.notesEmpty(version)`. `folder` is where the notes file lives, so
+  Apex resolves anything it links beside it.
 - `markdown`: as written, for the GitHub Release body.
 - `html`: rendered through `MarkdownRenderer` (Apex), for the feed's `<description>`.
 
@@ -63,7 +64,8 @@ What reading the published feed back found (FR-010).
 ## ReleaseProblem
 
 Errors the release tool reports, each with its message: `notesEmpty(AppVersion)`,
-`notesMissing(path:)`, `versionNotRising(new:, published:)`, `badVersion(String)`.
+`notesMissing(path:)`, `versionNotRising(new:, published:)`, `badVersion(String)`,
+`badArgument(name:, reason:)` (an `AppcastItem` value that fails its validation).
 
 ## State transitions
 
