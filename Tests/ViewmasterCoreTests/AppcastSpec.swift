@@ -58,15 +58,64 @@ enum AppcastSpec {
     }
   }
 
+  struct ReadingBack {
+    @Test
+    func `a feed listing the version at its URL lists it`() throws {
+      #expect(try check(xml()) == .listed)
+    }
+
+    @Test
+    func `a feed listing another version says which it lists`() throws {
+      let feed = try xml().replacing("0.2.0</sparkle:version>", with: "0.1.0</sparkle:version>")
+      #expect(try check(feed) == .missing(found: ["0.1.0"]))
+    }
+
+    @Test
+    func `a feed with the version at another URL doesn't list it`() throws {
+      #expect(try check(xml(url: "https://example.com/elsewhere.dmg")) == .missing(found: ["0.2.0"]))
+    }
+
+    @Test
+    func `the version can also come from the enclosure, as Sparkle allows`() throws {
+      let feed = """
+        <rss version="2.0" xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle"><channel>\
+        <item><enclosure url="\(dmg)" sparkle:version="0.2.0"/></item></channel></rss>
+        """
+
+      #expect(try check(feed) == .listed)
+    }
+
+    @Test
+    func `an HTML error page isn't a feed`() throws {
+      #expect(try check("<html><body><h1>404 Not Found</h1></body></html>") == .unreadable)
+    }
+
+    @Test
+    func `an empty body isn't a feed`() throws {
+      #expect(try check("") == .unreadable)
+    }
+
+    @Test
+    func `broken XML isn't a feed`() throws {
+      #expect(try check("<rss><channel><item>") == .unreadable)
+    }
+  }
+
   // MARK: Private
+
+  private static let dmg = "https://example.com/v0.2.0/Viewmaster.dmg"
 
   private static let version = AppVersion(major: 0, minor: 2, patch: 0)
 
   /// 2026-12-12 17:00:00 UTC.
   private static let published = Date(timeIntervalSince1970: 1_797_094_800)
 
+  private static func check(_ feed: String) throws -> FeedCheck {
+    try Appcast.lists(version, downloadURL: #require(URL(string: dmg)), in: Data(feed.utf8))
+  }
+
   private static func xml(
-    url: String = "https://example.com/v0.2.0/Viewmaster.dmg",
+    url: String = dmg,
     notes: String = "- Folders open faster.",
   ) throws -> String {
     let releaseNotes = try ReleaseNotes(markdown: notes, version: version, folder: URL(fileURLWithPath: NSTemporaryDirectory()))

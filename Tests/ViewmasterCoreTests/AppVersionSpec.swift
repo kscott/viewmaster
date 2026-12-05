@@ -75,6 +75,32 @@ enum AppVersionSpec {
     }
   }
 
+  struct Rising {
+    @Test
+    func `a release newer than the last published one may go out`() {
+      #expect(throws: Never.self) { try version("0.2.0").checkIsNewer(than: version("0.1.0")) }
+    }
+
+    @Test
+    func `the first release may go out`() {
+      #expect(throws: Never.self) { try version("0.1.0").checkIsNewer(than: nil) }
+    }
+
+    @Test
+    func `a release equal to the last published one is refused`() {
+      #expect(throws: ReleaseProblem.versionNotRising(new: version("0.1.0"), published: version("0.1.0"))) {
+        try version("0.1.0").checkIsNewer(than: version("0.1.0"))
+      }
+    }
+
+    @Test
+    func `a release older than the last published one is refused`() {
+      #expect(throws: ReleaseProblem.versionNotRising(new: version("0.1.0"), published: version("0.2.0"))) {
+        try version("0.1.0").checkIsNewer(than: version("0.2.0"))
+      }
+    }
+  }
+
   // MARK: Private
 
   private static func version(_ text: String) -> AppVersion {

@@ -27,15 +27,21 @@ enum ReleaseTool {
 
   private static let usage = """
     usage: viewmaster-release notes <version> <notes.md>
+           viewmaster-release rises <version> <published version | none>
            viewmaster-release appcast --version V --url U --length N --signature S --notes FILE --date ISO8601
+           viewmaster-release verify-feed --version V --url U <feed.xml>
     """
 
   private static func answer(_ arguments: [String]) throws -> String {
     switch arguments.first {
     case "notes" where arguments.count == 3:
       try notes(version: version(arguments[1]), file: arguments[2]).html
+    case "rises" where arguments.count == 3:
+      try rises(version(arguments[1]), published: arguments[2])
     case "appcast":
       try appcast(Options(arguments.dropFirst()))
+    case "verify-feed" where arguments.count == 6:
+      try verifyFeed(Options(arguments.dropFirst().dropLast()), file: arguments[5])
     default:
       throw ReleaseProblem.badArgument(name: "the command", reason: "isn't one of these:\n\(usage)")
     }
@@ -53,6 +59,25 @@ enum ReleaseTool {
     )
 
     return Appcast(item: item).xml
+  }
+
+  private static func rises(_ new: AppVersion, published: String) throws -> String {
+    try new.checkIsNewer(than: published == "none" ? nil : version(published))
+    return ""
+  }
+
+  private static func verifyFeed(_ options: Options, file: String) throws -> String {
+    let version = try version(options.value("--version"))
+    let downloadURL = try options.url("--url")
+    let feed = (try? Data(contentsOf: URL(fileURLWithPath: file))) ?? Data()
+    if let message = Appcast.lists(version, downloadURL: downloadURL, in: feed).message(
+      version: version,
+      downloadURL: downloadURL,
+    ) {
+      throw ReleaseProblem.feedCheckFailed(message)
+    }
+
+    return ""
   }
 
   private static func version(_ text: String) throws -> AppVersion {

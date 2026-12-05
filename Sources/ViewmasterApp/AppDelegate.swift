@@ -10,8 +10,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
   let recentFolders = RecentFolders()
   let frontWindow = FrontFolderWindow()
+  let updates = Updates()
 
   func applicationDidFinishLaunching(_: Notification) {
+    updates.start(info: Bundle.main.infoDictionary ?? [:])
     followFrontWindow()
     remembered = OpenFolders(stored: defaults.data(forKey: Self.openFoldersKey))
 

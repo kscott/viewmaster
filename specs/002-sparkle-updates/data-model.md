@@ -19,8 +19,9 @@ A release version, `major.minor.patch`, as `VERSION` holds it.
 Whether the app starts Sparkle (R8).
 
 - `init(info: [String: Any])` reads `SUFeedURL` and `SUPublicEDKey`.
-- `.start(feed: URL)` when both are present and the URL is `https`; `.off` otherwise (a
-  `swift run` build, or a bundle missing either key).
+- `.start` when both are present and the feed is `https`; `.off` otherwise (a `swift run`
+  build, or a bundle missing either key). Sparkle reads the feed and key from the bundle itself,
+  so the value carries neither.
 
 ## ReleaseNotes
 
@@ -59,13 +60,16 @@ What reading the published feed back found (FR-010).
 - `.listed`: an item with that version and that enclosure URL.
 - `.missing(found: [String])`: parsed, but not listing it; carries the versions it did list.
 - `.unreadable`: not a feed (an HTML error page, empty body, bad XML).
-- `message: String`: what the release prints on failure, written in Core like `PaneProblem`.
+- `message(version:downloadURL:) -> String?`: what the release prints on failure, written in
+  Core like `PaneProblem`; nil for `.listed`. A function, since the message names what was
+  looked for.
 
 ## ReleaseProblem
 
 Errors the release tool reports, each with its message: `notesEmpty(AppVersion)`,
 `notesMissing(path:)`, `versionNotRising(new:, published:)`, `badVersion(String)`,
-`badArgument(name:, reason:)` (an `AppcastItem` value that fails its validation).
+`badArgument(name:, reason:)` (an `AppcastItem` value that fails its validation),
+`feedCheckFailed(String)` (carrying `FeedCheck`'s message).
 
 ## State transitions
 

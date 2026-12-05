@@ -35,6 +35,11 @@ enum ReleaseProblemSpec {
     }
 
     @Test
+    func `a failed feed check says what the check found`() {
+      #expect(ReleaseProblem.feedCheckFailed("It lists: nothing.").message == "It lists: nothing.")
+    }
+
+    @Test
     func `a bad argument names it and says what's wrong`() {
       #expect(
         ReleaseProblem.badArgument(name: "--length", reason: "must be more than 0").message

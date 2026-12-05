@@ -6,6 +6,9 @@ public enum ReleaseProblem: Error, Equatable, Sendable {
   case badVersion(String)
   case badArgument(name: String, reason: String)
 
+  /// The published feed, read back, didn't list the release; carries `FeedCheck`'s message.
+  case feedCheckFailed(String)
+
   // MARK: Public
 
   public var message: String {
@@ -20,6 +23,8 @@ public enum ReleaseProblem: Error, Equatable, Sendable {
       "“\(text)” isn't a version (major.minor.patch)."
     case .badArgument(let name, let reason):
       "\(name) \(reason)."
+    case .feedCheckFailed(let message):
+      message
     }
   }
 }

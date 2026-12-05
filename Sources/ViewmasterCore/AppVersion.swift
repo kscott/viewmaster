@@ -40,4 +40,13 @@ public struct AppVersion: Comparable, CustomStringConvertible, Hashable, Sendabl
     (lhs.major, lhs.minor, lhs.patch) < (rhs.major, rhs.minor, rhs.patch)
   }
 
+  /// Refuses a release that isn't newer than the last one published: Sparkle offers an update
+  /// only when the feed's version is newer, so an equal or older one reaches nobody (research R11).
+  /// `published` is nil before the first release.
+  public func checkIsNewer(than published: AppVersion?) throws(ReleaseProblem) {
+    if let published, self <= published {
+      throw .versionNotRising(new: self, published: published)
+    }
+  }
+
 }
