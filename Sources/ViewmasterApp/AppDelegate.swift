@@ -144,7 +144,21 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     alert.informativeText = "Choose another."
     alert.addButton(withTitle: "Open Settings")
     alert.runModal()
-    NSApp.sendAction(Selector(("showSettingsWindow:")), to: nil, from: nil)
+    openSettings()
+  }
+
+  /// Runs the app menu's own Settings… item (⌘,): SwiftUI's Settings window doesn't answer
+  /// AppKit's `showSettingsWindow:` on current macOS.
+  private func openSettings() {
+    guard
+      let appMenu = NSApp.mainMenu?.items.first?.submenu,
+      let index = appMenu.items.firstIndex(where: { $0.keyEquivalent == "," && $0.keyEquivalentModifierMask == .command })
+    else {
+      return
+    }
+
+    NSApp.activate()
+    appMenu.performActionForItem(at: index)
   }
 
   private func show(folder: URL?, state: WindowState = WindowState()) {
