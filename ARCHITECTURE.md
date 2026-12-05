@@ -12,14 +12,17 @@ Swift package, built with SwiftPM and the Command Line Tools. No Xcode project.
 
 | Target | Kind | Imports | Job |
 |---|---|---|---|
-| `ViewmasterCore` | library | Foundation, Apex | Every decision: file classification (`FileKind`), reading folders (`FolderReader`, `FolderListing`), Marked's render settings and the themed page (`RenderSettings`, `MarkdownRenderer`, `PageBuilder`), what the pane shows (`SelectionPreview`, `FolderLanding`, `PaneContent`), links (`LinkPolicy`), launch and windows (`LaunchPlan`, `OpenFolders`, `InitialWindowFrame`, `OpenDialogStart`). Resources: the bundled theme (`Resources/Theme/`). |
-| `ViewmasterApp` | executable | SwiftUI, AppKit, WebKit, ViewmasterCore | `AppDelegate` owns folder windows and launch; each `FolderWindowController` is an `NSWindow` whose content is `FolderSplitViewController` (AppKit's sidebar split hosting SwiftUI `SidebarView` and `PaneView`); `PageView` is the web view; `RecentFolders` feeds Open Recent; `FrontFolderWindow` tells the View menu which window's sidebar it shows or hides. Draws what Core decides. |
+| `ViewmasterCore` | library | Foundation, Apex | Every decision: file classification (`FileKind`), reading folders (`FolderReader`, `FolderListing`), Marked's render settings and the themed page (`RenderSettings`, `MarkdownRenderer`, `PageBuilder`), what the pane shows (`SelectionPreview`, `FolderLanding`, `PaneContent`), links (`LinkPolicy`), launch and windows (`LaunchPlan`, `OpenFolders`, `InitialWindowFrame`, `OpenDialogStart`), updates and releases (`UpdaterSetup`, `AppVersion`, `ReleaseNotes`, `AppcastItem`, `Appcast`, `FeedCheck`, `ReleaseProblem`). Resources: the bundled theme (`Resources/Theme/`). |
+| `ViewmasterApp` | executable | SwiftUI, AppKit, WebKit, Sparkle, ViewmasterCore | `AppDelegate` owns folder windows, launch and `Updates` (Sparkle's updater and Check for Updates…); each `FolderWindowController` is an `NSWindow` whose content is `FolderSplitViewController` (AppKit's sidebar split hosting SwiftUI `SidebarView` and `PaneView`); `PageView` is the web view; `RecentFolders` feeds Open Recent; `FrontFolderWindow` tells the View menu which window's sidebar it shows or hides. Draws what Core decides. |
+| `ViewmasterRelease` | executable (`viewmaster-release`) | Foundation, ViewmasterCore | The release script's checks and the feed: `notes`, `rises`, `appcast`, `verify-feed`. Parses arguments and prints Core's answers. |
 | `ViewmasterCoreTests` | tests | Testing, ViewmasterCore | Swift Testing, one `*Spec.swift` per Core source file. |
 
 `scripts/build-app` builds release (arm64), assembles `.build/Viewmaster.app` with
 `Sources/ViewmasterApp/Info.plist`, copies Core's resource bundle into `Contents/Resources`
-(failing if the theme isn't there), stamps the version from `VERSION`, and signs with the
-Developer ID Application certificate and hardened runtime.
+(failing if the theme isn't there), embeds `Sparkle.framework` in `Contents/Frameworks`
+without its XPC services, stamps the version from `VERSION`, and signs inside out with the
+Developer ID Application certificate and hardened runtime (`SIGN_IDENTITY=-` signs ad hoc, as
+CI does).
 
 ---
 
@@ -200,6 +203,27 @@ entries Get Clear already kept (Ken: shared; their move to a neutral name is get
 app icon: `AppIcon.svg` is the source, `scripts/make-icon` renders the committed `AppIcon.icns`,
 and `build-app` only copies it.
 
+**2026-12-05 — The repo is public.** A Mac updating itself can't sign in to GitHub, so the
+Release assets have to be public. Ken made the repo public after a credentials scan of its
+history came up clean.
+
+**2026-12-05 — Updates with Sparkle (spec 002, #25).** Sparkle 2.10.1 (MIT), pinned `exact:`,
+the standard Mac updater; its binary framework is the one exception to constitution V, approved
+by Ken. It checks at launch, daily and from Viewmaster > Check for Updates…; asks the first
+time, with "install automatically" offered; menu checks report failures, automatic ones stay
+quiet. The feed is `appcast.xml`, an asset on each GitHub Release, reached through
+`releases/latest/download/`. Every update is signed with an EdDSA key whose private half lives
+only in primo's login keychain (Sparkle's `ed25519` account), backed up in `Secure
+Documents.dmg`, never in CI or a repo; `SUPublicEDKey` in `Info.plist` is the public half.
+`scripts/release` refuses to run without approved notes in
+`Distribution/release-notes/<VERSION>.md` (Claude drafts them, user-facing; Ken approves by
+merging) or when `VERSION` isn't newer than the last Release; it signs the stapled `.dmg`,
+writes the feed through `viewmaster-release`, and after publishing reads the live feed back
+until it lists the version. Notes render as GitHub Flavored Markdown so the update dialog
+matches the Release page. Verified end to end on primo with a local feed (2026-12-05): install
+and relaunch, up to date, failure messages, a wrong signature refused, a copy run from the
+`.dmg` told to move to Applications.
+
 ---
 
 ## Improvement backlog
@@ -207,11 +231,6 @@ and `build-app` only copies it.
 - **Moving the Airbnb pin.** Bump the `revision:` in `Package.swift` deliberately, run
   `swift package resolve` in Ken's terminal, then `./scripts/format` and review the diff as
   its own commit.
-
-- **Sparkle needs a feed it can reach.** The repo is private, so its Release assets need a
-  GitHub login to download. A Mac updating itself through Sparkle can't sign in: the appcast
-  and the `.dmg` need a public home (a public releases repo, or other hosting) before Sparkle
-  goes in. Decide with Ken when Sparkle starts (roadmap 1).
 
 - **Sidebar view: `NSOutlineView` if SwiftUI's `List` keeps fighting.** Making `List` act as an
   outline cost a click fix (rows own their taps; the sidebar takes focus on open), a

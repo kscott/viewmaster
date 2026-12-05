@@ -77,20 +77,20 @@ Specs use in-memory strings and XML, never the network.
 
 **Independent test**: quickstart 4.1–4.4 and 4.7, against a local feed.
 
-- [ ] T011 [P] [US1] `UpdaterSetup` in `Sources/ViewmasterCore/UpdaterSetup.swift` with
+- [X] T011 [P] [US1] `UpdaterSetup` in `Sources/ViewmasterCore/UpdaterSetup.swift` with
   `UpdaterSetupSpec.swift`: data-model.md `UpdaterSetup.init(info:)`, `.start(feed:)` only with
   both keys and an https feed, `.off` otherwise (missing key, empty string, http, not a URL)
-- [ ] T012 [US1] `Updates` in `Sources/ViewmasterApp/Updates.swift`: `@MainActor @Observable`,
+- [X] T012 [US1] `Updates` in `Sources/ViewmasterApp/Updates.swift`: `@MainActor @Observable`,
   shaped like `FrontFolderWindow`; owns `SPUStandardUpdaterController` when `UpdaterSetup` says
   `.start`, nothing when `.off`; runs one background check after starting (research R7)
-- [ ] T013 [US1] `AppDelegate` owns `Updates` and starts it in `applicationDidFinishLaunching`
+- [X] T013 [US1] `AppDelegate` owns `Updates` and starts it in `applicationDidFinishLaunching`
   (`Sources/ViewmasterApp/AppDelegate.swift`)
-- [ ] T014 [US1] `scripts/release`: after the `.dmg` is stapled, `sign_update` it (research R5),
+- [X] T014 [US1] `scripts/release`: after the `.dmg` is stapled, `sign_update` it (research R5),
   write the notes HTML and `appcast.xml` into `.build` through `viewmaster-release`, before the
   dry run exits (FR-008)
-- [ ] T015 [US1] Draft `Distribution/release-notes/0.1.0.md`: what Viewmaster does for someone
+- [X] T015 [US1] Draft `Distribution/release-notes/0.1.0.md`: what Viewmaster does for someone
   using it, in plain terms (FR-011); Ken approves by merging
-- [ ] T016 [US1] Run quickstart 4.1–4.4 and 4.7 on primo; record what the local-feed override
+- [X] T016 [US1] Run quickstart 4.1–4.4 and 4.7 on primo; record what the local-feed override
   needed (plan "Open items") in `quickstart.md`. Also: the tampered update (4.7) is refused with
   a message on a menu check (SC-003); a listing of the open folder is identical before and after
   the update (FR-009); a copy launched from the mounted `.dmg` says it can't update there
@@ -106,12 +106,12 @@ Specs use in-memory strings and XML, never the network.
 
 **Independent test**: quickstart 4.5–4.6.
 
-- [ ] T017 [US2] `Updates.canCheckForUpdates`, observed from the updater, and
+- [X] T017 [US2] `Updates.canCheckForUpdates`, observed from the updater, and
   `checkForUpdates()` in `Sources/ViewmasterApp/Updates.swift`
-- [ ] T018 [US2] `CommandGroup(after: .appInfo)` "Check for Updates…" in
+- [X] T018 [US2] `CommandGroup(after: .appInfo)` "Check for Updates…" in
   `Sources/ViewmasterApp/ViewmasterApp.swift`, disabled while a check can't run; confirm
   `openSettings()` still finds Settings
-- [ ] T019 [US2] Run quickstart 4.5–4.6: menu check reports up to date, and a failure with the
+- [X] T019 [US2] Run quickstart 4.5–4.6: menu check reports up to date, and a failure with the
   server stopped; an automatic check with it stopped says nothing; a build with a higher
   `VERSION` than the feed reports up to date (edge case)
 
@@ -125,38 +125,38 @@ notes or a rising version, and reads the feed back.
 **Independent test**: dry runs with and without notes, and with a version that doesn't rise;
 `verify-feed` on good, missing and broken feeds.
 
-- [ ] T020 [P] [US3] `FeedCheck` in `Sources/ViewmasterCore/FeedCheck.swift` with
+- [X] T020 [P] [US3] `FeedCheck` in `Sources/ViewmasterCore/FeedCheck.swift` with
   `FeedCheckSpec.swift`: data-model.md `FeedCheck.listed`, `FeedCheck.missing(found:)`,
   `FeedCheck.unreadable`, `FeedCheck.message`
-- [ ] T021 [US3] `Appcast.lists(_:downloadURL:in:)` in `Sources/ViewmasterCore/Appcast.swift`
+- [X] T021 [US3] `Appcast.lists(_:downloadURL:in:)` in `Sources/ViewmasterCore/Appcast.swift`
   with cases in `AppcastSpec.swift`: listed, other version, other URL, HTML error page, empty,
   malformed XML (data-model.md `Appcast.lists`)
-- [ ] T022 [US3] `rises` and `verify-feed` commands in `Sources/ViewmasterRelease/main.swift`
+- [X] T022 [US3] `rises` and `verify-feed` commands in `Sources/ViewmasterRelease/main.swift`
   (`contracts/release-tool.md`)
-- [ ] T023 [US3] `scripts/release`: refuse to start without
+- [X] T023 [US3] `scripts/release`: refuse to start without
   `Distribution/release-notes/$version.md` (`viewmaster-release notes`), and when `VERSION`
   doesn't rise past the newest published release (`viewmaster-release rises`), both before
   building
-- [ ] T024 [US3] `scripts/release`: publish `appcast.xml` with the `.dmg` in `gh release create`,
+- [X] T024 [US3] `scripts/release`: publish `appcast.xml` with the `.dmg` in `gh release create`,
   the notes Markdown as the Release body plus the install line; then read the feed back with
   `curl`, up to 10 tries 15 s apart, through `verify-feed`, failing loudly (FR-010, research
   R12)
-- [ ] T025 [US3] Dry-run checks: notes missing stops it naming the file; empty notes stops it;
+- [X] T025 [US3] Dry-run checks: notes missing stops it naming the file; empty notes stops it;
   `rises 0.1.0 0.1.0` fails; `verify-feed` passes on the dry run's own `appcast.xml`
 
 ---
 
 ## Phase 6: Polish
 
-- [ ] T026 [P] CI: `.github/workflows/ci.yml` runs `scripts/build-app` with `SIGN_IDENTITY=-`
+- [X] T026 [P] CI: `.github/workflows/ci.yml` runs `scripts/build-app` with `SIGN_IDENTITY=-`
   (no timestamp for ad-hoc; adjust `build-app` for it) and checks the embedded framework
   resolves (research R13)
-- [ ] T027 [P] `ARCHITECTURE.md`: decision-log entries for Sparkle (dependency, reason, MIT,
+- [X] T027 [P] `ARCHITECTURE.md`: decision-log entries for Sparkle (dependency, reason, MIT,
   pin), the feed on Releases, the signing key and its backup, the repo made public (replacing
   the stale backlog entry), the `ViewmasterRelease` target; module table updated
-- [ ] T028 [P] `docs/roadmap.md`: Sparkle done (#25); `CLAUDE.md`: release notes step, key
+- [X] T028 [P] `docs/roadmap.md`: Sparkle done (#25); `CLAUDE.md`: release notes step, key
   location, `viewmaster-release`
-- [ ] T029 Full gates, `./scripts/release --dry-run` notarized end to end
+- [X] T029 Full gates, `./scripts/release --dry-run` notarized end to end
 - [ ] T030 Live review with Ken: quickstart 5
 
 ---
