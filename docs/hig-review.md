@@ -39,11 +39,12 @@ no icon yet (Ship it covers that).
 
 ## For the Look and feel spec
 
-**Full screen wastes the screen.** On the ultrawide the 75-character column sits alone in a
-field of white. The column width is right; what fills the rest is open question 10
-(widescreen), and the document in its own panel of a size Ken sets (open question 18) is one
-answer. *Going full screen*: "adjust the proportions of your interface without changing
-which items appear."
+**Full screen wastes the screen.** On the ultrawide the page stayed 75 characters wide and sat
+alone in a field of white. That width was Claude's suggestion, never Ken's (spec history,
+2026-11-29); the page now fills its pane, as Marked's does (issue #15). How the extra width is
+used is open question 10 (widescreen), and the document in its own panel of a size Ken sets
+(open question 18) is one answer. *Going full screen*: "adjust the proportions of your
+interface without changing which items appear."
 
 **The sidebar and toolbar stay put in full screen.** The spec says they slide away and come back
 at the edge. *Going full screen*: "Prioritize content by temporarily hiding toolbars and
