@@ -181,6 +181,31 @@ enum OutlineSpec {
     }
   }
 
+  /// ⌘-click, as in Finder: on the selected item it deselects; elsewhere it's a plain click.
+  struct CommandClicks {
+    @Test
+    func `command-clicking the selected item leaves nothing selected`() {
+      #expect(commandClicking(plan, in: WindowState(selection: plan)).selection == nil)
+    }
+
+    @Test
+    func `command-clicking the selected folder leaves its expansion alone`() {
+      let state = WindowState(selection: projects, expanded: [projects])
+
+      #expect(commandClicking(projects, in: state).expanded == [projects])
+    }
+
+    @Test
+    func `command-clicking an item that isn't selected selects it`() {
+      #expect(commandClicking(plan, in: WindowState(selection: projects)).selection == plan)
+    }
+
+    @Test
+    func `command-clicking a collapsed folder that isn't selected expands it`() {
+      #expect(commandClicking(projects, in: WindowState()).expanded == [projects])
+    }
+  }
+
   struct UpAndDown {
     @Test
     func `down with nothing selected selects the first item`() {
@@ -353,6 +378,10 @@ enum OutlineSpec {
 
   private static func clicking(_ url: URL, in state: WindowState) -> WindowState {
     Outline.clicked(row(url, expanded: state.expanded), state: state)
+  }
+
+  private static func commandClicking(_ url: URL, in state: WindowState) -> WindowState {
+    Outline.clicked(row(url, expanded: state.expanded), state: state, holdingCommand: true)
   }
 
   private static func pressing(_ key: OutlineKey, from selection: URL?, expanded: Set<URL> = []) -> URL? {

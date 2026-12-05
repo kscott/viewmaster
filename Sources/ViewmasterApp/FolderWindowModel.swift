@@ -59,8 +59,8 @@ final class FolderWindowModel {
     refresh()
   }
 
-  func didClick(_ row: OutlineRow) {
-    apply(Outline.clicked(row, state: state))
+  func didClick(_ row: OutlineRow, holdingCommand: Bool) {
+    apply(Outline.clicked(row, state: state, holdingCommand: holdingCommand))
   }
 
   func didPress(_ key: OutlineKey) {

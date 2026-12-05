@@ -1,3 +1,4 @@
+import AppKit
 import SwiftUI
 import ViewmasterCore
 
@@ -10,7 +11,9 @@ struct SidebarView: View {
 
   let rows: [OutlineRow]
   let selection: URL?
-  let didClick: (OutlineRow) -> Void
+
+  /// The row, and whether ⌘ was held.
+  let didClick: (OutlineRow, Bool) -> Void
   let didPress: (OutlineKey) -> Void
 
   var body: some View {
@@ -23,7 +26,7 @@ struct SidebarView: View {
             .tag(Optional(item.url.path))
             .onTapGesture {
               isFocused = true
-              didClick(row)
+              didClick(row, NSEvent.modifierFlags.contains(.command))
             }
         } else if case .note(let note, _) = row.content {
           SidebarNoteRow(note: note, depth: row.depth)

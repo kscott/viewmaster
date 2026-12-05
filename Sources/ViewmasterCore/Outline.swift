@@ -23,13 +23,20 @@ public enum Outline {
   }
 
   /// A click selects the row's item; on a folder that opens it also expands it, or collapses it
-  /// when it was already selected and expanded.
-  public static func clicked(_ row: OutlineRow, state: WindowState) -> WindowState {
+  /// when it was already selected and expanded. ⌘-click on the selected item deselects it, as in
+  /// Finder, so the pane goes back to the opened folder; elsewhere it's a plain click.
+  public static func clicked(_ row: OutlineRow, state: WindowState, holdingCommand: Bool = false) -> WindowState {
     guard let item = row.item else {
       return state
     }
 
     var next = state
+
+    if holdingCommand, state.selection == item.url {
+      next.selection = nil
+      return next
+    }
+
     next.selection = item.url
 
     guard row.canExpand else {
