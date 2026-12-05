@@ -26,7 +26,7 @@ struct SidebarView: View {
             .tag(Optional(item.url.path))
             .onTapGesture {
               isFocused = true
-              didClick(row, NSEvent.modifierFlags.contains(.command))
+              didClick(row, Self.isCommandClick)
             }
         } else if case .note(let note, _) = row.content {
           SidebarNoteRow(note: note, depth: row.depth)
@@ -46,6 +46,14 @@ struct SidebarView: View {
   // MARK: Private
 
   private static let arrowKeys: Set<KeyEquivalent> = [.upArrow, .downArrow, .leftArrow, .rightArrow]
+
+  /// Whether ⌘ was down for the click being handled, read from the click itself as the List
+  /// does: the key's state now can differ if it was let go before the tap fired, and then the
+  /// List's highlight and Core's selection disagree.
+  @MainActor
+  private static var isCommandClick: Bool {
+    NSApp.currentEvent?.modifierFlags.contains(.command) ?? false
+  }
 
   @FocusState private var isFocused: Bool
 
