@@ -15,32 +15,33 @@ Started 2026-12-01. Status: **done**, **in 001** (spec 001 has tasks for it), **
 | Theme ships with the app | done | 001 setup |
 | Readable line length (~75ch) | done | 001 US1 |
 | Images as the note has them; broken-image icon | done | 001 US1 |
-| iCloud files not yet downloaded | in 001 | US2, US3 |
+| iCloud files not yet downloaded | done | 001 US2, US3 |
 | Updates through an in-app feed (Sparkle) | planned | 1 |
 | Front matter hidden | done | 001 US1 |
 | Light and dark, switching live | done | 001 US1 |
-| View > Appearance: Match System, Light, Dark (Ken, 2026-12-01) | planned | after 001; place in order with Ken |
+| View > Appearance: Match System, Light, Dark (Ken, 2026-12-01) | planned | 9 |
 | Sidebar is the real folder | done | 001 US2, US3 |
 | Clicking a folder opens it (chevron, README/index) | done | 001 US2 |
-| Sidebar hide/show (⌃⌘S), resizable | done; remembered across launches in US4 | 001 US2 |
+| Sidebar hide/show (⌃⌘S), resizable, remembered across launches | done | 001 US2, US4 |
 | Live update keeping scroll position | done | 001 US3 |
-| One folder per window; Finder, Dock, Open Recent, command line | in 001 | US4 |
-| Default folder; empty window; quit on last close | in 001 | US4 |
-| Never writes into the folder | in 001 | FR-023, quickstart row 17 |
-| Folder overview (subfolders, files with first lines and dates) | planned | 2 |
-| Checkboxes work (toggle saves one item) | planned | 3, needs open question 1 |
-| Hidden files on demand (⌘⇧., `.git` dimmed) | planned | 4 |
-| Inspector (file info, counts, git status) | planned | 5 |
-| Get Info in Finder (⌘I) | planned | 5 |
-| Front matter viewable as a table | planned | 5, needs open question 7 |
-| Open With menu and ⌘E | planned | 6 |
-| CSV and TSV as tables | planned | 7 |
-| Code files highlighted; minified JSON pretty-printed | planned | 7 |
-| PDFs in the Mac's PDF viewer | planned | 7 |
-| Quick Look for everything else | planned | 7, needs open question 2 |
-| Embedded terminal (SwiftTerm), beside or below, flip command | planned | 8, needs open question 10 |
-| Panels remember sizes and visibility | planned | 5 and 8, per panel |
-| Native full screen and Split View, panels slide away | unplanned | standard behavior only so far |
+| One folder per window; Finder, Dock, Open Recent, command line | done | 001 US4 |
+| Default folder; empty window; quit on last close | done | 001 US4 |
+| Never writes into the folder | done | FR-023, quickstart row 17 |
+| The whole window held to the HIG; Viewmaster's own look | planned | 2 |
+| Folder overview (subfolders, files with first lines and dates) | planned | 8 |
+| Checkboxes work (toggle saves one item) | planned | 6, needs open question 1 |
+| Hidden files on demand (⌘⇧., `.git` dimmed) | planned | 9 |
+| Inspector (file info, counts, git status) | planned | 8 |
+| Get Info in Finder (⌘I) | planned | 8 |
+| Front matter viewable as a table | planned | 8, needs open question 7 |
+| Open With menu and ⌘E | planned | 9 |
+| CSV and TSV as tables | planned | 9 |
+| Code files highlighted; minified JSON pretty-printed | planned | 9 |
+| PDFs in the Mac's PDF viewer | planned | 9 |
+| Quick Look for everything else | planned | 9, needs open question 2 |
+| Embedded terminal (SwiftTerm), beside or below, flip command | planned | 7, needs open question 10 |
+| Panels remember sizes and visibility | sidebar done; planned for the rest | 7 and 8, per panel |
+| Native full screen and Split View, panels slide away | planned | 2 |
 | App icon (View-Master reel) | planned | 1 |
 
 ## Engineering requirements (constitution, `CLAUDE.md`)
@@ -62,36 +63,44 @@ From `docs/spec.md`; each is settled with Ken before its feature's plan.
 
 | Question | Blocks |
 |---|---|
-| 1 Undo for checkboxes | 3 |
-| 2 What "too much" Quick Look means | 7 |
-| 3 One theme or switchable | settled 2026-12-02: switchable themes covering page and sidebar; default built in 001. Switching not yet placed |
-| 4 Search: filenames or full text | not yet placed |
-| 5 Links between notes | not yet placed |
-| 6 Outline / table of contents | 5 if an Inspector tab |
-| 7 Where front matter shows | 5 |
+| 1 Undo for checkboxes | 6 |
+| 2 What "too much" Quick Look means | 9 |
+| 3 One theme or switchable | settled 2026-12-02: switchable themes covering page and sidebar; default built in 001. Switching in 9 |
+| 4 Search: filenames or full text | 4 |
+| 5 Links between notes | 3 |
+| 6 Outline / table of contents | 5 |
+| 7 Where front matter shows | 8 |
 | 8 `vm` command | dotfiles, not the app |
 | 9 Hand-off to Marked | not yet placed |
-| 10 Widescreen uses | 8 |
-| 11 Named layouts | later, after 8 |
+| 10 Widescreen uses | 7 |
+| 11 Named layouts | later, after 7 |
 | 12 Pinned and Recent | not yet placed |
-| 13 Viewmaster's own look | through themes; default theme now; moving the page off Marked's styles reopens principle I |
+| 13 Viewmaster's own look | 2; moving the page off Marked's styles reopens principle I |
 | 14 Double-click a folder to open its own window | not yet placed; Ken undecided |
-| 17 Sidebar in the default theme: icons, symlink badge, glass or page-colored | default theme, 001 live review or after; Ken undecided |
+| 15 Window tabs | 2 |
+| 16 File > Open… | start folder settled 2026-12-05; accepting a Markdown file in 2 |
+| 17 Sidebar in the default theme: icons, symlink badge, glass or page-colored | 2 |
 
 ## Order
 
 Each step is a GitHub milestone, created when the step starts; its issues are filed then.
 
 0. **First version** (milestone 1, issues #2–#5) — spec 001: rendering, sidebar, live
-   updates, launch.
+   updates, launch. Done with #5.
 1. **Ship it** (milestone 2) — icon, notarized `.dmg`, Sparkle updates.
-2. **Links between notes.**
-3. **Search.**
-4. **Outline / table of contents.**
-5. **Checkboxes.**
-6. **Terminal panel.**
-7. **Inspector** — with Get Info, front matter view, folder overview.
-8. **The rest** — other file kinds, Open With, hidden files, appearance control.
+2. **Look and feel** (Ken, 2026-12-05: "the overall UI is nowhere near where I want it") — a
+   spec of its own. The whole window held to the HIG (`~/Notes/engineering/apple-hig/`) and
+   checked against Finder, Mail and Notes: the default theme's page and sidebar (open
+   questions 13 and 17), the empty window, Settings, the toolbar, spacing, materials and
+   type, on all three of Ken's screens.
+3. **Links between notes.**
+4. **Search.**
+5. **Outline / table of contents.**
+6. **Checkboxes.**
+7. **Terminal panel.**
+8. **Inspector** — with Get Info, front matter view, folder overview.
+9. **The rest** — other file kinds, Open With, hidden files, appearance control, switchable
+   themes (open question 3).
 
 Everything else listed above matters (Ken, 2026-12-01) and gets a place as these land.
 
