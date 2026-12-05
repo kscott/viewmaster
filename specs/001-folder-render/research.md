@@ -41,7 +41,7 @@ files on primo unless noted; nothing here was taken on inference without saying 
     `github-dark.css`.
   - `highlight.min.js` from `Resources/highlight.min.js` (Highlight.js 11.10.0, BSD-3-Clause,
     header intact) plus `LICENSE-highlight.js.txt`.
-  - Viewmaster's own `viewmaster.css` (75ch column, image notes, pane chrome) and
+  - Viewmaster's own `viewmaster.css` (page padding, image notes, pane chrome) and
     `viewmaster.js` (dark-mode toggle, highlighting, image notes, in-place update).
   - `SOURCES.md` listing where each file came from and its version.
 - **Rationale**: ARCHITECTURE decision 2026-11-29 (bundle our own, copied from Marked). Same

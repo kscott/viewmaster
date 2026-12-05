@@ -34,7 +34,7 @@ Ken opens a folder (usually `~/Notes`). The window shows the folder's contents i
 2. **Given** a folder window, **When** Ken clicks a Markdown file, **Then** the main pane shows it rendered with the bundled theme.
 3. **Given** a rendered file with headings, lists, tables, code blocks, footnotes and task-list items, **When** it's shown beside the same file in Marked, **Then** the two match in structure and styling.
 4. **Given** a file with YAML front matter, **When** it's rendered, **Then** the front matter doesn't appear in the page.
-5. **Given** a wide window, **When** a file is rendered, **Then** the text column stays near 75 characters wide and doesn't stretch with the window.
+5. **Given** a wide window, **When** a file is rendered, **Then** the text reflows to fill the pane, as in Marked. (Revised 2026-12-05, issue #15: the 75-character column was Claude's suggestion, not Ken's.)
 6. **Given** the Mac is in dark mode, **When** a file is rendered, **Then** the page uses the theme's dark appearance, and switches when the system appearance changes.
 
 ---
@@ -141,7 +141,7 @@ Besides File > Open…, a folder opens from Finder, from a drop on the Dock icon
 
 - **FR-011**: Selecting a Markdown file MUST render it with the same engine and options Marked uses, styled by a theme bundled with the app whose CSS is copied from Marked's GitHub theme.
 - **FR-012**: The theme MUST provide light and dark appearances and follow the system appearance, switching live.
-- **FR-013**: The rendered text column MUST stay near 75 characters wide regardless of window width.
+- **FR-013**: The rendered page MUST fill its pane and reflow with the pane's width, as Marked's does (revised 2026-12-05, issue #15).
 - **FR-014**: YAML front matter MUST NOT appear in the rendered page.
 - **FR-015**: Code blocks MUST be syntax-highlighted with a highlighter bundled with the app.
 - **FR-016**: Selecting a folder MUST show its `README.md`, or else its `index.md`, rendered. A folder with neither MUST show a placeholder naming the folder and counting its subfolders and files. A newly opened window with nothing selected MUST show the top folder this way.

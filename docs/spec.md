@@ -36,9 +36,9 @@ Ken. One user, his own Macs. Not a product for anyone else.
 - **Clicking a folder opens it.** An outline tree with no disclosure triangles. Clicking a folder selects it, expands it in the tree and shows it in the main pane; clicking it again collapses it. A small chevron hints that it opens. The main pane shows the folder's `README.md` or `index.md` if there is one, otherwise a folder overview: subfolders, then files with their first line or two and modified date. The Inspector follows the selection. The terminal doesn't move.
 - **Live update.** A file changed on disk re-renders in place and keeps the scroll position.
 - **Native Mac.** Feels like a Mac app: keyboard navigation, standard window behavior, light and dark mode.
-- **Native full screen.** The green button gives the app its own Space. Sidebar and toolbar slide away and reappear at the edge. Works in Split View beside an editor. The text column keeps its width; only the panels change.
+- **Native full screen.** The green button gives the app its own Space. Sidebar and toolbar slide away and reappear at the edge. Works in Split View beside an editor.
 - **Panels: fixed places, resizable, toggleable.** Sidebar left, Inspector right. The terminal isn't fixed: on a wide window it sits beside the document, preview and terminal side by side; on a narrow one it goes below. A command flips it either way, and the app remembers the choice. Drag the dividers to resize; a keystroke shows or hides each panel. The app remembers sizes and visibility between launches, stored in its own settings, never in the folder. The folder sidebar in particular is one keystroke or one toolbar button to hide and bring back (the standard Mac Hide Sidebar, ⌃⌘S), so the document can take the whole window.
-- **Readable line length.** The text column stays near 75 characters wide no matter how wide the window is.
+- **The page fills its pane.** Rendered text reflows to the width of the view it's in, as in Marked. (A 75-character column held centered was Claude's suggestion, never Ken's, and came out 2026-12-05.)
 - **Checkboxes work.** The one exception to read-only. Clicking a rendered task-list checkbox checks or unchecks it and saves the change to the file. Only that item's `[ ]` / `[x]` changes; nothing else in the file is touched or reformatted, so the git diff is that one item. If the file changed on disk since it was rendered, the app reloads it before saving rather than overwriting.
 - **CSV and TSV render as tables.** Comma- and tab-delimited files show as a table in the current theme, first row as the header.
 - **Code files render as highlighted source.** JSON, YAML, shell, Swift, Python and other code files show with syntax highlighting in the current theme, language picked from the extension. Minified JSON is pretty-printed for display only; the file isn't changed. Very large files fall back to plain text.
@@ -72,7 +72,7 @@ Ken. One user, his own Macs. Not a product for anyone else.
 7. **Front matter view.** Hidden by default is settled. When shown: a tab in the Inspector, or a collapsible block above the document?
 8. **Later: `vm` command.** A small shell wrapper in `~/dotfiles/bin`: `vm` opens the current folder, `vm notes` opens a saved folder by nickname. Not part of the app itself.
 9. **Hand-off to Marked.** A command to open the current file in Marked itself, for export or printing?
-10. **Widescreen.** Which of these should use the extra width?
+10. **Widescreen.** Ken's vision (2026-12-05): "my vision for the fullscreen widescreen is that there will be multiple parallel vertical zones with content." The options below were Claude's list from 2026-11-29, not Ken's choices. Which of these should use the extra width?
     - Outline on the right: sidebar, document, table of contents
     - Wide tables, code blocks and images extend past the text column
     - Footnotes shown in the margin beside their paragraph

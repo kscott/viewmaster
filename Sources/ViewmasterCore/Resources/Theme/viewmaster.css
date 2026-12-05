@@ -1,14 +1,12 @@
 /*
- * Viewmaster's own layer over the copied theme: the reading column, broken images, and the
+ * Viewmaster's own layer over the copied theme: page padding, broken images, and the
  * few places Marked's own styles change how the theme draws a note (live review, 2026-12-01).
  * Loaded after the theme so these win where they overlap.
  */
 
-/* A text column near 75 characters, centered, whatever the window width (FR-013). */
+/* The page fills its pane and reflows with it, as Marked's does (issue #15). */
 #wrapper {
-  box-sizing: content-box;
-  max-width: 75ch;
-  margin: 0 auto;
+  box-sizing: border-box;
   padding: 2em 1.5em 4em;
 }
 
