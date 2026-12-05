@@ -43,6 +43,47 @@ if ! $dry_run; then
   gh release view "$tag" >/dev/null 2>&1 && fail "a release for $tag already exists"
 fi
 
+# The window's background, the drag hint (Distribution/dmg-background.svg), at 1x and 2x in one
+# TIFF so it's sharp on any screen. In a dot folder, so Finder hides it.
+make_background() {
+  command -v rsvg-convert >/dev/null || fail "rsvg-convert not found (librsvg)"
+  mkdir -p "$1"
+  rsvg-convert -w 540 -h 352 Distribution/dmg-background.svg -o "$work/background.png"
+  rsvg-convert -w 1080 -h 704 Distribution/dmg-background.svg -o "$work/background@2x.png"
+  tiffutil -cathidpicheck "$work/background.png" "$work/background@2x.png" -out "$1/background.tiff" 2>/dev/null
+}
+
+# The installer window: its content 540 × 352 to match the background, no toolbar or status
+# bar, large icons, Viewmaster on the left and Applications on the right, so the drag reads left
+# to right along the background's arrow.
+lay_out_window() {
+  osascript <<'APPLESCRIPT'
+tell application "Finder"
+  tell disk "Viewmaster"
+    open
+    set current view of container window to icon view
+    set toolbar visible of container window to false
+    set statusbar visible of container window to false
+    -- 380 high: the 352 of the background plus the title bar.
+    set bounds of container window to {200, 120, 740, 500}
+    set viewOptions to icon view options of container window
+    set arrangement of viewOptions to not arranged
+    set icon size of viewOptions to 128
+    set text size of viewOptions to 13
+    set background picture of viewOptions to file ".background:background.tiff"
+    set position of item "Viewmaster.app" of container window to {140, 120}
+    set position of item "Applications" of container window to {400, 120}
+    -- Closed and opened again before the last close, or Finder doesn't save the window's size.
+    close
+    open
+    update without registering applications
+    delay 3
+    close
+  end tell
+end tell
+APPLESCRIPT
+}
+
 notarize() {
   echo "Notarizing $1..."
   xcrun notarytool submit "$1" --keychain-profile "$profile" --wait
@@ -64,7 +105,19 @@ mkdir "$staging"
 ditto "$app" "$staging/Viewmaster.app"
 ln -s /Applications "$staging/Applications"
 rm -f "$dmg"
-diskutil image create from --format UDZO --volumeName "Viewmaster" "$staging" "$dmg" >/dev/null
+
+# The window's look lives in the volume's .DS_Store, written by Finder: so the image is made
+# writable first, laid out in Finder, then compressed. Finder finds the volume by name.
+[[ -e /Volumes/Viewmaster ]] && fail "a volume named Viewmaster is mounted; eject it first"
+writable="$work/writable.dmg"
+diskutil image create blank --format RAW --size 200m --volumeName "Viewmaster" "$writable" >/dev/null
+diskutil image attach --mountPoint /Volumes/Viewmaster "$writable" >/dev/null
+ditto "$staging" /Volumes/Viewmaster
+make_background /Volumes/Viewmaster/.background
+lay_out_window
+sync
+diskutil eject /Volumes/Viewmaster >/dev/null
+diskutil image create from --format UDZO "$writable" "$dmg" >/dev/null
 codesign --force --sign "$identity" --timestamp "$dmg"
 notarize "$dmg"
 xcrun stapler staple "$dmg"
