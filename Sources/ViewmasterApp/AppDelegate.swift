@@ -45,8 +45,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     isTerminating = true
   }
 
-  /// File > Open…: choose folders; cancelling with no window open leaves the empty window.
+  /// File > Open…: choose folders in a modeless panel, as Preview and TextEdit do, so the other
+  /// windows stay usable. Cancelling with no window open leaves the empty window.
   func chooseFolders() {
+    let inFront = controllers.first { $0.window?.isKeyWindow == true }
     let panel = NSOpenPanel()
     panel.canChooseDirectories = true
     panel.canChooseFiles = false
@@ -59,27 +61,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
       home: FileManager.default.homeDirectoryForCurrentUser,
     )
 
-    guard panel.runModal() == .OK else {
-      if controllers.isEmpty {
-        show(folder: nil)
+    panel.begin { [weak self] response in
+      MainActor.assumeIsolated {
+        self?.didChoose(response == .OK ? panel.urls : [], from: inFront)
       }
-
-      return
-    }
-
-    for url in panel.urls {
-      open(url)
     }
   }
 
   /// Fills the empty window if it's in front; otherwise opens a new one.
   func open(_ folder: URL) {
-    if let empty = controllers.first(where: { $0.isEmpty && $0.window?.isKeyWindow == true }) {
-      empty.open(folder)
-      recentFolders.note(folder)
-    } else {
-      show(folder: folder)
-    }
+    open(folder, from: controllers.first { $0.window?.isKeyWindow == true })
   }
 
   // MARK: Private
@@ -106,6 +97,26 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
   private var defaultFolder: URL? {
     defaults.string(forKey: SettingsView.defaultFolderKey)
       .flatMap { $0.isEmpty ? nil : URL(fileURLWithPath: $0, isDirectory: true) }
+  }
+
+  private func didChoose(_ folders: [URL], from inFront: FolderWindowController?) {
+    if folders.isEmpty, controllers.isEmpty {
+      show(folder: nil)
+    }
+
+    for folder in folders {
+      open(folder, from: inFront)
+    }
+  }
+
+  /// `inFront` is the window in front when the open was asked for; an empty one is filled once.
+  private func open(_ folder: URL, from inFront: FolderWindowController?) {
+    if let empty = inFront, empty.isEmpty, controllers.contains(where: { $0 === empty }) {
+      empty.open(folder)
+      recentFolders.note(folder)
+    } else {
+      show(folder: folder)
+    }
   }
 
   private func carryOut(_ plan: LaunchPlan) {
