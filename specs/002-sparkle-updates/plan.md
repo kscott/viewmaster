@@ -111,7 +111,7 @@ key, the repo now public replacing the stale backlog entry, the new target), `do
 
 | Item | Why needed | Simpler alternative rejected because |
 |---|---|---|
-| Constitution V: an automatic check that fails says nothing | Ken, 2026-12-05 (FR-007): a Mac offline shouldn't nag. A broken feed is caught where it can be fixed, at release time (FR-010). | Reporting every failed background check: nags on every flight, and the person seeing it can't fix the feed. Approved by Ken in clarify. |
+| Constitution V: an automatic check that fails says nothing | Ken, 2026-12-05 (FR-007): a Mac offline shouldn't nag. A broken feed is caught where it can be fixed, at release time (FR-010). | Reporting every failed background check: nags on every flight, and the person seeing it can't fix the feed. Approved by Ken, 2026-12-05 (clarify Q3, signed off on the plan). |
 | A second executable target | Release decisions need tests and the coverage gate (constitution III, VI). | Bash or Python: the same logic, untested. |
 
 ## Open items for implement

@@ -64,11 +64,12 @@ rationale, alternatives.
 
 ## R6. The update signing key
 
-- **Decision**: `generate_keys` once on primo; the private key stays in primo's login keychain
-  (where `sign_update` reads it), beside the `apple-notary` profile. The public key goes in
-  `Info.plist` as `SUPublicEDKey` (public, committed). A one-time setup step, recorded in
-  `ARCHITECTURE.md`; Ken exports a backup of the key with `generate_keys -x` to wherever he keeps
-  the notary credentials.
+- **Decision**: made 2026-12-05 with `generate_keys` on primo, under Sparkle's default keychain
+  account (`ed25519`), so `sign_update` needs no flag and Get Clear could share it, as it shares
+  `apple-notary`. The private key stays in primo's login keychain. The public key
+  (`darIHBtk92tG1B/VWSRMaWFxVkpDHKjk846RLn0SnE0=`) goes in `Info.plist` as `SUPublicEDKey`.
+  Backup: exported with `generate_keys -x` into Ken's encrypted `Secure Documents.dmg`. To
+  restore on a new Mac: `generate_keys -f <file>`.
 - **Rationale**: FR-003; credentials stay on primo, never in CI (#23).
 - **Alternatives**: key in a file in the repo (secret in a public repo); key in CI (no).
 

@@ -5,7 +5,7 @@
 | Key | Value | Why |
 |---|---|---|
 | `SUFeedURL` | `https://github.com/kscott/viewmaster/releases/latest/download/appcast.xml` | R4 |
-| `SUPublicEDKey` | the base64 public key from `generate_keys` | FR-003, R6 |
+| `SUPublicEDKey` | `darIHBtk92tG1B/VWSRMaWFxVkpDHKjk846RLn0SnE0=` (made 2026-12-05) | FR-003, R6 |
 | `SUEnableAutomaticChecks` | `true` | FR-005; no permission prompt |
 | `SUScheduledCheckInterval` | `86400` | FR-005, about daily |
 | `SUAllowsAutomaticUpdates` | `true` | FR-006's "install automatically" choice |
