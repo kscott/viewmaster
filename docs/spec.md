@@ -63,7 +63,7 @@ Ken. One user, his own Macs. Not a product for anyone else.
 
 ## Open questions
 
-1. **Undo.** Should ⌘Z undo a checkbox click?
+1. **Undo.** Settled (Ken, 2026-12-05): ⌘Z doesn't undo a checkbox click. Clicking it again is the only way back.
 2. **Quick Look fallback.** Showing everything else through Quick Look is a starting point. What would make it "too much," and what replaces it then: hiding those files, or dimming them?
 3. **Theme.** Settled (Ken, 2026-12-02): Viewmaster gets its own look through themes, switchable. A theme covers the whole window, page and sidebar. The default theme is the one being built now, in spec 001. (Where themes come from is settled: bundled, not read from Marked.)
 4. **Search.** Filter the sidebar by filename only, or full-text search across the folder?
@@ -85,7 +85,7 @@ Ken. One user, his own Macs. Not a product for anyone else.
 14. **Double-click a folder.** Should double-clicking a folder in the sidebar open it in its own window? It was in the requirements until 2026-12-01; Ken doesn't remember asking for it and is undecided.
 15. **Window tabs.** macOS gives the app View > Show Tab Bar, so folders can share a window as tabs. Left alone for now; on Ken's short list to remove, but too early to decide.
 16. **File > Open….** Ken hates it as it is (2026-12-01): a folder-only dialog that shows files greyed out. One idea: accept a Markdown file too, opening its folder with that file selected. To revisit. Settled (Ken, 2026-12-05): the dialog starts at the default folder, or the home folder when none is set, like Ken's new Finder windows; not wherever it was last used.
-17. **Sidebar in the default theme.** The sidebar's look belongs to the theme (3). The default theme's first sidebar uses a plain folder and document symbol and the system's glass sidebar. Undecided (2026-12-02): icons per file kind (Markdown, CSV, PDF, code, other) or Finder's own icons; whether a symlink gets Finder's arrow badge; and whether the sidebar stays system glass or matches the page's background, light and dark.
+17. **Sidebar in the default theme.** The sidebar's look belongs to the theme (3). The default theme's first sidebar uses a plain folder and document symbol and the system's glass sidebar. Undecided (2026-12-02): icons per file kind (Markdown, CSV, PDF, code, other) or Finder's own icons; and whether the sidebar stays system glass or matches the page's background, light and dark. Settled (Ken, 2026-12-05): a symlink gets Finder's current link badge, a curved arrow in a small light circle on the icon's lower-left corner. A folder that can't be read shows a gray padlock where the chevron would be; a folder that links back to one holding it shows a gray U-turn arrow there (`arrow.uturn.backward`), larger than the badge, its tooltip naming the folder it leads to. Chasing arrows were rejected because they read as syncing.
 
 ## Technical notes (parked until the product is settled)
 

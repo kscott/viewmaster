@@ -83,8 +83,8 @@ enum OutlineSpec {
     }
 
     @Test
-    func `a folder that loops back is marked as a loop`() {
-      #expect(marker(of: empty, as: .loop(ancestorName: "notes")) == .loop)
+    func `a folder that loops back is marked with the folder it leads to`() {
+      #expect(marker(of: empty, as: .loop(ancestorName: "notes")) == .loop(targetName: "notes"))
     }
 
     @Test

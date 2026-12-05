@@ -61,7 +61,8 @@ public struct FolderReader: Sendable {
   private static func entry(for url: URL) -> FolderEntry {
     let resolved = url.resolvingSymlinksInPath()
     let isFolder = (try? resolved.resourceValues(forKeys: [.isDirectoryKey]))?.isDirectory ?? false
-    return FolderEntry(url: url, isFolder: isFolder, resolvedURL: resolved)
+    let isLink = (try? url.resourceValues(forKeys: [.isSymbolicLinkKey]))?.isSymbolicLink ?? false
+    return FolderEntry(url: url, isFolder: isFolder, resolvedURL: resolved, isLink: isLink)
   }
 
   private static func readError(for url: URL, _ error: any Error) -> FolderReadError {

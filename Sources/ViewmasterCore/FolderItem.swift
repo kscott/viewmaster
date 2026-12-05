@@ -9,6 +9,7 @@ public struct FolderItem: Equatable, Hashable, Sendable {
     url = entry.url
     name = entry.name
     resolvedURL = entry.resolvedURL
+    isLink = entry.isLink
     kind = entry.isFolder ? .folder : .file(FileKind(fileName: entry.name))
   }
 
@@ -25,6 +26,9 @@ public struct FolderItem: Equatable, Hashable, Sendable {
 
   /// Used to catch a symlink that loops back to a folder above it.
   public let resolvedURL: URL
+
+  /// A symlink: the sidebar badges its icon, as Finder does.
+  public let isLink: Bool
 
   public var isFolder: Bool {
     kind == .folder

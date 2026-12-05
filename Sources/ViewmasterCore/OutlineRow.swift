@@ -28,8 +28,8 @@ public struct OutlineRow: Equatable, Hashable, Identifiable, Sendable {
     /// A folder that can't be read: it doesn't open; the pane says why.
     case cannotRead
 
-    /// A folder that loops back to one that holds it: it doesn't open; the pane says which.
-    case loop
+    /// A folder that loops back to one that holds it, named: it doesn't open.
+    case loop(targetName: String)
   }
 
   public enum Content: Equatable, Hashable, Sendable {

@@ -74,6 +74,12 @@ private struct SidebarItemRow: View {
     HStack(spacing: 6) {
       Image(systemName: item.isFolder ? "folder" : "doc.text")
         .foregroundStyle(.secondary)
+        // Before the frame, so the badge sits on the drawn folder or page, not the column.
+        .overlay(alignment: .bottomLeading) {
+          if item.isLink {
+            LinkBadge()
+          }
+        }
         .frame(width: 16)
 
       Text(item.name)
@@ -107,14 +113,55 @@ private struct SidebarItemRow: View {
         .foregroundStyle(.tertiary)
         .help("Can’t be read; select it to see why.")
 
-    case .loop:
-      Image(systemName: "arrow.triangle.2.circlepath")
-        .font(.caption2.weight(.semibold))
-        .foregroundStyle(.tertiary)
-        .help("Loops back to a folder that holds it")
+    case .loop(let targetName):
+      Image(systemName: "arrow.uturn.backward")
+        .font(.callout.weight(.semibold))
+        .foregroundStyle(.secondary)
+        .help("Links to “\(targetName)”, which holds it")
     }
   }
 
+}
+
+// MARK: - LinkBadge
+
+/// Finder's symlink badge: a curved arrow in a light circle that sits over the icon's lower-left
+/// corner. SF Symbols has no such arrow, so it's drawn here (`AliasArrow`).
+private struct LinkBadge: View {
+  var body: some View {
+    Circle()
+      .fill(Color(white: 0.93))
+      .overlay(Circle().stroke(.black.opacity(0.2), lineWidth: 0.5))
+      .overlay(AliasArrow().fill(Color(white: 0.15)).padding(1.1))
+      .frame(width: 6.5, height: 6.5)
+      .shadow(color: .black.opacity(0.2), radius: 0.5, y: 0.3)
+      .offset(x: -1.5, y: 1)
+  }
+}
+
+// MARK: - AliasArrow
+
+/// Finder's alias arrow: a stem that rises and bends to an arrowhead pointing up and right.
+private struct AliasArrow: Shape {
+  func path(in rect: CGRect) -> Path {
+    func point(_ x: CGFloat, _ y: CGFloat) -> CGPoint {
+      CGPoint(x: rect.minX + x * rect.width, y: rect.minY + y * rect.height)
+    }
+
+    var path = Path()
+    // Arrowhead: a right-angled point at the top right.
+    path.move(to: point(1, 0))
+    path.addLine(to: point(1, 0.62))
+    path.addLine(to: point(0.38, 0))
+    path.closeSubpath()
+    // Stem: from the bottom, curving up into the head.
+    path.move(to: point(0.12, 1))
+    path.addQuadCurve(to: point(0.62, 0.3), control: point(0.05, 0.55))
+    path.addLine(to: point(0.78, 0.46))
+    path.addQuadCurve(to: point(0.32, 1), control: point(0.3, 0.68))
+    path.closeSubpath()
+    return path
+  }
 }
 
 // MARK: - SidebarNoteRow
