@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+# make-icon — render Sources/ViewmasterApp/AppIcon.svg into AppIcon.icns beside it.
+#
+# Run after changing the SVG, and commit both: build-app copies the .icns and never renders, so
+# building needs no SVG tools. Needs rsvg-convert (librsvg) and iconutil (macOS).
+#
+# Usage: ./scripts/make-icon
+
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+svg="Sources/ViewmasterApp/AppIcon.svg"
+icns="Sources/ViewmasterApp/AppIcon.icns"
+
+if ! command -v rsvg-convert >/dev/null; then
+  echo "make-icon: rsvg-convert not found (librsvg)" >&2
+  exit 1
+fi
+
+work=$(mktemp -d)
+trap 'rm -rf "$work"' EXIT
+iconset="$work/AppIcon.iconset"
+mkdir "$iconset"
+
+# Every size macOS asks an .icns for: 16 to 512 points, at 1x and 2x.
+for points in 16 32 128 256 512; do
+  rsvg-convert -w "$points" -h "$points" "$svg" -o "$iconset/icon_${points}x${points}.png"
+  rsvg-convert -w $((points * 2)) -h $((points * 2)) "$svg" -o "$iconset/icon_${points}x${points}@2x.png"
+done
+
+iconutil -c icns "$iconset" -o "$icns"
+echo "Made $icns"

@@ -42,7 +42,7 @@ Started 2026-12-01. Status: **done**, **in 001** (spec 001 has tasks for it), **
 | Embedded terminal (SwiftTerm), beside or below, flip command | planned | 7, needs open question 10 |
 | Panels remember sizes and visibility | sidebar done; planned for the rest | 7 and 8, per panel |
 | Native full screen and Split View, panels slide away | planned | 2 |
-| App icon (View-Master reel) | planned | 1 |
+| App icon (View-Master reel) | done (#19) | 1 |
 
 ## Engineering requirements (constitution, `CLAUDE.md`)
 

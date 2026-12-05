@@ -4,7 +4,7 @@ Started 2026-11-29. Named for the 1970s View-Master picture viewer: click throug
 
 ## Icon
 
-Play off the View-Master reel: a disc with a ring of small picture windows around a center hole. The shape is the idea; color and material are open. The windows could hold tiny page or document shapes instead of photos.
+Play off the View-Master reel: a disc with a ring of small picture windows around a center hole. Settled (Ken, 2026-12-05): a cream reel tilted back in perspective, large and low in the tile so it covers the whole bottom edge; a document in every window, behind amber film that reads as glass; a red gradient behind it, darkest at the bottom. Never a flat full wheel, which reads as the Empire or First Order emblem; no clouds, motion lines or viewer. Source: `Sources/ViewmasterApp/AppIcon.svg`; the candidates that led here are in `docs/mockups/app-icon.html`.
 
 ## What it is
 
