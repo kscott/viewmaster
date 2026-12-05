@@ -124,7 +124,7 @@ raw-identifier `@Test`, temp folders only). App files are checked by live review
 - [X] T047 (2026-12-05: row 17 clean; row 18 revised, since remote images a note references load by design (research R6)) Full quickstart.md pass, including rows 17 (`git status` clean) and 18 (what the page loads)
 - [X] T048 [P] `docs/spec.md`: write back anything this feature settled that the product spec still lists as open; ARCHITECTURE.md backlog for anything noticed and not done
 - [X] T049 [P] Confirm the Targets sections in `.claude/skills/speckit-survey/SKILL.md` and `.claude/skills/critique/SKILL.md` still match (no targets changed by this feature)
-- [ ] T050 Close out per CLAUDE.md workflow after Ken's live review: merge `001-folder-render` to `main`, push, delete the branch once CI is green
+- [X] T050 (Ken's OK 2026-12-05; one branch and PR per issue, #1 and #6–#8, squash-merged) Close out per CLAUDE.md workflow after Ken's live review: merge to `main`, push, delete the branch once CI is green
 
 ---
 
