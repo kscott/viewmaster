@@ -13,6 +13,11 @@
          top edge meets the title bar without a seam. -->
     <linearGradient id="ground" x1="0.3" y1="0" x2="0.7" y2="1">
       <stop offset="0" stop-color="#ffffff"/><stop offset="0.32" stop-color="#ffffff"/>
+      <!-- Eased: it leaves white slowly and deepens toward the corner, so no line shows where the
+           change starts. -->
+      <stop offset="0.42" stop-color="#fefcf8"/><stop offset="0.52" stop-color="#fbf7ee"/>
+      <stop offset="0.62" stop-color="#f8f1e4"/><stop offset="0.72" stop-color="#f4ebd9"/>
+      <stop offset="0.82" stop-color="#f1e6d0"/><stop offset="0.91" stop-color="#eee2ca"/>
       <stop offset="1" stop-color="#ece0c6"/>
     </linearGradient>
     <!-- Lit from above: bright red at the top to deep red at the bottom, a shine on the upper half. -->
