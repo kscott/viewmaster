@@ -13,7 +13,7 @@ Swift package, built with SwiftPM and the Command Line Tools. No Xcode project.
 | Target | Kind | Imports | Job |
 |---|---|---|---|
 | `ViewmasterCore` | library | Foundation, Apex | Every decision: file classification (`FileKind`), reading folders (`FolderReader`, `FolderListing`), Marked's render settings and the themed page (`RenderSettings`, `MarkdownRenderer`, `PageBuilder`), what the pane shows (`SelectionPreview`, `FolderLanding`, `PaneContent`), links (`LinkPolicy`), launch and windows (`LaunchPlan`, `OpenFolders`, `InitialWindowFrame`, `OpenDialogStart`). Resources: the bundled theme (`Resources/Theme/`). |
-| `ViewmasterApp` | executable | SwiftUI, AppKit, WebKit, ViewmasterCore | `AppDelegate` owns folder windows and launch; each `FolderWindowController` is an `NSWindow` whose content is `FolderSplitViewController` (AppKit's sidebar split hosting SwiftUI `SidebarView` and `PaneView`); `PageView` is the web view; `RecentFolders` feeds Open Recent. Draws what Core decides. |
+| `ViewmasterApp` | executable | SwiftUI, AppKit, WebKit, ViewmasterCore | `AppDelegate` owns folder windows and launch; each `FolderWindowController` is an `NSWindow` whose content is `FolderSplitViewController` (AppKit's sidebar split hosting SwiftUI `SidebarView` and `PaneView`); `PageView` is the web view; `RecentFolders` feeds Open Recent; `FrontFolderWindow` tells the View menu which window's sidebar it shows or hides. Draws what Core decides. |
 | `ViewmasterCoreTests` | tests | Testing, ViewmasterCore | Swift Testing, one `*Spec.swift` per Core source file. |
 
 `scripts/build-app` builds release (arm64), assembles `.build/Viewmaster.app` with
