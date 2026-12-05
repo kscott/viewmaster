@@ -181,6 +181,14 @@ folder, else home (`OpenDialogStart`). Alert buttons name their result ("Open Se
 is saved as Markdown in `~/Notes/engineering/apple-hig/` by `scripts/hig-fetch`; UI decisions
 cite it.
 
+**2026-12-05 — The sidebar List keeps its own highlight, put back to the selection (#21).** A
+constant selection binding threw the List's writes away. With a real ⌘-click the List toggles
+its highlight after the row's tap is handled, so the highlight ended up the reverse of Core's
+selection. Now `FolderWindowModel.highlightedPath` takes the List's write, then a task puts it
+back to the selection once the event is done. Core still decides every click
+(`Outline.clicked(_:state:holdingCommand:)`); synthetic clicks didn't reproduce the order, only
+Ken's hand did.
+
 ---
 
 ## Improvement backlog
@@ -200,8 +208,9 @@ cite it.
   `scripts/make-icon` renders the committed `AppIcon.icns`, and `build-app` only copies it.
 
 - **Sidebar view: `NSOutlineView` if SwiftUI's `List` keeps fighting.** Making `List` act as an
-  outline cost a click fix (rows own their taps; the sidebar takes focus on open) and a
-  first-click hosting view. `NSOutlineView` gives native clicks, arrows and focus; its disclosure
+  outline cost a click fix (rows own their taps; the sidebar takes focus on open), a
+  first-click hosting view, and a highlight that has to be put back after the List's own ⌘-click
+  toggle (#21). `NSOutlineView` gives native clicks, arrows and focus; its disclosure
   triangle can be replaced by the chevron. Core's `Outline` stays as is either way; only
   `SidebarView` would change. Noted 2026-12-02; the split view already went to AppKit
   (2026-12-05), so weigh this in the Look and feel spec (roadmap 2).

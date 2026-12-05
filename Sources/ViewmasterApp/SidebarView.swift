@@ -1,3 +1,4 @@
+import AppKit
 import SwiftUI
 import ViewmasterCore
 
@@ -9,21 +10,26 @@ struct SidebarView: View {
   // MARK: Internal
 
   let rows: [OutlineRow]
-  let selection: URL?
-  let didClick: (OutlineRow) -> Void
+
+  /// The path the List highlights: the List may write it, and the model puts it back to Core's
+  /// selection (`FolderWindowModel.listDidHighlight`).
+  let highlighted: Binding<String?>
+
+  /// The row, and whether ⌘ was held.
+  let didClick: (OutlineRow, Bool) -> Void
   let didPress: (OutlineKey) -> Void
 
   var body: some View {
-    // The binding only draws the selection; clicks and keys go through Core. Rows own their
-    // clicks outright: a simultaneous tap lost the first clicks to the List's own handling.
-    List(selection: .constant(selection?.path)) {
+    // The List draws the selection; clicks and keys go through Core. Rows own their clicks
+    // outright: a simultaneous tap lost the first clicks to the List's own handling.
+    List(selection: highlighted) {
       ForEach(rows) { row in
         if let item = row.item {
           SidebarItemRow(item: item, depth: row.depth, isExpanded: row.isExpanded, marker: row.marker)
             .tag(Optional(item.url.path))
             .onTapGesture {
               isFocused = true
-              didClick(row)
+              didClick(row, Self.isCommandClick)
             }
         } else if case .note(let note, _) = row.content {
           SidebarNoteRow(note: note, depth: row.depth)
@@ -43,6 +49,14 @@ struct SidebarView: View {
   // MARK: Private
 
   private static let arrowKeys: Set<KeyEquivalent> = [.upArrow, .downArrow, .leftArrow, .rightArrow]
+
+  /// Whether ⌘ was down for the click being handled, read from the click itself as the List
+  /// does: the key's state now can differ if it was let go before the tap fired, and then the
+  /// List's highlight and Core's selection disagree.
+  @MainActor
+  private static var isCommandClick: Bool {
+    NSApp.currentEvent?.modifierFlags.contains(.command) ?? false
+  }
 
   @FocusState private var isFocused: Bool
 
