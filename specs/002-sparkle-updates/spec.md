@@ -99,10 +99,10 @@ installed apps read, without publishing it.
 - **FR-002**: New versions MUST come from the GitHub Releases of `kscott/viewmaster`, published
   by `scripts/release` (Ken, 2026-12-05). Never Homebrew (docs/spec.md).
 - **FR-003**: A version MUST be installed only if it's verifiably Ken's: signed with his
-  Developer ID and notarized, as the `.dmg` is today. *Claude's default for the update's own
-  signature on top of that; confirm in clarify.*
-- **FR-004**: Ken MUST be able to check for updates on demand from the app. *Claude's default
-  (the standard "Check for Updates…" in the app menu); confirm in clarify.*
+  Developer ID, notarized, and carrying the update signature Sparkle requires, made with a key
+  kept on primo. Anything else is refused.
+- **FR-004**: Ken MUST be able to check for updates on demand with "Check for Updates…" in the
+  Viewmaster menu, where Mac apps put it.
 - **FR-005**: The app MUST check for updates on its own, at launch and about daily while it runs,
   as well as when Ken asks (Ken, 2026-12-05, Q1).
 - **FR-006**: The first time a newer version is found, the app MUST ask: show what's new, with

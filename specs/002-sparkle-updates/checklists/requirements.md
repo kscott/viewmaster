@@ -34,4 +34,5 @@
 - Sparkle, GitHub Releases and Developer ID appear by name because `docs/spec.md` and Ken chose
   them; they are requirements here, not implementation choices.
 - Q1–Q3 settled by Ken 2026-12-05 (FR-005, FR-006, FR-007), with FR-010 added. FR-003 and FR-004
-  carry Claude's defaults, to be confirmed in `/speckit-clarify` before they count as requirements.
+  aren't choices: Sparkle requires its update signature, and the app menu is the Mac standard
+  (Ken, 2026-12-05).
