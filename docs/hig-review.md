@@ -41,12 +41,14 @@ no icon yet (Ship it covers that).
 
 **Full screen wastes the screen.** On the ultrawide the 75-character column sits alone in a
 field of white. The column width is right; what fills the rest is open question 10
-(widescreen). *Going full screen*: "adjust the proportions of your interface without changing
+(widescreen), and the document in its own panel of a size Ken sets (open question 18) is one
+answer. *Going full screen*: "adjust the proportions of your interface without changing
 which items appear."
 
 **The sidebar and toolbar stay put in full screen.** The spec says they slide away and come back
 at the edge. *Going full screen*: "Prioritize content by temporarily hiding toolbars and
-navigation controls."
+navigation controls." Ken's leaning toward fixed panels (spec open question 18) would keep them
+put; that question decides this one.
 
 **Sidebar rows aren't system rows.** They are taller than Finder's and ignore System Settings >
 Appearance > Sidebar icon size. *Sidebars* (macOS): row height, text and glyph size follow
@@ -76,7 +78,8 @@ controls trailing, grouped. It holds one setting today, so this is small.
 person's choice. The Finder setting "Show all filename extensions" is that choice.
 
 **The sidebar doesn't collapse when the window gets narrow.** *Sidebars* (macOS): consider
-hiding it automatically, as Mail does.
+hiding it automatically, as Mail does. Ken leans the other way: panels keep their size until he
+changes them (spec open question 18).
 
 **Scroll position isn't restored on relaunch.** *Launching*: "scroll the view to people's most
 recent position."
