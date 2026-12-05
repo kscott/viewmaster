@@ -14,6 +14,14 @@ Applications; new versions arrive through an in-app feed (Sparkle). Never Homebr
 release is published until Ken says the app is ready. Anything here not traced to those is marked
 as Claude's default, to be confirmed in `/speckit-clarify` before it counts as a requirement.
 
+## Clarifications
+
+### Session 2026-12-05
+
+- Q: Where should the "what's new" notes for each version come from? → A: Drafted at release
+  time from what merged since the last release, written for someone using the app (what changed
+  for them, not PR titles), by Claude, not Ken; Ken reviews and approves them before publishing.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A new version reaches the installed app (Priority: P1)
@@ -74,7 +82,10 @@ installed apps read, without publishing it.
    that version with no other step taken.
 2. **Given** a dry run, **When** it finishes, **Then** nothing is published and the update
    material is left in `.build` to inspect.
-3. **Given** a release was just published, **When** the published feed can't be read back or
+3. **Given** a release is about to publish, **When** its notes are drafted, **Then** they
+   describe what changed for someone using the app, and nothing publishes until Ken approves
+   them.
+4. **Given** a release was just published, **When** the published feed can't be read back or
    doesn't list the new version, **Then** the release fails with that message.
 
 ### Edge Cases
@@ -114,15 +125,20 @@ installed apps read, without publishing it.
   Q3).
 - **FR-008**: Publishing a release MUST also publish what installed apps read to find it, in the
   same step; a dry run MUST publish neither.
+- **FR-009**: Updating MUST NOT write anything into a folder being viewed (constitution II).
 - **FR-010**: Right after publishing, the release MUST read the published feed back and fail
   loudly if it can't be reached or doesn't list the new version, so a broken feed is caught on
   primo when it breaks, not on an installed Mac (Ken, 2026-12-05).
-- **FR-009**: Updating MUST NOT write anything into a folder being viewed (constitution II).
+- **FR-011**: Every release MUST carry "what's new" notes written for someone using the app:
+  what changed for them, in plain terms, not PR titles or internal work. Claude drafts them from
+  what merged since the last release; Ken reviews and approves them, and never has to write
+  them. The update dialog shows them, and so does the GitHub Release. A release without approved
+  notes for its version MUST NOT publish (Ken, 2026-12-05).
 
 ### Key Entities
 
 - **Release**: one published version: its version number, the installer, the update itself, and
-  its notes.
+  its "what's new" notes, written for someone using the app (FR-011).
 - **Feed**: the public list of releases the installed app reads to learn what's newest.
 
 ## Success Criteria *(mandatory)*
