@@ -102,9 +102,9 @@ private struct SidebarItemRow: View {
         .foregroundStyle(.tertiary)
 
     case .cannotRead:
-      Image(systemName: "xmark.circle.fill")
-        .font(.caption)
-        .foregroundStyle(.red)
+      Image(systemName: "lock.fill")
+        .font(.caption2.weight(.semibold))
+        .foregroundStyle(.tertiary)
         .help("Can’t be read; select it to see why.")
     }
   }

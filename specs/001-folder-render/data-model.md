@@ -59,7 +59,7 @@ until a second implementation is needed.
 ### OutlineRow
 `item: FolderItem`, `depth: Int`, `isExpanded: Bool`, `marker`: `.chevron` (a folder with
 something in it; the only rows that open), `.none` (files, empty folders), `.cannotRead`
-(unreadable or looping folders; a red circled X, Ken 2026-12-02). Plus a `note` row in place
+(unreadable or looping folders; a padlock in the chevron's gray, Ken 2026-12-05, replacing the red circled X of 2026-12-02). Plus a `note` row in place
 of the opened folder's items: "Empty folder" or "Can't read…".
 
 ### Outline (pure)
