@@ -62,13 +62,24 @@ enum SelectionPreviewSpec {
     }
 
     @Test
-    func `a selection in a folder not yet read names itself`() throws {
+    func `a selection in a folder not yet read waits for the read`() throws {
       let notes = try TemporaryFolder()
       let tree = FolderTree(root: notes.url)
 
+      let content = try sidebarPreview(notes.url.appendingPathComponent("plan.md"), in: tree)
+
+      #expect(content == .notReadYet)
+    }
+
+    @Test
+    func `a selection in a listed subfolder not yet read waits for the read`() throws {
+      let notes = try TemporaryFolder()
+      try notes.folder("Later")
+      let tree = FolderTree(root: notes.url).loading(notes.url, with: FolderReader())
+
       let content = try sidebarPreview(notes.url.appendingPathComponent("Later/plan.md"), in: tree)
 
-      #expect(content == .problem(PaneProblem(itemName: "plan.md", kind: .missing)))
+      #expect(content == .notReadYet)
     }
 
     @Test

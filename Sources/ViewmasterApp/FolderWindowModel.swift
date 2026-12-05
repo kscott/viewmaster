@@ -193,8 +193,10 @@ final class FolderWindowModel {
     showSelection()
   }
 
+  /// A selection whose folders aren't read yet is shown again once the reads land.
   private func showSelection() {
     content = SelectionPreview.content(for: state.selection, in: tree, reader: reader, theme: theme)
+    isPaneStale = content == .notReadYet
   }
 
 }

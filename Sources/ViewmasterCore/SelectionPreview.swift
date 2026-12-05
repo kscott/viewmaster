@@ -47,7 +47,8 @@ public enum SelectionPreview {
 
   // MARK: Private
 
-  /// A selection the tree doesn't list is gone; one that loops back is named, not followed.
+  /// A selection the tree knows is gone says so; one it hasn't read far enough to find waits;
+  /// one that loops back is named, not followed.
   private static func selected(
     _ selection: URL?,
     in tree: FolderTree,
@@ -68,10 +69,15 @@ public enum SelectionPreview {
       switch tree.contents(of: tree.root) {
       case .unreadable:
         return content(for: nil, in: tree.root, reader: reader, theme: theme)
+      case nil:
+        return .notReadYet
       default:
         // Named by the outermost part that's gone: a deleted folder, not the note inside it.
-        let gone = tree.outermostGone(selection)?.lastPathComponent ?? name
-        return .problem(PaneProblem(itemName: gone, kind: .missing))
+        guard let gone = tree.outermostGone(selection) else {
+          return .notReadYet
+        }
+
+        return .problem(PaneProblem(itemName: gone.lastPathComponent, kind: .missing))
       }
     }
 
