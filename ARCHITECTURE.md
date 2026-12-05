@@ -189,6 +189,17 @@ back to the selection once the event is done. Core still decides every click
 (`Outline.clicked(_:state:holdingCommand:)`); synthetic clicks didn't reproduce the order, only
 Ken's hand did.
 
+**2026-12-05 — Distribution: a notarized `.dmg` on a GitHub Release (#19, #23).** Development
+happens only on primo; other Macs get the installed app, never a dev checkout. Never Homebrew:
+not a cask, not a tap, not a fallback (Ken, 2026-12-01). `scripts/release` builds, notarizes
+and staples the app (so it opens offline), wraps it in a drag-to-Applications `.dmg` made with
+`diskutil image` (`hdiutil create` is deprecated), notarizes and staples that, and attaches it to
+a Release tagged `v<VERSION>`; `--dry-run` stops before the Release. Credentials stay in primo's
+keychain, never in CI: the certificate, and the `apple-notary` notarytool profile, made from the
+entries Get Clear already kept (Ken: shared; their move to a neutral name is get-clear#215). The
+app icon: `AppIcon.svg` is the source, `scripts/make-icon` renders the committed `AppIcon.icns`,
+and `build-app` only copies it.
+
 ---
 
 ## Improvement backlog
@@ -197,15 +208,10 @@ Ken's hand did.
   `swift package resolve` in Ken's terminal, then `./scripts/format` and review the diff as
   its own commit.
 
-- **Distribution: next after spec 001 merges, before spec 002.** `build-app` signs but
-  doesn't notarize yet. Required, not optional: development happens only on primo, and the
-  work Mac gets the installed app, never a dev checkout. Ken's call (2026-12-01): a
-  drag-to-Applications `.dmg` (the app plus an Applications alias), signed and notarized,
-  attached to a GitHub Release. Never Homebrew: not a cask, not a tap, not a fallback (Ken,
-  2026-12-01). A `scripts/release` on primo builds, notarizes, staples and
-  publishes; the certificate and notary credentials stay in primo's keychain, never in CI.
-  Item 1 in `docs/roadmap.md`. The app icon is done (#19): `AppIcon.svg` is the source,
-  `scripts/make-icon` renders the committed `AppIcon.icns`, and `build-app` only copies it.
+- **Sparkle needs a feed it can reach.** The repo is private, so its Release assets need a
+  GitHub login to download. A Mac updating itself through Sparkle can't sign in: the appcast
+  and the `.dmg` need a public home (a public releases repo, or other hosting) before Sparkle
+  goes in. Decide with Ken when Sparkle starts (roadmap 1).
 
 - **Sidebar view: `NSOutlineView` if SwiftUI's `List` keeps fighting.** Making `List` act as an
   outline cost a click fix (rows own their taps; the sidebar takes focus on open), a

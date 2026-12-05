@@ -1,0 +1,157 @@
+#!/usr/bin/env bash
+# release — build, notarize and publish Viewmaster as a drag-to-Applications .dmg.
+#
+# Steps:
+#   1. build-app: the signed app
+#   2. notarize the app and staple the ticket to it, so it opens offline too
+#   3. a .dmg holding the app and an Applications alias, signed, notarized and stapled
+#   4. a GitHub Release tagged v<VERSION> with the .dmg attached
+#
+# Runs on primo only: the Developer ID certificate and the `apple-notary` notarytool profile
+# live in its keychain, never in CI. Refuses to run off a clean, pushed main, or when the
+# version's tag already exists.
+#
+# Usage: ./scripts/release            → everything, ending with the GitHub Release
+#        ./scripts/release --dry-run  → everything but the Release; the .dmg is left in .build
+
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+profile="apple-notary"
+identity="${SIGN_IDENTITY:-Developer ID Application: Kenneth Scott (6Q96Q79QN8)}"
+version=$(<VERSION)
+tag="v$version"
+app=".build/Viewmaster.app"
+dmg=".build/Viewmaster-Installer-$version.dmg"
+
+# The mounted disk's name, shown as the installer window's title (Ken, 2026-12-05).
+volume="Viewmaster Installer"
+mount="/Volumes/$volume"
+dry_run=false
+
+if [[ "${1:-}" == "--dry-run" ]]; then
+  dry_run=true
+fi
+
+fail() {
+  echo "release: $*" >&2
+  exit 1
+}
+
+if ! $dry_run; then
+  [[ $(git branch --show-current) == main ]] || fail "not on main"
+  [[ -z $(git status --porcelain) ]] || fail "uncommitted changes"
+  git fetch -q origin main
+  [[ $(git rev-parse HEAD) == $(git rev-parse origin/main) ]] || fail "main isn't the same as origin/main"
+  git rev-parse -q --verify "refs/tags/$tag" >/dev/null && fail "$tag already exists; raise VERSION"
+  gh release view "$tag" >/dev/null 2>&1 && fail "a release for $tag already exists"
+fi
+
+# The window's background, the drag hint (Distribution/dmg-background.svg), at 1x and 2x in one
+# TIFF so it's sharp on any screen. In a dot folder, so Finder hides it.
+make_background() {
+  command -v rsvg-convert >/dev/null || fail "rsvg-convert not found (librsvg)"
+  mkdir -p "$1"
+  rsvg-convert -w 540 -h 352 Distribution/dmg-background.svg -o "$work/background.png"
+  rsvg-convert -w 1080 -h 704 Distribution/dmg-background.svg -o "$work/background@2x.png"
+  tiffutil -cathidpicheck "$work/background.png" "$work/background@2x.png" -out "$1/background.tiff" 2>/dev/null
+}
+
+# The installer window: its content 540 × 352 to match the background, no toolbar, status bar
+# or path bar, large icons, Viewmaster on the left and Applications on the right, so the drag
+# reads left to right along the background's arrow, and no tab bar.
+lay_out_window() {
+  osascript - "$volume" <<'APPLESCRIPT'
+on run argv
+tell application "Finder"
+  activate
+  tell disk (item 1 of argv)
+    open
+    set current view of container window to icon view
+    set toolbar visible of container window to false
+    set statusbar visible of container window to false
+    set pathbar visible of container window to false
+    -- 380 high: the 352 of the background plus the title bar.
+    set bounds of container window to {200, 120, 740, 500}
+    set viewOptions to icon view options of container window
+    set arrangement of viewOptions to not arranged
+    set icon size of viewOptions to 128
+    set text size of viewOptions to 13
+    set background picture of viewOptions to file ".background:background.tiff"
+    set position of item "Viewmaster.app" of container window to {140, 120}
+    set position of item "Applications" of container window to {400, 120}
+  end tell
+end tell
+-- Finder shows a tab bar on a window with its toolbar hidden, whatever the Mac's setting, and
+-- has no scripting for it: View > Hide Tab Bar does it, and the window keeps it hidden.
+-- Needs Accessibility access for the app running this script.
+tell application "System Events" to tell process "Finder"
+  if exists menu item "Hide Tab Bar" of menu "View" of menu bar 1 then
+    click menu item "Hide Tab Bar" of menu "View" of menu bar 1
+  end if
+end tell
+tell application "Finder"
+  tell disk (item 1 of argv)
+    -- Closed and opened again before the last close, or Finder doesn't save the window's size.
+    close
+    open
+    update without registering applications
+    delay 3
+    close
+  end tell
+end tell
+end run
+APPLESCRIPT
+}
+
+notarize() {
+  echo "Notarizing $1..."
+  xcrun notarytool submit "$1" --keychain-profile "$profile" --wait
+}
+
+# 1. The signed app.
+./scripts/build-app
+
+# 2. Notarize the app (notarytool takes a zip, not a bundle), then staple the app itself.
+work=$(mktemp -d)
+trap 'rm -rf "$work"' EXIT
+ditto -c -k --keepParent "$app" "$work/Viewmaster.zip"
+notarize "$work/Viewmaster.zip"
+xcrun stapler staple "$app"
+
+# 3. The .dmg: the app beside an Applications alias, to drag it across.
+staging="$work/dmg"
+mkdir "$staging"
+ditto "$app" "$staging/Viewmaster.app"
+ln -s /Applications "$staging/Applications"
+rm -f "$dmg"
+
+# The window's look lives in the volume's .DS_Store, written by Finder: so the image is made
+# writable first, laid out in Finder, then compressed. Finder finds the volume by name.
+[[ -e "$mount" ]] && fail "a volume named $volume is mounted; eject it first"
+writable="$work/writable.dmg"
+diskutil image create blank --format RAW --size 200m --volumeName "$volume" "$writable" >/dev/null
+diskutil image attach --mountPoint "$mount" "$writable" >/dev/null
+ditto "$staging" "$mount"
+make_background "$mount/.background"
+lay_out_window
+sync
+diskutil eject "$mount" >/dev/null
+diskutil image create from --format UDZO "$writable" "$dmg" >/dev/null
+codesign --force --sign "$identity" --timestamp "$dmg"
+notarize "$dmg"
+xcrun stapler staple "$dmg"
+
+# Gatekeeper's own verdict on what a download would get.
+spctl --assess --type open --context context:primary-signature --verbose "$dmg"
+spctl --assess --type execute --verbose "$app"
+
+if $dry_run; then
+  echo "Dry run: $dmg is ready; no release made."
+  exit 0
+fi
+
+# 4. The Release, tagged at main.
+gh release create "$tag" "$dmg" --target main --title "Viewmaster $version" \
+  --notes "Download $(basename "$dmg"), open it, and drag Viewmaster to Applications."
+echo "Released $tag"

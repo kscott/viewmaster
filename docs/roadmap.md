@@ -48,8 +48,8 @@ Started 2026-12-01. Status: **done**, **in 001** (spec 001 has tasks for it), **
 
 | Requirement | Status | Where |
 |---|---|---|
-| Signed and notarized; other Macs get the installed app | planned | 1 |
-| Drag-to-Applications `.dmg` on a GitHub Release (Ken, 2026-12-01) | planned | 1 |
+| Signed and notarized; other Macs get the installed app | done (#23, `scripts/release`) | 1 |
+| Drag-to-Applications `.dmg` on a GitHub Release (Ken, 2026-12-01) | done (#23, `scripts/release`) | 1 |
 | CI on every branch, not only `main` and pull requests | unplanned | process gap below |
 | Coverage gate rises when it can (Core is at 98.9%, gate 95%) | unplanned | process gap below |
 | `/speckit-analyze` before implementing a feature | missed for 001 | process gap below |

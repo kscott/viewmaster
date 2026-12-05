@@ -188,6 +188,9 @@ it; in Get Clear, treating it as "known" did exactly that. When it appears: rebu
 swift build                       # debug build
 ./scripts/build-app               # signed release app → .build/Viewmaster.app
 open .build/Viewmaster.app
+./scripts/make-icon               # AppIcon.svg → AppIcon.icns; commit both
+./scripts/release --dry-run       # notarized .dmg in .build, no Release
+./scripts/release                 # the same, published as GitHub Release v<VERSION>; Ken's OK first
 ```
 
 SwiftPM runs `git submodule update` on every dependency checkout (Apex, airbnb/swift), and

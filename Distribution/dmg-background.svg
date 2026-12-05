@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  The .dmg window's background (issue #23): an arrow from the app to Applications and the hint
+  under it. Sized in points to the window's content area, 540 × 352; scripts/release renders it
+  at 1x and 2x. The icons sit at (140, 120) and (400, 120), 128 points each: keep the arrow
+  between them if those move. Everything sits high, so a Finder showing its tab bar and path bar
+  (user settings a .dmg can't turn off) still shows the hint. Cream and red from the app icon (Sources/ViewmasterApp/AppIcon.svg).
+-->
+<svg viewBox="0 0 540 352" width="540" height="352" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <!-- A grainy gradient (Ken, 2026-12-05): white at the top, meeting the white title bar; on a
+         slight diagonal, coarse cream grains appear, sparse at first, denser toward the bottom
+         right, where they close into solid cream. -->
+
+    <!-- The ramp along the diagonal: black (no grain) until past the top-right corner, which
+         falls at 0.24, so the top edge stays pure white; white (all grain) from 0.88. -->
+    <linearGradient id="ramp" x1="0.3" y1="0" x2="0.7" y2="1">
+      <stop offset="0.28" stop-color="#000"/><stop offset="0.98" stop-color="#fff"/>
+    </linearGradient>
+
+    <!-- Under the grains, a smooth gradient on the same diagonal, so each grain stands out from
+         its surroundings only a little (Ken: right idea, too strong). -->
+    <linearGradient id="ground" x1="0.3" y1="0" x2="0.7" y2="1">
+      <stop offset="0.28" stop-color="#ffffff"/><stop offset="1" stop-color="#f1e8d6"/>
+    </linearGradient>
+
+    <!-- The grains: the ramp plus coarse noise, cut to on or off. Where the ramp is low only the
+         noise's peaks clear the cut, so grains are few; as it rises, more of them do. -->
+    <filter id="grains" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.42" numOctaves="1" seed="11" result="noise"/>
+      <!-- Gray, opaque, and stretched from its huddle around the middle to the full range. -->
+      <feColorMatrix in="noise" type="matrix" result="gray"
+        values="0.33 0.33 0.33 0 0  0.33 0.33 0.33 0 0  0.33 0.33 0.33 0 0  0 0 0 0 1"/>
+      <feComponentTransfer in="gray" result="spread">
+        <feFuncR type="linear" slope="3" intercept="-1"/>
+        <feFuncG type="linear" slope="3" intercept="-1"/>
+        <feFuncB type="linear" slope="3" intercept="-1"/>
+      </feComponentTransfer>
+      <!-- ramp + noise - 0.5, then the cut at the middle. -->
+      <feComposite in="SourceGraphic" in2="spread" operator="arithmetic" k1="0" k2="1" k3="1" k4="-0.5"/>
+      <feComponentTransfer>
+        <feFuncR type="discrete" tableValues="0 1"/>
+        <feFuncG type="discrete" tableValues="0 1"/>
+        <feFuncB type="discrete" tableValues="0 1"/>
+      </feComponentTransfer>
+    </filter>
+    <mask id="grain-mask" maskContentUnits="userSpaceOnUse">
+      <rect width="540" height="352" fill="url(#ramp)" filter="url(#grains)"/>
+    </mask>
+
+    <!-- The cream itself deepens a little toward the corner. -->
+    <linearGradient id="cream" x1="0.3" y1="0" x2="0.7" y2="1">
+      <stop offset="0.3" stop-color="#f4ecdc"/><stop offset="1" stop-color="#ebdfc4"/>
+    </linearGradient>
+
+    <!-- Lit from above: bright red at the top to deep red at the bottom, a shine on the upper half. -->
+    <linearGradient id="arrow" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ef4b52"/><stop offset="0.5" stop-color="#c8222b"/><stop offset="1" stop-color="#7e0d13"/>
+    </linearGradient>
+    <linearGradient id="shine" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff" stop-opacity="0.6"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </linearGradient>
+    <clipPath id="arrow-shape"><path id="arrow-path" d="M220 107 L292 115 L292 101 L328 120 L292 139 L292 125 L220 133 Q226 120 220 107 Z"/></clipPath>
+    <filter id="glow" x="-10%" y="-60%" width="120%" height="220%">
+      <feGaussianBlur stdDeviation="3"/>
+    </filter>
+    <filter id="lift" x="-10%" y="-30%" width="120%" height="180%">
+      <feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#4a1a10" flood-opacity="0.35"/>
+    </filter>
+  </defs>
+  <rect width="540" height="352" fill="url(#ground)"/>
+  <!-- The cream, through the grains, partly over the smooth gradient: specks about 45% as strong
+       as the first, too-strong try (Ken). -->
+  <rect width="540" height="352" fill="url(#cream)" mask="url(#grain-mask)" opacity="0.64"/>
+
+  <!-- The arrow (Ken: graphic, straight, wide by the app, narrowing to a head at the folder): one
+       solid shape on the icons' centerline, a concave tail 26 high tapering to 10, then the head. -->
+  <path d="M220 107 L292 115 L292 101 L328 120 L292 139 L292 125 L220 133 Q226 120 220 107 Z"
+        fill="url(#arrow)" filter="url(#lift)"/>
+  <!-- Shine on the upper half, and a thin dark rim so the edge reads as a solid form. -->
+  <rect x="210" y="96" width="125" height="22" fill="url(#shine)" clip-path="url(#arrow-shape)"/>
+  <path d="M220 107 L292 115 L292 101 L328 120 L292 139 L292 125 L220 133 Q226 120 220 107 Z"
+        fill="none" stroke="#6e0a10" stroke-opacity="0.45" stroke-width="1" stroke-linejoin="round"/>
+
+  <!-- The hint, readable over the grain (Ken): a soft glow of the ground's color behind it calms
+       the grain around the letters, and the text is darker and a little heavier. -->
+  <text x="270" y="262" text-anchor="middle" font-family="SF Pro Text, Helvetica Neue, Helvetica, sans-serif"
+        font-size="15" font-weight="500" fill="#f7f1e6" stroke="#f7f1e6" stroke-width="7"
+        stroke-linejoin="round" filter="url(#glow)">Drag Viewmaster to Applications to install</text>
+  <text x="270" y="262" text-anchor="middle" font-family="SF Pro Text, Helvetica Neue, Helvetica, sans-serif"
+        font-size="15" font-weight="500" fill="#4e4434">Drag Viewmaster to Applications to install</text>
+</svg>
