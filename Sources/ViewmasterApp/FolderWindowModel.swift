@@ -9,8 +9,10 @@ final class FolderWindowModel {
 
   // MARK: Lifecycle
 
-  init(folder: URL?, theme: Result<ThemeFiles, PaneProblem>) {
+  /// `state` is what the window remembered at the last quit, or a fresh one.
+  init(folder: URL?, state: WindowState = WindowState(), theme: Result<ThemeFiles, PaneProblem>) {
     self.folder = folder
+    self.state = state
     self.theme = theme
     tree = folder.map(FolderTree.init(root:))
     watch()
@@ -19,10 +21,23 @@ final class FolderWindowModel {
 
   // MARK: Internal
 
-  private(set) var folder: URL?
-  private(set) var state = WindowState()
+  /// Told whenever the folder or what the window remembers changes, so the open windows can be stored.
+  @ObservationIgnored var didChange: (() -> Void)?
+
   private(set) var rows = [OutlineRow]()
   private(set) var content = PaneContent.noFolderOpen
+
+  private(set) var folder: URL? {
+    didSet { didChange?() }
+  }
+
+  private(set) var state: WindowState {
+    didSet {
+      if state != oldValue {
+        didChange?()
+      }
+    }
+  }
 
   /// Which document the pane shows, so the page can tell a new file from an edit to the same one.
   var documentID: String {
@@ -54,6 +69,13 @@ final class FolderWindowModel {
 
   func didSetSidebarVisible(_ isVisible: Bool) {
     state.isSidebarVisible = isVisible
+  }
+
+  /// The sidebar's width as drawn; only while it's shown, so hiding it doesn't record a collapse.
+  func didResizeSidebar(to width: Double) {
+    if state.isSidebarVisible {
+      state.sidebarWidth = width
+    }
   }
 
   // MARK: Private

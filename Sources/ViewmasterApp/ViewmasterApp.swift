@@ -16,6 +16,21 @@ struct ViewmasterApp: App {
           appDelegate.chooseFolders()
         }
         .keyboardShortcut("o")
+
+        Menu("Open Recent") {
+          ForEach(appDelegate.recentFolders.folders, id: \.self) { folder in
+            Button(folder.lastPathComponent) {
+              appDelegate.open(folder)
+            }
+          }
+
+          Divider()
+
+          Button("Clear Menu") {
+            appDelegate.recentFolders.clear()
+          }
+          .disabled(appDelegate.recentFolders.folders.isEmpty)
+        }
       }
 
       SidebarCommands()

@@ -16,7 +16,13 @@ struct FolderWindow: View {
         didClick: model.didClick,
         didPress: model.didPress,
       )
-      .navigationSplitViewColumnWidth(min: 180, ideal: model.state.sidebarWidth)
+      .navigationSplitViewColumnWidth(min: Self.minimumSidebarWidth, ideal: model.state.sidebarWidth)
+      .onGeometryChange(for: Double.self) { $0.size.width } action: { width in
+        // Narrower is the sidebar mid-slide, not a width Ken chose.
+        if width >= Self.minimumSidebarWidth {
+          model.didResizeSidebar(to: width)
+        }
+      }
     } detail: {
       PaneView(content: model.content, documentID: model.documentID)
     }
@@ -24,6 +30,8 @@ struct FolderWindow: View {
   }
 
   // MARK: Private
+
+  private static let minimumSidebarWidth = 180.0
 
   private var sidebarVisibility: Binding<NavigationSplitViewVisibility> {
     Binding(
