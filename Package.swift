@@ -26,7 +26,8 @@ let package = Package(
     .executableTarget(
       name: "ViewmasterApp",
       dependencies: ["ViewmasterCore"],
-      exclude: ["Info.plist"],
+      // Bundle files build-app places; AppIcon.svg is the source scripts/make-icon renders.
+      exclude: ["Info.plist", "AppIcon.svg", "AppIcon.icns"],
     ),
     .testTarget(
       name: "ViewmasterCoreTests",
