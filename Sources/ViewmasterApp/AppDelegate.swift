@@ -139,7 +139,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
   private func reportMissing(defaultFolder folder: URL) {
     let alert = NSAlert()
     alert.messageText = "The default folder “\(folder.lastPathComponent)” is missing."
-    alert.informativeText = "It was at \((folder.path as NSString).abbreviatingWithTildeInPath). Choose another in Settings."
+
+    // HIG Alerts: the button names its result; the text stays short (Ken, 2026-12-05).
+    alert.informativeText = "Choose another."
+    alert.addButton(withTitle: "Open Settings")
     alert.runModal()
     NSApp.sendAction(Selector(("showSettingsWindow:")), to: nil, from: nil)
   }
