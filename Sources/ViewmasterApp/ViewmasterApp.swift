@@ -33,7 +33,19 @@ struct ViewmasterApp: App {
         }
       }
 
-      SidebarCommands()
+      // SwiftUI's SidebarCommands follows its own split views, not the window's
+      // NSSplitViewController, so its title never changed. This one reads the front window.
+      CommandGroup(replacing: .sidebar) {
+        Button(appDelegate.frontWindow.isSidebarVisible == false ? "Show Sidebar" : "Hide Sidebar") {
+          NSApp.sendAction(#selector(NSSplitViewController.toggleSidebar(_:)), to: nil, from: nil)
+        }
+        .keyboardShortcut("s", modifiers: [.control, .command])
+        .disabled(appDelegate.frontWindow.model == nil)
+      }
+
+      // No help book yet; an item that only says help isn't available is worse than none.
+      // macOS keeps the Help menu and its search field.
+      CommandGroup(replacing: .help) { }
     }
   }
 

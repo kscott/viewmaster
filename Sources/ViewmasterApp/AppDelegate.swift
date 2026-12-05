@@ -9,8 +9,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
   // MARK: Internal
 
   let recentFolders = RecentFolders()
+  let frontWindow = FrontFolderWindow()
 
   func applicationDidFinishLaunching(_: Notification) {
+    followFrontWindow()
     remembered = OpenFolders(stored: defaults.data(forKey: Self.openFoldersKey))
 
     let plan = LaunchPlan(
@@ -161,12 +163,36 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     appMenu.performActionForItem(at: index)
   }
 
+  /// Keeps `frontWindow` on the folder window that's main, so the View menu acts on and titles
+  /// itself from that window, even while Settings is the key window.
+  private func followFrontWindow() {
+    NotificationCenter.default.addObserver(
+      forName: NSWindow.didBecomeMainNotification,
+      object: nil,
+      queue: .main,
+    ) { [weak self] note in
+      let window = note.object as? NSWindow
+      MainActor.assumeIsolated { self?.didBecomeMain(window) }
+    }
+  }
+
+  private func didBecomeMain(_ window: NSWindow?) {
+    if let controller = controllers.first(where: { $0.window === window }) {
+      frontWindow.model = controller.model
+    }
+  }
+
   private func show(folder: URL?, state: WindowState = WindowState()) {
     let model = FolderWindowModel(folder: folder, state: state, theme: theme)
     model.didChange = { [weak self] in self?.storeOpenFolders() }
 
     let controller = FolderWindowController(model: model) { [weak self] closed in
       self?.controllers.removeAll { $0 === closed }
+
+      if self?.frontWindow.model === closed.model {
+        self?.frontWindow.model = self?.controllers.last?.model
+      }
+
       self?.storeOpenFolders()
     }
 
