@@ -8,9 +8,12 @@
 -->
 <svg viewBox="0 0 540 352" width="540" height="352" xmlns="http://www.w3.org/2000/svg">
   <defs>
-    <!-- From the title bar's white at the top, on a slight diagonal down to cream (Ken). -->
+    <!-- From the title bar's white at the top, on a slight diagonal down to cream (Ken). White
+         holds to 0.32, past where the top-right corner falls on the diagonal (0.24), so the whole
+         top edge meets the title bar without a seam. -->
     <linearGradient id="ground" x1="0.3" y1="0" x2="0.7" y2="1">
-      <stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#ece0c6"/>
+      <stop offset="0" stop-color="#ffffff"/><stop offset="0.32" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#ece0c6"/>
     </linearGradient>
     <!-- Lit from above: bright red at the top to deep red at the bottom, a shine on the upper half. -->
     <linearGradient id="arrow" x1="0" y1="0" x2="0" y2="1">
