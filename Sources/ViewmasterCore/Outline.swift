@@ -113,8 +113,8 @@ public enum Outline {
 
     switch contents {
     case .items(let items): return items.isEmpty ? .none : .chevron
-    case .unreadable,
-         .loop: return .cannotRead
+    case .unreadable: return .cannotRead
+    case .loop(let ancestorName): return .loop(targetName: ancestorName)
     }
   }
 

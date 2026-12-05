@@ -39,6 +39,28 @@ enum FolderReaderSpec {
     }
 
     @Test
+    func `a symlink is reported as a link`() throws {
+      let folder = try TemporaryFolder()
+      let target = try folder.file("plan.md")
+      try folder.symlink("shortcut.md", to: target)
+
+      let entries = try FolderReader().entries(in: folder.url)
+      let link = try #require(entries.first { $0.name == "shortcut.md" })
+
+      #expect(link.isLink)
+    }
+
+    @Test
+    func `an item that isn't a symlink isn't a link, even under a linked path`() throws {
+      let folder = try TemporaryFolder()
+      try folder.file("plan.md")
+
+      let entry = try #require(try FolderReader().entries(in: folder.url).first)
+
+      #expect(!entry.isLink)
+    }
+
+    @Test
     func `a folder that isn't there says it's no longer there`() throws {
       let folder = try TemporaryFolder()
       let gone = folder.url.appendingPathComponent("gone")

@@ -4,6 +4,9 @@ import Testing
 
 enum FolderItemSpec {
   struct Kinds {
+
+    // MARK: Internal
+
     @Test
     func `a folder entry becomes a folder item`() {
       #expect(item("projects", isFolder: true).kind == .folder)
@@ -19,9 +22,19 @@ enum FolderItemSpec {
       #expect(item("archive.md", isFolder: true).isFolder)
     }
 
+    @Test
+    func `a link entry becomes a link item`() {
+      let url = URL(fileURLWithPath: "/notes/shortcut")
+      let entry = FolderEntry(url: url, isFolder: true, resolvedURL: url, isLink: true)
+      #expect(FolderItem(entry: entry).isLink)
+    }
+
+    // MARK: Private
+
     private func item(_ name: String, isFolder: Bool) -> FolderItem {
       let url = URL(fileURLWithPath: "/notes").appendingPathComponent(name)
       return FolderItem(entry: FolderEntry(url: url, isFolder: isFolder, resolvedURL: url))
     }
+
   }
 }

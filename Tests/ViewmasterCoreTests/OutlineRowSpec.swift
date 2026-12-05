@@ -43,6 +43,11 @@ enum OutlineRowSpec {
     func `a row that can't be read doesn't open`() {
       #expect(!row(.cannotRead).canExpand)
     }
+
+    @Test
+    func `a row that loops back doesn't open`() {
+      #expect(!row(.loop(targetName: "notes")).canExpand)
+    }
   }
 
   struct NoteRows {
