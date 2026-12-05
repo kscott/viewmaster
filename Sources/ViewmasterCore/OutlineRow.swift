@@ -25,8 +25,11 @@ public struct OutlineRow: Equatable, Hashable, Identifiable, Sendable {
     /// A folder with something in it: it opens.
     case chevron
 
-    /// A folder that can't be read or loops back: it doesn't open; the pane says why.
+    /// A folder that can't be read: it doesn't open; the pane says why.
     case cannotRead
+
+    /// A folder that loops back to one that holds it: it doesn't open; the pane says which.
+    case loop
   }
 
   public enum Content: Equatable, Hashable, Sendable {

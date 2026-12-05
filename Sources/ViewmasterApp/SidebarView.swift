@@ -106,6 +106,12 @@ private struct SidebarItemRow: View {
         .font(.caption2.weight(.semibold))
         .foregroundStyle(.tertiary)
         .help("Can’t be read; select it to see why.")
+
+    case .loop:
+      Image(systemName: "arrow.triangle.2.circlepath")
+        .font(.caption2.weight(.semibold))
+        .foregroundStyle(.tertiary)
+        .help("Loops back to a folder that holds it")
     }
   }
 
