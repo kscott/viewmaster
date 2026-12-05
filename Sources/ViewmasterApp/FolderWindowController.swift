@@ -4,14 +4,13 @@ import ViewmasterCore
 
 /// One folder window: an `NSWindow` hosting `FolderWindow`, titled with its folder (research R8).
 @MainActor
-final class FolderWindowController: NSWindowController, NSWindowDelegate {
+final class FolderWindowController: NSWindowController, NSWindowDelegate, NSToolbarDelegate {
 
   // MARK: Lifecycle
 
   init(model: FolderWindowModel, onClose: @escaping (FolderWindowController) -> Void) {
     self.model = model
     self.onClose = onClose
-    rememberedSidebarWidth = model.state.sidebarWidth
 
     let window = NSWindow(
       contentRect: NSRect(x: 0, y: 0, width: 1000, height: 700),
@@ -20,11 +19,17 @@ final class FolderWindowController: NSWindowController, NSWindowDelegate {
       defer: false,
     )
 
-    let hosting = FirstClickHostingView(rootView: FolderWindow(model: model))
-    hosting.sceneBridgingOptions = [.toolbars]
-    window.contentView = hosting
+    window.contentViewController = FolderSplitViewController(model: model)
+    window.setContentSize(NSSize(width: 1000, height: 700))
+    window.contentMinSize = NSSize(width: 700, height: 450)
+    window.toolbarStyle = .unified
     window.center()
     super.init(window: window)
+
+    let toolbar = NSToolbar(identifier: "FolderWindow")
+    toolbar.delegate = self
+    toolbar.displayMode = .iconOnly
+    window.toolbar = toolbar
     window.delegate = self
     showFolder()
   }
@@ -52,67 +57,27 @@ final class FolderWindowController: NSWindowController, NSWindowDelegate {
     onClose(self)
   }
 
-  override func showWindow(_ sender: Any?) {
-    super.showWindow(sender)
-    restoreSidebarWidth()
+  /// The standard Toggle Sidebar button, kept over the sidebar as it resizes.
+  func toolbarDefaultItemIdentifiers(_: NSToolbar) -> [NSToolbarItem.Identifier] {
+    [.toggleSidebar, .sidebarTrackingSeparator]
+  }
+
+  func toolbarAllowedItemIdentifiers(_ toolbar: NSToolbar) -> [NSToolbarItem.Identifier] {
+    toolbarDefaultItemIdentifiers(toolbar)
+  }
+
+  func toolbar(
+    _: NSToolbar,
+    itemForItemIdentifier _: NSToolbarItem.Identifier,
+    willBeInsertedIntoToolbar _: Bool,
+  ) -> NSToolbarItem? {
+    // Both items are AppKit's own, which it makes without the delegate.
+    nil
   }
 
   // MARK: Private
 
   private let onClose: (FolderWindowController) -> Void
-
-  /// The width to restore, kept before the first layout can report another one.
-  private let rememberedSidebarWidth: Double
-
-  /// The `NSSplitView` behind SwiftUI's split view, the first one found under `view`.
-  private static func splitView(in view: NSView) -> NSSplitView? {
-    if let split = view as? NSSplitView {
-      return split
-    }
-
-    return view.subviews.lazy.compactMap(splitView(in:)).first
-  }
-
-  /// SwiftUI's split view ignores the ideal sidebar width when hosted in an `NSWindow`, so the
-  /// remembered width is set on its divider once the window is laid out. From then on the
-  /// divider's position is what's remembered: the same measure that's set, so it doesn't drift.
-  private func restoreSidebarWidth() {
-    guard let window, let content = window.contentView else {
-      return
-    }
-
-    window.layoutIfNeeded()
-
-    guard let split = Self.splitView(in: content) else {
-      return
-    }
-
-    if model.state.isSidebarVisible {
-      split.setPosition(rememberedSidebarWidth, ofDividerAt: 0)
-    }
-
-    NotificationCenter.default.addObserver(
-      self,
-      selector: #selector(splitViewDidResize(_:)),
-      name: NSSplitView.didResizeSubviewsNotification,
-      object: split,
-    )
-  }
-
-  /// Narrower than the minimum is the sidebar mid-slide or collapsed, not a width Ken chose.
-  @objc
-  private func splitViewDidResize(_ notification: Notification) {
-    guard
-      let split = notification.object as? NSSplitView,
-      let sidebar = split.subviews.first,
-      !split.isSubviewCollapsed(sidebar),
-      sidebar.frame.width >= FolderWindow.minimumSidebarWidth
-    else {
-      return
-    }
-
-    model.didResizeSidebar(to: sidebar.frame.width)
-  }
 
   private func showFolder() {
     guard let window else { return }
