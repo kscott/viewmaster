@@ -51,7 +51,8 @@ Specs use in-memory strings and XML, never the network.
   `MarkdownRenderer`
 - [ ] T007 `AppcastItem` in `Sources/ViewmasterCore/AppcastItem.swift` with
   `AppcastItemSpec.swift`: data-model.md `AppcastItem.length` > 0, `AppcastItem.signature`
-  non-empty, `AppcastItem.downloadURL` https, `AppcastItem.publishedAt` passed in
+  non-empty, `AppcastItem.downloadURL` https, `AppcastItem.publishedAt` passed in,
+  `AppcastItem.minimumSystemVersion` (`26.0`)
 - [ ] T008 `Appcast.xml` in `Sources/ViewmasterCore/Appcast.swift` with `AppcastSpec.swift`:
   the format in `contracts/appcast.md`; values escaped; CDATA with `]]>` split; RFC 822 date in
   UTC (data-model.md `Appcast.xml`)
@@ -90,7 +91,10 @@ Specs use in-memory strings and XML, never the network.
 - [ ] T015 [US1] Draft `Distribution/release-notes/0.1.0.md`: what Viewmaster does for someone
   using it, in plain terms (FR-011); Ken approves by merging
 - [ ] T016 [US1] Run quickstart 4.1–4.4 and 4.7 on primo; record what the local-feed override
-  needed (plan "Open items") in `quickstart.md`
+  needed (plan "Open items") in `quickstart.md`. Also: the tampered update (4.7) is refused with
+  a message on a menu check (SC-003); a listing of the open folder is identical before and after
+  the update (FR-009); a copy launched from the mounted `.dmg` says it can't update there
+  (edge case)
 
 **Checkpoint**: N updates to N+1 from a local feed; a tampered update is refused.
 
@@ -108,7 +112,8 @@ Specs use in-memory strings and XML, never the network.
   `Sources/ViewmasterApp/ViewmasterApp.swift`, disabled while a check can't run; confirm
   `openSettings()` still finds Settings
 - [ ] T019 [US2] Run quickstart 4.5–4.6: menu check reports up to date, and a failure with the
-  server stopped; an automatic check with it stopped says nothing
+  server stopped; an automatic check with it stopped says nothing; a build with a higher
+  `VERSION` than the feed reports up to date (edge case)
 
 ---
 

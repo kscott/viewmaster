@@ -95,8 +95,8 @@ Distribution/release-notes/           <version>.md, approved notes, one per rele
 scripts/build-app                     + Frameworks: copy, strip XPCServices, sign inside out
 scripts/release                       + notes gate, rises check, sign_update after staple, appcast,
                                         feed asset, read-back
-scripts/sparkle-tools (or a shared    locates sign_update / generate_keys in .build/artifacts,
-  locator with airbnb-tools)          generalized from scripts/airbnb-tools
+scripts/artifact-tool                 one locator for pinned binaries in .build/artifacts (Airbnb's
+                                      and Sparkle's), generalized from scripts/airbnb-tools
 .github/workflows/ci.yml              + ad-hoc build-app and embed check (R13)
 ```
 

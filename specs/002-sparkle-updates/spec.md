@@ -150,7 +150,7 @@ installed apps read, without publishing it.
 - **SC-002**: After `scripts/release` publishes, an installed copy finds the new version on its
   next check, with no other step.
 - **SC-003**: An update that isn't signed by Ken is refused in every test, and the refusal is
-  shown.
+  shown when Ken checks from the menu (an automatic check stays quiet, FR-007).
 - **SC-004**: A manual check reports its result (new version, up to date, or failure) every time.
 
 ## Assumptions
