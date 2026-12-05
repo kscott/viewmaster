@@ -10,16 +10,19 @@ struct SidebarView: View {
   // MARK: Internal
 
   let rows: [OutlineRow]
-  let selection: URL?
+
+  /// The path the List highlights: the List may write it, and the model resets it to Core's
+  /// selection on every change (`FolderWindowModel.highlightedPath`).
+  let highlighted: Binding<String?>
 
   /// The row, and whether ⌘ was held.
   let didClick: (OutlineRow, Bool) -> Void
   let didPress: (OutlineKey) -> Void
 
   var body: some View {
-    // The binding only draws the selection; clicks and keys go through Core. Rows own their
-    // clicks outright: a simultaneous tap lost the first clicks to the List's own handling.
-    List(selection: .constant(selection?.path)) {
+    // The List draws the selection; clicks and keys go through Core. Rows own their clicks
+    // outright: a simultaneous tap lost the first clicks to the List's own handling.
+    List(selection: highlighted) {
       ForEach(rows) { row in
         if let item = row.item {
           SidebarItemRow(item: item, depth: row.depth, isExpanded: row.isExpanded, marker: row.marker)

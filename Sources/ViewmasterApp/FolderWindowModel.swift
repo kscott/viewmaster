@@ -13,6 +13,7 @@ final class FolderWindowModel {
   init(folder: URL?, state: WindowState = WindowState(), theme: Result<ThemeFiles, PaneProblem>) {
     self.folder = folder
     self.state = state
+    highlightedPath = state.selection?.path
     self.theme = theme
     tree = folder.map(FolderTree.init(root:))
     watch()
@@ -27,12 +28,21 @@ final class FolderWindowModel {
   private(set) var rows = [OutlineRow]()
   private(set) var content = PaneContent.noFolderOpen
 
+  /// The sidebar row the List highlights. The List writes it itself, as on ⌘-click, and it's
+  /// reset to the selection whenever that changes. A constant binding threw the List's writes
+  /// away, and its highlight drifted from the selection until clicks showed the reverse (#21).
+  var highlightedPath: String?
+
   private(set) var folder: URL? {
     didSet { didChange?() }
   }
 
   private(set) var state: WindowState {
     didSet {
+      if state.selection != oldValue.selection {
+        highlightedPath = state.selection?.path
+      }
+
       if state != oldValue {
         didChange?()
       }
