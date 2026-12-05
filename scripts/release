@@ -1,0 +1,84 @@
+#!/usr/bin/env bash
+# release — build, notarize and publish Viewmaster as a drag-to-Applications .dmg.
+#
+# Steps:
+#   1. build-app: the signed app
+#   2. notarize the app and staple the ticket to it, so it opens offline too
+#   3. a .dmg holding the app and an Applications alias, signed, notarized and stapled
+#   4. a GitHub Release tagged v<VERSION> with the .dmg attached
+#
+# Runs on primo only: the Developer ID certificate and the `apple-notary` notarytool profile
+# live in its keychain, never in CI. Refuses to run off a clean, pushed main, or when the
+# version's tag already exists.
+#
+# Usage: ./scripts/release            → everything, ending with the GitHub Release
+#        ./scripts/release --dry-run  → everything but the Release; the .dmg is left in .build
+
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+profile="apple-notary"
+identity="${SIGN_IDENTITY:-Developer ID Application: Kenneth Scott (6Q96Q79QN8)}"
+version=$(<VERSION)
+tag="v$version"
+app=".build/Viewmaster.app"
+dmg=".build/Viewmaster-$version.dmg"
+dry_run=false
+
+if [[ "${1:-}" == "--dry-run" ]]; then
+  dry_run=true
+fi
+
+fail() {
+  echo "release: $*" >&2
+  exit 1
+}
+
+if ! $dry_run; then
+  [[ $(git branch --show-current) == main ]] || fail "not on main"
+  [[ -z $(git status --porcelain) ]] || fail "uncommitted changes"
+  git fetch -q origin main
+  [[ $(git rev-parse HEAD) == $(git rev-parse origin/main) ]] || fail "main isn't the same as origin/main"
+  git rev-parse -q --verify "refs/tags/$tag" >/dev/null && fail "$tag already exists; raise VERSION"
+  gh release view "$tag" >/dev/null 2>&1 && fail "a release for $tag already exists"
+fi
+
+notarize() {
+  echo "Notarizing $1..."
+  xcrun notarytool submit "$1" --keychain-profile "$profile" --wait
+}
+
+# 1. The signed app.
+./scripts/build-app
+
+# 2. Notarize the app (notarytool takes a zip, not a bundle), then staple the app itself.
+work=$(mktemp -d)
+trap 'rm -rf "$work"' EXIT
+ditto -c -k --keepParent "$app" "$work/Viewmaster.zip"
+notarize "$work/Viewmaster.zip"
+xcrun stapler staple "$app"
+
+# 3. The .dmg: the app beside an Applications alias, to drag it across.
+staging="$work/dmg"
+mkdir "$staging"
+ditto "$app" "$staging/Viewmaster.app"
+ln -s /Applications "$staging/Applications"
+rm -f "$dmg"
+diskutil image create from --format UDZO --volumeName "Viewmaster" "$staging" "$dmg" >/dev/null
+codesign --force --sign "$identity" --timestamp "$dmg"
+notarize "$dmg"
+xcrun stapler staple "$dmg"
+
+# Gatekeeper's own verdict on what a download would get.
+spctl --assess --type open --context context:primary-signature --verbose "$dmg"
+spctl --assess --type execute --verbose "$app"
+
+if $dry_run; then
+  echo "Dry run: $dmg is ready; no release made."
+  exit 0
+fi
+
+# 4. The Release, tagged at main.
+gh release create "$tag" "$dmg" --target main --title "Viewmaster $version" \
+  --notes "Download Viewmaster-$version.dmg, open it, and drag Viewmaster to Applications."
+echo "Released $tag"
