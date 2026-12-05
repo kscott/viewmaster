@@ -13,9 +13,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
   func applicationDidFinishLaunching(_: Notification) {
     remembered = OpenFolders(stored: defaults.data(forKey: Self.openFoldersKey))
 
-    let defaultFolder = defaults.string(forKey: SettingsView.defaultFolderKey)
-      .flatMap { $0.isEmpty ? nil : URL(fileURLWithPath: $0, isDirectory: true) }
-
     let plan = LaunchPlan(
       handedIn: handedIn ?? [],
       previouslyOpen: remembered.folders,
@@ -55,6 +52,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     panel.canChooseFiles = false
     panel.allowsMultipleSelection = true
     panel.prompt = "Open"
+
+    panel.directoryURL = OpenDialogStart.folder(
+      defaultFolder: defaultFolder,
+      defaultFolderExists: defaultFolder.map(isFolder) ?? false,
+      home: FileManager.default.homeDirectoryForCurrentUser,
+    )
 
     guard panel.runModal() == .OK else {
       if controllers.isEmpty {
@@ -97,6 +100,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
   /// Found once: in the app's Resources, or beside the executable under `swift run` (research R4).
   private lazy var theme = Result { () throws(PaneProblem) in
     try ThemeFiles(theme: .github, resources: Bundle.main.resourceURL ?? Bundle.main.bundleURL)
+  }
+
+  /// The default folder from Settings; Settings stores an empty path for none.
+  private var defaultFolder: URL? {
+    defaults.string(forKey: SettingsView.defaultFolderKey)
+      .flatMap { $0.isEmpty ? nil : URL(fileURLWithPath: $0, isDirectory: true) }
   }
 
   private func carryOut(_ plan: LaunchPlan) {
