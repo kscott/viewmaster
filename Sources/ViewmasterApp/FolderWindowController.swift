@@ -20,10 +20,14 @@ final class FolderWindowController: NSWindowController, NSWindowDelegate, NSTool
     )
 
     window.contentViewController = FolderSplitViewController(model: model)
-    window.setContentSize(NSSize(width: 1000, height: 700))
-    window.contentMinSize = NSSize(width: 700, height: 450)
+    window.contentMinSize = InitialWindowFrame.minimumSize
     window.toolbarStyle = .unified
-    window.center()
+
+    // A folder's first window; a frame saved for the folder replaces it in `showFolder`.
+    if let screen = NSScreen.main {
+      window.setFrame(InitialWindowFrame.frame(in: screen.visibleFrame), display: false)
+    }
+
     super.init(window: window)
 
     let toolbar = NSToolbar(identifier: "FolderWindow")
