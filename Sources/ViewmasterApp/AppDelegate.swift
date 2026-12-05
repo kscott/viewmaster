@@ -1,19 +1,36 @@
 import AppKit
 import ViewmasterCore
 
-/// Owns the folder windows: opens folders handed to the app or chosen, and quits after the last closes.
+/// Owns the folder windows: decides at launch what opens, opens folders handed in or chosen,
+/// remembers the open windows for next time, and quits after the last closes (research R8).
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate {
 
   // MARK: Internal
 
+  let recentFolders = RecentFolders()
+
   func applicationDidFinishLaunching(_: Notification) {
-    if controllers.isEmpty {
-      chooseFolders()
-    }
+    remembered = OpenFolders(stored: defaults.data(forKey: Self.openFoldersKey))
+
+    let plan = LaunchPlan(
+      handedIn: handedIn ?? [],
+      previouslyOpen: remembered.folders,
+      defaultFolder: defaultFolder,
+      defaultFolderExists: defaultFolder.map(isFolder) ?? false,
+    )
+
+    handedIn = nil
+    carryOut(plan)
   }
 
+  /// Finder, a Dock drop and `open -a`. Before launch finishes these wait for `LaunchPlan`.
   func application(_: NSApplication, open urls: [URL]) {
+    guard handedIn == nil else {
+      handedIn?.append(contentsOf: urls)
+      return
+    }
+
     for url in urls {
       open(url)
     }
@@ -23,53 +40,158 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     true
   }
 
-  /// File > Open…: choose folders; cancelling with no window open leaves the empty window.
+  /// ⌘Q leaves the stored windows as they are, so they come back next launch.
+  func applicationWillTerminate(_: Notification) {
+    isTerminating = true
+  }
+
+  /// File > Open…: choose folders in a modeless panel, as Preview and TextEdit do, so the other
+  /// windows stay usable. Cancelling with no window open leaves the empty window.
   func chooseFolders() {
+    let inFront = controllers.first { $0.window?.isKeyWindow == true }
     let panel = NSOpenPanel()
     panel.canChooseDirectories = true
     panel.canChooseFiles = false
     panel.allowsMultipleSelection = true
     panel.prompt = "Open"
 
-    guard panel.runModal() == .OK else {
-      if controllers.isEmpty {
-        show(folder: nil)
+    panel.directoryURL = OpenDialogStart.folder(
+      defaultFolder: defaultFolder,
+      defaultFolderExists: defaultFolder.map(isFolder) ?? false,
+      home: FileManager.default.homeDirectoryForCurrentUser,
+    )
+
+    panel.begin { [weak self] response in
+      MainActor.assumeIsolated {
+        self?.didChoose(response == .OK ? panel.urls : [], from: inFront)
       }
-
-      return
     }
+  }
 
-    for url in panel.urls {
-      open(url)
-    }
+  /// Fills the empty window if it's in front; otherwise opens a new one.
+  func open(_ folder: URL) {
+    open(folder, from: controllers.first { $0.window?.isKeyWindow == true })
   }
 
   // MARK: Private
 
+  private static let openFoldersKey = "openFolders"
+
+  private let defaults = UserDefaults.standard
   private var controllers = [FolderWindowController]()
+
+  /// Folders handed in while launching; nil once launch has finished.
+  private var handedIn: [URL]? = []
+
+  /// The windows open at the last quit; launch restores each one's state.
+  private var remembered = OpenFolders()
+
+  private var isTerminating = false
 
   /// Found once: in the app's Resources, or beside the executable under `swift run` (research R4).
   private lazy var theme = Result { () throws(PaneProblem) in
     try ThemeFiles(theme: .github, resources: Bundle.main.resourceURL ?? Bundle.main.bundleURL)
   }
 
-  /// Fills the empty window if it's in front; otherwise opens a new one.
-  private func open(_ folder: URL) {
-    if let empty = controllers.first(where: { $0.isEmpty && $0.window?.isKeyWindow == true }) {
+  /// The default folder from Settings; Settings stores an empty path for none.
+  private var defaultFolder: URL? {
+    defaults.string(forKey: SettingsView.defaultFolderKey)
+      .flatMap { $0.isEmpty ? nil : URL(fileURLWithPath: $0, isDirectory: true) }
+  }
+
+  private func didChoose(_ folders: [URL], from inFront: FolderWindowController?) {
+    if folders.isEmpty, controllers.isEmpty {
+      show(folder: nil)
+    }
+
+    for folder in folders {
+      open(folder, from: inFront)
+    }
+  }
+
+  /// `inFront` is the window in front when the open was asked for; an empty one is filled once.
+  private func open(_ folder: URL, from inFront: FolderWindowController?) {
+    if let empty = inFront, empty.isEmpty, controllers.contains(where: { $0 === empty }) {
       empty.open(folder)
+      recentFolders.note(folder)
     } else {
       show(folder: folder)
     }
   }
 
-  private func show(folder: URL?) {
-    let model = FolderWindowModel(folder: folder, theme: theme)
+  private func carryOut(_ plan: LaunchPlan) {
+    switch plan {
+    case .open(let folders):
+      for folder in folders {
+        show(folder: folder, state: remembered.state(for: folder))
+      }
+
+    case .reportMissingDefault(let folder):
+      show(folder: nil)
+      reportMissing(defaultFolder: folder)
+
+    case .askForFolder:
+      chooseFolders()
+    }
+  }
+
+  /// Names the missing default folder, then opens Settings to choose another (FR-004a).
+  private func reportMissing(defaultFolder folder: URL) {
+    let alert = NSAlert()
+    alert.messageText = "The default folder “\(folder.lastPathComponent)” is missing."
+
+    // HIG Alerts: the button names its result; the text stays short (Ken, 2026-12-05).
+    alert.informativeText = "Choose another."
+    alert.addButton(withTitle: "Open Settings")
+    alert.runModal()
+    openSettings()
+  }
+
+  /// Runs the app menu's own Settings… item (⌘,): SwiftUI's Settings window doesn't answer
+  /// AppKit's `showSettingsWindow:` on current macOS.
+  private func openSettings() {
+    guard
+      let appMenu = NSApp.mainMenu?.items.first?.submenu,
+      let index = appMenu.items.firstIndex(where: { $0.keyEquivalent == "," && $0.keyEquivalentModifierMask == .command })
+    else {
+      return
+    }
+
+    NSApp.activate()
+    appMenu.performActionForItem(at: index)
+  }
+
+  private func show(folder: URL?, state: WindowState = WindowState()) {
+    let model = FolderWindowModel(folder: folder, state: state, theme: theme)
+    model.didChange = { [weak self] in self?.storeOpenFolders() }
+
     let controller = FolderWindowController(model: model) { [weak self] closed in
       self?.controllers.removeAll { $0 === closed }
+      self?.storeOpenFolders()
     }
 
     controllers.append(controller)
     controller.showWindow(nil)
+    folder.map(recentFolders.note)
+    storeOpenFolders()
+  }
+
+  /// Rebuilt from the windows on every change, so they stay the only list.
+  private func storeOpenFolders() {
+    guard !isTerminating else {
+      return
+    }
+
+    let open = OpenFolders(windows: controllers.compactMap { controller in
+      controller.model.folder.map { OpenFolders.Window(folder: $0, state: controller.model.state) }
+    })
+
+    defaults.set(open.stored, forKey: Self.openFoldersKey)
+  }
+
+  private func isFolder(_ url: URL) -> Bool {
+    var isDirectory: ObjCBool = false
+    return FileManager.default.fileExists(atPath: url.path, isDirectory: &isDirectory) && isDirectory.boolValue
   }
 
 }

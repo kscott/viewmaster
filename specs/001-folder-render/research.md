@@ -86,20 +86,23 @@ files on primo unless noted; nothing here was taken on inference without saying 
   with a `<base href>` to another folder loads that folder's relative image
   (`naturalWidth` 1); an `https` image under the CSP doesn't load (0).
 
-## R6. No network (FR-020, SC-007)
+## R6. What the page may load (FR-020)
 
-- **Decision**: One CSP meta tag in the page: `default-src 'none'; img-src file: data:;
-  style-src file: 'unsafe-inline'; script-src file: 'unsafe-inline'; font-src file: data:`
-  (`PageBuilder.contentSecurityPolicy`). An image that
-  doesn't load (remote or missing) shows a broken-image icon in its place, with a hover tooltip
-  of its alt text and `src`: a single `error` handler in `viewmaster.js` sets a class (icon from
-  `viewmaster.css`, inline SVG) and the `title`.
-- **Rationale**: Ken's notes are Markdown with local images; remote images are rare. The CSP is
-  enough to keep the app off the network, and one rule covers both kinds of broken image. WebKit's own broken-image display isn't
-  reliable (often nothing shows), so the icon is ours. Marking
-  in the page, not rewriting Apex's HTML, keeps constitution I (Ken confirmed).
-- **Alternatives**: A `WKContentRuleList` as a second layer: more setup for a case that barely
-  occurs; add it if SC-007 ever shows a leak.
+- **Decision** (revised; Ken, settled before US1 merged and restated 2026-12-05): there is no
+  blanket no-network rule. What a note's own content references is fetched to render it: a
+  remote image loads like any other. Everything else stays local. One CSP meta tag in the page:
+  `default-src 'none'; img-src file: data: https: http:; style-src file: 'unsafe-inline';
+  script-src file: 'unsafe-inline'; font-src file: data:` (`PageBuilder.contentSecurityPolicy`).
+  An image that doesn't load (unreachable or missing) shows a broken-image icon in its place,
+  with a hover tooltip of its alt text and `src`: a single `error` handler in `viewmaster.js`
+  sets a class (icon from `viewmaster.css`, inline SVG) and the `title`.
+- **Rationale**: the note decides what it shows, as in Marked. The theme's styles, scripts and
+  fonts never come from the network, and rendering never runs plugins or fetches anything the
+  note didn't ask for (constitution VI). WebKit's own broken-image display isn't reliable
+  (often nothing shows), so the icon is ours. Marking in the page, not rewriting Apex's HTML,
+  keeps constitution I (Ken confirmed).
+- **Superseded**: the first draft allowed only `file:` and `data:` images and set a no-network
+  success criterion (SC-007), dropped from the spec when remote images were settled.
 
 ## R7. Links (FR-022, clarification 1)
 

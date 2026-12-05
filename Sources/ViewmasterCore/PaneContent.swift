@@ -19,6 +19,10 @@ public enum PaneContent: Equatable, Sendable {
   /// The empty window: no folder open.
   case noFolderOpen
 
+  /// The selection's folder hasn't been read yet, as with a window restored at launch: show
+  /// nothing until it is, rather than calling the item gone.
+  case notReadYet
+
   // MARK: Public
 
   /// What a placeholder folder holds, in words: "2 folders, 1 file".

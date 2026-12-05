@@ -109,22 +109,22 @@ raw-identifier `@Test`, temp folders only). App files are checked by live review
 
 **Independent test**: quickstart.md rows 1–2 and 13–16.
 
-- [ ] T040 [US4] `LaunchPlan` in `Sources/ViewmasterCore/LaunchPlan.swift` (data-model.md LaunchPlan inputs and results, a spec per row of its table) and `OpenFolders` in `Sources/ViewmasterCore/OpenFolders.swift` (data-model.md OpenFolders; opening, closing, updating, closing the last leaves it empty) with its spec
-- [ ] T041 [US4] `Info.plist`: `CFBundleDocumentTypes` for `public.folder`, role Viewer (FR-002) in `Sources/ViewmasterApp/Info.plist`
-- [ ] T042 [US4] `AppDelegate`: `application(_:open:)` collects folders before `didFinishLaunching` and opens windows for any after; at `didFinishLaunching`, passes inputs to `LaunchPlan` and carries out the result (open windows, alert naming a missing default then open Settings, Open dialog, empty window on cancel); keeps `OpenFolders` in `UserDefaults` current as windows open, change and close (FR-004)
-- [ ] T043 [US4] Every folder open calls `NSDocumentController.shared.noteNewRecentDocumentURL` and Open Recent appears in the File menu (FR-003); opening from the empty window fills that window (clarification 3) in `Sources/ViewmasterApp/ViewmasterApp.swift`
+- [X] T040 [US4] (OpenFolders rebuilt from the windows instead of opening/closing/updating; data-model.md revised) `LaunchPlan` in `Sources/ViewmasterCore/LaunchPlan.swift` (data-model.md LaunchPlan inputs and results, a spec per row of its table) and `OpenFolders` in `Sources/ViewmasterCore/OpenFolders.swift` (data-model.md OpenFolders; opening, closing, updating, closing the last leaves it empty) with its spec
+- [X] T041 [US4] (rank Alternate, so Finder stays the default for folders) `Info.plist`: `CFBundleDocumentTypes` for `public.folder`, role Viewer (FR-002) in `Sources/ViewmasterApp/Info.plist`
+- [X] T042 [US4] `AppDelegate`: `application(_:open:)` collects folders before `didFinishLaunching` and opens windows for any after; at `didFinishLaunching`, passes inputs to `LaunchPlan` and carries out the result (open windows, alert naming a missing default then open Settings, Open dialog, empty window on cancel); keeps `OpenFolders` in `UserDefaults` current as windows open, change and close (FR-004)
+- [X] T043 [US4] (Open Recent drawn by a SwiftUI menu over AppKit's recent list) Every folder open calls `NSDocumentController.shared.noteNewRecentDocumentURL` and Open Recent appears in the File menu (FR-003); opening from the empty window fills that window (clarification 3) in `Sources/ViewmasterApp/ViewmasterApp.swift`
 - [X] T044 [P] [US4] (done early: the `App` needs a scene) `SettingsView` in `Sources/ViewmasterApp/SettingsView.swift`: `Settings` scene with a default-folder chooser stored in `UserDefaults` (FR-004a)
-- [ ] T045 [US4] ARCHITECTURE.md decision log: windows, restoration and launch (research.md R8)
-- [ ] T046 [US4] Live review: quickstart.md rows 1–2 and 13–16
+- [X] T045 [US4] ARCHITECTURE.md decision log: windows, restoration and launch (research.md R8)
+- [X] T046 [US4] (Ken, 2026-12-05; review fixes: restored selection waits for its folder, AppKit split for the sidebar width, modeless Open dialog starting at the default or home, first window sized to the screen, Settings from the missing-default alert) Live review: quickstart.md rows 1–2 and 13–16
 
 ---
 
 ## Phase 7: Polish
 
-- [ ] T047 Full quickstart.md pass, including rows 17 (`git status` clean) and 18 (no network)
-- [ ] T048 [P] `docs/spec.md`: write back anything this feature settled that the product spec still lists as open; ARCHITECTURE.md backlog for anything noticed and not done
-- [ ] T049 [P] Confirm the Targets sections in `.claude/skills/speckit-survey/SKILL.md` and `.claude/skills/critique/SKILL.md` still match (no targets changed by this feature)
-- [ ] T050 Close out per CLAUDE.md workflow after Ken's live review: merge `001-folder-render` to `main`, push, delete the branch once CI is green
+- [X] T047 (2026-12-05: row 17 clean; row 18 revised, since remote images a note references load by design (research R6)) Full quickstart.md pass, including rows 17 (`git status` clean) and 18 (what the page loads)
+- [X] T048 [P] `docs/spec.md`: write back anything this feature settled that the product spec still lists as open; ARCHITECTURE.md backlog for anything noticed and not done
+- [X] T049 [P] Confirm the Targets sections in `.claude/skills/speckit-survey/SKILL.md` and `.claude/skills/critique/SKILL.md` still match (no targets changed by this feature)
+- [X] T050 (Ken's OK 2026-12-05; one branch and PR per issue, #1 and #6–#8, squash-merged) Close out per CLAUDE.md workflow after Ken's live review: merge to `main`, push, delete the branch once CI is green
 
 ---
 

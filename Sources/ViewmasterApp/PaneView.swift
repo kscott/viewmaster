@@ -18,6 +18,8 @@ struct PaneView: View {
       PaneMessageView.problem(problem)
     case .noFolderOpen:
       PaneMessageView.noFolderOpen
+    case .notReadYet:
+      Color.clear
     }
   }
 }

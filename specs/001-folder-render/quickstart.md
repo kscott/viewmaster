@@ -45,5 +45,5 @@ YAML front matter, a local image beside it, a missing image and an `https` image
 | 15 | Launch | `~/Notes` opens | FR-004a |
 | 16 | Rename the default folder away; launch | Told it's missing, Settings opens | FR-004a |
 | 17 | `git status` in the fixture and `~/Notes` | Nothing changed | SC-006 |
-| 18 | Little Snitch or `nettop -p Viewmaster` while reading remote-image notes | No connections | SC-007 |
+| 18 | `nettop` on Viewmaster's WebKit networking process while reading a note with a remote image | Connections only to the image's own host; nothing for the theme | R6 |
 | 19 | Copy `.build/Viewmaster.app` to `/Applications`, move `.build` aside, launch, repeat 4 | Theme present: the app isn't leaning on the build folder | R4 |

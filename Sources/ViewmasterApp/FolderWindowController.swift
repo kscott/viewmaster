@@ -4,7 +4,7 @@ import ViewmasterCore
 
 /// One folder window: an `NSWindow` hosting `FolderWindow`, titled with its folder (research R8).
 @MainActor
-final class FolderWindowController: NSWindowController, NSWindowDelegate {
+final class FolderWindowController: NSWindowController, NSWindowDelegate, NSToolbarDelegate {
 
   // MARK: Lifecycle
 
@@ -19,11 +19,21 @@ final class FolderWindowController: NSWindowController, NSWindowDelegate {
       defer: false,
     )
 
-    let hosting = FirstClickHostingView(rootView: FolderWindow(model: model))
-    hosting.sceneBridgingOptions = [.toolbars]
-    window.contentView = hosting
-    window.center()
+    window.contentViewController = FolderSplitViewController(model: model)
+    window.contentMinSize = InitialWindowFrame.minimumSize
+    window.toolbarStyle = .unified
+
+    // A folder's first window; a frame saved for the folder replaces it in `showFolder`.
+    if let screen = NSScreen.main {
+      window.setFrame(InitialWindowFrame.frame(in: screen.visibleFrame), display: false)
+    }
+
     super.init(window: window)
+
+    let toolbar = NSToolbar(identifier: "FolderWindow")
+    toolbar.delegate = self
+    toolbar.displayMode = .iconOnly
+    window.toolbar = toolbar
     window.delegate = self
     showFolder()
   }
@@ -49,6 +59,25 @@ final class FolderWindowController: NSWindowController, NSWindowDelegate {
 
   func windowWillClose(_: Notification) {
     onClose(self)
+  }
+
+  /// The standard Toggle Sidebar button at the sidebar's trailing edge, where macOS 26 puts it
+  /// for a SwiftUI split view; the tracking separator keeps it there as the sidebar resizes.
+  func toolbarDefaultItemIdentifiers(_: NSToolbar) -> [NSToolbarItem.Identifier] {
+    [.flexibleSpace, .toggleSidebar, .sidebarTrackingSeparator]
+  }
+
+  func toolbarAllowedItemIdentifiers(_ toolbar: NSToolbar) -> [NSToolbarItem.Identifier] {
+    toolbarDefaultItemIdentifiers(toolbar)
+  }
+
+  func toolbar(
+    _: NSToolbar,
+    itemForItemIdentifier _: NSToolbarItem.Identifier,
+    willBeInsertedIntoToolbar _: Bool,
+  ) -> NSToolbarItem? {
+    // Both items are AppKit's own, which it makes without the delegate.
+    nil
   }
 
   // MARK: Private

@@ -12,8 +12,8 @@ Swift package, built with SwiftPM and the Command Line Tools. No Xcode project.
 
 | Target | Kind | Imports | Job |
 |---|---|---|---|
-| `ViewmasterCore` | library | Foundation, Apex | Every decision: file classification (`FileKind`), reading folders (`FolderReader`, `FolderListing`), Marked's render settings and the themed page (`RenderSettings`, `MarkdownRenderer`, `PageBuilder`), what the pane shows (`SelectionPreview`, `FolderLanding`, `PaneContent`), links (`LinkPolicy`). Resources: the bundled theme (`Resources/Theme/`). |
-| `ViewmasterApp` | executable | SwiftUI, AppKit, WebKit, ViewmasterCore | `AppDelegate` owns folder windows (`FolderWindowController` hosting SwiftUI `FolderWindow`); `PageView` is the web view. Draws what Core decides. |
+| `ViewmasterCore` | library | Foundation, Apex | Every decision: file classification (`FileKind`), reading folders (`FolderReader`, `FolderListing`), Marked's render settings and the themed page (`RenderSettings`, `MarkdownRenderer`, `PageBuilder`), what the pane shows (`SelectionPreview`, `FolderLanding`, `PaneContent`), links (`LinkPolicy`), launch and windows (`LaunchPlan`, `OpenFolders`, `InitialWindowFrame`, `OpenDialogStart`). Resources: the bundled theme (`Resources/Theme/`). |
+| `ViewmasterApp` | executable | SwiftUI, AppKit, WebKit, ViewmasterCore | `AppDelegate` owns folder windows and launch; each `FolderWindowController` is an `NSWindow` whose content is `FolderSplitViewController` (AppKit's sidebar split hosting SwiftUI `SidebarView` and `PaneView`); `PageView` is the web view; `RecentFolders` feeds Open Recent. Draws what Core decides. |
 | `ViewmasterCoreTests` | tests | Testing, ViewmasterCore | Swift Testing, one `*Spec.swift` per Core source file. |
 
 `scripts/build-app` builds release (arm64), assembles `.build/Viewmaster.app` with
@@ -102,9 +102,10 @@ passes `Bundle.main.resourceURL` and `ThemeFiles` finds the bundle there. Core n
 `Bundle.module`, whose fallback to the absolute build path would make a broken app look fine
 on primo. (Research R3–R4.)
 
-**2026-11-29 — Pages load from the app's Caches folder, offline by CSP.** `PageBuilder` makes
-a complete document (`<base href>` of the note's folder, theme linked by `file:` URL, a CSP
-allowing only local files and inline data). `PageView` writes it to
+**2026-11-29 — Pages load from the app's Caches folder; the CSP limits what they load.**
+`PageBuilder` makes a complete document (`<base href>` of the note's folder, theme linked by
+`file:` URL, a CSP). No blanket no-network rule (Ken): images load as the note has them, from
+disk or the web; the theme's styles, scripts and fonts are local files only. `PageView` writes it to
 `~/Library/Caches/<bundle id>/` and loads it with read access to `/`, so local images load.
 The same file changing calls `viewmaster.update(fragment)` instead of reloading, keeping the
 scroll position. Images that don't load become a broken-image icon whose hover gives alt
@@ -150,6 +151,36 @@ sidebar look is decided (icons, symlink badge, glass or page-colored), those cho
 `Theme` as values Core hands to `SidebarView`, not as constants in the view. Until then the
 sidebar draws a folder or document symbol on the system's glass sidebar.
 
+**2026-12-05 — Launch and restore: Core decides, the windows are the list.** At
+`didFinishLaunching`, Core's `LaunchPlan` picks folders handed in (collected by
+`application(_:open:)` before launch finished), else last time's windows, else the default
+folder, else the Open dialog; a missing default is reported by name, then Settings opens
+(through the app menu's own Settings… item: SwiftUI's Settings window doesn't answer AppKit's
+`showSettingsWindow:`). The open windows are stored as Core's `OpenFolders` in `UserDefaults`,
+rebuilt from the windows on every change rather than kept as a second list; ⌘Q stops storing so
+the windows come back, and closing the last window stores none. A restored selection whose
+folders aren't read yet is `PaneContent.notReadYet`, not "removed". `Info.plist` claims
+`public.folder` as an Alternate viewer, so Finder stays the default. Open Recent is AppKit's
+recent list (`noteNewRecentDocumentURL`) drawn by a SwiftUI menu, since a SwiftUI app without
+documents gets none. (Spec 001 US4, research R8.)
+
+**2026-12-05 — The window's split is AppKit's `NSSplitViewController`.** SwiftUI's
+`NavigationSplitView`, hosted in an `NSWindow`, ignored the remembered sidebar width and gave no
+reliable way to read it: three workarounds failed in Ken's live review. `FolderSplitViewController`
+hosts the sidebar and pane as split items, sets the width before the window shows, records the
+sidebar's own width from `splitViewDidResizeSubviews` (the measure it sets, so it doesn't drift),
+and follows the sidebar item's `isCollapsed`. The toolbar carries AppKit's Toggle Sidebar at the
+sidebar's trailing edge, where macOS 26 puts it. Ken's bar: identical to the best Mac apps; when
+SwiftUI fights standard behavior, use the AppKit component the system apps use.
+
+**2026-12-05 — Window size, Open dialog, alerts held to the HIG.** A folder's first window comes
+from Core's `InitialWindowFrame`: tall like a reading window, the sidebar plus a full text column
+wide, centered (HIG Windows); a frame saved for the folder wins. File > Open… is modeless
+(`begin`), as in Preview and TextEdit, so ⌘Tab back keeps it in front; it starts at the default
+folder, else home (`OpenDialogStart`). Alert buttons name their result ("Open Settings"). The HIG
+is saved as Markdown in `~/Notes/engineering/apple-hig/` by `scripts/hig-fetch`; UI decisions
+cite it.
+
 ---
 
 ## Improvement backlog
@@ -171,7 +202,16 @@ sidebar draws a folder or document symbol on the system's glass sidebar.
   outline cost a click fix (rows own their taps; the sidebar takes focus on open) and a
   first-click hosting view. `NSOutlineView` gives native clicks, arrows and focus; its disclosure
   triangle can be replaced by the chevron. Core's `Outline` stays as is either way; only
-  `SidebarView` would change. Noted 2026-12-02, not needed yet.
+  `SidebarView` would change. Noted 2026-12-02; the split view already went to AppKit
+  (2026-12-05), so weigh this in the Look and feel spec (roadmap 2).
+
+- **New windows don't cascade.** Every folder's first window is centered at the same frame, so
+  two new folders opened at once stack exactly. Finder offsets each new window. Noted
+  2026-12-05 for the Look and feel spec.
+
+- **Settings' folder chooser is app-modal.** `SettingsView` runs its Open dialog with
+  `runModal`; the File > Open… dialog went modeless (2026-12-05). A sheet on the Settings
+  window is the Mac pattern. Noted for the Look and feel spec.
 
 - **The pane still reads and renders on the main thread.** Folders read in the background; a
   note or a folder's README is read and rendered on the main actor. Fine for notes so far;

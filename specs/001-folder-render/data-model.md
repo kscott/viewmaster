@@ -78,8 +78,11 @@ of the opened folder's items: "Empty folder" or "Can't read…".
 
 ### OpenFolders
 Codable; the folders whose windows are open, in order, and each one's `WindowState`. Kept in
-`UserDefaults` (**App** storage, never the folder). `opening(_:)`, `closing(_:)`,
-`updating(_:state:)`; closing the last folder leaves it empty.
+`UserDefaults` (**App** storage, never the folder). The app rebuilds it from its windows
+whenever one opens, changes or closes (revised in T040 from `opening`/`closing`/`updating`
+operations, so the windows stay the only list); closing the last window stores it empty.
+`folders`, `state(for:)` (the first window's, if two show a folder; fresh if none),
+`init(stored:)` and `stored` (unreadable data reads as no windows).
 
 ### WindowState
 Codable; one per open folder, kept in `OpenFolders`.

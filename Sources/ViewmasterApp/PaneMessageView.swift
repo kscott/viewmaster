@@ -27,7 +27,7 @@ struct PaneMessageView: View {
 extension PaneMessageView {
   static let noFolderOpen = PaneMessageView(
     title: "No folder open",
-    detail: "Choose File > Open… to pick a folder.",
+    detail: "Press ⌘O, or choose File > Open…, to pick a folder.",
     systemImage: "folder.badge.questionmark",
   )
 

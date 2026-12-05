@@ -1,0 +1,166 @@
+#!/usr/bin/env python3
+"""hig-fetch — save Apple's Human Interface Guidelines as Markdown, one file per page.
+
+Viewmaster has to look and work like the best Mac apps, so UI decisions cite the HIG itself,
+not memory. Apple serves the HIG as DocC JSON behind developer.apple.com/design; this walks it
+from the top topics and writes each page, plus a README.md index grouped as Apple groups them.
+
+Usage: scripts/hig-fetch [folder]      (default ~/Notes/engineering/apple-hig)
+Re-run to refresh; the folder's .md files are replaced.
+"""
+
+import datetime
+import json
+import pathlib
+import sys
+import time
+import urllib.request
+
+BASE = "https://developer.apple.com/tutorials/data"
+ROOT = "/design/human-interface-guidelines"
+
+
+def page_path(identifier):
+    """doc://com.apple.HIG/design/Human-Interface-Guidelines/sidebars -> /design/.../sidebars"""
+    return "/" + identifier.split("com.apple.HIG/", 1)[1].lower()
+
+
+def fetch(path):
+    with urllib.request.urlopen(BASE + path + ".json", timeout=30) as response:
+        return json.load(response)
+
+
+def inline(items, refs):
+    text = ""
+    for item in items or []:
+        kind = item.get("type")
+        if kind == "text":
+            text += item["text"]
+        elif kind in ("emphasis", "strong"):
+            mark = "*" if kind == "emphasis" else "**"
+            text += mark + inline(item.get("inlineContent"), refs) + mark
+        elif kind == "codeVoice":
+            text += "`" + item["code"] + "`"
+        elif kind == "reference":
+            text += refs.get(item["identifier"], {}).get("title") or item.get("overridingTitle") or ""
+        elif kind == "link":
+            text += item.get("title", "")
+        elif kind == "image":
+            alt = refs.get(item["identifier"], {}).get("alt")
+            text += f"[image: {alt}]" if alt else ""
+        else:
+            text += inline(item.get("inlineContent"), refs)
+    return text
+
+
+def blocks(items, refs, depth=0):
+    lines = []
+    for block in items or []:
+        kind = block.get("type")
+        if kind == "heading":
+            lines.append("#" * (block.get("level", 2) + 1) + " " + block["text"])
+        elif kind == "paragraph":
+            lines.append(inline(block.get("inlineContent"), refs))
+        elif kind in ("unorderedList", "orderedList"):
+            for number, entry in enumerate(block.get("items", []), 1):
+                bullet = f"{number}." if kind == "orderedList" else "-"
+                body = blocks(entry.get("content"), refs, depth + 1).strip().replace("\n\n", " ")
+                lines.append("  " * depth + f"{bullet} {body}")
+        elif kind == "aside":
+            body = blocks(block.get("content"), refs, depth).strip()
+            lines.append(f"> **{block.get('name') or block.get('style', 'Note')}:** {body}")
+        elif kind == "table":
+            for row in block.get("rows", []):
+                cells = [blocks(cell, refs).strip().replace("\n", " ") for cell in row]
+                lines.append("| " + " | ".join(cells) + " |")
+        elif kind == "row":
+            for column in block.get("columns", []):
+                lines.append(blocks(column.get("content"), refs, depth))
+        elif kind == "tabNavigator":
+            for tab in block.get("tabs", []):
+                lines.append(f"**{tab.get('title')}:**")
+                lines.append(blocks(tab.get("content"), refs, depth))
+        elif isinstance(block.get("content"), list):
+            lines.append(blocks(block["content"], refs, depth))
+        lines.append("")
+    return "\n".join(lines)
+
+
+def markdown(path, page):
+    refs = page.get("references", {})
+    title = page.get("metadata", {}).get("title", path)
+    text = [f"# {title}", "", f"Source: https://developer.apple.com{path}", "", inline(page.get("abstract"), refs), ""]
+    for section in page.get("primaryContentSections", []):
+        text.append(blocks(section.get("content"), refs))
+    return title, "\n".join(text)
+
+
+def children(page):
+    return [
+        page_path(identifier)
+        for section in page.get("topicSections", [])
+        for identifier in section.get("identifiers", [])
+        if "com.apple.HIG/" in identifier
+    ]
+
+
+def main():
+    out = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else "~/Notes/engineering/apple-hig").expanduser()
+    out.mkdir(parents=True, exist_ok=True)
+    for old in out.glob("*.md"):
+        old.unlink()
+
+    titles, tree, seen, failed = {}, {}, set(), []
+    queue = [ROOT]
+    while queue:
+        path = queue.pop(0)
+        if path in seen:
+            continue
+        seen.add(path)
+        try:
+            page = fetch(path)
+        except OSError as error:
+            failed.append(f"{path}: {error}")
+            continue
+
+        title, text = markdown(path, page)
+        titles[path] = title
+        tree[path] = children(page)
+        if path != ROOT:
+            (out / f"{path.rsplit('/', 1)[-1]}.md").write_text(text)
+        queue += tree[path]
+        time.sleep(0.2)
+
+    write_index(out, titles, tree)
+    print(f"{len(titles) - 1} pages in {out}")
+    for failure in failed:
+        print("failed:", failure, file=sys.stderr)
+    return 1 if failed else 0
+
+
+def write_index(out, titles, tree):
+    today = datetime.date.today().isoformat()
+    lines = [
+        "# Apple Human Interface Guidelines",
+        "",
+        f"Saved {today} from https://developer.apple.com/design/human-interface-guidelines by "
+        "`~/dev/viewmaster/scripts/hig-fetch`. Re-run it to refresh.",
+        "",
+    ]
+
+    def entry(path, depth):
+        name = path.rsplit("/", 1)[-1]
+        lines.append("  " * depth + f"- [{titles.get(path, name)}]({name}.md)")
+        for child in tree.get(path, []):
+            entry(child, depth + 1)
+
+    for section in tree.get(ROOT, []):
+        lines += ["", f"## {titles.get(section, section)}", ""]
+        for child in tree.get(section, []):
+            entry(child, 0)
+
+    (out / "README.md").write_text("\n".join(lines) + "\n")
+
+
+if __name__ == "__main__":
+    sys.exit(main())
