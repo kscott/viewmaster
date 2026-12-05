@@ -44,9 +44,11 @@ rm -rf "$sparkle/XPCServices" "$sparkle/Versions/B/XPCServices"
 
 resources_bundle="Viewmaster_ViewmasterCore.bundle"
 cp -R "$bin/$resources_bundle" "$contents/Resources/$resources_bundle"
-theme_check="$contents/Resources/$resources_bundle/Contents/Resources/Theme/github.css"
-if [[ ! -f "$theme_check" ]]; then
-  echo "build-app: theme missing from the app ($theme_check)" >&2
+# The Command Line Tools write the bundle with Contents/Resources; Xcode's toolchain (CI) writes
+# it flat. Bundle.resourceURL reads either.
+bundle_root="$contents/Resources/$resources_bundle"
+if [[ ! -f "$bundle_root/Contents/Resources/Theme/github.css" && ! -f "$bundle_root/Theme/github.css" ]]; then
+  echo "build-app: theme missing from the app ($bundle_root)" >&2
   exit 1
 fi
 
