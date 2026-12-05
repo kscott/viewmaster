@@ -1,0 +1,98 @@
+# HIG review: the folder window
+
+2026-12-05, against the build at main `21d2068`. Each finding names the HIG page it comes
+from; the pages are in `~/Notes/engineering/apple-hig/`. Checked live on the home ultrawide
+(2560×1080) with `~/Notes` open: the window, every menu, Settings, Help and full screen.
+Not checked: Dark Mode (it needs the system appearance switched) and the two laptops.
+
+Two findings are bugs and get fixed on their own. The rest feed the Look and feel spec
+(roadmap step 2) or a feature already on the roadmap.
+
+## Bugs
+
+**View > Show Sidebar never says Hide Sidebar.** The item toggles the sidebar, but its title
+stays "Show Sidebar" both ways. *The menu bar*: "Ensure that each show/hide item title reflects
+the current state." Cause: `SidebarCommands()` follows SwiftUI's own split view, and the window
+uses `NSSplitViewController`. AppKit's standard Toggle Sidebar item retitles itself from the
+split view controller.
+
+**Help > Viewmaster Help opens "Help isn't available for Viewmaster."** *The menu bar*: the Help
+menu gives access to the app's help. There is none. Take the item out; macOS still puts its
+search field in the Help menu. The alert also shows a blank placeholder icon, since the app has
+no icon yet (Ship it covers that).
+
+## Already right
+
+- Menu bar order, the app menu, File (Open…, Open Recent with Clear Menu, Close; Close All on
+  Option), and the Window menu (Minimize, Zoom, Bring All to Front, the window list).
+- Settings: in the app menu at ⌘,; titled "Viewmaster Settings"; Minimize and Zoom dimmed
+  (*Settings*).
+- Window title is the folder name: short, never the app name (*Toolbars*).
+- Sidebar toggle at the toolbar's leading edge, also in the View menu and on ⌃⌘S (*Toolbars*,
+  *Split views*).
+- Split view: thin divider, minimum widths that keep it visible (*Split views*).
+- Relaunch restores windows, sizes, places, selection and expanded folders (*Launching*,
+  *Outline views*: "Retain people's expansion choices"). Six quit-and-relaunch cycles left the
+  window exactly where it was.
+- Long names truncate in the middle (*Outline views*).
+- Full screen is the system's own, on 🌐F and View > Enter Full Screen (*Going full screen*).
+
+## For the Look and feel spec
+
+**Full screen wastes the screen.** On the ultrawide the page stayed 75 characters wide and sat
+alone in a field of white. That width was Claude's suggestion, never Ken's (spec history,
+2026-11-29); the page now fills its pane, as Marked's does (issue #15). How the extra width is
+used is open question 10 (widescreen), and the document in its own panel of a size Ken sets
+(open question 18) is one answer. *Going full screen*: "adjust the proportions of your
+interface without changing which items appear."
+
+**The sidebar and toolbar stay put in full screen.** The spec says they slide away and come back
+at the edge. *Going full screen*: "Prioritize content by temporarily hiding toolbars and
+navigation controls." Ken's leaning toward fixed panels (spec open question 18) would keep them
+put; that question decides this one.
+
+**Sidebar rows aren't system rows.** They are taller than Finder's and ignore System Settings >
+Appearance > Sidebar icon size. *Sidebars* (macOS): row height, text and glyph size follow
+that setting. A native outline view gets this without extra work (already in the backlog:
+`NSOutlineView`).
+
+**Sidebar icons are gray.** *Sidebars*: "By default, sidebar icons use your app's accent
+color", and people who change the system accent color expect sidebar icons to follow it.
+Finder's are accent-colored. Part of open question 17.
+
+**Nothing is highlighted while the top folder shows.** The opened folder has no row, so when
+its overview is on the page the sidebar has no selection. *Split views*: "persistently
+highlight the current selection in each pane that leads to the detail view."
+
+**The title doesn't follow the selection.** With `doing.md` on the page the window still says
+"Notes". *Toolbars*: a title "helps people confirm their location" and tells windows apart.
+The file as title with the folder as subtitle is the Mail and Xcode pattern.
+
+**A hairline under the title bar.** To check against Finder and Notes side by side. *Toolbars*:
+"Reduce the use of toolbar backgrounds"; use a scroll edge effect to set the toolbar apart
+from content.
+
+**Settings is one centered row.** Current Mac settings windows use a form: labels leading,
+controls trailing, grouped. It holds one setting today, so this is small.
+
+**File extensions always show.** *File management*: hide extensions by default, but follow the
+person's choice. The Finder setting "Show all filename extensions" is that choice.
+
+**The sidebar doesn't collapse when the window gets narrow.** *Sidebars* (macOS): consider
+hiding it automatically, as Mail does. Ken leans the other way: panels keep their size until he
+changes them (spec open question 18).
+
+**Scroll position isn't restored on relaunch.** *Launching*: "scroll the view to people's most
+recent position."
+
+## Missing standard commands
+
+Each is a feature, so each goes through Spec Kit and onto the roadmap.
+
+- **Find in the page** (⌘F, ⌘G): *The menu bar*, Edit > Find.
+- **Text size** (⌘+, ⌘−, ⌘0): the View menu items every reading app has (Safari, Mail,
+  Marked).
+- **Print** (⌘P): *The menu bar*, File > Print….
+- **Drag an item out of the sidebar** to Finder or an editor: *Drag and drop* (macOS).
+- **Window tabs** (Show Tab Bar, Show All Tabs) come free from macOS and are untested: open
+  question 15.
