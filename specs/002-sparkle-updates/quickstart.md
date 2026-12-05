@@ -36,18 +36,29 @@ local feed served from primo.
 2. Raise `VERSION` to N+1 on a scratch branch, add its notes, dry-run again.
 3. Serve `.build` with `python3 -m http.server` and point the installed N at it:
    `defaults write com.kenscott.viewmaster SUFeedURL http://127.0.0.1:8000/appcast.xml`
-   (with the enclosure URL rewritten to the local server for the test). Unverified until
-   implement: that Sparkle honors a `SUFeedURL` default over `Info.plist` and accepts a
-   `127.0.0.1` HTTP feed. If not, the test builds N with `build-app` stamping the local URL
-   into its `Info.plist` instead.
+   (with the enclosure URL rewritten to the local server, into a new file). Verified
+   2026-12-05: Sparkle honors the `SUFeedURL` default over `Info.plist` and accepts an HTTP
+   feed and download on `127.0.0.1`. The test copy shares the real app's defaults domain:
+   quit the running Viewmaster first.
+   Launch the test copy with its quarantine removed: a translocated copy shows pages
+   unstyled (#27), which is unrelated to updating.
 4. Launch N. Expected: the dialog shows N+1's notes with Install, Later, Skip This Version and
    the "automatically" checkbox. Install. The app relaunches as N+1 (About shows it), with the
    windows it had open.
 5. Choose "Check for Updates…" on N+1: "up to date".
 6. Stop the server and check again by menu: a failure message. Launch with the server stopped:
    no message.
-7. Tamper with the `.dmg` (one byte) or its signature in the feed: the update is refused.
-8. `defaults delete com.kenscott.viewmaster SUFeedURL` and remove the test copies.
+7. Give the feed a signature that doesn't match the `.dmg` (`sign_update --verify` confirms
+   it doesn't): the update is refused, "The update is improperly signed and could not be
+   validated." A byte appended to the `.dmg` is refused too, but as an extraction error,
+   before the signature is checked, so it doesn't prove the signature check.
+8. A feed listing only a lower version: "up to date". An app run from the mounted `.dmg`:
+   "can't be updated because it was opened from a read-only or a temporary location".
+9. Delete every `SU*` key Sparkle wrote (`SUFeedURL`, `SULastCheckTime`,
+   `SUUpdateGroupIdentifier`, `NSWindow Frame SUUpdateAlert2`) and remove the test copies.
+
+Result 2026-12-05 on primo, notarized 0.1.0 → 0.2.0: every step above passed, and
+`~/Notes`, the open folder, was unchanged (FR-009).
 
 ## 5. Live review (Ken)
 
