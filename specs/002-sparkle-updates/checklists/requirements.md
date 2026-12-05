@@ -13,7 +13,7 @@
 
 ## Requirement Completeness
 
-- [ ] No [NEEDS CLARIFICATION] markers remain
+- [x] No [NEEDS CLARIFICATION] markers remain
 - [x] Requirements are testable and unambiguous
 - [x] Success criteria are measurable
 - [x] Success criteria are technology-agnostic (no implementation details)
@@ -33,5 +33,5 @@
 
 - Sparkle, GitHub Releases and Developer ID appear by name because `docs/spec.md` and Ken chose
   them; they are requirements here, not implementation choices.
-- Q1–Q3 open (FR-005, FR-006, FR-007). FR-003 and FR-004 carry Claude's defaults, to be confirmed
-  in `/speckit-clarify` before they count as requirements.
+- Q1–Q3 settled by Ken 2026-12-05 (FR-005, FR-006, FR-007), with FR-010 added. FR-003 and FR-004
+  carry Claude's defaults, to be confirmed in `/speckit-clarify` before they count as requirements.

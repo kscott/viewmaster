@@ -34,8 +34,10 @@ installed app ends up running the newer version, its folder windows working as b
    **Then** it finds N+1 and can replace itself with it, and after relaunch reports version N+1.
 2. **Given** the installed version is the newest published, **When** the app checks, **Then** it
    offers nothing and says it's up to date if Ken asked.
-3. **Given** an update was found, **When** Ken checks how it arrives, **Then** it happens as
-   settled in Q2 below.
+3. **Given** an update is found for the first time, **When** the app offers it, **Then** it shows
+   what's new with Install, Later and Skip This Version, and a choice to update automatically.
+4. **Given** Ken chose to update automatically, **When** a new version is found, **Then** it
+   downloads without a dialog and is installed when the app quits.
 
 ---
 
@@ -72,10 +74,13 @@ installed apps read, without publishing it.
    that version with no other step taken.
 2. **Given** a dry run, **When** it finishes, **Then** nothing is published and the update
    material is left in `.build` to inspect.
+3. **Given** a release was just published, **When** the published feed can't be read back or
+   doesn't list the new version, **Then** the release fails with that message.
 
 ### Edge Cases
 
-- The Mac is offline, or GitHub can't be reached, when a check runs. (How this is reported: Q3.)
+- The Mac is offline, or GitHub can't be reached, when a check runs: reported for a menu check,
+  quiet for an automatic one (FR-007).
 - A published update isn't genuinely from Ken (tampered, or signed by someone else): it is never
   installed.
 - The app is running from somewhere it can't replace itself (the mounted `.dmg`, a read-only
@@ -98,14 +103,20 @@ installed apps read, without publishing it.
   signature on top of that; confirm in clarify.*
 - **FR-004**: Ken MUST be able to check for updates on demand from the app. *Claude's default
   (the standard "Check for Updates…" in the app menu); confirm in clarify.*
-- **FR-005**: The app MUST check for updates [NEEDS CLARIFICATION: Q1 — automatically, only when
-  Ken asks, or both?]
-- **FR-006**: When a newer version is found, the app MUST [NEEDS CLARIFICATION: Q2 — ask first,
-  showing what's new, or download and install on its own?]
-- **FR-007**: A check that fails MUST [NEEDS CLARIFICATION: Q3 — always say so, say so only when
-  Ken asked, or say nothing for automatic checks?]
+- **FR-005**: The app MUST check for updates on its own, at launch and about daily while it runs,
+  as well as when Ken asks (Ken, 2026-12-05, Q1).
+- **FR-006**: The first time a newer version is found, the app MUST ask: show what's new, with
+  Install, Later and Skip This Version, and a choice to install updates automatically from then
+  on. Once Ken picks that, updates download quietly and install when the app quits (Ken,
+  2026-12-05, Q2).
+- **FR-007**: A check Ken starts from the menu that fails MUST say so, with what went wrong. An
+  automatic check that fails says nothing and tries again at the next check (Ken, 2026-12-05,
+  Q3).
 - **FR-008**: Publishing a release MUST also publish what installed apps read to find it, in the
   same step; a dry run MUST publish neither.
+- **FR-010**: Right after publishing, the release MUST read the published feed back and fail
+  loudly if it can't be reached or doesn't list the new version, so a broken feed is caught on
+  primo when it breaks, not on an installed Mac (Ken, 2026-12-05).
 - **FR-009**: Updating MUST NOT write anything into a folder being viewed (constitution II).
 
 ### Key Entities
