@@ -96,5 +96,4 @@ Each is a feature, so each goes through Spec Kit, planned in the Look and feel m
   Marked).
 - **Print** (⌘P): *The menu bar*, File > Print….
 - **Drag an item out of the sidebar** to Finder or an editor: *Drag and drop* (macOS).
-- **Window tabs** (Show Tab Bar, Show All Tabs) come free from macOS and are untested: open
-  question 15.
+- **Window tabs** (Show Tab Bar, Show All Tabs) come free from macOS and are untested: #36.
