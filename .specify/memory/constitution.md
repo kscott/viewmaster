@@ -101,8 +101,9 @@ thing.
 
 - **Spec Kit for every feature.** specify → clarify → survey → plan → tasks → implement, no step
   skipped. Bug fixes don't need it.
-- **Open questions get settled first.** A feature that depends on an open question in
-  `docs/spec.md` settles it with Ken and writes the answer back into `docs/spec.md` before the plan.
+- **Open questions get settled first.** A feature that depends on an open question (a GitHub
+  issue labeled `question`) settles it with Ken and writes the answer into `docs/spec.md` before
+  the plan.
 - **Gates.** `./scripts/lint` passes with zero warnings and no `swiftlint:disable`. `./scripts/coverage`
   passes with ViewmasterCore at 95% line coverage or higher. The pre-push hook and CI both enforce
   them; nothing merges red. The coverage gate rises when it can and drops only on Ken's say-so. A

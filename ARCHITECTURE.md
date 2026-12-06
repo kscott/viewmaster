@@ -88,7 +88,7 @@ found"). The script passes it, plus Testing's framework paths, on every run.
 broken by a Marked update. The CSS starts as copies of Marked's themes (to keep "rendering
 matches Marked") and borrows from other stylesheets as needed; each file's header names its
 sources. highlight.js is BSD-3, bundled with its license. Owning the CSS is also the path to
-Viewmaster's own look later (spec open question 13), away from Marked's basic styles.
+Viewmaster's own look later (#35), away from Marked's basic styles.
 
 **2026-11-29 — Apex through its C API, with Marked's settings in `RenderSettings`.** The
 Swift `ApexOptions` can't set `base_directory`, so includes and images couldn't resolve from
@@ -148,8 +148,8 @@ at once. `FolderWindowModel` runs one read at a time on a `@concurrent` task ove
 and unreadable folders don't open; the pane says what they are.
 
 **2026-12-02 — A theme is the whole look, page and sidebar.** Ken: Viewmaster gets its own
-look through switchable themes, and the default is being built now (spec open questions 3,
-13, 17). Core's `Theme` holds only the page's stylesheets and script today. When the default's
+look through switchable themes, and the default is being built now (#61,
+#35, #38). Core's `Theme` holds only the page's stylesheets and script today. When the default's
 sidebar look is decided (icons, symlink badge, glass or page-colored), those choices go in
 `Theme` as values Core hands to `SidebarView`, not as constants in the view. Until then the
 sidebar draws a folder or document symbol on the system's glass sidebar.
@@ -247,7 +247,7 @@ and relaunch, up to date, failure messages, a wrong signature refused, a copy ru
   toggle (#21). `NSOutlineView` gives native clicks, arrows and focus; its disclosure
   triangle can be replaced by the chevron. Core's `Outline` stays as is either way; only
   `SidebarView` would change. Noted 2026-12-02; the split view already went to AppKit
-  (2026-12-05), so weigh this in the Look and feel spec (roadmap 2).
+  (2026-12-05), so weigh this in the Look and feel spec (Look and feel milestone).
 
 - **New windows don't cascade.** Every folder's first window is centered at the same frame, so
   two new folders opened at once stack exactly. Finder offsets each new window. Noted
