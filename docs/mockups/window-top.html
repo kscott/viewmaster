@@ -130,7 +130,7 @@ let iconMode = "one";
 const fileIcon = n => iconMode === "one" ? docSVG : (kindSVG[n.split(".").pop()] || docSVG);
 let titleMode = "D", selected = "", open = new Set(["/engineering"]);
 const byPath = p => p.split("/").filter(Boolean).reduce((n, s) => n.children.find(c => c.name === s), tree);
-const shown = n => n.replace(/\.md$/, "");
+const shown = n => n; // Extensions always show (spec 003, FR-005).
 
 function rows() {
   const el = document.getElementById("rows");

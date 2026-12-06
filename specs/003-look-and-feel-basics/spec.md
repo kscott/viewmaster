@@ -42,7 +42,10 @@ stay open questions unless clarification pulls them in.
   accent color like the folders: note, table, image, PDF, and so on, with a plain page for any
   kind not on the list. Finder's full-color file icons were compared at sidebar size and
   turned down: they shrink to near-identical gray pages, and an app that claims a kind (Firefox
-  on `.json`) puts its own icon there.
+  on `.json`) puts its own icon there. Kinds that share a symbol are fine.
+- Q: Do file names show their extensions? → A: Always, in the sidebar and the title, whatever
+  Finder's setting says (a starting point). A title too long to fit shortens with an ellipsis
+  in the middle.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -69,7 +72,7 @@ Appearance > Sidebar icon size and the accent color, and watch the sidebar follo
    **Then** the folder's own row above the tree is highlighted; clicking that row from
    anywhere brings the folder's page back.
 4. **Given** Finder's "Show all filename extensions" is off, **When** the sidebar lists
-   `plan.md`, **Then** it reads `plan`; turned on, it reads `plan.md`.
+   `plan.md`, **Then** it still reads `plan.md`.
 5. **Given** a symlinked item, **When** it shows with colored icons, **Then** its link badge
    reads clearly on them, selected or not, light and dark (#28 revisited).
 
@@ -90,7 +93,7 @@ window beside Mail and Notes and compare the top edge.
 **Acceptance Scenarios**:
 
 1. **Given** `engineering/apple-hig/sidebars.md` is selected in `~/Notes`, **When** Ken looks
-   at the title, **Then** it reads `Notes › engineering › apple-hig › sidebars`, one line.
+   at the title, **Then** it reads `Notes › engineering › apple-hig › sidebars.md`, one line.
 2. **Given** nothing is selected, **When** the folder's page shows, **Then** the title names
    the folder.
 3. **Given** the window beside Finder, Mail and Notes, **When** Ken compares the line where the
@@ -118,19 +121,15 @@ Ken left it.
 
 ### Edge Cases
 
-- A name with no extension, or a name that's only an extension (`.env` with hidden files
-  shown): shown whole, never empty.
-- Two files that differ only by extension (`plan.md`, `plan.csv`) with extensions hidden: Ken
-  tells them apart by their symbols.
-- Two files of kinds that share a symbol (`plan.csv`, `plan.xlsx`), or two unknown kinds, with
-  extensions hidden: how Ken tells them apart is settled in the live review.
+- Two kinds that share a symbol (`plan.csv`, `plan.xlsx`): the icons look alike and the
+  extensions tell them apart (Ken, 2026-12-05: "not worried about overlap in symbols").
 - A kind not on Viewmaster's list (`design.sketch`): a plain page.
 - Accent color "Multicolor": folder icons take the app's own accent, as Mail's do.
 - A folder that can't be read, or a link back to a parent: its padlock or U-turn marker still
   reads against colored icons.
 - Relaunch when the note has since shrunk or was deleted: no error; the page shows from the top,
   or the folder's page.
-- A path too long for the title on the 13" Air: how it shortens is settled in the live review.
+- A path too long for the title: it shortens with an ellipsis in the middle (Ken, 2026-12-05).
 - The 13" Air: nothing in the toolbar or sidebar clips or overlaps at the window's minimum
   size.
 
@@ -153,13 +152,14 @@ Ken left it.
   Clicking the chevron opens or closes the folder in the sidebar without changing the page;
   clicking the folder's name still shows its page and opens it in the sidebar, as today (Ken,
   2026-12-05).
-- **FR-005**: File extensions in the sidebar MUST follow Finder's "Show all filename
-  extensions" (HIG *File management*).
+- **FR-005**: File names MUST always show their extensions, in the sidebar and the title,
+  whatever Finder's "Show all filename extensions" says (Ken, 2026-12-05: "always show them.
+  that is my starting point"; the HIG *File management* default of hiding them is not taken).
 - **FR-006**: The link badge, padlock and U-turn markers MUST read clearly on accent-colored
   symbols, selected or not, light and dark.
 - **FR-007**: The window title MUST be the path from the opened folder to what's showing, one
   line, separated by `›`, ending with the selected file or folder; with the folder row
-  selected, just the folder's name (HIG *Toolbars*). Names follow FR-005's extension rule.
+  selected, just the folder's name (HIG *Toolbars*). Names keep their extensions (FR-005).
 - **FR-008**: Where the toolbar meets the content MUST match Finder, Mail and Notes (HIG
   *Toolbars*: "Reduce the use of toolbar backgrounds").
 - **FR-010**: Settings MUST be a form: labels leading, controls trailing, grouped.
@@ -171,7 +171,7 @@ Ken left it.
 
 ### Key Entities
 
-- **Sidebar row**: an item's icon, name (with or without extension), markers (link, padlock,
+- **Sidebar row**: an item's icon, name with its extension, markers (link, padlock,
   U-turn) and highlight.
 - **Folder row**: the opened folder itself, above the tree; selecting it shows the folder's
   page.
@@ -184,7 +184,7 @@ Ken left it.
 
 - **SC-001**: Side by side with Mail, at each of the three Sidebar icon sizes, Viewmaster's row
   height and icon size match Mail's to the point.
-- **SC-002**: Changing the accent color or Finder's extension setting shows in an open window
+- **SC-002**: Changing the accent color shows in an open window
   within a second, no relaunch.
 - **SC-003**: In every state (file, subfolder, nothing selected) the title names what's showing
   and the sidebar shows where Ken is: no state with neither.
