@@ -46,6 +46,10 @@ stay open questions unless clarification pulls them in.
 - Q: Do file names show their extensions? → A: Always, in the sidebar and the title, whatever
   Finder's setting says (a starting point). A title too long to fit shortens with an ellipsis
   in the middle.
+- Q: Is the sidebar glass, or painted the page's color? → A: Glass tinted with the page's
+  color. On a white page plain glass and page-colored barely differ; on a tinted page (Paper,
+  Sepia, Slate) plain glass clashes and a page-colored sidebar loses the glass. Seen in a
+  throwaway demo app with six page colors and a tint slider.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -124,7 +128,8 @@ Ken left it.
 - Two kinds that share a symbol (`plan.csv`, `plan.xlsx`): the icons look alike and the
   extensions tell them apart (Ken, 2026-12-05: "not worried about overlap in symbols").
 - A kind not on Viewmaster's list (`design.sketch`): a plain page.
-- Accent color "Multicolor": folder icons take the app's own accent, as Mail's do.
+- Accent color "Multicolor": sidebar icons take Viewmaster's own accent color (FR-017), as
+  Mail's take Mail's.
 - A folder that can't be read, or a link back to a parent: its padlock or U-turn marker still
   reads against colored icons.
 - Relaunch when the note has since shrunk or was deleted: no error; the page shows from the top,
@@ -164,6 +169,18 @@ Ken left it.
   *Toolbars*: "Reduce the use of toolbar backgrounds").
 - **FR-010**: Settings MUST be a form: labels leading, controls trailing, grouped.
 - **FR-011**: A relaunch MUST restore each open note's scroll position (HIG *Launching*).
+- **FR-018**: The sidebar MUST be the system's glass, tinted with the page's color, so it
+  stays glass but belongs to the page (#38; Ken compared plain glass, a page-colored sidebar
+  and tinted glass on tinted pages, 2026-12-05: "tinted glass, much better"). The tint follows
+  the theme's page color; its strength is set in the live review.
+- **FR-015**: A new folder window MUST open offset from the one before it, as Finder's do, never
+  exactly on top of it (backlog "New windows don't cascade", pulled in by Ken, 2026-12-05).
+- **FR-016**: Settings' folder chooser MUST open as a sheet on the Settings window, so it blocks
+  only Settings, not the whole app (backlog "Settings' folder chooser is app-modal", pulled in
+  by Ken, 2026-12-05).
+- **FR-017**: Viewmaster MUST declare its own accent color, used for the sidebar's icons when
+  the system accent color is Multicolor (Ken, 2026-12-05: "probably pick vw's color"; which
+  color is his call in the live review).
 - **FR-013**: Everything above MUST hold in light and dark, on the 2560×1080 ultrawide, the 13"
   Air and the 16" MacBook Pro.
 - **FR-014**: The app MUST still write nothing into the viewed folder; restoring scroll
@@ -197,8 +214,6 @@ Ken left it.
 - Mail is the model for the sidebar (Ken, 2026-12-05, #33). Mail's unread counts and section
   headings have no counterpart in a folder of notes and aren't copied unless clarification says
   otherwise.
-- The sidebar keeps the system's own sidebar material, as Mail's does; a page-colored sidebar
-  (#38) is for themes later.
 - The sidebar doesn't collapse on its own when the window narrows: Ken leans toward panels
   keeping their size (#39), so the HIG's suggestion to auto-collapse isn't taken.
 - Window tabs (#36) and File > Open… (#37) stay as they are; both remain open questions.
