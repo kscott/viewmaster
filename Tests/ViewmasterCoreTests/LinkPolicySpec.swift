@@ -30,6 +30,11 @@ enum LinkPolicySpec {
     }
 
     @Test
+    func `a footnote link at the page's own address scrolls to the footnote`() throws {
+      #expect(try policy("viewmaster-file:///notes/projects/#fn1") == .scroll(toID: "fn1"))
+    }
+
+    @Test
     func `an encoded heading ID is decoded`() throws {
       #expect(try policy("file:///notes/projects/#caf%C3%A9") == .scroll(toID: "café"))
     }

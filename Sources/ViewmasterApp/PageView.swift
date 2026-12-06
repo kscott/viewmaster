@@ -22,7 +22,10 @@ struct PageView: NSViewRepresentable {
   }
 
   func makeNSView(context: Context) -> WKWebView {
-    let webView = WKWebView(frame: .zero, configuration: WKWebViewConfiguration())
+    let configuration = WKWebViewConfiguration()
+    configuration.setURLSchemeHandler(context.coordinator.files, forURLScheme: PageAddress.scheme)
+
+    let webView = WKWebView(frame: .zero, configuration: configuration)
     webView.navigationDelegate = context.coordinator
 
     // A new web view backs itself in white and can show it before the first page draws; this
@@ -44,6 +47,9 @@ struct PageView: NSViewRepresentable {
 final class PageCoordinator: NSObject, WKNavigationDelegate {
 
   // MARK: Internal
+
+  /// Serves the page and its files to the web view (`PageAddress`).
+  let files = PageFileHandler()
 
   func show(_ page: RenderedPage, documentID: String, in webView: WKWebView) {
     defer { shown = (documentID, page) }
@@ -111,7 +117,7 @@ final class PageCoordinator: NSObject, WKNavigationDelegate {
       return
     }
 
-    webView.loadFileURL(pageFile, allowingReadAccessTo: URL(fileURLWithPath: "/"))
+    webView.load(URLRequest(url: PageAddress.address(of: pageFile)))
   }
 
   private func update(_ page: RenderedPage, in webView: WKWebView) {

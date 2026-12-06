@@ -6,13 +6,13 @@ public enum PageBuilder {
   // MARK: Public
 
   /// Images load as the note has them, from disk or the web; styles, scripts and fonts come
-  /// only from the theme's own files.
+  /// only from the theme's own files. Files on disk come through the app (`PageAddress`).
   public static let contentSecurityPolicy = [
     "default-src 'none'",
-    "img-src file: data: https: http:",
-    "style-src file: 'unsafe-inline'",
-    "script-src file: 'unsafe-inline'",
-    "font-src file: data:",
+    "img-src \(PageAddress.scheme): data: https: http:",
+    "style-src \(PageAddress.scheme): 'unsafe-inline'",
+    "script-src \(PageAddress.scheme): 'unsafe-inline'",
+    "font-src \(PageAddress.scheme): data:",
   ].joined(separator: "; ")
 
   /// `folder` is where the note's relative links and images resolve from.
@@ -23,7 +23,7 @@ public enum PageBuilder {
       <head>
       <meta charset="utf-8">
       <meta http-equiv="Content-Security-Policy" content="\(contentSecurityPolicy)">
-      <base href="\(attribute(folder.absoluteString))">
+      <base href="\(attribute(PageAddress.address(of: folder).absoluteString))">
       \(stylesheet(theme.stylesheet))
       \(stylesheet(theme.lightSyntax, media: "(prefers-color-scheme: light)"))
       \(stylesheet(theme.darkSyntax, media: "(prefers-color-scheme: dark)"))
@@ -44,11 +44,11 @@ public enum PageBuilder {
 
   private static func stylesheet(_ file: URL, media: String? = nil) -> String {
     let mediaAttribute = media.map { " media=\"\($0)\"" } ?? ""
-    return "<link rel=\"stylesheet\" href=\"\(attribute(file.absoluteString))\"\(mediaAttribute)>"
+    return "<link rel=\"stylesheet\" href=\"\(attribute(PageAddress.address(of: file).absoluteString))\"\(mediaAttribute)>"
   }
 
   private static func script(_ file: URL) -> String {
-    "<script src=\"\(attribute(file.absoluteString))\"></script>"
+    "<script src=\"\(attribute(PageAddress.address(of: file).absoluteString))\"></script>"
   }
 
   /// Safe inside a double-quoted HTML attribute.
