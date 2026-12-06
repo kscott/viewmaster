@@ -140,17 +140,33 @@ private struct SidebarItemRow: View {
 // MARK: - LinkBadge
 
 /// Finder's symlink badge: a curved arrow in a light circle that sits over the icon's lower-left
-/// corner. SF Symbols has no such arrow, so it's drawn here (`AliasArrow`).
+/// corner. SF Symbols has no such arrow, so it's drawn here (`AliasArrow`). In Dark Mode the disc
+/// takes the gray of the icon under it, so it isn't the brightest thing in the sidebar; on a
+/// selected row it's bright again, like the white icon it sits on (#28).
 private struct LinkBadge: View {
+
+  // MARK: Internal
+
   var body: some View {
     Circle()
-      .fill(Color(white: 0.93))
+      .fill(Color(white: isDark ? 0.6 : 0.93))
       .overlay(Circle().stroke(.black.opacity(0.2), lineWidth: 0.5))
-      .overlay(AliasArrow().fill(Color(white: 0.15)).padding(1.1))
+      .overlay(AliasArrow().fill(Color(white: isDark ? 0.1 : 0.15)).padding(1.1))
       .frame(width: 6.5, height: 6.5)
       .shadow(color: .black.opacity(0.2), radius: 0.5, y: 0.3)
       .offset(x: -1.5, y: 1)
   }
+
+  // MARK: Private
+
+  @Environment(\.colorScheme) private var colorScheme
+  @Environment(\.backgroundProminence) private var backgroundProminence
+
+  /// The dim badge: Dark Mode, on a row that isn't selected.
+  private var isDark: Bool {
+    colorScheme == .dark && backgroundProminence != .increased
+  }
+
 }
 
 // MARK: - AliasArrow
