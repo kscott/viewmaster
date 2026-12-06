@@ -37,6 +37,12 @@ stay open questions unless clarification pulls them in.
   `Notes › engineering › apple-hig › sidebars` (mockup option D). Ken: "The file is selected
   in the sidebar, that should be enough"; D "feels better as a start", so the live review can
   still change it. Mockup: `docs/mockups/window-top.html`.
+- Q: Does every file share one icon, or does each kind get its own? → A: Each kind gets its
+  own Apple system symbol (the one-color line icons of Finder's and Mail's sidebars), in the
+  accent color like the folders: note, table, image, PDF, and so on, with a plain page for any
+  kind not on the list. Finder's full-color file icons were compared at sidebar size and
+  turned down: they shrink to near-identical gray pages, and an app that claims a kind (Firefox
+  on `.json`) puts its own icon there.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -56,8 +62,9 @@ Appearance > Sidebar icon size and the accent color, and watch the sidebar follo
 
 1. **Given** the Sidebar icon size setting is Small, Medium or Large, **When** a folder window
    is open, **Then** its rows, text and icons are the size Mail's are at that setting.
-2. **Given** any accent color, **When** the sidebar shows, **Then** its folder and document
-   icons are that color, as Mail's are, and follow a change without a relaunch.
+2. **Given** any accent color, **When** the sidebar shows, **Then** its folder icons are that
+   color, as Mail's are, and follow a change without a relaunch; each file shows its kind's
+   symbol in the same color.
 3. **Given** the opened folder's own page is showing, **When** Ken looks at the sidebar,
    **Then** the folder's own row above the tree is highlighted; clicking that row from
    anywhere brings the folder's page back.
@@ -113,9 +120,12 @@ Ken left it.
 
 - A name with no extension, or a name that's only an extension (`.env` with hidden files
   shown): shown whole, never empty.
-- Two files that differ only by extension (`plan.md`, `plan.txt`) with extensions hidden: Ken
-  can still tell them apart.
-- Accent color "Multicolor": icons take the app's own accent, as Mail's do.
+- Two files that differ only by extension (`plan.md`, `plan.csv`) with extensions hidden: Ken
+  tells them apart by their symbols.
+- Two files of kinds that share a symbol (`plan.csv`, `plan.xlsx`), or two unknown kinds, with
+  extensions hidden: how Ken tells them apart is settled in the live review.
+- A kind not on Viewmaster's list (`design.sketch`): a plain page.
+- Accent color "Multicolor": folder icons take the app's own accent, as Mail's do.
 - A folder that can't be read, or a link back to a parent: its padlock or U-turn marker still
   reads against colored icons.
 - Relaunch when the note has since shrunk or was deleted: no error; the page shows from the top,
@@ -130,8 +140,10 @@ Ken left it.
 
 - **FR-001**: Sidebar rows, text and icons MUST follow System Settings > Appearance > Sidebar
   icon size, as Mail's do (HIG *Sidebars*).
-- **FR-002**: Sidebar icons MUST use the accent color and follow a change live (HIG
-  *Sidebars*: "By default, sidebar icons use your app's accent color").
+- **FR-002**: Sidebar icons MUST be Apple's system symbols in the accent color, following a
+  change live (HIG *Sidebars*: "By default, sidebar icons use your app's accent color").
+  Folders get the folder symbol; each file gets its kind's symbol, and a kind not on
+  Viewmaster's list gets a plain page. The icon never depends on which apps are installed.
 - **FR-003**: The sidebar MUST always show where Ken is (HIG *Split views*: "persistently
   highlight the current selection"). The opened folder has its own row above the tree, set
   apart from it, with the tree's top level not indented under it; the row has no chevron and
@@ -143,8 +155,8 @@ Ken left it.
   2026-12-05).
 - **FR-005**: File extensions in the sidebar MUST follow Finder's "Show all filename
   extensions" (HIG *File management*).
-- **FR-006**: The link badge, padlock and U-turn markers MUST read clearly on colored icons,
-  selected or not, light and dark.
+- **FR-006**: The link badge, padlock and U-turn markers MUST read clearly on accent-colored
+  symbols, selected or not, light and dark.
 - **FR-007**: The window title MUST be the path from the opened folder to what's showing, one
   line, separated by `›`, ending with the selected file or folder; with the folder row
   selected, just the folder's name (HIG *Toolbars*). Names follow FR-005's extension rule.
@@ -190,4 +202,3 @@ Ken left it.
 - The sidebar doesn't collapse on its own when the window narrows: Ken leans toward panels
   keeping their size (#39), so the HIG's suggestion to auto-collapse isn't taken.
 - Window tabs (#36) and File > Open… (#37) stay as they are; both remain open questions.
-- Carried to `/speckit-clarify` if they matter: icons per file kind or one document icon (#38).
