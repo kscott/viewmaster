@@ -16,13 +16,16 @@ asking Ken to re-explain anything already there.
 
 Read these every session, without exception:
 
-- `docs/spec.md`: the product. What Viewmaster is, the settled requirements, non-goals, and the
-  open questions. Source of truth for product decisions. An open question gets settled with Ken
-  and written into the spec before anyone builds against it.
+- `docs/spec.md`: the product. What Viewmaster is, the settled requirements and non-goals.
+  Source of truth for product decisions; it holds only what's settled.
 - `ARCHITECTURE.md`: how the app is built, the decision log, and the improvement backlog.
   Update it whenever something structural changes. The document is the memory across sessions.
-- `docs/roadmap.md`: every requirement and where it's planned, or that it isn't. Nothing
-  leaves the plan by being left off it. Update it when work is planned, finished or changed.
+- **The plan is GitHub, not files** (Ken, 2026-12-05): `gh issue list`, `gh api
+  repos/kscott/viewmaster/milestones`. Each step is a milestone, in order; each requirement
+  not yet built is an issue under its step. An undecided question is an issue labeled
+  `question`; an unshaped idea is labeled `idea`. A question gets settled with Ken before
+  anyone builds against it, and what's settled goes into `docs/spec.md`. New ideas and plans
+  become issues, never edits to a file. Nothing leaves the plan by being left off it.
 
 ## New features require Spec Kit — no exceptions
 
@@ -212,7 +215,6 @@ session. Any other `sed` stays blocked. Never route around the shim (PATH tricks
 | File | Purpose |
 |---|---|
 | `docs/spec.md` | Product spec — read every session |
-| `docs/roadmap.md` | Every requirement and where it's planned — read every session |
 | `ARCHITECTURE.md` | Structure, decisions, backlog — read every session |
 | `docs/mockups/` | Clickable HTML mockups used to settle UI questions |
 | `Sources/ViewmasterCore/` | All decisions, framework-free |

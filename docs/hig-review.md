@@ -6,7 +6,7 @@ from; the pages are in `~/Notes/engineering/apple-hig/`. Checked live on the hom
 Not checked: Dark Mode (it needs the system appearance switched) and the two laptops.
 
 Two findings are bugs and get fixed on their own. The rest feed the Look and feel spec
-(roadmap step 2) or a feature already on the roadmap.
+(Look and feel milestone) or a feature already planned in GitHub.
 
 ## Bugs
 
@@ -42,13 +42,13 @@ no icon yet (Ship it covers that).
 **Full screen wastes the screen.** On the ultrawide the page stayed 75 characters wide and sat
 alone in a field of white. That width was Claude's suggestion, never Ken's (spec history,
 2026-11-29); the page now fills its pane, as Marked's does (issue #15). How the extra width is
-used is open question 10 (widescreen), and the document in its own panel of a size Ken sets
-(open question 18) is one answer. *Going full screen*: "adjust the proportions of your
+used is #47 (widescreen), and the document in its own panel of a size Ken sets
+(#39) is one answer. *Going full screen*: "adjust the proportions of your
 interface without changing which items appear."
 
 **The sidebar and toolbar stay put in full screen.** The spec says they slide away and come back
 at the edge. *Going full screen*: "Prioritize content by temporarily hiding toolbars and
-navigation controls." Ken's leaning toward fixed panels (spec open question 18) would keep them
+navigation controls." Ken's leaning toward fixed panels (#39) would keep them
 put; that question decides this one.
 
 **Sidebar rows aren't system rows.** They are taller than Finder's and ignore System Settings >
@@ -58,7 +58,7 @@ that setting. A native outline view gets this without extra work (already in the
 
 **Sidebar icons are gray.** *Sidebars*: "By default, sidebar icons use your app's accent
 color", and people who change the system accent color expect sidebar icons to follow it.
-Finder's are accent-colored. Part of open question 17. The link badge's colors (#28: gray disc
+Finder's are accent-colored. Part of #38 and #33. The link badge's colors (#28: gray disc
 in Dark Mode, bright on a selected row) were set against gray icons; revisit them when the
 icons take color (Ken, 2026-12-05).
 
@@ -82,14 +82,14 @@ person's choice. The Finder setting "Show all filename extensions" is that choic
 
 **The sidebar doesn't collapse when the window gets narrow.** *Sidebars* (macOS): consider
 hiding it automatically, as Mail does. Ken leans the other way: panels keep their size until he
-changes them (spec open question 18).
+changes them (#39).
 
 **Scroll position isn't restored on relaunch.** *Launching*: "scroll the view to people's most
 recent position."
 
 ## Missing standard commands
 
-Each is a feature, so each goes through Spec Kit and onto the roadmap.
+Each is a feature, so each goes through Spec Kit, planned in the Look and feel milestone.
 
 - **Find in the page** (⌘F, ⌘G): *The menu bar*, Edit > Find.
 - **Text size** (⌘+, ⌘−, ⌘0): the View menu items every reading app has (Safari, Mail,

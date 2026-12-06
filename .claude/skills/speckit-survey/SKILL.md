@@ -100,8 +100,9 @@ Then survey the whole codebase for:
 - Decisions that would be tempting to put in ViewmasterApp but belong in ViewmasterCore
 - Existing abstractions that are almost right: things to generalize rather than copy
 - Tests that would need to change or be extended
-- Decisions in ARCHITECTURE.md's decision log, or open questions in docs/spec.md, that
-  constrain how this feature can be shaped or that it would quietly settle
+- Decisions in ARCHITECTURE.md's decision log, or open questions (GitHub issues labeled
+  `question`: `gh issue list --label question`), that constrain how this feature can be shaped
+  or that it would quietly settle
 
 Don't describe what exists in general; that's Agent 1's job. Focus on where the feature lands,
 what it touches, and what goes wrong if the planner doesn't know about it.
@@ -112,7 +113,7 @@ what it touches, and what goes wrong if the planner doesn't know about it.
 ## After agents complete
 
 Synthesize the findings into a brief survey report: what exists that's relevant, what seams the
-feature crosses, what constraints apply, which open questions in `docs/spec.md` it touches, and
+feature crosses, what constraints apply, which open question issues it touches, and
 what the planner shouldn't have to rediscover. Write it to `$FEATURE_DIR/survey.md`.
 
 Present the findings to Ken before handing off to `/speckit-plan`.
