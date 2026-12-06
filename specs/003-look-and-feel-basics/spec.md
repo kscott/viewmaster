@@ -14,10 +14,11 @@ Inputs: `docs/hig-review.md` ("For the Look and feel spec") and issues #33–#39
 
 ## Scope
 
-**In:** the folder window's sidebar, title and toolbar, full screen, Settings, and what a
-relaunch restores, in light and dark, on Ken's three screens.
+**In:** the folder window's sidebar, title and toolbar, Settings, and what a relaunch
+restores, in light and dark, on Ken's three screens.
 
-**Out:** the later polish pass (milestone UI polish); Find, text size, Print and dragging out of
+**Out:** the later polish pass (milestone UI polish); full screen, which stays as it is "until
+we get more types of panels and rendering" (Ken, 2026-12-05; #34, #39); Find, text size, Print and dragging out of
 the sidebar (#71–#74, features of their own); window tabs (#36) and File > Open… (#37), which
 stay open questions unless clarification pulls them in.
 
@@ -73,29 +74,7 @@ window beside Mail and Notes and compare the top edge.
 
 ---
 
-### User Story 3 - Full screen uses the screen (Priority: P2)
-
-On the ultrawide in full screen, the window's width goes to reading, not to empty margins, and
-the sidebar and toolbar do what the decision on #34 and #39 says.
-
-**Why this priority**: full screen on the ultrawide is where today's window looks worst, but
-the panel decision has to come first.
-
-**Independent Test**: enter full screen on the 2560×1080 screen with a long note open; check
-how the width is used and where the sidebar and toolbar are.
-
-**Acceptance Scenarios**:
-
-1. **Given** full screen on the ultrawide, **When** a note shows, **Then** [NEEDS
-   CLARIFICATION: full screen's panels: do the sidebar and toolbar slide away and come back at
-   the edge, as the spec's "Native full screen" says (#34), or stay put at the size Ken gave
-   them, his leaning toward fixed panels (#39)?]
-2. **Given** full screen, **When** Ken moves into Split View beside an editor, **Then** both
-   halves work and the page reflows to its half.
-
----
-
-### User Story 4 - Settings and relaunch feel finished (Priority: P3)
+### User Story 3 - Settings and relaunch feel finished (Priority: P3)
 
 Settings looks like a current Mac settings window, and a relaunch puts each note back where
 Ken left it.
@@ -149,12 +128,11 @@ Ken left it.
   well, or the folder when nothing is selected (HIG *Toolbars*).
 - **FR-008**: Where the toolbar meets the content MUST match Finder, Mail and Notes (HIG
   *Toolbars*: "Reduce the use of toolbar backgrounds").
-- **FR-009**: Full screen MUST use the width for reading, per the decision in User Story 3.
 - **FR-010**: Settings MUST be a form: labels leading, controls trailing, grouped.
 - **FR-011**: A relaunch MUST restore each open note's scroll position (HIG *Launching*).
-- **FR-012**: The page itself MUST [NEEDS CLARIFICATION: does moving the page off Marked's
-  styles (#35, Viewmaster's own look) belong in these basics, or wait for UI polish? Today the
-  page is Marked's GitHub theme.]
+- **FR-012**: The page itself MUST [NEEDS CLARIFICATION: the page's look is Viewmaster's own
+  (constitution I, 2026-12-05), but today it's still a copy of Marked's GitHub theme. Does
+  Viewmaster's own page style (#35) start in these basics, or wait for UI polish?]
 - **FR-013**: Everything above MUST hold in light and dark, on the 2560×1080 ultrawide, the 13"
   Air and the 16" MacBook Pro.
 - **FR-014**: The app MUST still write nothing into the viewed folder; restoring scroll

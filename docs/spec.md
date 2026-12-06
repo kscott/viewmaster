@@ -8,7 +8,7 @@ Play off the View-Master reel: a disc with a ring of small picture windows aroun
 
 ## What it is
 
-Marked with a sidebar. A native Mac app that shows a folder of Markdown files on the left and the selected file, rendered exactly as Marked renders it, on the right.
+A native Mac app that shows a folder of Markdown files on the left and the selected file on the right, rendered by Marked's engine in Viewmaster's own look.
 
 ## Why
 
@@ -29,8 +29,8 @@ Ken. One user, his own Macs. Not a product for anyone else.
 
 ## Requirements (first pass)
 
-- **Rendering matches Marked.** Same output, same theme. If it looks different from Marked, it's wrong.
-- **The theme ships with the app.** Viewmaster bundles its own CSS and highlight.js; it never reads them from an installed Marked. The CSS is copied from Marked's themes and other stylesheets, with each source noted in the file. The first theme is a copy of Marked's GitHub theme. Copying Marked's CSS is fine for a private, personal app; like the name, worth a second look if it's ever published.
+- **Marked's engine, Viewmaster's look.** Markdown renders with Apex, Marked's engine, so the same file gives the same HTML. How the page looks is Viewmaster's own: its themes, styles and feel (Ken, 2026-12-05: "I want the same markdown render engine, but want my own themes/styles/feels").
+- **The theme ships with the app.** Viewmaster bundles its own CSS and highlight.js; it never reads them from an installed Marked. The CSS is copied from Marked's themes and other stylesheets, with each source noted in the file. The first theme is a copy of Marked's GitHub theme, a starting point; Viewmaster's themes become its own. Copying Marked's CSS is fine for a private, personal app; like the name, worth a second look if it's ever published.
 - **Sidebar is the real folder.** Subfolders, real filenames, no import, no database. Files added or removed on disk show up without a relaunch. A symlink gets Finder's current link badge, a curved arrow in a small light circle on the icon's lower-left corner. A folder that can't be read shows a gray padlock where the chevron would be; a folder that links back to one holding it shows a gray U-turn arrow there (`arrow.uturn.backward`), larger than the badge, its tooltip naming the folder it leads to. Chasing arrows were rejected because they read as syncing (Ken, 2026-12-05).
 - **Themes.** Viewmaster gets its own look through themes, switchable. A theme covers the whole window, page and sidebar. Themes are bundled, never read from Marked; the default theme is built in (Ken, 2026-12-02).
 - **Hidden files on demand.** Items whose names start with `.` are hidden by default, as in Finder. A toggle shows all files so the hidden ones are available, using Finder's own shortcut (⌘⇧.), remembered per window. With hidden files shown, a `.git` folder appears in its place but dimmed: it doesn't expand, and its contents are never listed or previewed. Viewmaster isn't a source control tool. Not in the first feature.
