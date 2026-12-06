@@ -1,0 +1,66 @@
+# Data model: Look and feel, the basics
+
+Core values this feature adds or changes. All are `Equatable, Sendable`; none touches AppKit.
+
+## OutlineRow (changed)
+
+| Field | Change |
+|---|---|
+| `content` | New case `.folder(URL)`: the opened folder's own row, first in `Outline.rows`. |
+| `depth` | The folder row and the tree's top level are both 0 (A2: the tree isn't indented under the folder row). |
+| `item` | nil for the folder row, as for a note. |
+| `id` | The folder's path for the folder row. The app maps it to `selection == nil`. |
+| `Marker` | Doc changes from "trailing edge" to "where the disclosure would be": `.chevron` is the outline view's own disclosure; `.cannotRead` and `.loop` are drawn in its place. |
+| `isFolderRow` | New: true for `.folder`. |
+
+## WindowState (changed)
+
+| Field | Type | Rule |
+|---|---|---|
+| `place` | `PagePlace?` | New, optional so state stored by the current version still decodes. Set from the page's scroll reports; cleared when the selection changes to another file. |
+
+`selection == nil` keeps meaning the opened folder's page; the folder row draws it.
+
+## PagePlace (new)
+
+Where Ken was in a file.
+
+| Field | Type | Rule |
+|---|---|---|
+| `file` | `URL` | The file shown when the offset was reported. |
+| `offset` | `Double` | Points from the top, ≥ 0; a negative report is stored as 0. |
+
+`offset(for file: URL?) -> Double?`: the offset when `file` is this place's file, nil otherwise.
+
+## WindowTitle (new)
+
+`text(root: URL, selection: URL?) -> String`: the root's name, the folders down to the
+selection, and the selection's name with its extension, joined with ` › `; the root's name for
+nil. A selection outside the root titles as its own name alone.
+
+## SidebarSymbol (new)
+
+`name(for item: FolderItem) -> String`: a system symbol name. `folder` for folders; a fixed
+extension table for files (research R4), case-insensitive; `doc` otherwise. Independent of
+`FileKind` (render kind), on purpose.
+
+## Theme (changed)
+
+| Field | Type | Rule |
+|---|---|---|
+| `page` | `ThemeColor` (light, dark) | The page's background, matching the stylesheet; `ThemeSpec` checks they agree. |
+| `sidebarTint` | `Double` | Opacity of the page-color wash over the sidebar's glass, 0…1. Starts 0.5. |
+| `accent` | `RGBColor` | Viewmaster's accent, used under Multicolor. Starts `#7a0c12`. |
+
+`ThemeColor` and `RGBColor` are plain component values (0…1 red, green, blue); the app turns them
+into `NSColor`.
+
+## Outline (changed functions)
+
+- `rows(tree:expanded:)`: the folder row first, then as today.
+- `clicked(_:state:holdingCommand:)`: the folder row selects nil; ⌘-click on it is a no-op.
+- `toggled(_:state:)` (new): a disclosure click: expands or collapses a folder that can expand;
+  the selection doesn't change.
+- `key(_:state:rows:)`: up, down and left reach the folder row (research R2).
+- `children(of:in:)` (new): the rows directly inside a row (or the top level for nil), for the
+  outline view's data source.
