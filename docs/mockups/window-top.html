@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Viewmaster — top of the window mockup</title>
+<!-- Spec 003 (Look and feel, the basics), clarification: how the title shows the file and its
+     folder, seen together with the sidebar's folder row (option A2) and leading chevrons. -->
+<style>
+  :root {
+    --desk: #c9ccd3; --win: #ffffff; --side: #f2f2f4; --line: #dedee2; --text: #1d1d1f;
+    --muted: #6e6e73; --accent: #0a64d8; --sel: #dcdce1; --hover: #e8e8ec; --chev: #8a8a90;
+    --tool: #ffffff; --btn: #f2f2f4;
+  }
+  .dark {
+    --desk: #3a3d44; --win: #1e1e20; --side: #2a2a2d; --line: #3a3a3e; --text: #ececee;
+    --muted: #9a9aa0; --accent: #3b82f6; --sel: #3d3d42; --hover: #333337; --chev: #8a8a90;
+    --tool: #1e1e20; --btn: #2f2f33;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 13px -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+         background: var(--desk); color: var(--text); min-height: 100vh; }
+  header { padding: 14px 24px; display: flex; gap: 16px; align-items: center; flex-wrap: wrap;
+           background: var(--win); border-bottom: 1px solid var(--line); }
+  header h1 { font-size: 15px; margin: 0; font-weight: 600; }
+  .modes { display: flex; border: 1px solid var(--line); border-radius: 7px; overflow: hidden; }
+  .modes button { font: inherit; color: var(--text); background: transparent; border: 0;
+                  padding: 6px 12px; cursor: pointer; }
+  .modes button + button { border-left: 1px solid var(--line); }
+  .modes button.on { background: var(--accent); color: #fff; }
+  .explain { color: var(--muted); max-width: 80ch; flex-basis: 100%; }
+
+  .stage { padding: 36px; display: flex; justify-content: center; }
+  .window { width: min(1100px, 100%); height: 560px; background: var(--win); border-radius: 12px;
+            box-shadow: 0 20px 60px rgba(0,0,0,.3), 0 0 0 1px rgba(0,0,0,.15);
+            display: grid; grid-template-columns: 240px 1fr; overflow: hidden; }
+
+  aside { background: var(--side); border-right: 1px solid var(--line); display: flex;
+          flex-direction: column; min-height: 0; }
+  .lights { height: 52px; display: flex; align-items: center; gap: 8px; padding: 0 16px; flex: none; }
+  .lights i { width: 12px; height: 12px; border-radius: 50%; display: block; }
+  .lights i:nth-child(1) { background: #ff5f57; } .lights i:nth-child(2) { background: #febc2e; }
+  .lights i:nth-child(3) { background: #28c840; }
+  .lights .toggle { margin-left: auto; color: var(--muted); font-size: 15px; }
+  .rows { overflow: auto; padding: 0 10px 10px; }
+  .row { display: flex; align-items: center; gap: 6px; height: 28px; padding: 0 6px;
+         border-radius: 6px; white-space: nowrap; user-select: none; cursor: default; }
+  .row:hover { background: var(--hover); }
+  .row.sel, .row.sel:hover { background: var(--sel); }
+  .chevron { width: 12px; flex: none; color: var(--chev); font-size: 10px; text-align: center; cursor: pointer; }
+  .icon { width: 18px; height: 16px; flex: none; color: var(--accent); }
+  .name { overflow: hidden; text-overflow: ellipsis; }
+  .top { font-weight: 600; }
+  .divider { height: 1px; background: var(--line); margin: 6px 6px 6px; }
+
+  .content { display: flex; flex-direction: column; min-width: 0; }
+  .toolbar { height: 52px; flex: none; display: flex; align-items: center; gap: 12px; padding: 0 16px;
+             background: var(--tool); }
+  .title { min-width: 0; line-height: 1.15; }
+  .title .t { font-weight: 600; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .title .s { color: var(--muted); font-size: 11px; white-space: nowrap; }
+  .tools { margin-left: auto; display: flex; gap: 6px; }
+  .tools span { background: var(--btn); border-radius: 13px; padding: 4px 10px; color: var(--muted); }
+  .page { overflow: auto; padding: 24px 48px; flex: 1; }
+  .page h2 { font-size: 26px; margin: 0 0 10px; font-weight: 600; }
+  .page p { line-height: 1.6; color: var(--muted); max-width: 70ch; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Top of the window: how the title shows the file</h1>
+  <div class="modes" id="titles">
+    <button data-t="A" class="on">A · File, folder beneath</button>
+    <button data-t="B">B · Folder — file</button>
+    <button data-t="C">C · File only</button>
+  </div>
+  <div class="modes" id="look">
+    <button data-l="light" class="on">Light</button>
+    <button data-l="dark">Dark</button>
+  </div>
+  <div class="explain" id="explain"></div>
+</header>
+<div class="stage">
+  <div class="window">
+    <aside>
+      <div class="lights"><i></i><i></i><i></i><span class="toggle">▯▯</span></div>
+      <div class="rows" id="rows"></div>
+    </aside>
+    <div class="content">
+      <div class="toolbar"><div class="title" id="title"></div>
+        <div class="tools"><span>Inspector</span></div></div>
+      <div class="page" id="page"></div>
+    </div>
+  </div>
+</div>
+<script>
+const tree = { name: "Notes", children: [
+  { name: "engineering", children: [
+    { name: "apple-hig", children: [ { name: "sidebars.md" }, { name: "toolbars.md" } ] },
+    { name: "swift-notes.md" } ] },
+  { name: "homelab", children: [ { name: "homelab-punch-list.md" }, { name: "ha-entities.md" } ] },
+  { name: "personal", children: [ { name: "beliefs.md" }, { name: "bike-rides.md" } ] },
+  { name: "doing.md" }, { name: "inbox.md" }, { name: "projects.md" } ] };
+
+const explain = {
+  A: "The file's name is the title; underneath, smaller, the folder it's in, as a path from the top. The Mail and Xcode pattern. With the folder row selected, just the folder's name.",
+  B: "One line: the opened folder, then the file. Says both, but the file name comes second and gets cut first when the window is narrow.",
+  C: "One line: the file's name only. The sidebar's folder row already says which folder this is; a file in a subfolder doesn't say where it lives.",
+};
+
+const folderSVG = '<svg class="icon" viewBox="0 0 18 16"><path fill="none" stroke="currentColor" stroke-width="1.3" d="M1.5 3.5a1 1 0 0 1 1-1h4l1.6 1.6h7.4a1 1 0 0 1 1 1v8.4a1 1 0 0 1-1 1h-13a1 1 0 0 1-1-1z"/></svg>';
+const docSVG = '<svg class="icon" viewBox="0 0 18 16"><path fill="none" stroke="currentColor" stroke-width="1.3" d="M4.5 1.2h6l3.5 3.5v9.6a.6.6 0 0 1-.6.6H4.5a.6.6 0 0 1-.6-.6V1.8a.6.6 0 0 1 .6-.6z M10.5 1.2v3.5h3.5"/></svg>';
+
+let titleMode = "A", selected = "", open = new Set(["/engineering"]);
+const byPath = p => p.split("/").filter(Boolean).reduce((n, s) => n.children.find(c => c.name === s), tree);
+const shown = n => n.replace(/\.md$/, "");
+
+function rows() {
+  const el = document.getElementById("rows");
+  el.innerHTML = "";
+  const top = document.createElement("div");
+  top.className = "row top" + (selected === "" ? " sel" : "");
+  top.innerHTML = `${folderSVG}<span class="name">${tree.name}</span>`;
+  top.onclick = () => { selected = ""; render(); };
+  el.appendChild(top);
+  el.insertAdjacentHTML("beforeend", '<div class="divider"></div>');
+  walk(el, tree, "", 0);
+}
+
+function walk(el, node, path, depth) {
+  for (const c of node.children) {
+    const p = path + "/" + c.name, isFolder = !!c.children, isOpen = open.has(p);
+    const r = document.createElement("div");
+    r.className = "row" + (selected === p ? " sel" : "");
+    r.style.paddingLeft = (6 + depth * 16) + "px";
+    r.innerHTML = `<span class="chevron">${isFolder ? (isOpen ? "▾" : "▸") : ""}</span>${isFolder ? folderSVG : docSVG}<span class="name">${shown(c.name)}</span>`;
+    r.querySelector(".chevron").onclick = e => {
+      if (!isFolder) return;
+      e.stopPropagation(); isOpen ? open.delete(p) : open.add(p); render();
+    };
+    r.onclick = () => {
+      if (isFolder) { if (selected === p && isOpen) open.delete(p); else open.add(p); }
+      selected = p; render();
+    };
+    el.appendChild(r);
+    if (isFolder && isOpen) walk(el, c, p, depth + 1);
+  }
+}
+
+function title() {
+  const el = document.getElementById("title");
+  const parts = selected.split("/").filter(Boolean);
+  const leaf = parts.length ? shown(parts[parts.length - 1]) : tree.name;
+  const where = [tree.name, ...parts.slice(0, -1)].join(" › ");
+  if (!parts.length) { el.innerHTML = `<div class="t">${tree.name}</div>`; return; }
+  if (titleMode === "A") el.innerHTML = `<div class="t">${leaf}</div><div class="s">${where}</div>`;
+  if (titleMode === "B") el.innerHTML = `<div class="t">${tree.name} — ${leaf}</div>`;
+  if (titleMode === "C") el.innerHTML = `<div class="t">${leaf}</div>`;
+}
+
+function page() {
+  const n = selected ? byPath(selected) : tree;
+  document.getElementById("page").innerHTML = n.children
+    ? `<h2>${n.name}</h2><p>The folder's page: its README, or the overview of what's in it.</p>`
+    : `<h2>${shown(n.name)}</h2><p>The rendered note would be here. Click around the sidebar and watch the title; click the folder row at the top to go back to the folder's page.</p>`;
+}
+
+function render() {
+  document.getElementById("explain").textContent = explain[titleMode];
+  rows(); title(); page();
+}
+
+document.querySelectorAll("#titles button").forEach(b => b.onclick = () => {
+  document.querySelectorAll("#titles button").forEach(x => x.classList.toggle("on", x === b));
+  titleMode = b.dataset.t; render();
+});
+document.querySelectorAll("#look button").forEach(b => b.onclick = () => {
+  document.querySelectorAll("#look button").forEach(x => x.classList.toggle("on", x === b));
+  document.body.classList.toggle("dark", b.dataset.l === "dark");
+});
+selected = "/doing.md";
+render();
+</script>
+</body>
+</html>

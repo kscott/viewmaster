@@ -23,6 +23,16 @@ we get more types of panels and rendering" (Ken, 2026-12-05; #34, #39); Find, te
 the sidebar (#71–#74, features of their own); window tabs (#36) and File > Open… (#37), which
 stay open questions unless clarification pulls them in.
 
+## Clarifications
+
+### Session 2026-12-05
+
+- Q: When the opened folder's own page shows, what in the sidebar says Ken is at the top? →
+  A: A row for the opened folder above the tree, highlighted while its page shows; the tree
+  below it is not indented under it (option A2). Ken: "the top of the window overall needs
+  attention, this is part of it": the row is designed with the title bar and toolbar (User
+  Story 2), not on its own.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A sidebar that reads like a Mac sidebar (Priority: P1)
@@ -43,9 +53,9 @@ Appearance > Sidebar icon size and the accent color, and watch the sidebar follo
    is open, **Then** its rows, text and icons are the size Mail's are at that setting.
 2. **Given** any accent color, **When** the sidebar shows, **Then** its folder and document
    icons are that color, as Mail's are, and follow a change without a relaunch.
-3. **Given** the opened folder's own page is showing (no item selected), **When** Ken looks at
-   the sidebar, **Then** something tells him he's at the top of the folder, rather than
-   nothing being highlighted.
+3. **Given** the opened folder's own page is showing, **When** Ken looks at the sidebar,
+   **Then** the folder's own row above the tree is highlighted; clicking that row from
+   anywhere brings the folder's page back.
 4. **Given** Finder's "Show all filename extensions" is off, **When** the sidebar lists
    `plan.md`, **Then** it reads `plan`; turned on, it reads `plan.md`.
 5. **Given** a symlinked item, **When** it shows with colored icons, **Then** its link badge
@@ -56,7 +66,8 @@ Appearance > Sidebar icon size and the accent color, and watch the sidebar follo
 ### User Story 2 - The window says where Ken is (Priority: P1)
 
 The title tells Ken what he's reading, and the window's top edge looks like Finder's, Mail's
-and Notes'.
+and Notes'. The top of the window is one design: title, toolbar, and the sidebar's folder row
+(Ken, 2026-12-05: "the top of the window overall needs attention").
 
 **Why this priority**: today the title says "Notes" whatever is on the page; telling windows
 and documents apart depends on it.
@@ -115,8 +126,11 @@ Ken left it.
   icon size, as Mail's do (HIG *Sidebars*).
 - **FR-002**: Sidebar icons MUST use the accent color and follow a change live (HIG
   *Sidebars*: "By default, sidebar icons use your app's accent color").
-- **FR-003**: The sidebar MUST always show where Ken is, including when the opened folder's own
-  page shows (HIG *Split views*: "persistently highlight the current selection").
+- **FR-003**: The sidebar MUST always show where Ken is (HIG *Split views*: "persistently
+  highlight the current selection"). The opened folder has its own row above the tree, set
+  apart from it, with the tree's top level not indented under it; the row has no chevron and
+  is highlighted while the folder's page shows. Its look is designed together with the title
+  bar and toolbar (FR-007, FR-008).
 - **FR-004**: A folder's chevron MUST sit at the leading edge, before its icon, as Mail's do.
   Clicking the chevron opens or closes the folder in the sidebar without changing the page;
   clicking the folder's name still shows its page and opens it in the sidebar, as today (Ken,
@@ -140,6 +154,8 @@ Ken left it.
 
 - **Sidebar row**: an item's icon, name (with or without extension), markers (link, padlock,
   U-turn) and highlight.
+- **Folder row**: the opened folder itself, above the tree; selecting it shows the folder's
+  page.
 - **Window title**: what's showing, and where it is.
 - **Restored place**: per open note, how far down it was scrolled.
 
