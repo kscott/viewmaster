@@ -116,10 +116,10 @@ Ken left it.
   *Sidebars*: "By default, sidebar icons use your app's accent color").
 - **FR-003**: The sidebar MUST always show where Ken is, including when the opened folder's own
   page shows (HIG *Split views*: "persistently highlight the current selection").
-- **FR-004**: Disclosure in the sidebar MUST be [NEEDS CLARIFICATION: Mail puts its disclosure
-  chevrons at the leading edge and a click on the chevron only expands; the spec's settled
-  "Clicking a folder opens it" has no disclosure triangles, a trailing chevron, and a click on
-  the folder both opens and expands it. Which?]
+- **FR-004**: A folder's chevron MUST sit at the leading edge, before its icon, as Mail's do.
+  Clicking the chevron opens or closes the folder in the sidebar without changing the page;
+  clicking the folder's name still shows its page and opens it in the sidebar, as today (Ken,
+  2026-12-05).
 - **FR-005**: File extensions in the sidebar MUST follow Finder's "Show all filename
   extensions" (HIG *File management*).
 - **FR-006**: The link badge, padlock and U-turn markers MUST read clearly on colored icons,
