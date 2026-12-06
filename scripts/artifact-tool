@@ -1,0 +1,16 @@
+# artifact-tool — sourced by scripts that run a pinned binary SwiftPM downloaded into
+# .build/artifacts (Airbnb's SwiftLint and SwiftFormat, Sparkle's sign_update). Defines
+# artifact_tool. Not executable on its own. Run from the repo root.
+
+# artifact_tool <path under .build/artifacts, may hold a glob>: prints the tool's path, or says
+# how to get it and returns 1.
+artifact_tool() {
+  local found
+  found=$(ls -d .build/artifacts/$1 2>/dev/null | head -1)
+  if [[ -z "$found" || ! -x "$found" ]]; then
+    echo "$(basename "$1") not found in .build/artifacts. Resolve packages first:" >&2
+    echo "  swift package resolve" >&2
+    return 1
+  fi
+  echo "$found"
+}

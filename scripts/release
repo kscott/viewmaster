@@ -2,17 +2,24 @@
 # release — build, notarize and publish Viewmaster as a drag-to-Applications .dmg.
 #
 # Steps:
+#   0. refuse without approved notes (Distribution/release-notes/<VERSION>.md), or when VERSION
+#      isn't newer than the last published release
 #   1. build-app: the signed app
 #   2. notarize the app and staple the ticket to it, so it opens offline too
 #   3. a .dmg holding the app and an Applications alias, signed, notarized and stapled
-#   4. a GitHub Release tagged v<VERSION> with the .dmg attached
+#   4. the update: the stapled .dmg signed with the update key (Sparkle), and the feed
+#      (appcast.xml) listing it with the notes
+#   5. a GitHub Release tagged v<VERSION> with the .dmg and the feed attached, the notes as its
+#      body; then the published feed is read back until it lists this version
 #
-# Runs on primo only: the Developer ID certificate and the `apple-notary` notarytool profile
-# live in its keychain, never in CI. Refuses to run off a clean, pushed main, or when the
-# version's tag already exists.
+# Runs on primo only: the Developer ID certificate, the `apple-notary` notarytool profile and the
+# update signing key live in its keychain, never in CI. Refuses to run off a clean, pushed main,
+# or when the version's tag already exists. The release's decisions are Core's, asked through
+# viewmaster-release (specs/002-sparkle-updates/contracts/release-tool.md).
 #
 # Usage: ./scripts/release            → everything, ending with the GitHub Release
-#        ./scripts/release --dry-run  → everything but the Release; the .dmg is left in .build
+#        ./scripts/release --dry-run  → everything but the Release; the .dmg and appcast.xml are
+#                                       left in .build
 
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -23,6 +30,10 @@ version=$(<VERSION)
 tag="v$version"
 app=".build/Viewmaster.app"
 dmg=".build/Viewmaster-Installer-$version.dmg"
+appcast=".build/appcast.xml"
+notes="Distribution/release-notes/$version.md"
+download_url="https://github.com/kscott/viewmaster/releases/download/$tag/$(basename "$dmg")"
+feed_url=$(/usr/libexec/PlistBuddy -c "Print :SUFeedURL" Sources/ViewmasterApp/Info.plist)
 
 # The mounted disk's name, shown as the installer window's title (Ken, 2026-12-05).
 volume="Viewmaster Installer"
@@ -46,6 +57,17 @@ if ! $dry_run; then
   git rev-parse -q --verify "refs/tags/$tag" >/dev/null && fail "$tag already exists; raise VERSION"
   gh release view "$tag" >/dev/null 2>&1 && fail "a release for $tag already exists"
 fi
+
+# 0. Approved notes, and a version newer than the last one published (Core decides both).
+swift build -c release --product viewmaster-release >/dev/null
+tool="$(swift build -c release --show-bin-path)/viewmaster-release"
+"$tool" notes "$version" "$notes" >/dev/null
+published=$(gh release view --json tagName --jq '.tagName' 2>/dev/null || true)
+published=${published#v}
+"$tool" rises "$version" "${published:-none}"
+
+source scripts/artifact-tool
+sign_update=$(artifact_tool "sparkle/Sparkle/bin/sign_update")
 
 # The window's background, the drag hint (Distribution/dmg-background.svg), at 1x and 2x in one
 # TIFF so it's sharp on any screen. In a dot folder, so Finder hides it.
@@ -146,12 +168,37 @@ xcrun stapler staple "$dmg"
 spctl --assess --type open --context context:primary-signature --verbose "$dmg"
 spctl --assess --type execute --verbose "$app"
 
+# 4. The update. Signed only now: stapling rewrites the .dmg, and a signature made before it
+# would fail on every installed Mac (research R5).
+signature=$("$sign_update" -p "$dmg")
+"$sign_update" --verify "$dmg" "$signature"
+"$tool" appcast --version "$version" --url "$download_url" --length "$(stat -f%z "$dmg")" \
+  --signature "$signature" --notes "$notes" --date "$(date -u +%Y-%m-%dT%H:%M:%SZ)" >"$appcast"
+"$tool" verify-feed --version "$version" --url "$download_url" "$appcast"
+
 if $dry_run; then
-  echo "Dry run: $dmg is ready; no release made."
+  echo "Dry run: $dmg and $appcast are ready; no release made."
   exit 0
 fi
 
-# 4. The Release, tagged at main.
-gh release create "$tag" "$dmg" --target main --title "Viewmaster $version" \
-  --notes "Download $(basename "$dmg"), open it, and drag Viewmaster to Applications."
+# 5. The Release, tagged at main: the installer, the feed beside it, the notes as its body.
+{
+  cat "$notes"
+  echo
+  echo "Download $(basename "$dmg"), open it, and drag Viewmaster to Applications."
+} >"$work/body.md"
+gh release create "$tag" "$dmg" "$appcast" --target main --title "Viewmaster $version" --notes-file "$work/body.md"
 echo "Released $tag"
+
+# Read the published feed back until it lists this release; GitHub's latest-release redirect
+# can trail a new release (FR-010, research R12). A feed that never does fails the release.
+for _ in {1..10}; do
+  if curl -fsSL "$feed_url" -o "$work/published.xml" 2>/dev/null \
+    && "$tool" verify-feed --version "$version" --url "$download_url" "$work/published.xml" 2>/dev/null; then
+    echo "The published feed lists $version."
+    exit 0
+  fi
+  sleep 15
+done
+"$tool" verify-feed --version "$version" --url "$download_url" "$work/published.xml" || true
+fail "the published feed at $feed_url doesn't list $version after 10 tries; installed copies won't see it"

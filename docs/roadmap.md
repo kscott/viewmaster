@@ -16,7 +16,7 @@ Started 2026-12-01. Status: **done**, **in 001** (spec 001 has tasks for it), **
 | The page fills its pane (75ch column removed, #15) | done | 001 US1 |
 | Images as the note has them; broken-image icon | done | 001 US1 |
 | iCloud files not yet downloaded | done | 001 US2, US3 |
-| Updates through an in-app feed (Sparkle) | planned | 1 |
+| Updates through an in-app feed (Sparkle) | done | 002, #25 |
 | Front matter hidden | done | 001 US1 |
 | Light and dark, switching live | done | 001 US1 |
 | View > Appearance: Match System, Light, Dark (Ken, 2026-12-01) | planned | 9 |
@@ -87,7 +87,8 @@ Each step is a GitHub milestone, created when the step starts; its issues are fi
 
 0. **First version** (milestone 1, issues #2–#5) — spec 001: rendering, sidebar, live
    updates, launch. Done with #5.
-1. **Ship it** (milestone 2) — icon, notarized `.dmg`, Sparkle updates.
+1. **Ship it** (milestone 2) — icon, notarized `.dmg`, Sparkle updates (spec 002), all done.
+   Open: the page loses its theme when the app runs from another volume (#27).
 2. **Look and feel** (Ken, 2026-12-05: "the overall UI is nowhere near where I want it") — a
    spec of its own. The whole window held to the HIG (`~/Notes/engineering/apple-hig/`) and
    checked against Finder, Mail and Notes: the default theme's page and sidebar (open

@@ -11,6 +11,7 @@ public struct RenderSettings: Equatable, Sendable {
   /// stay literal, because Apex's sub/superscript turns `~600` and `^J` into markup and its
   /// escape is broken (ApexMarkdown/apex#35).
   public static let marked = RenderSettings(
+    isGitHubFlavored: false,
     generatesHeaderIDs: true,
     allowsRawHTML: true,
     includesFiles: true,
@@ -18,6 +19,20 @@ public struct RenderSettings: Equatable, Sendable {
     marksSuperscriptAndSubscript: false,
   )
 
+  /// Release notes (spec 002): GitHub Flavored Markdown, the dialect the same notes are shown in
+  /// on the GitHub Release, so the update dialog matches it. Unified mode would also read a first
+  /// line like `Key: value` as metadata and drop it. Nothing is pulled in from other files.
+  public static let releaseNotes = RenderSettings(
+    isGitHubFlavored: true,
+    generatesHeaderIDs: true,
+    allowsRawHTML: true,
+    includesFiles: false,
+    stripsFrontMatter: false,
+    marksSuperscriptAndSubscript: false,
+  )
+
+  /// GitHub Flavored Markdown instead of Apex's unified mode, which Marked uses.
+  public let isGitHubFlavored: Bool
   public let generatesHeaderIDs: Bool
   public let allowsRawHTML: Bool
   public let includesFiles: Bool
@@ -30,7 +45,7 @@ public struct RenderSettings: Equatable, Sendable {
   /// The folder's C string only lives for the call, so the options never leave `body`.
   func withOptions<Result>(folder: URL, _ body: (inout apex_options) -> Result) -> Result {
     folder.path.withCString { folderPath in
-      var options = apex_options_for_mode(APEX_MODE_UNIFIED)
+      var options = apex_options_for_mode(isGitHubFlavored ? APEX_MODE_GFM : APEX_MODE_UNIFIED)
       options.generate_header_ids = generatesHeaderIDs
       options.unsafe = allowsRawHTML
       options.enable_file_includes = includesFiles

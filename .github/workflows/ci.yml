@@ -23,3 +23,13 @@ jobs:
 
       - name: Test with coverage gate (Core ≥ 98%)
         run: ./scripts/coverage
+
+      - name: App bundle, signed ad hoc, with Sparkle embedded
+        env:
+          SIGN_IDENTITY: "-"
+        run: |
+          ./scripts/build-app
+          app=.build/Viewmaster.app
+          test -d "$app/Contents/Frameworks/Sparkle.framework"
+          test ! -e "$app/Contents/Frameworks/Sparkle.framework/Versions/B/XPCServices"
+          codesign --verify --deep --strict "$app"

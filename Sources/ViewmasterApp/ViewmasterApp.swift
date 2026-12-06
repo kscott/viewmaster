@@ -11,6 +11,14 @@ struct ViewmasterApp: App {
       SettingsView()
     }
     .commands {
+      // Where Mac apps put it: under About (FR-004).
+      CommandGroup(after: .appInfo) {
+        Button("Check for Updates…") {
+          appDelegate.updates.checkForUpdates()
+        }
+        .disabled(!appDelegate.updates.canCheckForUpdates)
+      }
+
       CommandGroup(replacing: .newItem) {
         Button("Open…") {
           appDelegate.chooseFolders()

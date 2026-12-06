@@ -1,6 +1,6 @@
 # Viewmaster
 
-A native Mac viewer for a folder of Markdown files. Marked's rendering, with a sidebar.
+A native Mac viewer for a folder of Markdown files, beautifully rendered.
 
 Click through your notes the way you clicked through a View-Master reel: one folder per window,
 the folder tree on the left, the rendered document in the middle, an Inspector on the right.

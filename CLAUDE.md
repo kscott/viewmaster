@@ -189,9 +189,17 @@ swift build                       # debug build
 ./scripts/build-app               # signed release app → .build/Viewmaster.app
 open .build/Viewmaster.app
 ./scripts/make-icon               # AppIcon.svg → AppIcon.icns; commit both
-./scripts/release --dry-run       # notarized .dmg in .build, no Release
+./scripts/release --dry-run       # notarized .dmg + appcast.xml in .build, no Release
 ./scripts/release                 # the same, published as GitHub Release v<VERSION>; Ken's OK first
 ```
+
+**Releasing.** Raise `VERSION` above the last Release, and draft
+`Distribution/release-notes/<VERSION>.md` yourself: what changed for someone using the app, not
+for a developer. Never describe Viewmaster by another product ("like Marked"); matching Marked
+is an internal requirement, not a selling point. Ken approves the notes by merging them; `scripts/release` refuses to run
+without them. It signs the update with the Sparkle EdDSA key in primo's login keychain (backup
+in `Secure Documents.dmg`); that key never goes in CI or a repo. The release's checks and feed
+come from `viewmaster-release` (`Sources/ViewmasterRelease/`).
 
 SwiftPM runs `git submodule update` on every dependency checkout (Apex, airbnb/swift), and
 Git's submodule script uses `sed` internally. Ken's `sed` shim (`~/dotfiles/bin/sed`) lets
@@ -209,4 +217,7 @@ session. Any other `sed` stays blocked. Never route around the shim (PATH tricks
 | `docs/mockups/` | Clickable HTML mockups used to settle UI questions |
 | `Sources/ViewmasterCore/` | All decisions, framework-free |
 | `Sources/ViewmasterApp/` | SwiftUI/AppKit app; `Info.plist` lives here |
-| `scripts/build-app` | Builds, bundles and signs `Viewmaster.app` |
+| `Sources/ViewmasterRelease/` | `viewmaster-release`: release checks and the Sparkle feed |
+| `Distribution/release-notes/` | Approved notes, one file per version |
+| `scripts/build-app` | Builds, bundles and signs `Viewmaster.app`, Sparkle embedded |
+| `scripts/release` | Notarized `.dmg`, signed feed, GitHub Release |

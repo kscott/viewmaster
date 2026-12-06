@@ -24,6 +24,7 @@ it here (and in `.claude/skills/critique/SKILL.md`), in the same commit as the c
 
 - `ViewmasterCore` (`Sources/ViewmasterCore/`): every decision, no AppKit or SwiftUI
 - `ViewmasterApp` (`Sources/ViewmasterApp/`): SwiftUI/AppKit views; draws what Core decides
+- `ViewmasterRelease` (`Sources/ViewmasterRelease/`): `viewmaster-release`, `scripts/release`'s way into Core's release decisions; parses arguments, decides nothing
 - `ViewmasterCoreTests` (`Tests/ViewmasterCoreTests/`): Swift Testing, one `*Spec.swift` per Core file
 
 Docs every agent reads first: `docs/spec.md` (the product), `ARCHITECTURE.md` (structure and

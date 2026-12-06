@@ -41,5 +41,15 @@
 	</array>
 	<key>NSPrincipalClass</key>
 	<string>NSApplication</string>
+	<key>SUFeedURL</key>
+	<string>https://github.com/kscott/viewmaster/releases/latest/download/appcast.xml</string>
+	<key>SUPublicEDKey</key>
+	<string>darIHBtk92tG1B/VWSRMaWFxVkpDHKjk846RLn0SnE0=</string>
+	<key>SUEnableAutomaticChecks</key>
+	<true/>
+	<key>SUScheduledCheckInterval</key>
+	<integer>86400</integer>
+	<key>SUAllowsAutomaticUpdates</key>
+	<true/>
 </dict>
 </plist>
