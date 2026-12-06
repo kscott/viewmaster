@@ -56,8 +56,9 @@ state must still decode.
 
 Re-checked after Phase 1: no change.
 
-Note for Ken, not a violation: the constitution's gate says 95% Core coverage; `CLAUDE.md` says
-98% and `scripts/coverage` enforces 98%. The constitution line is stale.
+Coverage: the constitution's floor is 95%; `scripts/coverage` gates at 98%; Core is at 99.3%.
+Ken, 2026-12-05: no amendment; any drop from the current level is reported even above the
+gates.
 
 ## Project Structure
 
