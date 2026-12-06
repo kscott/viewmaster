@@ -58,7 +58,9 @@ that setting. A native outline view gets this without extra work (already in the
 
 **Sidebar icons are gray.** *Sidebars*: "By default, sidebar icons use your app's accent
 color", and people who change the system accent color expect sidebar icons to follow it.
-Finder's are accent-colored. Part of open question 17.
+Finder's are accent-colored. Part of open question 17. The link badge's colors (#28: gray disc
+in Dark Mode, bright on a selected row) were set against gray icons; revisit them when the
+icons take color (Ken, 2026-12-05).
 
 **Nothing is highlighted while the top folder shows.** The opened folder has no row, so when
 its overview is on the page the sidebar has no selection. *Split views*: "persistently
