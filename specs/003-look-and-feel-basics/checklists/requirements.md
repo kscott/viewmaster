@@ -13,7 +13,7 @@
 
 ## Requirement Completeness
 
-- [ ] No [NEEDS CLARIFICATION] markers remain
+- [x] No [NEEDS CLARIFICATION] markers remain
 - [x] Requirements are testable and unambiguous
 - [x] Success criteria are measurable
 - [x] Success criteria are technology-agnostic (no implementation details)
@@ -31,6 +31,6 @@
 
 ## Notes
 
-- Three markers wait on Ken: full screen's panels (US3, #34 vs #39), sidebar disclosure (FR-004,
-  Mail's leading chevrons vs the settled click-to-open), and whether the page's own look (#35)
-  belongs in these basics (FR-012).
+- All three markers settled by Ken, 2026-12-05: full screen stays as it is (out of scope;
+  #34, #39); leading chevron opens or closes, a click on the name still opens (FR-004); the
+  page's own look waits for UI polish (#35).

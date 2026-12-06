@@ -17,7 +17,8 @@ Inputs: `docs/hig-review.md` ("For the Look and feel spec") and issues #33–#39
 **In:** the folder window's sidebar, title and toolbar, Settings, and what a relaunch
 restores, in light and dark, on Ken's three screens.
 
-**Out:** the later polish pass (milestone UI polish); full screen, which stays as it is "until
+**Out:** the later polish pass (milestone UI polish), including the page's own look: it stays
+a copy of Marked's GitHub theme until then (Ken, 2026-12-05; #35); full screen, which stays as it is "until
 we get more types of panels and rendering" (Ken, 2026-12-05; #34, #39); Find, text size, Print and dragging out of
 the sidebar (#71–#74, features of their own); window tabs (#36) and File > Open… (#37), which
 stay open questions unless clarification pulls them in.
@@ -130,9 +131,6 @@ Ken left it.
   *Toolbars*: "Reduce the use of toolbar backgrounds").
 - **FR-010**: Settings MUST be a form: labels leading, controls trailing, grouped.
 - **FR-011**: A relaunch MUST restore each open note's scroll position (HIG *Launching*).
-- **FR-012**: The page itself MUST [NEEDS CLARIFICATION: the page's look is Viewmaster's own
-  (constitution I, 2026-12-05), but today it's still a copy of Marked's GitHub theme. Does
-  Viewmaster's own page style (#35) start in these basics, or wait for UI polish?]
 - **FR-013**: Everything above MUST hold in light and dark, on the 2560×1080 ultrawide, the 13"
   Air and the 16" MacBook Pro.
 - **FR-014**: The app MUST still write nothing into the viewed folder; restoring scroll
