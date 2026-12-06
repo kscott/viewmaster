@@ -157,7 +157,7 @@ notes or a rising version, and reads the feed back.
 - [X] T028 [P] `docs/roadmap.md`: Sparkle done (#25); `CLAUDE.md`: release notes step, key
   location, `viewmaster-release`
 - [X] T029 Full gates, `./scripts/release --dry-run` notarized end to end
-- [ ] T030 Live review with Ken: quickstart 5
+- [X] T030 Live review with Ken: quickstart 5
 
 ---
 
