@@ -34,9 +34,7 @@ Started 2026-12-01. Status: **done**, **in 001** (spec 001 has tasks for it), **
 | Inspector (file info, counts, git status) | planned | 8 |
 | Get Info in Finder (⌘I) | planned | 8 |
 | Front matter viewable as a table | planned | 8, needs open question 7 |
-| Open With menu and ⌘E | planned | 9 |
-| A file given to Viewmaster, not a folder (Open dialog, `open -a`, Dock): open question 16; today says "was removed" (#31) | planned | 9 |
-| CSV and TSV as tables | planned | 9 |
+| Open With menu and ⌘E | planned | 9 || CSV and TSV as tables | planned | 9 |
 | Code files highlighted; minified JSON pretty-printed | planned | 9 |
 | PDFs in the Mac's PDF viewer | planned | 9 |
 | Quick Look for everything else | planned | 9, needs open question 2 |
