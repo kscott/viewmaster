@@ -12,8 +12,8 @@ Swift package, built with SwiftPM and the Command Line Tools. No Xcode project.
 
 | Target | Kind | Imports | Job |
 |---|---|---|---|
-| `ViewmasterCore` | library | Foundation, Apex | Every decision: file classification (`FileKind`), reading folders (`FolderReader`, `FolderListing`), Marked's render settings and the themed page (`RenderSettings`, `MarkdownRenderer`, `PageBuilder`), what the pane shows (`SelectionPreview`, `FolderLanding`, `PaneContent`), links (`LinkPolicy`), launch and windows (`LaunchPlan`, `OpenFolders`, `InitialWindowFrame`, `OpenDialogStart`), updates and releases (`UpdaterSetup`, `AppVersion`, `ReleaseNotes`, `AppcastItem`, `Appcast`, `FeedCheck`, `ReleaseProblem`). Resources: the bundled theme (`Resources/Theme/`). |
-| `ViewmasterApp` | executable | SwiftUI, AppKit, WebKit, Sparkle, ViewmasterCore | `AppDelegate` owns folder windows, launch and `Updates` (Sparkle's updater and Check for Updates…); each `FolderWindowController` is an `NSWindow` whose content is `FolderSplitViewController` (AppKit's sidebar split hosting SwiftUI `SidebarView` and `PaneView`); `PageView` is the web view; `RecentFolders` feeds Open Recent; `FrontFolderWindow` tells the View menu which window's sidebar it shows or hides. Draws what Core decides. |
+| `ViewmasterCore` | library | Foundation, Apex | Every decision: file classification (`FileKind`), reading folders (`FolderReader`, `FolderListing`), Marked's render settings and the themed page (`RenderSettings`, `MarkdownRenderer`, `PageBuilder`, `PageAddress`), what the pane shows (`SelectionPreview`, `FolderLanding`, `PaneContent`), links (`LinkPolicy`), launch and windows (`LaunchPlan`, `OpenFolders`, `InitialWindowFrame`, `OpenDialogStart`), updates and releases (`UpdaterSetup`, `AppVersion`, `ReleaseNotes`, `AppcastItem`, `Appcast`, `FeedCheck`, `ReleaseProblem`). Resources: the bundled theme (`Resources/Theme/`). |
+| `ViewmasterApp` | executable | SwiftUI, AppKit, WebKit, Sparkle, ViewmasterCore | `AppDelegate` owns folder windows, launch and `Updates` (Sparkle's updater and Check for Updates…); each `FolderWindowController` is an `NSWindow` whose content is `FolderSplitViewController` (AppKit's sidebar split hosting SwiftUI `SidebarView` and `PaneView`); `PageView` is the web view, fed by `PageFileHandler`; `RecentFolders` feeds Open Recent; `FrontFolderWindow` tells the View menu which window's sidebar it shows or hides. Draws what Core decides. |
 | `ViewmasterRelease` | executable (`viewmaster-release`) | Foundation, ViewmasterCore | The release script's checks and the feed: `notes`, `rises`, `appcast`, `verify-feed`. Parses arguments and prints Core's answers. |
 | `ViewmasterCoreTests` | tests | Testing, ViewmasterCore | Swift Testing, one `*Spec.swift` per Core source file. |
 
@@ -202,6 +202,15 @@ keychain, never in CI: the certificate, and the `apple-notary` notarytool profil
 entries Get Clear already kept (Ken: shared; their move to a neutral name is get-clear#215). The
 app icon: `AppIcon.svg` is the source, `scripts/make-icon` renders the committed `AppIcon.icns`,
 and `build-app` only copies it.
+
+**2026-12-05 — The app serves the page's files itself (#27).** The page used to load as a file
+with WebKit's read access granted at `/`, but that grant stops at mount points: the theme
+vanished when the app ran from the installer or a translocated copy, and a note's images
+vanished for a folder on another volume. Now every file the page loads has a
+`viewmaster-file:` address (Core's `PageAddress`: the mapping and each file's MIME type), and
+`PageFileHandler` reads it in the app, off the main thread, so a not-yet-downloaded iCloud file
+can't stall the window. The content policy allows only that scheme for disk files;
+`LinkPolicy` maps addresses back to files before deciding.
 
 **2026-12-05 — The repo is public.** A Mac updating itself can't sign in to GitHub, so the
 Release assets have to be public. Ken made the repo public after a credentials scan of its

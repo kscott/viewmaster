@@ -16,12 +16,12 @@ enum PageBuilderSpec {
 
     @Test
     func `images load from the web as well as from disk`() {
-      #expect(PageBuilder.contentSecurityPolicy.contains("img-src file: data: https: http:"))
+      #expect(PageBuilder.contentSecurityPolicy.contains("img-src viewmaster-file: data: https: http:"))
     }
 
     @Test
     func `scripts load only from the theme's own files`() {
-      #expect(PageBuilder.contentSecurityPolicy.contains("script-src file: 'unsafe-inline';"))
+      #expect(PageBuilder.contentSecurityPolicy.contains("script-src viewmaster-file: 'unsafe-inline';"))
     }
   }
 
@@ -30,7 +30,7 @@ enum PageBuilderSpec {
     func `relative links and images resolve from the note's folder`() throws {
       let html = try page(folder: URL(fileURLWithPath: "/notes/My Projects", isDirectory: true)).html
 
-      #expect(html.contains("<base href=\"file:///notes/My%20Projects/\">"))
+      #expect(html.contains("<base href=\"viewmaster-file:///notes/My%20Projects/\">"))
     }
   }
 
@@ -57,6 +57,11 @@ enum PageBuilderSpec {
       let html = try page().html
 
       #expect(html.contains("syntax-github-dark.css\" media=\"(prefers-color-scheme: dark)\""))
+    }
+
+    @Test
+    func `the theme loads through the app, wherever the app is`() throws {
+      #expect(try page().html.contains("<link rel=\"stylesheet\" href=\"viewmaster-file:///"))
     }
 
     @Test

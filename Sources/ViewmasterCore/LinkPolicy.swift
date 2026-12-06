@@ -15,6 +15,9 @@ public enum LinkPolicy: Equatable, Sendable {
 
   /// `folder` is the page's base: the note's folder, which a bare `#id` link resolves against.
   public init(link: URL, folder: URL) {
+    // A link in the page arrives at its address (`PageAddress`); decide on the file it names.
+    let link = PageAddress.file(at: link) ?? link
+
     if let scheme = link.scheme?.lowercased(), Self.externalSchemes.contains(scheme) {
       self = .openExternally
     } else if let id = link.fragment, !id.isEmpty, Self.isSameFolder(link, folder) {
