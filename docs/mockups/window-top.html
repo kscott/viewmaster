@@ -73,6 +73,8 @@
     <button data-t="A" class="on">A · File, folder beneath</button>
     <button data-t="B">B · Folder — file</button>
     <button data-t="C">C · File only</button>
+    <button data-t="D">D · Path to the file</button>
+    <button data-t="E">E · Path to its folder</button>
   </div>
   <div class="modes" id="look">
     <button data-l="light" class="on">Light</button>
@@ -106,6 +108,8 @@ const explain = {
   A: "The file's name is the title; underneath, smaller, the folder it's in, as a path from the top. The Mail and Xcode pattern. With the folder row selected, just the folder's name.",
   B: "One line: the opened folder, then the file. Says both, but the file name comes second and gets cut first when the window is narrow.",
   C: "One line: the file's name only. The sidebar's folder row already says which folder this is; a file in a subfolder doesn't say where it lives.",
+  D: "One line: the path from the opened folder down to the file, the file last. The sidebar's highlight shows which file; the title shows where it lives.",
+  E: "One line: the path from the opened folder down to the folder the file is in. The file itself is only named by the sidebar's highlight.",
 };
 
 const folderSVG = '<svg class="icon" viewBox="0 0 18 16"><path fill="none" stroke="currentColor" stroke-width="1.3" d="M1.5 3.5a1 1 0 0 1 1-1h4l1.6 1.6h7.4a1 1 0 0 1 1 1v8.4a1 1 0 0 1-1 1h-13a1 1 0 0 1-1-1z"/></svg>';
@@ -156,6 +160,8 @@ function title() {
   if (titleMode === "A") el.innerHTML = `<div class="t">${leaf}</div><div class="s">${where}</div>`;
   if (titleMode === "B") el.innerHTML = `<div class="t">${tree.name} — ${leaf}</div>`;
   if (titleMode === "C") el.innerHTML = `<div class="t">${leaf}</div>`;
+  if (titleMode === "D") el.innerHTML = `<div class="t">${where} › ${leaf}</div>`;
+  if (titleMode === "E") el.innerHTML = `<div class="t">${where}</div>`;
 }
 
 function page() {

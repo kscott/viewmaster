@@ -32,6 +32,11 @@ stay open questions unless clarification pulls them in.
   below it is not indented under it (option A2). Ken: "the top of the window overall needs
   attention, this is part of it": the row is designed with the title bar and toolbar (User
   Story 2), not on its own.
+- Q: When a file is selected, how does the window's title show the file and its folder? →
+  A: One line, the path from the opened folder down to the file, file last:
+  `Notes › engineering › apple-hig › sidebars` (mockup option D). Ken: "The file is selected
+  in the sidebar, that should be enough"; D "feels better as a start", so the live review can
+  still change it. Mockup: `docs/mockups/window-top.html`.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -77,8 +82,8 @@ window beside Mail and Notes and compare the top edge.
 
 **Acceptance Scenarios**:
 
-1. **Given** `doing.md` is selected in `~/Notes`, **When** Ken looks at the title, **Then** it
-   names the file, with the folder shown as well, as Mail and Xcode do.
+1. **Given** `engineering/apple-hig/sidebars.md` is selected in `~/Notes`, **When** Ken looks
+   at the title, **Then** it reads `Notes › engineering › apple-hig › sidebars`, one line.
 2. **Given** nothing is selected, **When** the folder's page shows, **Then** the title names
    the folder.
 3. **Given** the window beside Finder, Mail and Notes, **When** Ken compares the line where the
@@ -115,6 +120,7 @@ Ken left it.
   reads against colored icons.
 - Relaunch when the note has since shrunk or was deleted: no error; the page shows from the top,
   or the folder's page.
+- A path too long for the title on the 13" Air: how it shortens is settled in the live review.
 - The 13" Air: nothing in the toolbar or sidebar clips or overlaps at the window's minimum
   size.
 
@@ -139,8 +145,9 @@ Ken left it.
   extensions" (HIG *File management*).
 - **FR-006**: The link badge, padlock and U-turn markers MUST read clearly on colored icons,
   selected or not, light and dark.
-- **FR-007**: The window title MUST name what's showing: the selected file, with its folder as
-  well, or the folder when nothing is selected (HIG *Toolbars*).
+- **FR-007**: The window title MUST be the path from the opened folder to what's showing, one
+  line, separated by `›`, ending with the selected file or folder; with the folder row
+  selected, just the folder's name (HIG *Toolbars*). Names follow FR-005's extension rule.
 - **FR-008**: Where the toolbar meets the content MUST match Finder, Mail and Notes (HIG
   *Toolbars*: "Reduce the use of toolbar backgrounds").
 - **FR-010**: Settings MUST be a form: labels leading, controls trailing, grouped.
@@ -183,5 +190,4 @@ Ken left it.
 - The sidebar doesn't collapse on its own when the window narrows: Ken leans toward panels
   keeping their size (#39), so the HIG's suggestion to auto-collapse isn't taken.
 - Window tabs (#36) and File > Open… (#37) stay as they are; both remain open questions.
-- Carried to `/speckit-clarify` if they matter: icons per file kind or one document icon (#38);
-  whether the title shows the folder as a subtitle or in the title itself.
+- Carried to `/speckit-clarify` if they matter: icons per file kind or one document icon (#38).
