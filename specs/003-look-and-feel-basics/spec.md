@@ -33,7 +33,8 @@ stay open questions unless clarification pulls them in.
   attention, this is part of it": the row is designed with the title bar and toolbar (User
   Story 2), not on its own. Superseded 2026-12-08 in the live review: the folder's name is the
   sidebar's section heading, as Mail's account is, with the whole tree indented under it, so
-  icons shrink at the same depth as Mail's; the heading isn't selectable (FR-003).
+  icons shrink at the same depth as Mail's; the heading is never highlighted, and clicking
+  it shows the folder's page (FR-003).
 - Q: When a file is selected, how does the window's title show the file and its folder? →
   A: One line, the path from the opened folder down to the file, file last:
   `Notes › engineering › apple-hig › sidebars` (mockup option D). Ken: "The file is selected
@@ -78,8 +79,8 @@ Appearance > Sidebar icon size and the accent color, and watch the sidebar follo
    color, as Mail's are, and follow a change without a relaunch; each file shows its kind's
    symbol in the same color.
 3. **Given** the opened folder's own page is showing, **When** Ken looks at the sidebar,
-   **Then** no row is highlighted, the folder's name heads the tree as Mail's account does,
-   and Up from the first item or ⌘-click on the selected item brings the folder's page back.
+   **Then** no row is highlighted and the folder's name heads the tree as Mail's account does;
+   clicking that heading from anywhere brings the folder's page back.
 4. **Given** Finder's "Show all filename extensions" is off, **When** the sidebar lists
    `plan.md`, **Then** it still reads `plan.md`.
 5. **Given** a symlinked item, **When** it shows with colored icons, **Then** its link badge
@@ -156,9 +157,9 @@ Ken left it.
 - **FR-003**: The sidebar MUST always show where Ken is (HIG *Split views*: "persistently
   highlight the current selection"). The opened folder's name is the sidebar's section heading,
   as an account is in Mail, with the whole tree under it: dim gray, bold, the names' size, its
-  left edge at the chevrons'. It has no chevron and can't be selected; while the folder's page
-  shows, nothing is highlighted (Ken, 2026-12-08: the heading is worth losing a clickable
-  folder row, and with the tree under it, icons shrink at the same depth as Mail's). Its look
+  left edge at the chevrons'. It has no chevron and is never highlighted; clicking it shows the
+  folder's page, and while that page shows nothing is highlighted (Ken, 2026-12-08: "keep the
+  click"; with the tree under the heading, icons shrink at the same depth as Mail's). Its look
   is designed together with the title bar and toolbar (FR-007, FR-008).
 - **FR-004**: A folder's chevron MUST sit at the leading edge, before its icon, as Mail's do.
   Clicking the chevron opens or closes the folder in the sidebar without changing the page;
@@ -196,8 +197,8 @@ Ken left it.
 
 - **Sidebar row**: an item's icon, name with its extension, markers (link, padlock,
   U-turn) and highlight.
-- **Folder row**: the opened folder itself, as the section heading the tree sits under; not
-  selectable. With nothing selected, the folder's page shows.
+- **Folder row**: the opened folder itself, as the section heading the tree sits under;
+  never highlighted. Clicking it clears the selection, and the folder's page shows.
 - **Window title**: what's showing, and where it is.
 - **Restored place**: per open note, how far down it was scrolled.
 
