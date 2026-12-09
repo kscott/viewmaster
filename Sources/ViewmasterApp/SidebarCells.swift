@@ -64,22 +64,24 @@ final class SidebarCellView: NSTableCellView {
     }
   }
 
-  /// The badge sits over the lower-left corner of the symbol as drawn, centered in its column.
+  /// The marker and badge take their size from the row, which the outline sets from the Sidebar
+  /// icon size setting: the marker from the name's font, the badge from the symbol as drawn, over
+  /// its lower-left corner.
   override func layout() {
     super.layout()
+    sizeMarker()
 
     guard let icon = imageView, let size = icon.image?.size else {
       return
     }
 
-    let symbol = NSRect(
-      x: icon.frame.midX - size.width / 2,
-      y: icon.frame.midY - size.height / 2,
-      width: size.width,
-      height: size.height,
+    let side = size.height * Self.badgeToSymbol
+    badge.frame = NSRect(
+      x: icon.frame.midX - size.width / 2 - side * 0.2,
+      y: icon.frame.midY - size.height / 2 - side * 0.15,
+      width: side,
+      height: side,
     )
-
-    badge.frame = NSRect(x: symbol.minX - 1.5, y: symbol.minY - 1, width: LinkBadgeView.side, height: LinkBadgeView.side)
   }
 
   /// Shows `row`: the folder row as its folder, an item as itself, a note in italics.
@@ -110,36 +112,54 @@ final class SidebarCellView: NSTableCellView {
   /// The icon column's width as a share of the row's height: the folder symbol's own proportion.
   private static let iconColumnToRow = 0.75
 
+  /// The link badge's width as a share of the symbol's height.
+  private static let badgeToSymbol = 0.5
+
   private let badge = LinkBadgeView()
   private let marker = NSImageView()
   private var accent = NSColor.controlAccentColor
 
-  private static func symbol(_ name: String, size: Double) -> NSImage? {
-    NSImage(systemSymbolName: name, accessibilityDescription: nil)?
-      .withSymbolConfiguration(.init(pointSize: size, weight: .semibold))
-  }
+  /// The marker's symbol and its size as a share of the name's font; nil for no marker.
+  private var markerSymbol: (name: String, scale: Double)?
+
+  /// The font size the marker was last drawn for.
+  private var markerFontSize = 0.0
 
   /// A gray padlock for a folder that can't be read; a larger U-turn, naming where it leads, for
   /// one that links back to a folder holding it (`docs/spec.md`). The chevron is the outline's own.
   private func showMarker(_ kind: OutlineRow.Marker) {
     marker.isHidden = kind == .none || kind == .chevron
+    markerFontSize = 0
 
     switch kind {
     case .none,
          .chevron:
-      marker.image = nil
+      markerSymbol = nil
       marker.toolTip = nil
 
     case .cannotRead:
-      marker.image = Self.symbol("lock.fill", size: 10)
+      markerSymbol = ("lock.fill", 0.85)
       marker.contentTintColor = .tertiaryLabelColor
       marker.toolTip = "Can’t be read; select it to see why."
 
     case .loop(let targetName):
-      marker.image = Self.symbol("arrow.uturn.backward", size: 12)
+      markerSymbol = ("arrow.uturn.backward", 1)
       marker.contentTintColor = .secondaryLabelColor
       marker.toolTip = "Links to “\(targetName)”, which holds it"
     }
+  }
+
+  /// Draws the marker at the size of the name beside it, once per font size.
+  private func sizeMarker() {
+    let fontSize = textField?.font?.pointSize ?? NSFont.systemFontSize
+    guard let markerSymbol, fontSize != markerFontSize else {
+      return
+    }
+
+    markerFontSize = fontSize
+
+    marker.image = NSImage(systemSymbolName: markerSymbol.name, accessibilityDescription: nil)?
+      .withSymbolConfiguration(.init(pointSize: fontSize * markerSymbol.scale, weight: .semibold))
   }
 
   private func showLabel(_ name: String, symbol: String) {
@@ -206,8 +226,6 @@ final class SidebarRowView: NSTableRowView {
 final class LinkBadgeView: NSView {
 
   // MARK: Internal
-
-  static let side = 6.5
 
   override var isFlipped: Bool {
     true
