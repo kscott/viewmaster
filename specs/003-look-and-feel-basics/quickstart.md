@@ -29,7 +29,7 @@ Claude walks each step below first and fixes anything that doesn't work before h
 
 | # | Do | Expect |
 |---|---|---|
-| 1 | Open `/tmp/vm-review` beside Mail | Rows, text and icons the size of Mail's; the `vm-review` folder row on top, a line, the tree unindented under it |
+| 1 | Open `/tmp/vm-review` beside Mail | Rows, text and icons the size of Mail's; `vm-review` as the heading, dim gray bold, at the chevrons' left edge, the tree under it; icons shrink at the same depth as Mail's |
 | 2 | System Settings > Appearance > Sidebar icon size: Small, Medium, Large | The sidebar follows each, no relaunch (SC-001) |
 | 3 | Change the accent color; then Multicolor | Icons follow at once; under Multicolor, Viewmaster's own color (SC-002) |
 | 4 | Look at each file | Its kind's symbol; `design.sketch` a plain page; every name with its extension |
@@ -37,7 +37,7 @@ Claude walks each step below first and fixes anything that doesn't work before h
 | 6 | Click the name `engineering` | Its page shows and it opens |
 | 7 | Select `sidebars.md` | Title `vm-review › engineering › apple-hig › sidebars.md` |
 | 8 | Narrow the window | The title shortens in the middle |
-| 9 | Click the folder row; press ↑ and ↓ | Folder's page, title `vm-review`, folder row highlighted; arrows move between it and the tree |
+| 9 | Select the first item, press ↑; then ↓ | Folder's page, title `vm-review`, nothing highlighted; ↓ selects the first item again |
 | 10 | The link badge on `doing-link.md` | Clear on the colored icon, selected or not |
 | 11 | Compare the top edge with Finder, Mail and Notes | Same line where toolbar meets content |
 | 12 | The sidebar's glass beside Finder's | The same system glass (#78 for page-colored glass) |

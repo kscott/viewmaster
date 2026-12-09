@@ -48,6 +48,16 @@ enum OutlineRowSpec {
     func `a row that loops back doesn't open`() {
       #expect(!row(.loop(targetName: "notes")).canExpand)
     }
+
+    @Test
+    func `a folder that opens holds rows`() {
+      #expect(row(.chevron).canHoldRows)
+    }
+
+    @Test
+    func `a row that doesn't open holds none`() {
+      #expect(!row(.none).canHoldRows)
+    }
   }
 
   struct NoteRows {
@@ -110,8 +120,13 @@ enum OutlineRowSpec {
     }
 
     @Test
-    func `the folder row is never expanded`() {
-      #expect(!folderRow.isExpanded)
+    func `the folder row is always expanded`() {
+      #expect(folderRow.isExpanded)
+    }
+
+    @Test
+    func `the folder row holds rows though it has no chevron`() {
+      #expect(folderRow.canHoldRows)
     }
   }
 

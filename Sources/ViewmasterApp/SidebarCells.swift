@@ -38,11 +38,15 @@ final class SidebarCellView: NSTableCellView {
     imageView = icon
     textField = name
 
+    // A heading has no icon column: its name starts at the cell's edge.
+    nameAfterIcon = name.leadingAnchor.constraint(equalTo: icon.trailingAnchor, constant: 6)
+    nameAtEdge = name.leadingAnchor.constraint(equalTo: leadingAnchor)
+
     NSLayoutConstraint.activate([
       icon.widthAnchor.constraint(equalTo: heightAnchor, multiplier: Self.iconColumnToRow),
       icon.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 2),
       icon.centerYAnchor.constraint(equalTo: centerYAnchor),
-      name.leadingAnchor.constraint(equalTo: icon.trailingAnchor, constant: 6),
+      nameAfterIcon,
       name.trailingAnchor.constraint(lessThanOrEqualTo: marker.leadingAnchor, constant: -4),
       name.centerYAnchor.constraint(equalTo: centerYAnchor),
       marker.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -6),
@@ -61,6 +65,19 @@ final class SidebarCellView: NSTableCellView {
     didSet {
       badge.isOnSelection = backgroundStyle == .emphasized
       drawTint()
+    }
+  }
+
+  /// The outline styles a heading's text as it draws; the heading then takes the names' size,
+  /// bold, in Mail's dim gray (Ken, 2026-12-08: the system's smaller heading looked wrong here).
+  override func viewWillDraw() {
+    super.viewWillDraw()
+
+    if isHeading, let name = textField {
+      name.attributedStringValue = NSAttributedString(string: name.stringValue, attributes: [
+        .font: NSFont.systemFont(ofSize: NSFont.systemFontSize, weight: .bold),
+        .foregroundColor: NSColor.tertiaryLabelColor,
+      ])
     }
   }
 
@@ -84,15 +101,20 @@ final class SidebarCellView: NSTableCellView {
     )
   }
 
-  /// Shows `row`: the folder row as its folder, an item as itself, a note in italics.
+  /// Shows `row`: the folder row as the section heading, its name alone in the outline's heading
+  /// font and Mail's dim gray; an item as itself; a note in italics.
   func show(_ row: OutlineRow, accent: NSColor) {
     self.accent = accent
+    isHeading = row.isFolderRow
+    nameAfterIcon.isActive = !isHeading
+    nameAtEdge.isActive = isHeading
     badge.isHidden = row.item?.isLink != true
     showMarker(row.marker)
 
     switch row.content {
     case .folder(let folder):
-      showLabel(folder.lastPathComponent, symbol: "folder")
+      imageView?.image = nil
+      textField?.stringValue = folder.lastPathComponent
 
     case .item(let item, _, _):
       showLabel(item.name, symbol: SidebarSymbol.name(for: item))
@@ -118,6 +140,9 @@ final class SidebarCellView: NSTableCellView {
   private let badge = LinkBadgeView()
   private let marker = NSImageView()
   private var accent = NSColor.controlAccentColor
+  private var isHeading = false
+  private var nameAfterIcon = NSLayoutConstraint()
+  private var nameAtEdge = NSLayoutConstraint()
 
   /// The marker's symbol and its size as a share of the name's font; nil for no marker.
   private var markerSymbol: (name: String, scale: Double)?
@@ -174,45 +199,6 @@ final class SidebarCellView: NSTableCellView {
   private func drawTint() {
     imageView?.contentTintColor = backgroundStyle == .emphasized ? nil : accent
   }
-
-}
-
-// MARK: - SidebarRowView
-
-/// A sidebar row, with a separator under the folder row that sets it apart from the tree (FR-003).
-@MainActor
-final class SidebarRowView: NSTableRowView {
-
-  // MARK: Lifecycle
-
-  init(isFolderRow: Bool) {
-    self.isFolderRow = isFolderRow
-    super.init(frame: .zero)
-  }
-
-  @available(*, unavailable)
-  required init?(coder _: NSCoder) {
-    nil
-  }
-
-  // MARK: Internal
-
-  override func drawBackground(in dirtyRect: NSRect) {
-    super.drawBackground(in: dirtyRect)
-
-    guard isFolderRow else {
-      return
-    }
-
-    NSColor.separatorColor.setFill()
-    NSRect(x: Self.separatorInset, y: bounds.maxY - 1, width: bounds.width - 2 * Self.separatorInset, height: 1).fill()
-  }
-
-  // MARK: Private
-
-  private static let separatorInset = 10.0
-
-  private let isFolderRow: Bool
 
 }
 

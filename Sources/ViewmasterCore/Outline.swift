@@ -18,10 +18,10 @@ public enum Outline {
   // MARK: Public
 
   /// The visible rows: the opened folder's own row, then depth-first through expanded folders
-  /// that have been read. The top level sits at depth 0 beside the folder row, not under it (A2).
-  /// Nothing shows until the opened folder can be listed.
+  /// that have been read. The top level sits under the folder row, at depth 1, as a sidebar's
+  /// rows sit under its section heading. Nothing shows until the opened folder can be listed.
   public static func rows(tree: FolderTree, expanded: Set<URL>) -> [OutlineRow] {
-    let below = rows(in: tree.root, depth: 0, tree: tree, expanded: expanded)
+    let below = rows(in: tree.root, depth: 1, tree: tree, expanded: expanded)
     return below.isEmpty ? [] : [OutlineRow(folder: tree.root)] + below
   }
 
@@ -101,7 +101,7 @@ public enum Outline {
   }
 
   /// The rows directly under `parent`, in order, for the sidebar's outline view: for nil, the
-  /// folder row and the top level; for an open folder, its own items; otherwise none.
+  /// folder row; for it or an open folder, its own items; otherwise none.
   public static func children(of parent: OutlineRow?, in rows: [OutlineRow]) -> [OutlineRow] {
     guard let parent else {
       return rows.filter { $0.depth == 0 }
@@ -195,7 +195,7 @@ public enum Outline {
     }
 
     let above = selectable[..<index]
-    let parent = above.last { $0.depth < row.depth } ?? above.first(where: \.isFolderRow)
+    let parent = above.last { $0.depth < row.depth }
     return parent.map { selecting($0, in: state) } ?? state
   }
 

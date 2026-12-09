@@ -30,10 +30,10 @@ enum OutlineSpec {
     }
 
     @Test
-    func `items are one level deeper than their folder, and the top level isn't indented under the folder row`() {
+    func `items are one level deeper than their folder, and the top level sits under the folder row`() {
       let depths = Outline.rows(tree: tree, expanded: [projects, deeper]).map(\.depth)
 
-      #expect(depths == [0, 0, 1, 2, 1, 0, 0])
+      #expect(depths == [0, 1, 2, 3, 2, 1, 1])
     }
 
     @Test
@@ -50,7 +50,7 @@ enum OutlineSpec {
     func `an empty opened folder shows its own row and a note`() {
       let bare = FolderTree(root: notes).replacingContents(of: notes, with: .items([]))
 
-      #expect(Outline.rows(tree: bare, expanded: []) == [folderRow, OutlineRow(note: "Empty folder", in: notes, depth: 0)])
+      #expect(Outline.rows(tree: bare, expanded: []) == [folderRow, OutlineRow(note: "Empty folder", in: notes, depth: 1)])
     }
 
     @Test
@@ -407,8 +407,8 @@ enum OutlineSpec {
   /// What the outline view asks for, level by level.
   struct Children {
     @Test
-    func `the top level is the folder row and the opened folder's items`() {
-      #expect(children(of: nil, expanded: [projects]) == ["notes", "Projects", "Empty", "plan.md"])
+    func `the top level is the folder row alone`() {
+      #expect(children(of: nil, expanded: [projects]) == ["notes"])
     }
 
     @Test
@@ -427,10 +427,10 @@ enum OutlineSpec {
     }
 
     @Test
-    func `the folder row has no children`() {
+    func `the folder row's children are the opened folder's items`() {
       let rows = Outline.rows(tree: tree, expanded: [projects])
 
-      #expect(Outline.children(of: folderRow, in: rows).isEmpty)
+      #expect(Outline.children(of: folderRow, in: rows).map(\.id) == [projects.path, empty.path, plan.path])
     }
 
     @Test

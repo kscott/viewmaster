@@ -7,7 +7,9 @@ Core values this feature adds or changes. All are `Equatable, Sendable`; none to
 | Field | Change |
 |---|---|
 | `content` | New case `.folder(URL)`: the opened folder's own row, first in `Outline.rows`. |
-| `depth` | The folder row and the tree's top level are both 0 (A2: the tree isn't indented under the folder row). |
+| `depth` | The folder row is 0 and the tree's top level 1: the tree sits under the folder row, the sidebar's section heading (Ken, 2026-12-08, superseding A2). |
+| `isExpanded` | Always true for the folder row. |
+| `canHoldRows` | New: true for the folder row and a folder that opens; the outline view's expandable rows. |
 | `item` | nil for the folder row, as for a note. |
 | `id` | The folder's path for the folder row. The app maps it to `selection == nil`. |
 | `Marker` | `.chevron` is the outline view's own disclosure, at the leading edge; `.cannotRead` and `.loop` stay at the trailing edge (Ken, 2026-12-08). |
@@ -19,7 +21,7 @@ Core values this feature adds or changes. All are `Equatable, Sendable`; none to
 |---|---|---|
 | `place` | `PagePlace?` | New, optional so state stored by the current version still decodes. Set from the page's scroll reports; cleared when the selection changes to another file. |
 
-`selection == nil` keeps meaning the opened folder's page; the folder row draws it.
+`selection == nil` keeps meaning the opened folder's page; no row is highlighted for it.
 
 ## PagePlace (new)
 
@@ -55,10 +57,10 @@ into `NSColor`.
 
 ## Outline (changed functions)
 
-- `rows(tree:expanded:)`: the folder row first, then as today.
+- `rows(tree:expanded:)`: the folder row first, then the tree one level under it.
 - `clicked(_:state:holdingCommand:)`: the folder row selects nil; ⌘-click on it is a no-op.
 - `toggled(_:state:)` (new): a disclosure click: expands or collapses a folder that can expand;
   the selection doesn't change.
 - `key(_:state:rows:)`: up, down and left reach the folder row (research R2).
-- `children(of:in:)` (new): the rows directly inside a row (or the top level for nil), for the
-  outline view's data source.
+- `children(of:in:)` (new): the rows directly inside a row (the folder row alone for nil), for
+  the outline view's data source.

@@ -31,7 +31,9 @@ stay open questions unless clarification pulls them in.
   A: A row for the opened folder above the tree, highlighted while its page shows; the tree
   below it is not indented under it (option A2). Ken: "the top of the window overall needs
   attention, this is part of it": the row is designed with the title bar and toolbar (User
-  Story 2), not on its own.
+  Story 2), not on its own. Superseded 2026-12-08 in the live review: the folder's name is the
+  sidebar's section heading, as Mail's account is, with the whole tree indented under it, so
+  icons shrink at the same depth as Mail's; the heading isn't selectable (FR-003).
 - Q: When a file is selected, how does the window's title show the file and its folder? →
   A: One line, the path from the opened folder down to the file, file last:
   `Notes › engineering › apple-hig › sidebars` (mockup option D). Ken: "The file is selected
@@ -76,8 +78,8 @@ Appearance > Sidebar icon size and the accent color, and watch the sidebar follo
    color, as Mail's are, and follow a change without a relaunch; each file shows its kind's
    symbol in the same color.
 3. **Given** the opened folder's own page is showing, **When** Ken looks at the sidebar,
-   **Then** the folder's own row above the tree is highlighted; clicking that row from
-   anywhere brings the folder's page back.
+   **Then** no row is highlighted, the folder's name heads the tree as Mail's account does,
+   and Up from the first item or ⌘-click on the selected item brings the folder's page back.
 4. **Given** Finder's "Show all filename extensions" is off, **When** the sidebar lists
    `plan.md`, **Then** it still reads `plan.md`.
 5. **Given** a symlinked item, **When** it shows with colored icons, **Then** its link badge
@@ -152,10 +154,12 @@ Ken left it.
   Folders get the folder symbol; each file gets its kind's symbol, and a kind not on
   Viewmaster's list gets a plain page. The icon never depends on which apps are installed.
 - **FR-003**: The sidebar MUST always show where Ken is (HIG *Split views*: "persistently
-  highlight the current selection"). The opened folder has its own row above the tree, set
-  apart from it, with the tree's top level not indented under it; the row has no chevron and
-  is highlighted while the folder's page shows. Its look is designed together with the title
-  bar and toolbar (FR-007, FR-008).
+  highlight the current selection"). The opened folder's name is the sidebar's section heading,
+  as an account is in Mail, with the whole tree under it: dim gray, bold, the names' size, its
+  left edge at the chevrons'. It has no chevron and can't be selected; while the folder's page
+  shows, nothing is highlighted (Ken, 2026-12-08: the heading is worth losing a clickable
+  folder row, and with the tree under it, icons shrink at the same depth as Mail's). Its look
+  is designed together with the title bar and toolbar (FR-007, FR-008).
 - **FR-004**: A folder's chevron MUST sit at the leading edge, before its icon, as Mail's do.
   Clicking the chevron opens or closes the folder in the sidebar without changing the page;
   clicking the folder's name still shows its page and opens it in the sidebar, as today (Ken,
@@ -166,7 +170,7 @@ Ken left it.
 - **FR-006**: The link badge, padlock and U-turn markers MUST read clearly on accent-colored
   symbols, selected or not, light and dark.
 - **FR-007**: The window title MUST be the path from the opened folder to what's showing, one
-  line, separated by `›`, ending with the selected file or folder; with the folder row
+  line, separated by `›`, ending with the selected file or folder; with nothing
   selected, just the folder's name (HIG *Toolbars*). Names keep their extensions (FR-005).
 - **FR-008**: Where the toolbar meets the content MUST match Finder, Mail and Notes (HIG
   *Toolbars*: "Reduce the use of toolbar backgrounds").
@@ -192,8 +196,8 @@ Ken left it.
 
 - **Sidebar row**: an item's icon, name with its extension, markers (link, padlock,
   U-turn) and highlight.
-- **Folder row**: the opened folder itself, above the tree; selecting it shows the folder's
-  page.
+- **Folder row**: the opened folder itself, as the section heading the tree sits under; not
+  selectable. With nothing selected, the folder's page shows.
 - **Window title**: what's showing, and where it is.
 - **Restored place**: per open note, how far down it was scrolled.
 

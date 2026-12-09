@@ -6,7 +6,7 @@ public struct OutlineRow: Equatable, Hashable, Identifiable, Sendable {
 
   // MARK: Lifecycle
 
-  /// The opened folder's own row, above the tree; selecting it shows the folder's page.
+  /// The opened folder's own row, holding the tree; selecting it shows the folder's page.
   public init(folder: URL) {
     content = .folder(folder)
     depth = 0
@@ -52,7 +52,7 @@ public struct OutlineRow: Equatable, Hashable, Identifiable, Sendable {
 
   public let content: Content
 
-  /// How many folders deep; the opened folder's own items are 0.
+  /// How many folders deep: the folder row is 0, the opened folder's own items 1.
   public let depth: Int
 
   /// The item on this row; nil for the folder row and a note.
@@ -73,12 +73,12 @@ public struct OutlineRow: Equatable, Hashable, Identifiable, Sendable {
     }
   }
 
-  /// Whether this row is a folder showing its contents.
+  /// Whether this row is a folder showing its contents; the folder row always is.
   public var isExpanded: Bool {
     switch content {
+    case .folder: true
     case .item(_, let isExpanded, _): isExpanded
-    case .folder,
-         .note: false
+    case .note: false
     }
   }
 
@@ -94,6 +94,11 @@ public struct OutlineRow: Equatable, Hashable, Identifiable, Sendable {
   /// Whether this row opens: only a folder with a chevron.
   public var canExpand: Bool {
     marker == .chevron
+  }
+
+  /// Whether rows can sit under this one: the folder row, or a folder that opens.
+  public var canHoldRows: Bool {
+    isFolderRow || canExpand
   }
 
   /// Stable across refreshes: the item's path, the opened folder's for the folder row, or its

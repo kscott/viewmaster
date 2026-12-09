@@ -84,7 +84,17 @@ final class SidebarOutlineController: NSViewController, NSOutlineViewDataSource,
   }
 
   func outlineView(_: NSOutlineView, isItemExpandable item: Any) -> Bool {
-    row(of: item)?.canExpand ?? false
+    row(of: item)?.canHoldRows ?? false
+  }
+
+  /// The folder row is the sidebar's section heading, as an account is in Mail; always open, so
+  /// without a disclosure.
+  func outlineView(_: NSOutlineView, isGroupItem item: Any) -> Bool {
+    row(of: item)?.isFolderRow ?? false
+  }
+
+  func outlineView(_: NSOutlineView, shouldShowOutlineCellForItem item: Any) -> Bool {
+    !(row(of: item)?.isFolderRow ?? false)
   }
 
   func outlineView(_: NSOutlineView, viewFor _: NSTableColumn?, item: Any) -> NSView? {
@@ -95,10 +105,6 @@ final class SidebarOutlineController: NSViewController, NSOutlineViewDataSource,
     let cell = SidebarCellView()
     cell.show(row, accent: .sidebarAccent(theme))
     return cell
-  }
-
-  func outlineView(_: NSOutlineView, rowViewForItem item: Any) -> NSTableRowView? {
-    row(of: item).map { SidebarRowView(isFolderRow: $0.isFolderRow) }
   }
 
   /// The disclosure asks Core, which opens the folder without changing the page; the outline
@@ -161,9 +167,9 @@ final class SidebarOutlineController: NSViewController, NSOutlineViewDataSource,
     }
   }
 
-  /// Rows come depth-first, so a folder opens before the folders inside it.
+  /// Rows come depth-first, so the heading opens before the folders under it.
   private func matchExpansion() {
-    for row in model.rows where row.canExpand {
+    for row in model.rows where row.canHoldRows {
       let entry = entry(for: row)
       if row.isExpanded, !outline.isItemExpanded(entry) {
         outline.expandItem(entry)
@@ -173,10 +179,11 @@ final class SidebarOutlineController: NSViewController, NSOutlineViewDataSource,
     }
   }
 
-  /// The selection's row, or the folder row when nothing is selected; scrolled to when it changes.
+  /// The selection's row, scrolled to when it changes; with nothing selected, no row, the heading
+  /// included, as in Mail.
   private func matchSelection() {
     let selection = model.state.selection
-    let selected = model.rows.first { selection == nil ? $0.isFolderRow : $0.item?.url == selection }
+    let selected = model.rows.first { selection != nil && $0.item?.url == selection }
     let index = selected.map { outline.row(forItem: entry(for: $0)) } ?? -1
 
     guard index >= 0 else {
@@ -194,12 +201,12 @@ final class SidebarOutlineController: NSViewController, NSOutlineViewDataSource,
 
   /// Tells Core the disclosure was clicked; whether the folder is open after.
   private func toggled(_ item: Any) -> Bool {
-    guard let row = row(of: item), let url = row.item?.url else {
+    guard let row = row(of: item) else {
       return false
     }
 
     model.didToggle(row)
-    return model.state.expanded.contains(url)
+    return model.rows.first { $0.id == row.id }?.isExpanded ?? false
   }
 
   /// The rows directly under `item`, from the model as it is now, which may be ahead of what the
