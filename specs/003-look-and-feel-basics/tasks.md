@@ -70,25 +70,26 @@ specs use temporary folders and in-memory values.
 
 ### App
 
-- [ ] T010 [US1] `SidebarCells.swift` in `Sources/ViewmasterApp/`: the row cell (symbol from
+- [X] T010 [US1] `SidebarCells.swift` in `Sources/ViewmasterApp/`: the row cell (symbol from
   `SidebarSymbol`, tinted with the accent; name with its extension, middle truncation; the link
   badge moved from `SidebarView.swift`; the padlock and U-turn at the trailing edge, with the
   U-turn's tooltip, per Ken 2026-12-08) and the row view drawing the folder row's separator
   (research R1)
-- [ ] T011 [US1] `SidebarOutlineController.swift` in `Sources/ViewmasterApp/`: `NSOutlineView`
+- [X] T011 [US1] `SidebarOutlineController.swift` in `Sources/ViewmasterApp/`: `NSOutlineView`
   source list, `rowSizeStyle = .default`, data source from `Outline.children(of:in:)`; clicks
   to `model.didClick`, disclosure (`shouldExpandItem`/`shouldCollapseItem`) to
   `model.didToggle` returning false, arrow keys to `model.didPress`; selection set from
   `state.selection` (nil: the folder row); expansion matched to `state.expanded` after each
   answer; separator below the folder row; first click and focus on open as today
-- [ ] T012 [US1] `FolderWindowModel`: remove `highlightedPath` and `listDidHighlight`; add
+- [X] T012 [US1] `FolderWindowModel`: remove `highlightedPath` and `listDidHighlight`; add
   `didToggle(_:)` (`Outline.toggled`)
-- [ ] T013 [US1] `FolderSplitViewController`: the sidebar item hosts `SidebarOutlineController`;
+- [X] T013 [US1] `FolderSplitViewController`: the sidebar item hosts `SidebarOutlineController`;
   the outline's background clear over a view filled with `Theme.page` at `Theme.sidebarTint`,
   light or dark with the appearance (research R5)
-- [ ] T014 [US1] Accent: system accent for the symbols, `Theme.accent` under Multicolor
-  (research R6 route 1); confirm both live; fall back to route 2 if route 1 fails
-- [ ] T015 [US1] Delete `Sources/ViewmasterApp/SidebarView.swift` (rows, `SidebarLayout`,
+- [X] T014 [US1] Accent: system accent for the symbols, `Theme.accent` under Multicolor
+  (research R6 route 1); confirm both live; fall back to route 2 if route 1 fails. Route 1
+  confirmed under Multicolor, 2026-12-08; a named system accent is checked in T016
+- [X] T015 [US1] Delete `Sources/ViewmasterApp/SidebarView.swift` (rows, `SidebarLayout`,
   `SidebarNoteRow` replaced; badge moved in T010)
 - [ ] T016 [US1] Live check before US2: steps 1–6, 10, 12 of quickstart.md on primo, light and
   dark; padlock and U-turn aligned at all three Sidebar icon sizes
