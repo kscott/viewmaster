@@ -62,7 +62,7 @@ public struct ThemeColor: Equatable, Sendable { public let light, dark: RGBColor
 extension Theme {
   public let page: ThemeColor
   public let sidebarTint: Double
-  public let accent: RGBColor
+  public let accent: ThemeColor           // light and dark (Ken, 2026-12-08)
 }
 ```
 

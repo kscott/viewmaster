@@ -29,9 +29,10 @@ source asks Core instead of rebuilding the tree. Expansion is Core's: the delega
 `shouldExpandItem`/`shouldCollapseItem` route to `Outline.toggled`, return false, and the view
 expands and collapses to match `state.expanded` after Core answers.
 
-**Markers.** The padlock and U-turn sit where the disclosure triangle would be
-(`docs/spec.md:34`): drawn by a row view into `frameOfOutlineCell(atRow:)`. The link badge stays
-on the icon.
+**Markers.** The padlock and U-turn stay at the row's trailing edge, in the cell beside the
+name (Ken, 2026-12-08, at the first live look: the plan had moved them into the disclosure's
+place, reading `docs/spec.md:34`'s "where the chevron would be" literally after the chevron moved
+leading). The link badge stays on the icon.
 
 **Rejected.** Keeping the List and hand-building the leading chevron, row metrics and icon
 scaling: three re-implementations of what the outline view does natively, and #21 stays.

@@ -118,5 +118,5 @@ the module table.
 - R6: Multicolor detection through `AppleAccentColor`; fallback a prebuilt `Assets.car`.
 - R5: if the wash over the sidebar's glass reads wrong live, a glass view of our own with
   `tintColor`.
-- R1: the padlock and U-turn drawn into the disclosure frame; check alignment at all three
+- R1: the padlock and U-turn at the trailing edge (Ken, 2026-12-08); check them at all three
   Sidebar icon sizes.

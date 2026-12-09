@@ -12,7 +12,7 @@ public struct Theme: Equatable, Sendable {
     darkSyntax: "syntax-github-dark.css",
     page: ThemeColor(light: RGBColor(hex: 0xFF_FF_FF), dark: RGBColor(hex: 0x25_2A_2A)),
     sidebarTint: 0.5,
-    accent: RGBColor(hex: 0x7A_0C_12),
+    accent: ThemeColor(light: RGBColor(hex: 0x7A_0C_12), dark: RGBColor(hex: 0xE5_48_4D)),
   )
 
   public let name: String
@@ -27,7 +27,8 @@ public struct Theme: Equatable, Sendable {
   /// How strongly the page's color washes over the sidebar's glass, 0 to 1.
   public let sidebarTint: Double
 
-  /// Viewmaster's own accent, for when the system's accent is Multicolor.
-  public let accent: RGBColor
+  /// Viewmaster's own accent, for when the system's accent is Multicolor: the icon's deep red,
+  /// lighter in dark, where the deep red reads as alarm (Ken, 2026-12-08).
+  public let accent: ThemeColor
 
 }

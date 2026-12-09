@@ -24,7 +24,8 @@ public struct OutlineRow: Equatable, Hashable, Identifiable, Sendable {
 
   // MARK: Public
 
-  /// What a row shows where the disclosure would be, saying whether it opens.
+  /// What says whether a row opens: the outline's disclosure at the leading edge, or a padlock or
+  /// U-turn at the trailing edge.
   public enum Marker: Equatable, Hashable, Sendable {
     /// A file, or an empty folder: nothing to open.
     case none

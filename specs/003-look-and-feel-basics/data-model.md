@@ -10,7 +10,7 @@ Core values this feature adds or changes. All are `Equatable, Sendable`; none to
 | `depth` | The folder row and the tree's top level are both 0 (A2: the tree isn't indented under the folder row). |
 | `item` | nil for the folder row, as for a note. |
 | `id` | The folder's path for the folder row. The app maps it to `selection == nil`. |
-| `Marker` | Doc changes from "trailing edge" to "where the disclosure would be": `.chevron` is the outline view's own disclosure; `.cannotRead` and `.loop` are drawn in its place. |
+| `Marker` | `.chevron` is the outline view's own disclosure, at the leading edge; `.cannotRead` and `.loop` stay at the trailing edge (Ken, 2026-12-08). |
 | `isFolderRow` | New: true for `.folder`. |
 
 ## WindowState (changed)
@@ -50,7 +50,7 @@ extension table for files (research R4), case-insensitive; `doc` otherwise. Inde
 |---|---|---|
 | `page` | `ThemeColor` (light, dark) | The page's background, matching the stylesheet; `ThemeSpec` checks they agree. |
 | `sidebarTint` | `Double` | Opacity of the page-color wash over the sidebar's glass, 0…1. Starts 0.5. |
-| `accent` | `RGBColor` | Viewmaster's accent, used under Multicolor. Starts `#7a0c12`. |
+| `accent` | `ThemeColor` | Viewmaster's accent, used under Multicolor: `#7a0c12` light, `#e5484d` dark (Ken, 2026-12-08: the deep red "is pretty sinister in dark mode"). |
 
 `ThemeColor` and `RGBColor` are plain component values (0…1 red, green, blue); the app turns them
 into `NSColor`.

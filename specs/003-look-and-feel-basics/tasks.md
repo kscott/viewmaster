@@ -72,8 +72,9 @@ specs use temporary folders and in-memory values.
 
 - [ ] T010 [US1] `SidebarCells.swift` in `Sources/ViewmasterApp/`: the row cell (symbol from
   `SidebarSymbol`, tinted with the accent; name with its extension, middle truncation; the link
-  badge moved from `SidebarView.swift`) and the row view drawing the padlock and U-turn into
-  `frameOfOutlineCell(atRow:)`, with the U-turn's tooltip (research R1)
+  badge moved from `SidebarView.swift`; the padlock and U-turn at the trailing edge, with the
+  U-turn's tooltip, per Ken 2026-12-08) and the row view drawing the folder row's separator
+  (research R1)
 - [ ] T011 [US1] `SidebarOutlineController.swift` in `Sources/ViewmasterApp/`: `NSOutlineView`
   source list, `rowSizeStyle = .default`, data source from `Outline.children(of:in:)`; clicks
   to `model.didClick`, disclosure (`shouldExpandItem`/`shouldCollapseItem`) to
