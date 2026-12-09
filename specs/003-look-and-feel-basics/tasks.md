@@ -24,14 +24,14 @@ specs use temporary folders and in-memory values.
 
 ## Phase 1: Setup
 
-- [ ] T001 Open the draft PR for `issue-75`: title "Look and feel, the basics (#75)", body
-  "Closes #75"
+- [X] T001 Open the draft PR for `issue-75`: title "Look and feel, the basics (#75)", body
+  "Closes #75" (#77)
 
 ---
 
 ## Phase 2: Foundational (blocks US1)
 
-- [ ] T002 `Theme` page colors, sidebar tint and accent in `Sources/ViewmasterCore/Theme.swift`
+- [X] T002 `Theme` page colors, sidebar tint and accent in `Sources/ViewmasterCore/Theme.swift`
   with `Tests/ViewmasterCoreTests/ThemeSpec.swift`: data-model.md `Theme.page`,
   `Theme.sidebarTint` (0…1, starts 0.5), `Theme.accent` (starts `#7a0c12`), `RGBColor`,
   `ThemeColor`; a test that reads the bundled `github.css` and checks `Theme.github.page`
@@ -45,25 +45,25 @@ specs use temporary folders and in-memory values.
 
 ### Core (tests first)
 
-- [ ] T003 [US1] `OutlineRow` folder row in `Sources/ViewmasterCore/OutlineRow.swift` with
+- [X] T003 [US1] `OutlineRow` folder row in `Sources/ViewmasterCore/OutlineRow.swift` with
   `OutlineRowSpec.swift`: data-model.md `OutlineRow.content` `.folder`, `OutlineRow.id`,
   `OutlineRow.isFolderRow`, `OutlineRow.item` nil for it; `Marker` doc says "where the
   disclosure would be"
-- [ ] T004 [US1] `Outline.rows` emits the folder row first, tree at depth 0, in
+- [X] T004 [US1] `Outline.rows` emits the folder row first, tree at depth 0, in
   `Sources/ViewmasterCore/Outline.swift` with `OutlineSpec.swift` (research R2); an empty
   folder: folder row, then the note
-- [ ] T005 [US1] `Outline.clicked` on the folder row selects nil; ⌘-click on it changes nothing
+- [X] T005 [US1] `Outline.clicked` on the folder row selects nil; ⌘-click on it changes nothing
   (`OutlineSpec.swift`)
-- [ ] T006 [US1] `Outline.toggled(_:state:)`: expands or collapses a folder that can expand,
+- [X] T006 [US1] `Outline.toggled(_:state:)`: expands or collapses a folder that can expand,
   selection unchanged; a file, the folder row, a padlock or U-turn folder: no change
   (`OutlineSpec.swift`)
-- [ ] T007 [US1] `Outline.key` reaches the folder row: up from the first tree row, left on an
+- [X] T007 [US1] `Outline.key` reaches the folder row: up from the first tree row, left on an
   unopened depth-0 row, down from the folder row to the first tree row, up from the folder row
   stays; replace the "up with nothing selected selects the last row" test
   (`OutlineSpec.swift:217`) (research R2)
-- [ ] T008 [US1] `Outline.children(of:in:)`: the folder row and top level for nil; a folder's
+- [X] T008 [US1] `Outline.children(of:in:)`: the folder row and top level for nil; a folder's
   direct children; none for a file or a closed folder (`OutlineSpec.swift`)
-- [ ] T009 [P] [US1] `SidebarSymbol` in `Sources/ViewmasterCore/SidebarSymbol.swift` with
+- [X] T009 [P] [US1] `SidebarSymbol` in `Sources/ViewmasterCore/SidebarSymbol.swift` with
   `SidebarSymbolSpec.swift`: data-model.md `SidebarSymbol.name(for:)`, the research R4 table,
   case-insensitive, `doc` for `design.sketch` and for a name with no extension; header comment
   says why it isn't `FileKind`

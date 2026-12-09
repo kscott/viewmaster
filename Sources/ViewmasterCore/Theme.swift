@@ -1,9 +1,8 @@
 import Foundation
 
-/// A bundled theme: the file names of its stylesheet and its light and dark code colors.
+/// A bundled theme: the file names of its stylesheet and code colors, and the colors the app
+/// draws around the page.
 public struct Theme: Equatable, Sendable {
-
-  // MARK: Public
 
   /// Marked's GitHub theme with Highlight.js's GitHub colors (Resources/Theme/SOURCES.md).
   public static let github = Theme(
@@ -11,11 +10,24 @@ public struct Theme: Equatable, Sendable {
     stylesheet: "github.css",
     lightSyntax: "syntax-github.css",
     darkSyntax: "syntax-github-dark.css",
+    page: ThemeColor(light: RGBColor(hex: 0xFF_FF_FF), dark: RGBColor(hex: 0x25_2A_2A)),
+    sidebarTint: 0.5,
+    accent: RGBColor(hex: 0x7A_0C_12),
   )
 
   public let name: String
   public let stylesheet: String
   public let lightSyntax: String
   public let darkSyntax: String
+
+  /// The page's background, the same as the stylesheet's: AppKit can't read CSS, so it's given
+  /// here too, and `ThemeSpec` checks the two agree.
+  public let page: ThemeColor
+
+  /// How strongly the page's color washes over the sidebar's glass, 0 to 1.
+  public let sidebarTint: Double
+
+  /// Viewmaster's own accent, for when the system's accent is Multicolor.
+  public let accent: RGBColor
 
 }
