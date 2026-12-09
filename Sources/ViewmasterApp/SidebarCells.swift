@@ -172,7 +172,7 @@ final class SidebarCellView: NSTableCellView {
 
   /// The accent on a plain row; white on the selection, like the text beside it.
   private func drawTint() {
-    imageView?.contentTintColor = backgroundStyle == .emphasized ? .alternateSelectedControlTextColor : accent
+    imageView?.contentTintColor = backgroundStyle == .emphasized ? nil : accent
   }
 
 }
@@ -236,7 +236,12 @@ final class LinkBadgeView: NSView {
   }
 
   override func draw(_: NSRect) {
-    let isDark = effectiveAppearance.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua && !isOnSelection
+    guard !isOnSelection else {
+      drawOnSelection()
+      return
+    }
+
+    let isDark = effectiveAppearance.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua
     let disc = NSBezierPath(ovalIn: bounds.insetBy(dx: 0.25, dy: 0.25))
 
     NSGraphicsContext.saveGraphicsState()
@@ -278,6 +283,20 @@ final class LinkBadgeView: NSView {
     path.curve(to: point(0.32, 1), controlPoint: point(0.3, 0.68))
     path.close()
     return path
+  }
+
+  /// On the selection the icon is white, so a light disc would run into it: the badge is cut out
+  /// of the icon with a ring of the selection's color, and its arrow takes that color too.
+  private func drawOnSelection() {
+    let selection = NSColor.selectedContentBackgroundColor
+    selection.setFill()
+    NSBezierPath(ovalIn: bounds).fill()
+
+    NSColor.white.setFill()
+    NSBezierPath(ovalIn: bounds.insetBy(dx: bounds.width * 0.12, dy: bounds.height * 0.12)).fill()
+
+    selection.setFill()
+    Self.arrow(in: bounds.insetBy(dx: bounds.width * 0.28, dy: bounds.height * 0.28)).fill()
   }
 
 }
