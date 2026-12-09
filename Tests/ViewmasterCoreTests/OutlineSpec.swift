@@ -298,6 +298,11 @@ enum OutlineSpec {
     }
 
     @Test
+    func `down from a selection that isn't on view selects the first row, the folder row`() {
+      #expect(pressing(.down, from: deeperNote) == nil)
+    }
+
+    @Test
     func `down selects the next item`() {
       #expect(pressing(.down, from: projects) == empty)
     }
@@ -358,6 +363,13 @@ enum OutlineSpec {
     func `right with nothing selected changes nothing`() {
       #expect(expandedAfter(.right, from: nil).isEmpty)
     }
+
+    @Test
+    func `right with a selection that isn't on view changes nothing`() {
+      let state = WindowState(selection: deeperNote)
+
+      #expect(Outline.key(.right, state: state, rows: Outline.rows(tree: tree, expanded: [])) == state)
+    }
   }
 
   struct Left {
@@ -384,6 +396,11 @@ enum OutlineSpec {
     @Test
     func `left on the folder row stays there`() {
       #expect(pressing(.left, from: nil) == nil)
+    }
+
+    @Test
+    func `left with a selection that isn't on view changes nothing`() {
+      #expect(pressing(.left, from: deeperNote) == deeperNote)
     }
   }
 
