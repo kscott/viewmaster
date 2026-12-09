@@ -4,9 +4,9 @@ import ViewmasterCore
 
 // MARK: - SidebarOutlineController
 
-/// The sidebar: AppKit's source-list outline over the glass, washed with the page's color. It
-/// draws Core's rows and hands clicks, disclosure and arrow keys back to the model, then shows
-/// what Core answered (research R1, R5).
+/// The sidebar: AppKit's source-list outline on the system's glass. It draws Core's rows and
+/// hands clicks, disclosure and arrow keys back to the model, then shows what Core answered
+/// (research R1).
 @MainActor
 final class SidebarOutlineController: NSViewController, NSOutlineViewDataSource, NSOutlineViewDelegate {
 
@@ -47,26 +47,7 @@ final class SidebarOutlineController: NSViewController, NSOutlineViewDataSource,
     scroll.hasVerticalScroller = true
     scroll.autohidesScrollers = true
 
-    let wash = NSBox()
-    wash.boxType = .custom
-    wash.borderWidth = 0
-    wash.titlePosition = .noTitle
-    wash.fillColor = .sidebarWash(theme)
-
-    let container = NSView()
-    for layer in [wash, scroll] {
-      layer.translatesAutoresizingMaskIntoConstraints = false
-      container.addSubview(layer)
-
-      NSLayoutConstraint.activate([
-        layer.topAnchor.constraint(equalTo: container.topAnchor),
-        layer.bottomAnchor.constraint(equalTo: container.bottomAnchor),
-        layer.leadingAnchor.constraint(equalTo: container.leadingAnchor),
-        layer.trailingAnchor.constraint(equalTo: container.trailingAnchor),
-      ])
-    }
-
-    view = container
+    view = scroll
   }
 
   override func viewDidLoad() {

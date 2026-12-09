@@ -49,7 +49,10 @@ stay open questions unless clarification pulls them in.
 - Q: Is the sidebar glass, or painted the page's color? → A: Glass tinted with the page's
   color. On a white page plain glass and page-colored barely differ; on a tinted page (Paper,
   Sepia, Slate) plain glass clashes and a page-colored sidebar loses the glass. Seen in a
-  throwaway demo app with six page colors and a tint slider.
+  throwaway demo app with six page colors and a tint slider. **Revised 2026-12-08** at the first
+  live look: a wash over the glass "just looks like a lighter version of the main window color",
+  and it hid the system's Liquid Glass setting. Finder's sidebar doesn't change with that
+  setting either. Plain system glass, as Finder's; glass that takes the page's color is #78.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -169,10 +172,9 @@ Ken left it.
   *Toolbars*: "Reduce the use of toolbar backgrounds").
 - **FR-010**: Settings MUST be a form: labels leading, controls trailing, grouped.
 - **FR-011**: A relaunch MUST restore each open note's scroll position (HIG *Launching*).
-- **FR-018**: The sidebar MUST be the system's glass, tinted with the page's color, so it
-  stays glass but belongs to the page (#38; Ken compared plain glass, a page-colored sidebar
-  and tinted glass on tinted pages, 2026-12-05: "tinted glass, much better"). The tint follows
-  the theme's page color; its strength is set in the live review.
+- **FR-018**: The sidebar MUST be the system's glass, as Finder's is (#38). Tinted with the
+  page's color was the choice on 2026-12-05; a wash over the glass didn't work live, so it's
+  plain glass for now and page-colored glass is #78 (Ken, 2026-12-08).
 - **FR-015**: A new folder window MUST open offset from the one before it, as Finder's do, never
   exactly on top of it (backlog "New windows don't cascade", pulled in by Ken, 2026-12-05).
 - **FR-016**: Settings' folder chooser MUST open as a sheet on the Settings window, so it blocks

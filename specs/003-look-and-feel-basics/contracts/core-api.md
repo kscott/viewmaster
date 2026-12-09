@@ -60,8 +60,6 @@ extension WindowState {
 public struct RGBColor: Equatable, Sendable { public let red, green, blue: Double }
 public struct ThemeColor: Equatable, Sendable { public let light, dark: RGBColor }
 extension Theme {
-  public let page: ThemeColor
-  public let sidebarTint: Double
   public let accent: ThemeColor           // light and dark (Ken, 2026-12-08)
 }
 ```

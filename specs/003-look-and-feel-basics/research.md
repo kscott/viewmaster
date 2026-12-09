@@ -97,6 +97,15 @@ the sidebar's glass belongs to the split item, not to a glass view of ours, so t
 reachable route. If the live review shows the wash reads wrong, the fallback is a glass view of
 our own behind the outline with `tintColor`.
 
+**Superseded, 2026-12-08.** Built and seen live, the wash "just looks like a lighter version of
+the main window color": the glass has nothing behind it, so tinting it toward the page only
+lightens it, and the wash hid the system's Liquid Glass setting (which, Ken checked, doesn't
+visibly change Finder's sidebar either). The wash, `Theme`'s page colors and tint, and the
+stylesheet check came out. The sidebar is plain system glass. The route that would work is the
+page running under a floating sidebar (`automaticallyAdjustsSafeAreaInsets`,
+`NSBackgroundExtensionView`); a first try put the page inside the title bar's safe area too, so
+it's #78, not part of this feature.
+
 ## R6. Viewmaster's accent color
 
 **Decision.** `Theme` carries Viewmaster's accent (starting value the icon's deep red,

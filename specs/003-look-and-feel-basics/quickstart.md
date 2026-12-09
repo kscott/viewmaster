@@ -40,7 +40,7 @@ Claude walks each step below first and fixes anything that doesn't work before h
 | 9 | Click the folder row; press ↑ and ↓ | Folder's page, title `vm-review`, folder row highlighted; arrows move between it and the tree |
 | 10 | The link badge on `doing-link.md` | Clear on the colored icon, selected or not |
 | 11 | Compare the top edge with Finder, Mail and Notes | Same line where toolbar meets content |
-| 12 | The sidebar's glass | Tinted toward the page; set the strength with Claude |
+| 12 | The sidebar's glass beside Finder's | The same system glass (#78 for page-colored glass) |
 | 13 | Scroll `sidebars.md` halfway, ⌘Q, relaunch | Back at the same place (SC-004) |
 | 14 | File > Open… two more folders | Each new window offset from the last |
 | 15 | Settings (⌘,), Choose… | Grouped form; the chooser is a sheet on Settings, the folder windows still work |

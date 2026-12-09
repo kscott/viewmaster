@@ -35,7 +35,9 @@ specs use temporary folders and in-memory values.
   with `Tests/ViewmasterCoreTests/ThemeSpec.swift`: data-model.md `Theme.page`,
   `Theme.sidebarTint` (0…1, starts 0.5), `Theme.accent` (starts `#7a0c12`), `RGBColor`,
   `ThemeColor`; a test that reads the bundled `github.css` and checks `Theme.github.page`
-  matches its light and dark page backgrounds (plan Complexity Tracking)
+  matches its light and dark page backgrounds (plan Complexity Tracking). 2026-12-08: page
+  colors, tint and the stylesheet check removed with the wash (research R5); the accent is the
+  system's Red, light and dark
 
 ---
 
@@ -85,7 +87,8 @@ specs use temporary folders and in-memory values.
   `didToggle(_:)` (`Outline.toggled`)
 - [X] T013 [US1] `FolderSplitViewController`: the sidebar item hosts `SidebarOutlineController`;
   the outline's background clear over a view filled with `Theme.page` at `Theme.sidebarTint`,
-  light or dark with the appearance (research R5)
+  light or dark with the appearance (research R5). 2026-12-08: the wash removed; the outline
+  sits on the system's glass
 - [X] T014 [US1] Accent: system accent for the symbols, `Theme.accent` under Multicolor
   (research R6 route 1); confirm both live; fall back to route 2 if route 1 fails. Route 1
   confirmed under Multicolor, 2026-12-08; a named system accent is checked in T016
@@ -141,7 +144,8 @@ specs use temporary folders and in-memory values.
 ## Phase 6: Polish
 
 - [ ] T028 `ARCHITECTURE.md`: decision-log entries (the `NSOutlineView` sidebar ending the #21
-  workaround; tinted glass and theme colors; title as a path following the selection; page
+  workaround; plain system glass, the wash tried and dropped (#78), and the accent as the system's
+  Red; title as a path following the selection; page
   place in window state; cascade); close the backlog entries for `NSOutlineView`, window
   cascade and the app-modal chooser; module table
 - [ ] T029 `docs/hig-review.md`: mark each "For the Look and feel spec" finding settled, with
@@ -150,8 +154,8 @@ specs use temporary folders and in-memory values.
   coverage against 99.3%
 - [ ] T031 `./scripts/build-app`; walk all fifteen quickstart steps myself first and fix what
   doesn't work
-- [ ] T032 Live review with Ken on the three screens, light and dark; set the glass tint and
-  Viewmaster's accent with him; his OK closes #75
+- [ ] T032 Live review with Ken on the three screens, light and dark (accent and glass settled
+  2026-12-08); his OK closes #75
 
 ---
 

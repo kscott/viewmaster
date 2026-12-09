@@ -48,8 +48,6 @@ extension table for files (research R4), case-insensitive; `doc` otherwise. Inde
 
 | Field | Type | Rule |
 |---|---|---|
-| `page` | `ThemeColor` (light, dark) | The page's background, matching the stylesheet; `ThemeSpec` checks they agree. |
-| `sidebarTint` | `Double` | Opacity of the page-color wash over the sidebar's glass, 0…1. Starts 0.5. |
 | `accent` | `ThemeColor` | Viewmaster's accent, used under Multicolor: the system's Red accent, measured from `controlAccentColor`: `#e0383e` light, `#ff5257` dark (Ken, 2026-12-08: the icon's deep red `#7a0c12` was "pretty sinister in dark mode" and "very dark blood red in light mode"; the system's Red looked better than a hand-picked one). |
 
 `ThemeColor` and `RGBColor` are plain component values (0…1 red, green, blue); the app turns them

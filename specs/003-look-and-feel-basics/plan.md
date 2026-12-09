@@ -11,8 +11,8 @@ The sidebar moves from a SwiftUI `List` to AppKit's `NSOutlineView` in source-li
 gives the system's row sizes, a leading disclosure with its own click, and a selection we set
 (ending the #21 workaround). Core gains the opened folder's own row above the tree, a
 disclosure-only toggle, keys that reach the folder row, a symbol per file kind, the window title
-as a path, and a remembered page place. The sidebar is the system's glass with a wash of the
-page's color; icons take the accent, or Viewmaster's own under Multicolor. The title follows the
+as a path, and a remembered page place. The sidebar is the system's glass (a page-colored wash
+was tried and dropped, 2026-12-08; #78); icons take the accent, or Viewmaster's own under Multicolor. The title follows the
 selection; Settings becomes a grouped form whose chooser is a sheet; new windows cascade.
 
 ## Technical Context
@@ -46,7 +46,7 @@ state must still decode.
 |---|---|---|
 | I Marked's engine, Viewmaster's look | Rendering untouched. The page script gains a scroll report; it changes nothing Apex produced. | Pass |
 | II Viewer, not editor | The page place is stored in the app's defaults (FR-014). | Pass |
-| III Core decides | Folder row, disclosure, keys, symbol per kind, title text, page place, theme colors are Core; the outline view, title label and glass wash only draw. The icon conditional in `SidebarView.swift:89` moves to Core. | Pass |
+| III Core decides | Folder row, disclosure, keys, symbol per kind, title text, page place, theme colors are Core; the outline view and title label only draw. The icon conditional in `SidebarView.swift:89` moves to Core. | Pass |
 | IV Native Mac | `NSOutlineView` source list, system symbols, AppKit cascade, sheet chooser, grouped form. | Pass |
 | V No silent failures | A missing symbol name falls back to `doc`; a place for a gone file isn't restored and the pane already says the file is gone. | Pass |
 | VI Tests ship with the code | A spec per new Core file; changed specs listed below. | Pass |
@@ -81,13 +81,13 @@ Sources/ViewmasterCore/
 ├── SidebarSymbol.swift       new: a system symbol per file kind
 ├── PagePlace.swift           new: where Ken was in a file, and whether to restore it
 ├── WindowState.swift         + optional place
-├── Theme.swift               + page colors, sidebar tint, Viewmaster's accent
+├── Theme.swift               + Viewmaster's accent (page colors and tint dropped with the wash)
 └── Resources/Theme/viewmaster.js   + debounced scroll report
 Sources/ViewmasterApp/
 ├── SidebarOutlineController.swift  new: the NSOutlineView sidebar, data source and delegate over Core
 ├── SidebarCells.swift              new: the row cell (symbol, name, link badge) and the marker row view
 ├── SidebarView.swift               removed (its LinkBadge and AliasArrow move to SidebarCells)
-├── FolderSplitViewController.swift sidebar item hosts SidebarOutlineController; glass wash behind it
+├── FolderSplitViewController.swift sidebar item hosts SidebarOutlineController
 ├── FolderWindowModel.swift         - highlightedPath/listDidHighlight; + didToggle, didScroll, title
 ├── FolderWindowController.swift    title and representedURL follow the selection; cascade; title label if needed (R3)
 ├── PageView.swift                  + scroll message handler; restore after didFinish on a new document
@@ -101,7 +101,7 @@ Tests/ViewmasterCoreTests/
 
 **Structure Decision**: no new target. The Targets sections of the survey and critique skills
 don't change. Records in the same work: `ARCHITECTURE.md` decision log (the `NSOutlineView`
-sidebar, ending the #21 workaround; tinted glass; title as a path; page place in window state),
+sidebar, ending the #21 workaround; plain system glass, the wash dropped; title as a path; page place in window state),
 its backlog entries for `NSOutlineView`, window cascade and the app-modal chooser closed, and
 the module table.
 
@@ -109,14 +109,13 @@ the module table.
 
 | Item | Why needed | Simpler alternative rejected because |
 |---|---|---|
-| Page colors in both the stylesheet and `Theme` | The sidebar wash is drawn by AppKit, which can't read CSS. | Reading CSS at draw time: a parser for one value. A `ThemeSpec` test checks the two agree. |
+| (none since 2026-12-08: page colors in `Theme` left with the wash) | | |
 
 ## Open items for implement
 
 - R3: confirm whether AppKit truncates a long window title in the middle; if not, the title
   label in the toolbar.
 - R6: Multicolor detection through `AppleAccentColor`; fallback a prebuilt `Assets.car`.
-- R5: if the wash over the sidebar's glass reads wrong live, a glass view of our own with
-  `tintColor`.
+- R5: settled 2026-12-08: plain system glass; page-colored glass is #78.
 - R1: the padlock and U-turn at the trailing edge (Ken, 2026-12-08); check them at all three
   Sidebar icon sizes.
