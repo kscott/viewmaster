@@ -33,9 +33,10 @@ enum ThemeSpec {
       #expect(Theme.github.sidebarTint == 0.5)
     }
 
+    /// Ken, 2026-12-08: the icon's deep red was "very dark blood red in light mode".
     @Test
-    func `Viewmaster's light accent is the icon's deep red`() {
-      #expect(Theme.github.accent.light == RGBColor(hex: 0x7A_0C_12))
+    func `Viewmaster's light accent is the system's Red accent in light`() {
+      #expect(Theme.github.accent.light == RGBColor(hex: 0xE0_38_3E))
     }
 
     /// Ken, 2026-12-08: the deep red "is pretty sinister in dark mode"; the system's Red accent

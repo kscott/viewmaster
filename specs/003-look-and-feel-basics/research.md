@@ -100,7 +100,8 @@ our own behind the outline with `tintColor`.
 ## R6. Viewmaster's accent color
 
 **Decision.** `Theme` carries Viewmaster's accent (starting value the icon's deep red,
-`#7a0c12`; Ken picks in the live review). Sidebar symbols use the system accent, except under
+`#7a0c12`; Ken picks in the live review. Picked 2026-12-08: the system's Red accent, `#e0383e`
+light and `#ff5257` dark, measured from `controlAccentColor`). Sidebar symbols use the system accent, except under
 Multicolor, where they use Viewmaster's.
 
 **Open for implement.** An app declares its accent with `NSAccentColorName` and an asset
