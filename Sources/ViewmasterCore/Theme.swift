@@ -12,7 +12,7 @@ public struct Theme: Equatable, Sendable {
     darkSyntax: "syntax-github-dark.css",
     page: ThemeColor(light: RGBColor(hex: 0xFF_FF_FF), dark: RGBColor(hex: 0x25_2A_2A)),
     sidebarTint: 0.5,
-    accent: ThemeColor(light: RGBColor(hex: 0x7A_0C_12), dark: RGBColor(hex: 0xFF_42_45)),
+    accent: ThemeColor(light: RGBColor(hex: 0x7A_0C_12), dark: RGBColor(hex: 0xFF_52_57)),
   )
 
   public let name: String
@@ -28,7 +28,8 @@ public struct Theme: Equatable, Sendable {
   public let sidebarTint: Double
 
   /// Viewmaster's own accent, for when the system's accent is Multicolor: the icon's deep red;
-  /// in dark, where the deep red reads as alarm, the system's own dark red (Ken, 2026-12-08).
+  /// in dark, where the deep red reads as alarm, the system's Red accent as macOS 27 draws it
+  /// in dark, measured from `controlAccentColor` (Ken, 2026-12-08).
   public let accent: ThemeColor
 
 }
