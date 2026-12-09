@@ -61,7 +61,7 @@ scripts.
 ## What this project is
 
 A native Mac app for reading a folder of Markdown files: a folder sidebar on the left, the
-selected file rendered exactly as Marked renders it, an Inspector on the right, and an optional
+selected file rendered by Marked's engine (Apex) in Viewmaster's own look, an Inspector on the right, and an optional
 terminal panel for running Claude Code beside the document. A viewer, with one exception:
 checking off task-list items saves the change to the file. Single user (Ken), his own Macs.
 

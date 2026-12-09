@@ -17,20 +17,29 @@ public enum Outline {
 
   // MARK: Public
 
-  /// The visible rows: depth-first through expanded folders that have been read.
+  /// The visible rows: the opened folder's own row, then depth-first through expanded folders
+  /// that have been read. The top level sits under the folder row, at depth 1, as a sidebar's
+  /// rows sit under its section heading. Nothing shows until the opened folder can be listed.
   public static func rows(tree: FolderTree, expanded: Set<URL>) -> [OutlineRow] {
-    rows(in: tree.root, depth: 0, tree: tree, expanded: expanded)
+    let below = rows(in: tree.root, depth: 1, tree: tree, expanded: expanded)
+    return below.isEmpty ? [] : [OutlineRow(folder: tree.root)] + below
   }
 
   /// A click selects the row's item; on a folder that opens it also expands it, or collapses it
-  /// when it was already selected and expanded. ⌘-click on the selected item deselects it, as in
-  /// Finder, so the pane goes back to the opened folder; elsewhere it's a plain click.
+  /// when it was already selected and expanded. The folder row selects nothing, so the folder's
+  /// page shows. ⌘-click on the selected item deselects it, as in Finder; on the folder row,
+  /// which can't be deselected, it does nothing; elsewhere it's a plain click.
   public static func clicked(_ row: OutlineRow, state: WindowState, holdingCommand: Bool = false) -> WindowState {
+    var next = state
+
+    if row.isFolderRow, !holdingCommand {
+      next.selection = nil
+      return next
+    }
+
     guard let item = row.item else {
       return state
     }
-
-    var next = state
 
     if holdingCommand, state.selection == item.url {
       next.selection = nil
@@ -52,25 +61,59 @@ public enum Outline {
     return next
   }
 
-  /// Up and down move the selection; right expands a folder; left collapses it, or else selects
-  /// the folder holding the selection.
-  public static func key(_ key: OutlineKey, state: WindowState, rows: [OutlineRow]) -> WindowState {
-    let itemRows = rows.filter { $0.item != nil }
-    guard !itemRows.isEmpty else {
+  /// A click on a folder's disclosure: opens or closes it in the sidebar; the selection, and so
+  /// the page, stays (FR-004). A row that doesn't open is left alone.
+  public static func toggled(_ row: OutlineRow, state: WindowState) -> WindowState {
+    guard row.canExpand, let url = row.item?.url else {
       return state
     }
 
-    let index = itemRows.firstIndex { $0.item?.url == state.selection }
+    var next = state
+    if state.expanded.contains(url) {
+      next.expanded.remove(url)
+    } else {
+      next.expanded.insert(url)
+    }
+
+    return next
+  }
+
+  /// Up and down move the selection, reaching the folder row above the tree; right expands a
+  /// folder; left collapses it, or else selects what holds the selection: its folder, or the
+  /// folder row for the top level. A selection that isn't on view moves to the first or last row.
+  public static func key(_ key: OutlineKey, state: WindowState, rows: [OutlineRow]) -> WindowState {
+    let selectable = rows.filter { $0.isFolderRow || $0.item != nil }
+    guard !selectable.isEmpty else {
+      return state
+    }
+
+    let index = selectable.firstIndex { $0.item?.url == state.selection }
     switch key {
     case .up:
-      return selecting(itemRows[index.map { max($0 - 1, 0) } ?? itemRows.count - 1], in: state)
+      return selecting(selectable[index.map { max($0 - 1, 0) } ?? selectable.count - 1], in: state)
     case .down:
-      return selecting(itemRows[index.map { min($0 + 1, itemRows.count - 1) } ?? 0], in: state)
+      return selecting(selectable[index.map { min($0 + 1, selectable.count - 1) } ?? 0], in: state)
     case .right:
-      return index.map { expanding(itemRows[$0], in: state) } ?? state
+      return index.map { expanding(selectable[$0], in: state) } ?? state
     case .left:
-      return index.map { collapsingOrLeaving($0, of: itemRows, in: state) } ?? state
+      return index.map { collapsingOrLeaving($0, of: selectable, in: state) } ?? state
     }
+  }
+
+  /// The rows directly under `parent`, in order, for the sidebar's outline view: for nil, the
+  /// folder row; for it or an open folder, its own items; otherwise none.
+  public static func children(of parent: OutlineRow?, in rows: [OutlineRow]) -> [OutlineRow] {
+    guard let parent else {
+      return rows.filter { $0.depth == 0 }
+    }
+
+    guard parent.isExpanded, let index = rows.firstIndex(of: parent) else {
+      return []
+    }
+
+    return rows[(index + 1)...]
+      .prefix { $0.depth > parent.depth }
+      .filter { $0.depth == parent.depth + 1 }
   }
 
   /// Folders to read next: the opened folder and every folder on view, or, once read, their
@@ -141,16 +184,18 @@ public enum Outline {
     return next
   }
 
-  /// Collapses the selected folder if it's open; otherwise selects the folder above it, if any.
-  private static func collapsingOrLeaving(_ index: Int, of itemRows: [OutlineRow], in state: WindowState) -> WindowState {
-    let row = itemRows[index]
+  /// Collapses the selected folder if it's open; otherwise selects the folder above it, or the
+  /// folder row for the top level. The folder row itself stays.
+  private static func collapsingOrLeaving(_ index: Int, of selectable: [OutlineRow], in state: WindowState) -> WindowState {
+    let row = selectable[index]
     if row.isExpanded, let url = row.item?.url {
       var next = state
       next.expanded.remove(url)
       return next
     }
 
-    let parent = itemRows[..<index].last { $0.depth < row.depth }
+    let above = selectable[..<index]
+    let parent = above.last { $0.depth < row.depth }
     return parent.map { selecting($0, in: state) } ?? state
   }
 

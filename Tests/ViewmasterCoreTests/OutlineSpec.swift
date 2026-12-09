@@ -15,6 +15,11 @@ enum OutlineSpec {
     }
 
     @Test
+    func `the opened folder's own row comes first`() {
+      #expect(Outline.rows(tree: tree, expanded: []).first == folderRow)
+    }
+
+    @Test
     func `the opened folder's items are the top level`() {
       #expect(names(expanded: []) == ["Projects", "Empty", "plan.md"])
     }
@@ -25,10 +30,10 @@ enum OutlineSpec {
     }
 
     @Test
-    func `items are one level deeper than their folder`() {
+    func `items are one level deeper than their folder, and the top level sits under the folder row`() {
       let depths = Outline.rows(tree: tree, expanded: [projects, deeper]).map(\.depth)
 
-      #expect(depths == [0, 1, 2, 1, 0, 0])
+      #expect(depths == [0, 1, 2, 3, 2, 1, 1])
     }
 
     @Test
@@ -38,16 +43,14 @@ enum OutlineSpec {
 
     @Test
     func `an expanded folder is marked expanded`() {
-      let rows = Outline.rows(tree: tree, expanded: [projects])
-
-      #expect(rows.first?.isExpanded == true)
+      #expect(row(projects, expanded: [projects]).isExpanded)
     }
 
     @Test
-    func `an empty opened folder shows a note`() {
+    func `an empty opened folder shows its own row and a note`() {
       let bare = FolderTree(root: notes).replacingContents(of: notes, with: .items([]))
 
-      #expect(Outline.rows(tree: bare, expanded: []) == [OutlineRow(note: "Empty folder", in: notes, depth: 0)])
+      #expect(Outline.rows(tree: bare, expanded: []) == [folderRow, OutlineRow(note: "Empty folder", in: notes, depth: 1)])
     }
 
     @Test
@@ -96,7 +99,7 @@ enum OutlineSpec {
     func `a folder that can't be read stays closed even when expanded`() {
       let locked = tree.replacingContents(of: empty, with: .unreadable(reason: "Permission denied."))
 
-      #expect(Outline.rows(tree: locked, expanded: [empty]).count == 3)
+      #expect(Outline.rows(tree: locked, expanded: [empty]).count == 4)
     }
 
     // MARK: Private
@@ -122,7 +125,7 @@ enum OutlineSpec {
         .replacingContents(of: notes, with: .items([folder(projects)]))
         .replacingContents(of: projects, with: .items([folder(deeper)]))
 
-      #expect(Outline.rows(tree: unread, expanded: [projects]).count == 1)
+      #expect(Outline.rows(tree: unread, expanded: [projects]).count == 2)
     }
   }
 
@@ -179,6 +182,66 @@ enum OutlineSpec {
 
       #expect(Outline.clicked(OutlineRow(note: "Empty folder", in: notes, depth: 0), state: state) == state)
     }
+
+    @Test
+    func `clicking the folder row leaves nothing selected, so the folder's page shows`() {
+      #expect(Outline.clicked(folderRow, state: WindowState(selection: plan)).selection == nil)
+    }
+
+    @Test
+    func `clicking the folder row leaves the open folders open`() {
+      let state = WindowState(selection: plan, expanded: [projects])
+
+      #expect(Outline.clicked(folderRow, state: state).expanded == [projects])
+    }
+  }
+
+  /// A click on a folder's disclosure opens or closes it in the sidebar; the page stays (FR-004).
+  struct Disclosure {
+    @Test
+    func `the disclosure opens a closed folder`() {
+      #expect(toggling(projects, in: WindowState()).expanded == [projects])
+    }
+
+    @Test
+    func `the disclosure closes an open folder`() {
+      #expect(toggling(projects, in: WindowState(expanded: [projects])).expanded.isEmpty)
+    }
+
+    @Test
+    func `the disclosure leaves the selection where it was`() {
+      #expect(toggling(projects, in: WindowState(selection: plan)).selection == plan)
+    }
+
+    @Test
+    func `toggling a file changes nothing`() {
+      let state = WindowState(selection: projects)
+
+      #expect(toggling(plan, in: state) == state)
+    }
+
+    @Test
+    func `toggling an empty folder changes nothing`() {
+      let state = WindowState()
+
+      #expect(toggling(empty, in: state) == state)
+    }
+
+    @Test
+    func `toggling a folder that can't be read changes nothing`() throws {
+      let locked = tree.replacingContents(of: empty, with: .unreadable(reason: "Permission denied."))
+      let row = try #require(Outline.rows(tree: locked, expanded: []).first { $0.item?.url == empty })
+      let state = WindowState()
+
+      #expect(Outline.toggled(row, state: state) == state)
+    }
+
+    @Test
+    func `toggling the folder row changes nothing`() {
+      let state = WindowState(selection: plan)
+
+      #expect(Outline.toggled(folderRow, state: state) == state)
+    }
   }
 
   /// ⌘-click, as in Finder: on the selected item it deselects; elsewhere it's a plain click.
@@ -204,17 +267,39 @@ enum OutlineSpec {
     func `command-clicking a collapsed folder that isn't selected expands it`() {
       #expect(commandClicking(projects, in: WindowState()).expanded == [projects])
     }
+
+    @Test
+    func `command-clicking the folder row changes nothing, since it can't be deselected`() {
+      let state = WindowState(selection: plan)
+
+      #expect(Outline.clicked(folderRow, state: state, holdingCommand: true) == state)
+    }
   }
 
   struct UpAndDown {
     @Test
-    func `down with nothing selected selects the first item`() {
+    func `down from the folder row selects the first item`() {
       #expect(pressing(.down, from: nil) == projects)
     }
 
     @Test
-    func `up with nothing selected selects the last item`() {
-      #expect(pressing(.up, from: nil) == plan)
+    func `up on the folder row stays there`() {
+      #expect(pressing(.up, from: nil) == nil)
+    }
+
+    @Test
+    func `up from the first item selects the folder row`() {
+      #expect(pressing(.up, from: projects) == nil)
+    }
+
+    @Test
+    func `up from a selection that isn't on view selects the last item`() {
+      #expect(pressing(.up, from: deeperNote) == plan)
+    }
+
+    @Test
+    func `down from a selection that isn't on view selects the first row, the folder row`() {
+      #expect(pressing(.down, from: deeperNote) == nil)
     }
 
     @Test
@@ -230,11 +315,6 @@ enum OutlineSpec {
     @Test
     func `down on the last item stays there`() {
       #expect(pressing(.down, from: plan) == plan)
-    }
-
-    @Test
-    func `up on the first item stays there`() {
-      #expect(pressing(.up, from: projects) == projects)
     }
 
     @Test
@@ -283,6 +363,13 @@ enum OutlineSpec {
     func `right with nothing selected changes nothing`() {
       #expect(expandedAfter(.right, from: nil).isEmpty)
     }
+
+    @Test
+    func `right with a selection that isn't on view changes nothing`() {
+      let state = WindowState(selection: deeperNote)
+
+      #expect(Outline.key(.right, state: state, rows: Outline.rows(tree: tree, expanded: [])) == state)
+    }
   }
 
   struct Left {
@@ -302,13 +389,55 @@ enum OutlineSpec {
     }
 
     @Test
-    func `left on a top-level item stays there`() {
-      #expect(pressing(.left, from: plan) == plan)
+    func `left on a top-level item selects the folder row`() {
+      #expect(pressing(.left, from: plan, expanded: [projects]) == nil)
     }
 
     @Test
-    func `left with nothing selected changes nothing`() {
+    func `left on the folder row stays there`() {
       #expect(pressing(.left, from: nil) == nil)
+    }
+
+    @Test
+    func `left with a selection that isn't on view changes nothing`() {
+      #expect(pressing(.left, from: deeperNote) == deeperNote)
+    }
+  }
+
+  /// What the outline view asks for, level by level.
+  struct Children {
+    @Test
+    func `the top level is the folder row alone`() {
+      #expect(children(of: nil, expanded: [projects]) == ["notes"])
+    }
+
+    @Test
+    func `an open folder's children are its own items, not deeper ones`() {
+      #expect(children(of: projects, expanded: [projects, deeper]) == ["Deeper", "a.md"])
+    }
+
+    @Test
+    func `a closed folder has no children`() {
+      #expect(children(of: projects, expanded: []).isEmpty)
+    }
+
+    @Test
+    func `a file has no children`() {
+      #expect(children(of: plan, expanded: [projects]).isEmpty)
+    }
+
+    @Test
+    func `the folder row's children are the opened folder's items`() {
+      let rows = Outline.rows(tree: tree, expanded: [projects])
+
+      #expect(Outline.children(of: folderRow, in: rows).map(\.id) == [projects.path, empty.path, plan.path])
+    }
+
+    @Test
+    func `a row not in the outline has no children`() {
+      let rows = Outline.rows(tree: tree, expanded: [])
+
+      #expect(Outline.children(of: row(projects, expanded: [projects]), in: rows).isEmpty)
     }
   }
 
@@ -359,6 +488,7 @@ enum OutlineSpec {
   private static let deeperNote = deeper.appendingPathComponent("note.md")
   private static let empty = notes.appendingPathComponent("Empty", isDirectory: true)
   private static let plan = notes.appendingPathComponent("plan.md")
+  private static let folderRow = OutlineRow(folder: notes)
 
   private static var tree: FolderTree {
     FolderTree(root: notes)
@@ -382,6 +512,17 @@ enum OutlineSpec {
 
   private static func commandClicking(_ url: URL, in state: WindowState) -> WindowState {
     Outline.clicked(row(url, expanded: state.expanded), state: state, holdingCommand: true)
+  }
+
+  private static func toggling(_ url: URL, in state: WindowState) -> WindowState {
+    Outline.toggled(row(url, expanded: state.expanded), state: state)
+  }
+
+  /// The names on the rows directly under `parent` (nil: the top level); the folder row by its folder's name.
+  private static func children(of parent: URL?, expanded: Set<URL>) -> [String] {
+    let rows = Outline.rows(tree: tree, expanded: expanded)
+    let parentRow = parent.map { row($0, expanded: expanded) }
+    return Outline.children(of: parentRow, in: rows).map { $0.item?.name ?? notes.lastPathComponent }
   }
 
   private static func pressing(_ key: OutlineKey, from selection: URL?, expanded: Set<URL> = []) -> URL? {

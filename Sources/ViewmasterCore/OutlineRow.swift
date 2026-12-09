@@ -1,9 +1,16 @@
 import Foundation
 
-/// One line of the sidebar outline: an item at its depth, or a note in place of a folder's items.
+/// One line of the sidebar outline: the opened folder's own row, an item at its depth, or a note
+/// in place of a folder's items.
 public struct OutlineRow: Equatable, Hashable, Identifiable, Sendable {
 
   // MARK: Lifecycle
+
+  /// The opened folder's own row, holding the tree; selecting it shows the folder's page.
+  public init(folder: URL) {
+    content = .folder(folder)
+    depth = 0
+  }
 
   public init(item: FolderItem, depth: Int, isExpanded: Bool, marker: Marker) {
     content = .item(item, isExpanded: isExpanded, marker: marker)
@@ -17,12 +24,13 @@ public struct OutlineRow: Equatable, Hashable, Identifiable, Sendable {
 
   // MARK: Public
 
-  /// What a row shows at its trailing edge, saying whether it opens.
+  /// What says whether a row opens: the outline's disclosure at the leading edge, or a padlock or
+  /// U-turn at the trailing edge.
   public enum Marker: Equatable, Hashable, Sendable {
     /// A file, or an empty folder: nothing to open.
     case none
 
-    /// A folder with something in it: it opens.
+    /// A folder with something in it: it opens, with the outline's own disclosure.
     case chevron
 
     /// A folder that can't be read: it doesn't open; the pane says why.
@@ -33,6 +41,9 @@ public struct OutlineRow: Equatable, Hashable, Identifiable, Sendable {
   }
 
   public enum Content: Equatable, Hashable, Sendable {
+    /// The opened folder itself.
+    case folder(URL)
+
     case item(FolderItem, isExpanded: Bool, marker: Marker)
 
     /// "Empty folder", for an empty opened folder.
@@ -41,30 +52,42 @@ public struct OutlineRow: Equatable, Hashable, Identifiable, Sendable {
 
   public let content: Content
 
-  /// How many folders deep; the opened folder's own items are 0.
+  /// How many folders deep: the folder row is 0, the opened folder's own items 1.
   public let depth: Int
 
-  /// The item on this row; nil for a note.
+  /// The item on this row; nil for the folder row and a note.
   public var item: FolderItem? {
     switch content {
     case .item(let item, _, _): item
-    case .note: nil
+    case .folder,
+         .note: nil
     }
   }
 
-  /// Whether this row is a folder showing its contents.
+  /// Whether this is the opened folder's own row.
+  public var isFolderRow: Bool {
+    switch content {
+    case .folder: true
+    case .item,
+         .note: false
+    }
+  }
+
+  /// Whether this row is a folder showing its contents; the folder row always is.
   public var isExpanded: Bool {
     switch content {
+    case .folder: true
     case .item(_, let isExpanded, _): isExpanded
     case .note: false
     }
   }
 
-  /// The trailing marker; none for a note.
+  /// The marker; none for the folder row and a note.
   public var marker: Marker {
     switch content {
     case .item(_, _, let marker): marker
-    case .note: .none
+    case .folder,
+         .note: .none
     }
   }
 
@@ -73,9 +96,16 @@ public struct OutlineRow: Equatable, Hashable, Identifiable, Sendable {
     marker == .chevron
   }
 
-  /// Stable across refreshes: the item's path, or its folder's path for a note.
+  /// Whether rows can sit under this one: the folder row, or a folder that opens.
+  public var canHoldRows: Bool {
+    isFolderRow || canExpand
+  }
+
+  /// Stable across refreshes: the item's path, the opened folder's for the folder row, or its
+  /// folder's path for a note.
   public var id: String {
     switch content {
+    case .folder(let folder): folder.path
     case .item(let item, _, _): item.url.path
     case .note(_, let folder): "\(folder.path)\u{0}note"
     }
