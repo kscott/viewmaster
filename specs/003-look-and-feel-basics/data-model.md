@@ -50,7 +50,7 @@ extension table for files (research R4), case-insensitive; `doc` otherwise. Inde
 |---|---|---|
 | `page` | `ThemeColor` (light, dark) | The page's background, matching the stylesheet; `ThemeSpec` checks they agree. |
 | `sidebarTint` | `Double` | Opacity of the page-color wash over the sidebar's glass, 0…1. Starts 0.5. |
-| `accent` | `ThemeColor` | Viewmaster's accent, used under Multicolor: `#7a0c12` light, `#e5484d` dark (Ken, 2026-12-08: the deep red "is pretty sinister in dark mode"). |
+| `accent` | `ThemeColor` | Viewmaster's accent, used under Multicolor: `#7a0c12` light, `#ff4245` dark, the system's dark red (Ken, 2026-12-08: the deep red "is pretty sinister in dark mode"; the system's red looked better than a hand-picked lighter one). |
 
 `ThemeColor` and `RGBColor` are plain component values (0…1 red, green, blue); the app turns them
 into `NSColor`.

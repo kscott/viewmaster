@@ -38,10 +38,11 @@ enum ThemeSpec {
       #expect(Theme.github.accent.light == RGBColor(hex: 0x7A_0C_12))
     }
 
-    /// Ken, 2026-12-08: the deep red "is pretty sinister in dark mode".
+    /// Ken, 2026-12-08: the deep red "is pretty sinister in dark mode"; the system's own red
+    /// looked better than a lighter one picked by hand.
     @Test
-    func `Viewmaster's dark accent is a lighter, warmer red`() {
-      #expect(Theme.github.accent.dark == RGBColor(hex: 0xE5_48_4D))
+    func `Viewmaster's dark accent is the system's dark red`() {
+      #expect(Theme.github.accent.dark == RGBColor(hex: 0xFF_42_45))
     }
   }
 
