@@ -62,22 +62,6 @@ enum WindowTitleSpec {
     }
   }
 
-  struct OutsideTheFolder {
-    @Test
-    func `a selection outside the folder titles as its own name`() {
-      let elsewhere = URL(fileURLWithPath: "/Users/ken/Desktop/todo.md")
-
-      #expect(WindowTitle.text(root: root, selection: elsewhere) == "todo.md")
-    }
-
-    @Test
-    func `a sibling whose name starts with the folder's is outside it`() {
-      let sibling = URL(fileURLWithPath: "/Users/ken/Notes-old/plan.md")
-
-      #expect(WindowTitle.text(root: root, selection: sibling) == "plan.md")
-    }
-  }
-
   // MARK: Private
 
   private static let root = URL(fileURLWithPath: "/Users/ken/Notes", isDirectory: true)

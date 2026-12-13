@@ -9,21 +9,16 @@ public enum WindowTitle {
   // MARK: Public
 
   /// The root's name, the folders down to `selection`, and its name with its extension, joined
-  /// with ` › `. The root's name for nil or the root itself; a selection outside the root
-  /// titles as its own name alone.
+  /// with ` › `; the root's name for nil or the root itself. `selection` is inside `root`, as
+  /// everything a window shows is.
   public static func text(root: URL, selection: URL?) -> String {
     let root = root.standardizedFileURL
     guard let selection = selection?.standardizedFileURL else {
       return root.lastPathComponent
     }
 
-    let rootParts = root.pathComponents
-    let parts = selection.pathComponents
-    guard parts.starts(with: rootParts) else {
-      return selection.lastPathComponent
-    }
-
-    return ([root.lastPathComponent] + parts.dropFirst(rootParts.count)).joined(separator: separator)
+    let below = selection.pathComponents.dropFirst(root.pathComponents.count)
+    return ([root.lastPathComponent] + below).joined(separator: separator)
   }
 
   // MARK: Private

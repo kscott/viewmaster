@@ -38,7 +38,7 @@ Where Ken was in a file.
 
 `text(root: URL, selection: URL?) -> String`: the root's name, the folders down to the
 selection, and the selection's name with its extension, joined with ` › `; the root's name for
-nil. A selection outside the root titles as its own name alone.
+nil. The selection is always inside the root: a window shows only its own folder.
 
 ## SidebarSymbol (new)
 

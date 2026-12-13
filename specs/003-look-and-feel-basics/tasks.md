@@ -106,7 +106,7 @@ specs use temporary folders and in-memory values.
 - [X] T017 [P] [US2] `WindowTitle` in `Sources/ViewmasterCore/WindowTitle.swift` with
   `WindowTitleSpec.swift`: data-model.md `WindowTitle.text(root:selection:)`: nil gives the
   folder's name; a top-level file; three folders deep; extensions kept; a selection gone from
-  disk still titles as its path; a selection outside the root gives its own name
+  disk still titles as its path
 - [ ] T018 [US2] `FolderWindowModel.title` from `WindowTitle`; `FolderWindowController` observes
   it and sets `window.title` and `representedURL` (the file, or the folder for nil) on every
   change (research R3)
