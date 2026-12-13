@@ -53,8 +53,7 @@ open selects the folder row, its parent. Today up with nothing selected selects 
 
 **Decision.** `WindowTitle.text(root:selection:)` in Core: the opened folder's name, then each
 folder down to the selection, then the selection's name with its extension, joined with ` › `;
-the folder's name alone for nil. It's computed from the two URLs, not the tree, so a selection
-that's gone from disk still titles as the path it had (the pane says it's gone).
+the folder's name alone for nil. It's computed from the two URLs, not the tree.
 
 **App.** `FolderWindowController` observes the model's title (`withObservationTracking`) and
 sets `window.title`, which keeps the Window menu and Mission Control right. AppKit truncates a

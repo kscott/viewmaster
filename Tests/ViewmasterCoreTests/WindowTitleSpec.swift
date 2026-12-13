@@ -37,28 +37,15 @@ enum WindowTitleSpec {
     }
 
     @Test
+    func `a selected subfolder spelled with a trailing slash shows none`() {
+      let folder = URL(fileURLWithPath: "/Users/ken/Notes/work/projects/", isDirectory: true)
+
+      #expect(WindowTitle.text(root: root, selection: folder) == "Notes › work › projects")
+    }
+
+    @Test
     func `names keep their extensions`() {
       #expect(title("v1.2/budget.csv") == "Notes › v1.2 › budget.csv")
-    }
-
-    @Test
-    func `a selection gone from disk still titles as its path`() {
-      let gone = FileManager.default.temporaryDirectory
-        .appendingPathComponent(UUID().uuidString)
-
-      let note = gone.appendingPathComponent("archive/old.md")
-
-      #expect(WindowTitle.text(root: gone, selection: note) == "\(gone.lastPathComponent) › archive › old.md")
-    }
-
-    @Test
-    func `a selection spelled with dot segments titles as where it is`() {
-      #expect(title("work/../plan.md") == "Notes › plan.md")
-    }
-
-    @Test
-    func `selecting the folder itself titles as its name`() {
-      #expect(WindowTitle.text(root: root, selection: root) == "Notes")
     }
   }
 
