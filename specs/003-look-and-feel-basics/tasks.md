@@ -94,7 +94,7 @@ specs use temporary folders and in-memory values.
   confirmed under Multicolor, 2026-12-08; a named system accent is checked in T016
 - [X] T015 [US1] Delete `Sources/ViewmasterApp/SidebarView.swift` (rows, `SidebarLayout`,
   `SidebarNoteRow` replaced; badge moved in T010)
-- [ ] T016 [US1] Live check before US2: steps 1–6, 10, 12 of quickstart.md on primo, light and
+- [X] T016 [US1] Live check before US2: steps 1–6, 10, 12 of quickstart.md on primo, light and
   dark; padlock and U-turn aligned at all three Sidebar icon sizes
 
 ---
