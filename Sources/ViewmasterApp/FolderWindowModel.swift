@@ -39,13 +39,22 @@ final class FolderWindowModel {
     }
   }
 
+  /// What the window shows: the selection, or the folder with nothing selected.
+  var shownItem: URL? {
+    state.selection ?? folder
+  }
+
   /// Which document the pane shows, so the page can tell a new file from an edit to the same one.
   var documentID: String {
-    state.selection?.path ?? folder?.path ?? ""
+    shownItem?.path ?? ""
   }
 
   var title: String {
-    folder?.lastPathComponent ?? "Viewmaster"
+    guard let folder else {
+      return "Viewmaster"
+    }
+
+    return WindowTitle.text(root: folder, selection: state.selection)
   }
 
   /// Opens `folder` in this window, starting from its top (spec clarification 2).

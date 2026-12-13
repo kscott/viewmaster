@@ -36,6 +36,7 @@ final class FolderWindowController: NSWindowController, NSWindowDelegate, NSTool
     window.toolbar = toolbar
     window.delegate = self
     showFolder()
+    showTitle()
   }
 
   @available(*, unavailable)
@@ -85,12 +86,19 @@ final class FolderWindowController: NSWindowController, NSWindowDelegate, NSTool
   private let onClose: (FolderWindowController) -> Void
 
   private func showFolder() {
-    guard let window else { return }
-    window.title = model.title
-    window.representedURL = model.folder
-
     if let folder = model.folder {
-      window.setFrameAutosaveName("Viewmaster \(folder.path)")
+      window?.setFrameAutosaveName("Viewmaster \(folder.path)")
+    }
+  }
+
+  /// Titles the window with the path to what it shows, its proxy icon that item, then waits for
+  /// the next change (research R3).
+  private func showTitle() {
+    withObservationTracking {
+      window?.title = model.title
+      window?.representedURL = model.shownItem
+    } onChange: { [weak self] in
+      Task { @MainActor in self?.showTitle() }
     }
   }
 

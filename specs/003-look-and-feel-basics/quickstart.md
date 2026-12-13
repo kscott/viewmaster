@@ -17,10 +17,10 @@ Review folder in `/tmp` (never `~/` or the Desktop):
 
 ```bash
 mkdir -p /tmp/vm-review/engineering/apple-hig && cd /tmp/vm-review
-printf '# Doing\n' > doing.md; printf 'a,b\n1,2\n' > movies.csv; printf '{}\n' > settings.json
+printf '# To do\n' > todo.md; printf 'a,b\n1,2\n' > movies.csv; printf '{}\n' > settings.json
 printf 'x\n' > notes.txt; printf 'x\n' > design.sketch
 for i in $(seq 1 200); do echo "Line $i"; echo; done > engineering/apple-hig/sidebars.md
-ln -s ../doing.md engineering/doing-link.md
+ln -s ../todo.md engineering/todo-link.md
 ```
 
 Claude walks each step below first and fixes anything that doesn't work before handing it to Ken.
@@ -38,7 +38,7 @@ Claude walks each step below first and fixes anything that doesn't work before h
 | 7 | Select `sidebars.md` | Title `vm-review › engineering › apple-hig › sidebars.md` |
 | 8 | Narrow the window | The title shortens in the middle |
 | 9 | Click the `vm-review` heading; press ↓, then ↑ | Folder's page, title `vm-review`, nothing highlighted; ↓ selects the first item, ↑ goes back to the folder's page |
-| 10 | The link badge on `doing-link.md` | Clear on the colored icon, selected or not |
+| 10 | The link badge on `todo-link.md` | Clear on the colored icon, selected or not |
 | 11 | Compare the top edge with Finder, Mail and Notes | Same line where toolbar meets content |
 | 12 | The sidebar's glass beside Finder's | The same system glass (#78 for page-colored glass) |
 | 13 | Scroll `sidebars.md` halfway, ⌘Q, relaunch | Back at the same place (SC-004) |
