@@ -113,7 +113,8 @@ specs use temporary folders and in-memory values.
 - [ ] T019 [US2] Check how AppKit truncates a long title; if not in the middle, a title label
   toolbar item with middle truncation, `window.title` still the full text (research R3)
 - [ ] T020 [US2] Where the toolbar meets the content, side by side with Finder, Mail and Notes;
-  adjust `titlebarSeparatorStyle` only if it differs (research R10)
+  adjust `titlebarSeparatorStyle` only if it differs (research R10). The title bar's color
+  must match the page under it, as Mail's and Notes' do (Ken, 2026-12-13: it doesn't now)
 
 ---
 
