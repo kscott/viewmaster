@@ -155,6 +155,26 @@ enum FolderTreeSpec {
     func `an item in a folder not yet read isn't found`() {
       #expect(FolderTree(root: notes).item(at: plan) == nil)
     }
+
+    @Test
+    func `a listed link is really where it points`() {
+      let link = notes.appendingPathComponent("plan-link.md")
+      let target = URL(fileURLWithPath: "/elsewhere/plan.md")
+      let item = FolderItem(entry: FolderEntry(url: link, isFolder: false, resolvedURL: target, isLink: true))
+      let tree = FolderTree(root: notes).replacingContents(of: notes, with: .items([item]))
+
+      #expect(tree.resolvedURL(of: link) == target)
+    }
+
+    @Test
+    func `a listed item that isn't a link is really where it's listed`() {
+      #expect(listed.resolvedURL(of: plan) == plan)
+    }
+
+    @Test
+    func `an item in a folder not yet read is taken as where it's listed`() {
+      #expect(FolderTree(root: notes).resolvedURL(of: plan) == plan)
+    }
   }
 
   struct FoldersAbove {

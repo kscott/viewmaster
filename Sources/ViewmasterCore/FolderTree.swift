@@ -49,6 +49,12 @@ public struct FolderTree: Equatable, Sendable {
     return contents(of: url.deletingLastPathComponent())?.items.first { Self.key($0.url) == key }
   }
 
+  /// Where the item at `url` really is, links followed: the target of a link, so the window's
+  /// proxy icon is the note itself (Ken, 2026-12-13). `url` itself until its folder is read.
+  public func resolvedURL(of url: URL) -> URL {
+    item(at: url)?.resolvedURL ?? url
+  }
+
   /// Whether the tree knows `url` is gone: its folder has been listed and doesn't hold it.
   public func isGone(_ url: URL) -> Bool {
     guard case .items(let items) = contents(of: url.deletingLastPathComponent()) else {

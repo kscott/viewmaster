@@ -57,6 +57,15 @@ final class FolderWindowModel {
     return WindowTitle.text(root: folder, selection: state.selection)
   }
 
+  /// The file behind the title's proxy icon: what's shown, a link followed to its target.
+  var proxyItem: URL? {
+    guard let tree, let shownItem else {
+      return shownItem
+    }
+
+    return tree.resolvedURL(of: shownItem)
+  }
+
   /// Opens `folder` in this window, starting from its top (spec clarification 2).
   func open(_ folder: URL) {
     self.folder = folder

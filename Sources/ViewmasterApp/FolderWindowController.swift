@@ -96,7 +96,7 @@ final class FolderWindowController: NSWindowController, NSWindowDelegate, NSTool
   private func showTitle() {
     withObservationTracking {
       window?.title = model.title
-      window?.representedURL = model.shownItem
+      window?.representedURL = model.proxyItem
     } onChange: { [weak self] in
       Task { @MainActor in self?.showTitle() }
     }
