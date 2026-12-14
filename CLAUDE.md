@@ -41,6 +41,15 @@ fixes don't.
 5. `/speckit-tasks` — ordered tasks from the plan.
 6. `/speckit-implement` — build from the tasks.
 
+**Changing what's already built** (Ken, 2026-12-13: "I want *a* process, and it to be
+followed"). When Ken changes behavior an earlier feature settled:
+
+1. Write the new rule into `docs/spec.md`, dated and attributed, saying what it replaces.
+2. File it as an issue (or add it to one that covers it), quoting Ken.
+3. Leave `specs/NNN-…` alone: it records what that feature set out to build.
+4. Build it through the issue workflow below. A revision of built behavior doesn't run Spec
+   Kit; anything that adds something new does.
+
 `/critique` is the whole-codebase design review. It's a skeleton until a few features have
 landed.
 
@@ -61,7 +70,7 @@ scripts.
 ## What this project is
 
 A native Mac app for reading a folder of Markdown files: a folder sidebar on the left, the
-selected file rendered exactly as Marked renders it, an Inspector on the right, and an optional
+selected file rendered by Marked's engine (Apex) in Viewmaster's own look, an Inspector on the right, and an optional
 terminal panel for running Claude Code beside the document. A viewer, with one exception:
 checking off task-list items saves the change to the file. Single user (Ken), his own Macs.
 

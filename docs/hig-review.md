@@ -78,7 +78,8 @@ from content.
 controls trailing, grouped. It holds one setting today, so this is small.
 
 **File extensions always show.** *File management*: hide extensions by default, but follow the
-person's choice. The Finder setting "Show all filename extensions" is that choice.
+person's choice. The Finder setting "Show all filename extensions" is that choice. Kept as is:
+Ken, 2026-12-05, "always show them. that is my starting point" (spec 003, FR-005).
 
 **The sidebar doesn't collapse when the window gets narrow.** *Sidebars* (macOS): consider
 hiding it automatically, as Mail does. Ken leans the other way: panels keep their size until he
@@ -96,5 +97,4 @@ Each is a feature, so each goes through Spec Kit, planned in the Look and feel m
   Marked).
 - **Print** (⌘P): *The menu bar*, File > Print….
 - **Drag an item out of the sidebar** to Finder or an editor: *Drag and drop* (macOS).
-- **Window tabs** (Show Tab Bar, Show All Tabs) come free from macOS and are untested: open
-  question 15.
+- **Window tabs** (Show Tab Bar, Show All Tabs) come free from macOS and are untested: #36.

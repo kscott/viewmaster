@@ -48,6 +48,16 @@ enum OutlineRowSpec {
     func `a row that loops back doesn't open`() {
       #expect(!row(.loop(targetName: "notes")).canExpand)
     }
+
+    @Test
+    func `a folder that opens holds rows`() {
+      #expect(row(.chevron).canHoldRows)
+    }
+
+    @Test
+    func `a row that doesn't open holds none`() {
+      #expect(!row(.none).canHoldRows)
+    }
   }
 
   struct NoteRows {
@@ -72,7 +82,57 @@ enum OutlineRowSpec {
     }
   }
 
+  /// The opened folder's own row, above the tree.
+  struct FolderRows {
+    @Test
+    func `the folder row is the folder row`() {
+      #expect(folderRow.isFolderRow)
+    }
+
+    @Test
+    func `an item row isn't the folder row`() {
+      #expect(!row(.chevron).isFolderRow)
+    }
+
+    @Test
+    func `a note row isn't the folder row`() {
+      #expect(!note.isFolderRow)
+    }
+
+    @Test
+    func `the folder row holds no item`() {
+      #expect(folderRow.item == nil)
+    }
+
+    @Test
+    func `the folder row is identified by the folder's path`() {
+      #expect(folderRow.id == "/notes")
+    }
+
+    @Test
+    func `the folder row is at the top level`() {
+      #expect(folderRow.depth == 0)
+    }
+
+    @Test
+    func `the folder row has no marker`() {
+      #expect(folderRow.marker == .none)
+    }
+
+    @Test
+    func `the folder row is always expanded`() {
+      #expect(folderRow.isExpanded)
+    }
+
+    @Test
+    func `the folder row holds rows though it has no chevron`() {
+      #expect(folderRow.canHoldRows)
+    }
+  }
+
   // MARK: Private
+
+  private static let folderRow = OutlineRow(folder: URL(fileURLWithPath: "/notes", isDirectory: true))
 
   private static let projectsURL = URL(fileURLWithPath: "/notes/Projects", isDirectory: true)
 

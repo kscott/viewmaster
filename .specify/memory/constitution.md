@@ -7,14 +7,15 @@ must stay consistent with it.
 
 ## Core Principles
 
-### I. Rendering matches Marked
+### I. Marked's engine, Viewmaster's look
 
-A Markdown file renders with Apex, the engine Marked uses, and a Marked theme. Output that differs
-from Marked's for the same file is a bug, not a style choice. No feature adds its own Markdown
-pre- or post-processing that Marked doesn't do.
+A Markdown file renders with Apex, the engine Marked uses, with Marked's settings. HTML that
+differs from what Apex gives Marked for the same file is a bug, not a style choice. No feature
+adds its own Markdown pre- or post-processing that Marked doesn't do. How the page looks is
+Viewmaster's own: its themes, styles and feel, not Marked's.
 
-Why: the app exists because Marked's page is the one Ken wants to read. A near-match is the
-problem it was built to solve, back again.
+Why: Ken, 2026-12-05: "when I said rendering matches marked, I didn't actually mean for that to
+be literal. I want the same markdown render engine, but want my own themes/styles/feels."
 
 ### II. A viewer, not an editor
 
@@ -127,4 +128,4 @@ clarifications.
 Compliance: `/speckit-plan` runs the Constitution Check, `/speckit-analyze` flags conflicts with it,
 and `/critique` reviews the whole codebase against it once features have landed.
 
-**Version**: 2.0.0 | **Ratified**: 2026-11-29 | **Last Amended**: 2026-12-01
+**Version**: 2.1.0 | **Ratified**: 2026-11-29 | **Last Amended**: 2026-12-05

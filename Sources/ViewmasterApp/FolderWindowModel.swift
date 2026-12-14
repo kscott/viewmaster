@@ -13,7 +13,6 @@ final class FolderWindowModel {
   init(folder: URL?, state: WindowState = WindowState(), theme: Result<ThemeFiles, PaneProblem>) {
     self.folder = folder
     self.state = state
-    highlightedPath = state.selection?.path
     self.theme = theme
     tree = folder.map(FolderTree.init(root:))
     watch()
@@ -28,32 +27,43 @@ final class FolderWindowModel {
   private(set) var rows = [OutlineRow]()
   private(set) var content = PaneContent.noFolderOpen
 
-  /// The sidebar row the List highlights: always the selection, once each event is done.
-  private(set) var highlightedPath: String?
-
   private(set) var folder: URL? {
     didSet { didChange?() }
   }
 
   private(set) var state: WindowState {
     didSet {
-      if state.selection != oldValue.selection {
-        highlightedPath = state.selection?.path
-      }
-
       if state != oldValue {
         didChange?()
       }
     }
   }
 
+  /// What the window shows: the selection, or the folder with nothing selected.
+  var shownItem: URL? {
+    state.selection ?? folder
+  }
+
   /// Which document the pane shows, so the page can tell a new file from an edit to the same one.
   var documentID: String {
-    state.selection?.path ?? folder?.path ?? ""
+    shownItem?.path ?? ""
   }
 
   var title: String {
-    folder?.lastPathComponent ?? "Viewmaster"
+    guard let folder else {
+      return "Viewmaster"
+    }
+
+    return WindowTitle.text(root: folder, selection: state.selection)
+  }
+
+  /// The file behind the title's proxy icon: what's shown, a link followed to its target.
+  var proxyItem: URL? {
+    guard let tree, let shownItem else {
+      return shownItem
+    }
+
+    return tree.resolvedURL(of: shownItem)
   }
 
   /// Opens `folder` in this window, starting from its top (spec clarification 2).
@@ -71,16 +81,9 @@ final class FolderWindowModel {
     apply(Outline.clicked(row, state: state, holdingCommand: holdingCommand))
   }
 
-  /// The List changed its own highlight, as it does on ⌘-click. It's taken, so the List's record
-  /// matches what it draws, then put back to the selection once the event is done. The List can
-  /// toggle after the row's click is handled: ignoring its write (a constant binding) left the
-  /// highlight the reverse of the selection (#21).
-  func listDidHighlight(_ path: String?) {
-    highlightedPath = path
-
-    Task { @MainActor [weak self] in
-      self?.highlightedPath = self?.state.selection?.path
-    }
+  /// A click on a folder's disclosure: open or closed in the sidebar, the page unchanged.
+  func didToggle(_ row: OutlineRow) {
+    apply(Outline.toggled(row, state: state))
   }
 
   func didPress(_ key: OutlineKey) {
