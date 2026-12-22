@@ -161,7 +161,8 @@ Ken left it.
   as an account is in Mail, with the whole tree under it: dim gray, bold, the names' size, its
   left edge at the chevrons'. It has no chevron and is never highlighted; clicking it shows the
   folder's page, and while that page shows nothing is highlighted (Ken, 2026-12-08: "keep the
-  click"; with the tree under the heading, icons shrink at the same depth as Mail's). Its look
+  click"; with the tree under the heading, icons shrink at the same depth as Mail's). It scrolls
+  with the tree, never pinned (Ken, 2026-12-21: "because it is fixed, it looks odd"). Its look
   is designed together with the title bar and toolbar (FR-007, FR-008).
 - **FR-004**: A folder's chevron MUST sit at the leading edge, before its icon, as Mail's do.
   Clicking the chevron opens or closes the folder in the sidebar without changing the page;

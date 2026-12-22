@@ -33,6 +33,10 @@ final class SidebarOutlineController: NSViewController, NSOutlineViewDataSource,
     outline.headerView = nil
     outline.style = .sourceList
     outline.rowSizeStyle = .default
+
+    // The heading scrolls with the tree, as Mail's do. Pinned, it stretched the title bar's area
+    // down past it, so the sidebar's line sat lower than the page's.
+    outline.floatsGroupRows = false
     outline.backgroundColor = .clear
     outline.columnAutoresizingStyle = .firstColumnOnlyAutoresizingStyle
     outline.dataSource = self
