@@ -61,6 +61,12 @@ long window title at the end, not the middle: if the live check confirms that, t
 is a toolbar item holding a label with middle truncation, and `window.title` stays the full
 text for the Window menu. Settled at the first live check, not guessed.
 
+**Settled 2026-12-21: AppKit's title as it is.** A test window built like ours confirmed that the
+title truncates at the end. Both ways to the middle were turned down (Ken: "I want appkit as-is
+period, I don't want to hack it"): our own label needs `titleVisibility = .hidden`, which removes
+the proxy icon; setting `lineBreakMode` on AppKit's title field means digging a private view out
+of the title bar. The file selected in the sidebar fills the name back in.
+
 **`representedURL`** follows what's showing (the file, or the folder for nil), so the proxy icon
 and ⌘-click path menu match the title.
 

@@ -48,7 +48,9 @@ stay open questions unless clarification pulls them in.
   on `.json`) puts its own icon there. Kinds that share a symbol are fine.
 - Q: Do file names show their extensions? → A: Always, in the sidebar and the title, whatever
   Finder's setting says (a starting point). A title too long to fit shortens with an ellipsis
-  in the middle.
+  in the middle. **Revised 2026-12-21**: AppKit shortens a title at the end, and that stays:
+  "I want appkit as-is period, I don't want to hack it." The file selected in the sidebar fills
+  the name back in.
 - Q: Is the sidebar glass, or painted the page's color? → A: Glass tinted with the page's
   color. On a white page plain glass and page-colored barely differ; on a tinted page (Paper,
   Sepia, Slate) plain glass clashes and a page-colored sidebar loses the glass. Seen in a
@@ -140,7 +142,7 @@ Ken left it.
   reads against colored icons.
 - Relaunch when the note has since shrunk or was deleted: no error; the page shows from the top,
   or the folder's page.
-- A path too long for the title: it shortens with an ellipsis in the middle (Ken, 2026-12-05).
+- A path too long for the title: AppKit shortens it at the end, untouched (Ken, 2026-12-21).
 - The 13" Air: nothing in the toolbar or sidebar clips or overlaps at the window's minimum
   size.
 

@@ -109,8 +109,8 @@ specs use temporary folders and in-memory values.
 - [X] T018 [US2] `FolderWindowModel.title` from `WindowTitle`; `FolderWindowController` observes
   it and sets `window.title` and `representedURL` (the file, or the folder for nil) on every
   change (research R3)
-- [ ] T019 [US2] Check how AppKit truncates a long title; if not in the middle, a title label
-  toolbar item with middle truncation, `window.title` still the full text (research R3)
+- [X] T019 [US2] Check how AppKit truncates a long title: at the end. Left as AppKit does it, no
+  label of our own (Ken, 2026-12-21; research R3)
 - [ ] T020 [US2] Where the toolbar meets the content, side by side with Finder, Mail and Notes;
   adjust `titlebarSeparatorStyle` only if it differs (research R10). The title bar's color
   must match the page under it, as Mail's and Notes' do (Ken, 2026-12-13: it doesn't now)

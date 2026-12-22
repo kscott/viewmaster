@@ -36,7 +36,7 @@ Claude walks each step below first and fixes anything that doesn't work before h
 | 5 | Click the leading chevron on `engineering` | It opens or closes; the page doesn't change |
 | 6 | Click the name `engineering` | Its page shows and it opens |
 | 7 | Select `sidebars.md` | Title `vm-review › engineering › apple-hig › sidebars.md` |
-| 8 | Narrow the window | The title shortens in the middle |
+| 8 | Narrow the window | The title shortens at the end, as AppKit does it |
 | 9 | Click the `vm-review` heading; press ↓, then ↑ | Folder's page, title `vm-review`, nothing highlighted; ↓ selects the first item, ↑ goes back to the folder's page |
 | 10 | The link badge on `todo-link.md` | Clear on the colored icon, selected or not |
 | 11 | Compare the top edge with Finder, Mail and Notes | Same line where toolbar meets content |

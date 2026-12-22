@@ -113,8 +113,7 @@ the module table.
 
 ## Open items for implement
 
-- R3: confirm whether AppKit truncates a long window title in the middle; if not, the title
-  label in the toolbar.
+- R3: settled 2026-12-21: AppKit truncates a long title at the end, and it stays that way (Ken).
 - R6: Multicolor detection through `AppleAccentColor`; fallback a prebuilt `Assets.car`.
 - R5: settled 2026-12-08: plain system glass; page-colored glass is #78.
 - R1: the padlock and U-turn at the trailing edge (Ken, 2026-12-08); check them at all three
