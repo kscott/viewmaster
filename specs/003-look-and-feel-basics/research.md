@@ -160,6 +160,10 @@ key window once its button is clicked.
 (constitution IV); the decision of *when* is the controller's single condition, not logic worth
 moving to Core.
 
+**Built, 2026-12-21.** It steps on while another window is exactly there: cascading from an older
+window brought to the front would otherwise land on the one opened after it. A folder already open
+in another window cascades too, since its saved frame is taken.
+
 ## R10. Where the toolbar meets the content
 
 **Decision.** Checked live against Finder, Mail and Notes on macOS 26. Starting point:

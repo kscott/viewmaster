@@ -138,7 +138,7 @@ specs use temporary folders and in-memory values.
   `PaneView` passes the restore offset through
 - [X] T026 [P] [US3] `SettingsView`: `.formStyle(.grouped)`, sized by content; chooser with
   `beginSheetModal(for:)` on its own window (FR-016)
-- [ ] T027 [P] [US3] Cascade: a new folder window with no saved frame cascades from the window
+- [X] T027 [P] [US3] Cascade: a new folder window with no saved frame cascades from the window
   in front (`cascadeTopLeft(from:)`); the first still centers (research R9)
 
 ---

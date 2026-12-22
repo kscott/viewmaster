@@ -188,7 +188,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     let model = FolderWindowModel(folder: folder, state: state, theme: theme)
     model.didChange = { [weak self] in self?.storeOpenFolders() }
 
-    let controller = FolderWindowController(model: model) { [weak self] closed in
+    let inFront = NSApp.orderedWindows.first { window in controllers.contains { $0.window === window } }
+
+    let controller = FolderWindowController(model: model, inFront: inFront) { [weak self] closed in
       self?.controllers.removeAll { $0 === closed }
 
       if self?.frontWindow.model === closed.model {
