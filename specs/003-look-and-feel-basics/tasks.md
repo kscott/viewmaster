@@ -136,7 +136,7 @@ specs use temporary folders and in-memory values.
   `documentID`, scroll to `place.offset(for:)` after `didFinish`; never on an in-place update
 - [X] T025 [US3] `FolderWindowModel`: `place` cleared when the selection moves to another file;
   `PaneView` passes the restore offset through
-- [ ] T026 [P] [US3] `SettingsView`: `.formStyle(.grouped)`, sized by content; chooser with
+- [X] T026 [P] [US3] `SettingsView`: `.formStyle(.grouped)`, sized by content; chooser with
   `beginSheetModal(for:)` on its own window (FR-016)
 - [ ] T027 [P] [US3] Cascade: a new folder window with no saved frame cascades from the window
   in front (`cascadeTopLeft(from:)`); the first still centers (research R9)

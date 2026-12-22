@@ -144,9 +144,13 @@ normal quit.
 
 ## R8. Settings
 
-**Decision.** `.formStyle(.grouped)`, sized by its content rather than a fixed 480. The folder
-chooser runs with `beginSheetModal(for:)` on the Settings window (FR-016), found as the view's
-own window.
+**Decision.** `.formStyle(.grouped)`, 480 wide and as tall as its content: sized to its content
+both ways, the window would change width with the folder's path. A long path shortens in the
+middle. The folder chooser runs with `beginSheetModal(for:)` on the Settings window (FR-016), the
+key window once its button is clicked.
+
+**Rejected, 2026-12-21.** SwiftUI's `fileImporter`, which attaches to its own window: it needs
+`@State`, now a macro whose plugin ships only with Xcode, not the Command Line Tools.
 
 ## R9. New windows cascade
 
