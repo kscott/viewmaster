@@ -129,7 +129,7 @@ specs use temporary folders and in-memory values.
 - [X] T022 [US3] `WindowState.place` (optional) in `Sources/ViewmasterCore/WindowState.swift`
   with `WindowStateSpec.swift` and `OpenFoldersSpec.swift`: round trip with a place; JSON in
   today's shape (no `place`) still decodes with every other field kept
-- [ ] T023 [US3] `viewmaster.js`: post `{offset}` to `viewmasterScroll` 250 ms after scrolling
+- [X] T023 [US3] `viewmaster.js`: post `{offset}` to `viewmasterScroll` 250 ms after scrolling
   stops (contracts/core-api.md); header comment updated
 - [ ] T024 [US3] `PageView`/`PageCoordinator`: register the message handler; hand offsets to
   the model (`didScroll`), which sets `place` for the shown file; on a load for a new

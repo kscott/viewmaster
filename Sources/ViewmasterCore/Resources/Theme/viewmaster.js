@@ -7,6 +7,8 @@
  * - Images: one that fails to load (missing, or unreachable on the web) becomes an icon whose hover gives its
  *   alt text and source (FR-020, FR-021).
  * - viewmaster.update(html): replaces the page body in place, keeping the scroll position (FR-018).
+ * - Scrolling: once it has stopped, tells the app how far down the page is, so a relaunch can go
+ *   back there (spec 003, FR-011).
  */
 (function () {
   "use strict";
@@ -56,6 +58,22 @@
     watchImages(root);
   }
 
+  // How long scrolling has to have stopped before it's reported, in milliseconds.
+  var scrollPause = 250;
+  var scrollTimer;
+
+  function reportScroll() {
+    var handlers = window.webkit && window.webkit.messageHandlers;
+    if (handlers && handlers.viewmasterScroll) {
+      handlers.viewmasterScroll.postMessage({ offset: window.scrollY });
+    }
+  }
+
+  function didScroll() {
+    clearTimeout(scrollTimer);
+    scrollTimer = setTimeout(reportScroll, scrollPause);
+  }
+
   window.viewmaster = {
     update: function (html) {
       var wrapper = document.getElementById("wrapper");
@@ -66,5 +84,6 @@
 
   applyAppearance();
   darkMode.addEventListener("change", applyAppearance);
+  window.addEventListener("scroll", didScroll, { passive: true });
   prepare(document.getElementById("wrapper"));
 })();
