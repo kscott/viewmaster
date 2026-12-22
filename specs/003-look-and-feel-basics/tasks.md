@@ -111,9 +111,11 @@ specs use temporary folders and in-memory values.
   change (research R3)
 - [X] T019 [US2] Check how AppKit truncates a long title: at the end. Left as AppKit does it, no
   label of our own (Ken, 2026-12-21; research R3)
-- [ ] T020 [US2] Where the toolbar meets the content, side by side with Finder, Mail and Notes;
+- [X] T020 [US2] Where the toolbar meets the content, side by side with Finder, Mail and Notes;
   adjust `titlebarSeparatorStyle` only if it differs (research R10). The title bar's color
-  must match the page under it, as Mail's and Notes' do (Ken, 2026-12-13: it doesn't now)
+  must match the page under it, as Mail's and Notes' do (Ken, 2026-12-13: it doesn't now).
+  Done 2026-12-21: the page runs under the bar, and the sidebar heading scrolls with the tree.
+  Panes without a page keep the system's slightly lighter bar (Ken: "it's a shade, not hard cut")
 
 ---
 
@@ -121,7 +123,7 @@ specs use temporary folders and in-memory values.
 
 **Goal**: FR-010, FR-011, FR-014, FR-015, FR-016. **Independent test**: quickstart 13–15.
 
-- [ ] T021 [P] [US3] `PagePlace` in `Sources/ViewmasterCore/PagePlace.swift` with
+- [X] T021 [P] [US3] `PagePlace` in `Sources/ViewmasterCore/PagePlace.swift` with
   `PagePlaceSpec.swift`: data-model.md `PagePlace.file`, `PagePlace.offset` (negative stored
   as 0), `PagePlace.offset(for:)` (same file: the offset; another file or nil: nil)
 - [ ] T022 [US3] `WindowState.place` (optional) in `Sources/ViewmasterCore/WindowState.swift`
