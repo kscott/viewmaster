@@ -39,43 +39,55 @@ no icon yet (Ship it covers that).
 
 ## For the Look and feel spec
 
+Settled in spec 003 (#75), 2026-12-21, unless a finding's last line says otherwise.
+
 **Full screen wastes the screen.** On the ultrawide the page stayed 75 characters wide and sat
 alone in a field of white. That width was Claude's suggestion, never Ken's (spec history,
 2026-11-29); the page now fills its pane, as Marked's does (issue #15). How the extra width is
 used is #47 (widescreen), and the document in its own panel of a size Ken sets
 (#39) is one answer. *Going full screen*: "adjust the proportions of your
 interface without changing which items appear."
+**Open:** not part of spec 003; #47 and #39.
 
 **The sidebar and toolbar stay put in full screen.** The spec says they slide away and come back
 at the edge. *Going full screen*: "Prioritize content by temporarily hiding toolbars and
 navigation controls." Ken's leaning toward fixed panels (#39) would keep them
 put; that question decides this one.
+**Open:** not part of spec 003; #34 and #39.
 
 **Sidebar rows aren't system rows.** They are taller than Finder's and ignore System Settings >
 Appearance > Sidebar icon size. *Sidebars* (macOS): row height, text and glyph size follow
 that setting. A native outline view gets this without extra work (already in the backlog:
 `NSOutlineView`).
+**Settled:** the sidebar is an `NSOutlineView` and follows the setting (FR-001).
 
 **Sidebar icons are gray.** *Sidebars*: "By default, sidebar icons use your app's accent
 color", and people who change the system accent color expect sidebar icons to follow it.
 Finder's are accent-colored. Part of #38 and #33. The link badge's colors (#28: gray disc
 in Dark Mode, bright on a selected row) were set against gray icons; revisit them when the
 icons take color (Ken, 2026-12-05).
+**Settled:** system symbols in the accent color, the badge revisited (FR-002, FR-006).
 
 **Nothing is highlighted while the top folder shows.** The opened folder has no row, so when
 its overview is on the page the sidebar has no selection. *Split views*: "persistently
 highlight the current selection in each pane that leads to the detail view."
+**Settled:** the folder's name heads the tree and is clickable; as in Mail, it's never highlighted
+(FR-003).
 
 **The title doesn't follow the selection.** With `doing.md` on the page the window still says
 "Notes". *Toolbars*: a title "helps people confirm their location" and tells windows apart.
 The file as title with the folder as subtitle is the Mail and Xcode pattern.
+**Settled:** the title is the path to what's showing (FR-007).
 
 **A hairline under the title bar.** To check against Finder and Notes side by side. *Toolbars*:
 "Reduce the use of toolbar backgrounds"; use a scroll edge effect to set the toolbar apart
 from content.
+**Settled:** the bar takes the page's color and text blurs as it scrolls under. The thin line left
+is the system's own, kept (FR-008).
 
 **Settings is one centered row.** Current Mac settings windows use a form: labels leading,
 controls trailing, grouped. It holds one setting today, so this is small.
+**Settled:** a grouped form, its folder chooser a sheet (FR-010, FR-016).
 
 **File extensions always show.** *File management*: hide extensions by default, but follow the
 person's choice. The Finder setting "Show all filename extensions" is that choice. Kept as is:
@@ -84,9 +96,11 @@ Ken, 2026-12-05, "always show them. that is my starting point" (spec 003, FR-005
 **The sidebar doesn't collapse when the window gets narrow.** *Sidebars* (macOS): consider
 hiding it automatically, as Mail does. Ken leans the other way: panels keep their size until he
 changes them (#39).
+**Open:** not part of spec 003; #39.
 
 **Scroll position isn't restored on relaunch.** *Launching*: "scroll the view to people's most
 recent position."
+**Settled:** restored (FR-011).
 
 ## Missing standard commands
 

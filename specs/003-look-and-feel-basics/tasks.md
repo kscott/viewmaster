@@ -145,14 +145,14 @@ specs use temporary folders and in-memory values.
 
 ## Phase 6: Polish
 
-- [ ] T028 `ARCHITECTURE.md`: decision-log entries (the `NSOutlineView` sidebar ending the #21
+- [X] T028 `ARCHITECTURE.md`: decision-log entries (the `NSOutlineView` sidebar ending the #21
   workaround; plain system glass, the wash tried and dropped (#78), and the accent as the system's
   Red; title as a path following the selection; page
   place in window state; cascade); close the backlog entries for `NSOutlineView`, window
   cascade and the app-modal chooser; module table
-- [ ] T029 `docs/hig-review.md`: mark each "For the Look and feel spec" finding settled, with
+- [X] T029 `docs/hig-review.md`: mark each "For the Look and feel spec" finding settled, with
   where
-- [ ] T030 Gates: `./scripts/format`, `./scripts/lint`, `./scripts/coverage`; report Core
+- [X] T030 Gates: `./scripts/format`, `./scripts/lint`, `./scripts/coverage`; report Core
   coverage against 99.3%
 - [ ] T031 `./scripts/build-app`; walk all fifteen quickstart steps myself first and fix what
   doesn't work

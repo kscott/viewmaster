@@ -2,7 +2,8 @@ import AppKit
 import SwiftUI
 import ViewmasterCore
 
-/// One folder window: an `NSWindow` hosting `FolderWindow`, titled with its folder (research R8).
+/// One folder window: an `NSWindow` titled with the path to what it shows, opening in its saved
+/// place or offset from the window in front.
 @MainActor
 final class FolderWindowController: NSWindowController, NSWindowDelegate, NSToolbarDelegate {
 
