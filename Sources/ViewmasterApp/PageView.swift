@@ -28,9 +28,9 @@ struct PageView: NSViewRepresentable {
     let webView = WKWebView(frame: .zero, configuration: configuration)
     webView.navigationDelegate = context.coordinator
 
-    // A new web view backs itself in white and can show it before the first page draws; this
-    // matches the window instead, light or dark. Hidden until the first page finishes too.
-    webView.underPageBackgroundColor = .windowBackgroundColor
+    // A new web view backs itself in white and can show it before the first page draws, so it's
+    // hidden until the first page finishes. Its backing color stays WebKit's own, the page's,
+    // because that's what shows through the title bar (research R10).
     webView.isHidden = true
     return webView
   }

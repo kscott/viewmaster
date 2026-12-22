@@ -161,3 +161,10 @@ moving to Core.
 **Decision.** Checked live against Finder, Mail and Notes on macOS 26. Starting point:
 `titlebarSeparatorStyle = .automatic` with the scroll edge effect the system draws for a full
 size content view, no hairline of our own. Adjusted only if the side-by-side shows a difference.
+
+**The bar takes the page's color, 2026-12-21.** The page stopped below the title bar, so the bar
+showed the window's gray. Now the web view runs under it (`ignoresSafeArea(edges: .top)`); WebKit
+takes the bar's height from the safe area as its `obscuredContentInsets`, so nothing starts
+hidden. `underPageBackgroundColor` is left at WebKit's default, the page's own color: set to
+the window's gray, as it was, it painted the bar gray. The line under the bar is the system's;
+`titlebarSeparatorStyle = .none` on the window and split items doesn't remove it.
