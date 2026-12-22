@@ -5,12 +5,14 @@ import ViewmasterCore
 struct PaneView: View {
   let content: PaneContent
   let documentID: String
+  let startingOffset: Double?
+  let didScroll: (_ offset: Double, _ documentID: String) -> Void
 
   var body: some View {
     switch content {
     case .page(let page):
       // Under the title bar, so the bar takes the page's color; WebKit insets the page's content.
-      PageView(page: page, documentID: documentID)
+      PageView(page: page, documentID: documentID, startingOffset: startingOffset, didScroll: didScroll)
         .ignoresSafeArea(edges: .top)
 
     case .folderPlaceholder(let name, let folderCount, let fileCount):

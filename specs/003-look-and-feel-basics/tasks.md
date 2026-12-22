@@ -131,10 +131,10 @@ specs use temporary folders and in-memory values.
   today's shape (no `place`) still decodes with every other field kept
 - [X] T023 [US3] `viewmaster.js`: post `{offset}` to `viewmasterScroll` 250 ms after scrolling
   stops (contracts/core-api.md); header comment updated
-- [ ] T024 [US3] `PageView`/`PageCoordinator`: register the message handler; hand offsets to
+- [X] T024 [US3] `PageView`/`PageCoordinator`: register the message handler; hand offsets to
   the model (`didScroll`), which sets `place` for the shown file; on a load for a new
   `documentID`, scroll to `place.offset(for:)` after `didFinish`; never on an in-place update
-- [ ] T025 [US3] `FolderWindowModel`: `place` cleared when the selection moves to another file;
+- [X] T025 [US3] `FolderWindowModel`: `place` cleared when the selection moves to another file;
   `PaneView` passes the restore offset through
 - [ ] T026 [P] [US3] `SettingsView`: `.formStyle(.grouped)`, sized by content; chooser with
   `beginSheetModal(for:)` on its own window (FR-016)

@@ -49,6 +49,11 @@ final class FolderWindowModel {
     shownItem?.path ?? ""
   }
 
+  /// How far down the page starts when it's first shown: where Ken left it, after a relaunch.
+  var startingOffset: Double? {
+    state.place?.offset(for: shownItem)
+  }
+
   var title: String {
     guard let folder else {
       return "Viewmaster"
@@ -101,6 +106,13 @@ final class FolderWindowModel {
     }
   }
 
+  /// The page stopped scrolling. A late report, from a document no longer shown, is dropped.
+  func didScroll(to offset: Double, in documentID: String) {
+    if let shownItem, documentID == self.documentID {
+      state.place = PagePlace(file: shownItem, offset: offset)
+    }
+  }
+
   // MARK: Private
 
   private let theme: Result<ThemeFiles, PaneProblem>
@@ -134,6 +146,13 @@ final class FolderWindowModel {
 
   private func apply(_ next: WindowState) {
     let isNewSelection = next.selection != state.selection
+    var next = next
+
+    // The place was in the page being left; the new one starts at its top.
+    if isNewSelection {
+      next.place = nil
+    }
+
     state = next
     loadOutline()
 

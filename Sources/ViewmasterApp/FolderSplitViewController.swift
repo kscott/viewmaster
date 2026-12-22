@@ -104,6 +104,11 @@ private struct PaneColumn: View {
   let model: FolderWindowModel
 
   var body: some View {
-    PaneView(content: model.content, documentID: model.documentID)
+    PaneView(
+      content: model.content,
+      documentID: model.documentID,
+      startingOffset: model.startingOffset,
+      didScroll: model.didScroll,
+    )
   }
 }
