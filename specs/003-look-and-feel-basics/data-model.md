@@ -30,7 +30,7 @@ Where Ken was in a file.
 | Field | Type | Rule |
 |---|---|---|
 | `file` | `URL` | The file shown when the offset was reported. |
-| `offset` | `Double` | Points from the top, ≥ 0; a negative report is stored as 0. |
+| `offset` | `Double` | Points from the top, ≥ 0; a negative or non-finite report is stored as 0. |
 
 `offset(for file: URL?) -> Double?`: the offset when `file` is this place's file, nil otherwise.
 

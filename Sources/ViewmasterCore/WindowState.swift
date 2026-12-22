@@ -1,6 +1,7 @@
 import Foundation
 
-/// What one folder window remembers: the selection, open folders and the sidebar's shape.
+/// What one folder window remembers: the selection, open folders, the sidebar's shape and the
+/// place in the page.
 public struct WindowState: Codable, Equatable, Sendable {
 
   // MARK: Lifecycle
@@ -10,11 +11,13 @@ public struct WindowState: Codable, Equatable, Sendable {
     expanded: Set<URL> = [],
     sidebarWidth: Double = Self.defaultSidebarWidth,
     isSidebarVisible: Bool = true,
+    place: PagePlace? = nil,
   ) {
     self.selection = selection
     self.expanded = expanded
     self.sidebarWidth = sidebarWidth
     self.isSidebarVisible = isSidebarVisible
+    self.place = place
   }
 
   // MARK: Public
@@ -26,6 +29,10 @@ public struct WindowState: Codable, Equatable, Sendable {
   public var expanded: Set<URL>
   public var sidebarWidth: Double
   public var isSidebarVisible: Bool
+
+  /// How far down the page was scrolled; nil until it has been. Optional so that state stored
+  /// before places were remembered still reads.
+  public var place: PagePlace?
 
   /// This state after the tree changed: expanded folders now gone are dropped; the selection
   /// stays even when gone, so the pane can say so (US3.3), and the listed folders holding it are

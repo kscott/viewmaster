@@ -6,10 +6,11 @@ public struct PagePlace: Codable, Equatable, Sendable {
 
   // MARK: Lifecycle
 
-  /// A negative `offset`, from a page pulled past its top, is the top.
+  /// A negative `offset`, from a page pulled past its top, is the top. So is one that isn't
+  /// finite: it couldn't be stored, and would take every remembered window with it.
   public init(file: URL, offset: Double) {
     self.file = file
-    self.offset = max(0, offset)
+    self.offset = offset.isFinite ? max(0, offset) : 0
   }
 
   // MARK: Public

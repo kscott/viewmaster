@@ -126,7 +126,7 @@ specs use temporary folders and in-memory values.
 - [X] T021 [P] [US3] `PagePlace` in `Sources/ViewmasterCore/PagePlace.swift` with
   `PagePlaceSpec.swift`: data-model.md `PagePlace.file`, `PagePlace.offset` (negative stored
   as 0), `PagePlace.offset(for:)` (same file: the offset; another file or nil: nil)
-- [ ] T022 [US3] `WindowState.place` (optional) in `Sources/ViewmasterCore/WindowState.swift`
+- [X] T022 [US3] `WindowState.place` (optional) in `Sources/ViewmasterCore/WindowState.swift`
   with `WindowStateSpec.swift` and `OpenFoldersSpec.swift`: round trip with a place; JSON in
   today's shape (no `place`) still decodes with every other field kept
 - [ ] T023 [US3] `viewmaster.js`: post `{offset}` to `viewmasterScroll` 250 ms after scrolling

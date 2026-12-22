@@ -16,6 +16,11 @@ enum PagePlaceSpec {
     func `a page pulled past its top is at the top`() {
       #expect(PagePlace(file: note, offset: -30).offset == 0)
     }
+
+    @Test(arguments: [Double.nan, .infinity])
+    func `a distance that isn't a real number is the top`(offset: Double) {
+      #expect(PagePlace(file: note, offset: offset).offset == 0)
+    }
   }
 
   struct Restoring {
