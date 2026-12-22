@@ -157,8 +157,9 @@ specs use temporary folders and in-memory values.
 - [X] T031 `./scripts/build-app`; walk all fifteen quickstart steps myself first and fix what
   doesn't work. 2026-12-21: the steps Ken signed off in T016 and T018 weren't repeated; the
   smallest window and a 1440×840 one checked on primo, not on the laptops
-- [ ] T032 Live review with Ken on the three screens, light and dark (accent and glass settled
-  2026-12-08); his OK closes #75
+- [X] T032 Live review with Ken on the three screens, light and dark (accent and glass settled
+  2026-12-08); his OK closes #75. OK 2026-12-21, on the ultrawide; the laptops get only released
+  versions, so they're checked after the next release (their own issue)
 
 ---
 
