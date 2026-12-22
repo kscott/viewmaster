@@ -154,8 +154,9 @@ specs use temporary folders and in-memory values.
   where
 - [X] T030 Gates: `./scripts/format`, `./scripts/lint`, `./scripts/coverage`; report Core
   coverage against 99.3%
-- [ ] T031 `./scripts/build-app`; walk all fifteen quickstart steps myself first and fix what
-  doesn't work
+- [X] T031 `./scripts/build-app`; walk all fifteen quickstart steps myself first and fix what
+  doesn't work. 2026-12-21: the steps Ken signed off in T016 and T018 weren't repeated; the
+  smallest window and a 1440×840 one checked on primo, not on the laptops
 - [ ] T032 Live review with Ken on the three screens, light and dark (accent and glass settled
   2026-12-08); his OK closes #75
 
