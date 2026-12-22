@@ -1,0 +1,50 @@
+import Foundation
+
+/// The system symbol the sidebar draws for an item: what kind of thing it is (FR-002).
+///
+/// This isn't `FileKind`, though they look alike: `FileKind` says how a file renders, and lumps
+/// images, spreadsheets and text together as Quick Look's; the symbol says what the file is.
+/// Markdown and code are the same sets in both, so those are read from `FileKind`.
+public enum SidebarSymbol {
+
+  // MARK: Public
+
+  /// A system symbol name; `doc`, a plain page, for a kind not on the list.
+  public static func name(for item: FolderItem) -> String {
+    guard !item.isFolder else {
+      return "folder"
+    }
+
+    let ext = (item.name as NSString).pathExtension.lowercased()
+    if FileKind.markdownExtensions.contains(ext) {
+      return "doc.text"
+    }
+
+    if FileKind.codeLanguages[ext] != nil {
+      return "curlybraces"
+    }
+
+    return byExtension[ext] ?? "doc"
+  }
+
+  // MARK: Private
+
+  private static let byExtension: [String: String] = symbols([
+    "doc.plaintext": ["txt", "text", "log"],
+    "tablecells": ["csv", "tsv", "xlsx", "xls", "numbers"],
+    "photo": ["png", "jpg", "jpeg", "gif", "heic", "tif", "tiff", "webp", "bmp", "svg"],
+    "doc.richtext": ["pdf", "doc", "docx", "rtf", "pages", "odt"],
+    "curlybraces": ["html", "xml"],
+    "doc.zipper": ["zip", "gz", "tgz", "tar", "bz2", "7z", "rar"],
+    "play.rectangle": ["mov", "mp4", "m4v", "avi", "mkv"],
+    "waveform": ["mp3", "m4a", "wav", "aiff", "aac", "flac"],
+  ])
+
+  /// Symbol → its extensions, turned around so each extension finds its symbol.
+  private static func symbols(_ extensionsBySymbol: [String: [String]]) -> [String: String] {
+    Dictionary(uniqueKeysWithValues: extensionsBySymbol.flatMap { symbol, extensions in
+      extensions.map { ($0, symbol) }
+    })
+  }
+
+}

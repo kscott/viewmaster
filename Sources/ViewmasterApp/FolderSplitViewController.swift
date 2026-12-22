@@ -26,7 +26,7 @@ final class FolderSplitViewController: NSSplitViewController {
   override func viewDidLoad() {
     super.viewDidLoad()
 
-    let sidebar = NSSplitViewItem(sidebarWithViewController: Self.hosting(SidebarColumn(model: model)))
+    let sidebar = NSSplitViewItem(sidebarWithViewController: SidebarOutlineController(model: model, theme: .github))
     sidebar.minimumThickness = Self.minimumSidebarWidth
     sidebar.canCollapse = true
     sidebar.isCollapsed = !model.state.isSidebarVisible
@@ -97,22 +97,6 @@ final class FolderSplitViewController: NSSplitViewController {
 
 }
 
-// MARK: - SidebarColumn
-
-/// The sidebar column: the outline drawn from the model.
-private struct SidebarColumn: View {
-  let model: FolderWindowModel
-
-  var body: some View {
-    SidebarView(
-      rows: model.rows,
-      highlighted: Binding { model.highlightedPath } set: { model.listDidHighlight($0) },
-      didClick: model.didClick,
-      didPress: model.didPress,
-    )
-  }
-}
-
 // MARK: - PaneColumn
 
 /// The pane column: whatever Core decided the pane shows.
@@ -120,6 +104,11 @@ private struct PaneColumn: View {
   let model: FolderWindowModel
 
   var body: some View {
-    PaneView(content: model.content, documentID: model.documentID)
+    PaneView(
+      content: model.content,
+      documentID: model.documentID,
+      startingOffset: model.startingOffset,
+      didScroll: model.didScroll,
+    )
   }
 }

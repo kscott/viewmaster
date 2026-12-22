@@ -13,6 +13,12 @@ struct PageView: NSViewRepresentable {
   /// Which file the page is; a change of ID loads a fresh page, the same ID updates in place.
   let documentID: String
 
+  /// How far down a fresh page starts; nil for its top. An update in place keeps its scroll.
+  let startingOffset: Double?
+
+  /// Told how far down the page is once scrolling stops, and which document's page it was.
+  let didScroll: (_ offset: Double, _ documentID: String) -> Void
+
   static func dismantleNSView(_: WKWebView, coordinator: PageCoordinator) {
     coordinator.removePageFile()
   }
@@ -24,37 +30,46 @@ struct PageView: NSViewRepresentable {
   func makeNSView(context: Context) -> WKWebView {
     let configuration = WKWebViewConfiguration()
     configuration.setURLSchemeHandler(context.coordinator.files, forURLScheme: PageAddress.scheme)
+    configuration.userContentController.add(context.coordinator, name: PageCoordinator.scrollMessage)
 
     let webView = WKWebView(frame: .zero, configuration: configuration)
     webView.navigationDelegate = context.coordinator
 
-    // A new web view backs itself in white and can show it before the first page draws; this
-    // matches the window instead, light or dark. Hidden until the first page finishes too.
-    webView.underPageBackgroundColor = .windowBackgroundColor
+    // A new web view backs itself in white and can show it before the first page draws, so it's
+    // hidden until the first page finishes. Its backing color stays WebKit's own, the page's,
+    // because that's what shows through the title bar (research R10).
     webView.isHidden = true
     return webView
   }
 
   func updateNSView(_ webView: WKWebView, context: Context) {
-    context.coordinator.show(page, documentID: documentID, in: webView)
+    context.coordinator.didScroll = didScroll
+    context.coordinator.show(page, documentID: documentID, startingAt: startingOffset, in: webView)
   }
 }
 
 // MARK: - PageCoordinator
 
-/// Loads pages from the app's Caches folder (never the viewed folder) and follows LinkPolicy.
+/// Loads pages from the app's Caches folder (never the viewed folder), follows LinkPolicy, and
+/// passes on the page's scroll reports.
 @MainActor
-final class PageCoordinator: NSObject, WKNavigationDelegate {
+final class PageCoordinator: NSObject, WKNavigationDelegate, WKScriptMessageHandler {
 
   // MARK: Internal
+
+  /// The message `viewmaster.js` posts once scrolling stops.
+  static let scrollMessage = "viewmasterScroll"
 
   /// Serves the page and its files to the web view (`PageAddress`).
   let files = PageFileHandler()
 
-  func show(_ page: RenderedPage, documentID: String, in webView: WKWebView) {
+  var didScroll: ((_ offset: Double, _ documentID: String) -> Void)?
+
+  func show(_ page: RenderedPage, documentID: String, startingAt offset: Double?, in webView: WKWebView) {
     defer { shown = (documentID, page) }
 
     guard let shown, shown.documentID == documentID else {
+      startingOffset = offset
       load(page, in: webView)
       return
     }
@@ -84,8 +99,31 @@ final class PageCoordinator: NSObject, WKNavigationDelegate {
     follow(link, policy: LinkPolicy(link: link, folder: shown.page.folder), in: action.targetFrame?.webView)
   }
 
+  /// From here on, reports come from the new page; until now they were the old one's.
+  func webView(_: WKWebView, didCommit _: WKNavigation?) {
+    reportingID = shown?.documentID
+  }
+
+  /// Scrolls to where the page starts before showing it, so it isn't seen to jump.
   func webView(_ webView: WKWebView, didFinish _: WKNavigation?) {
-    webView.isHidden = false
+    guard let offset = startingOffset else {
+      webView.isHidden = false
+      return
+    }
+
+    startingOffset = nil
+
+    webView.evaluateJavaScript("window.scrollTo(0, \(offset))") { [weak webView] _, _ in
+      webView?.isHidden = false
+    }
+  }
+
+  func userContentController(_: WKUserContentController, didReceive message: WKScriptMessage) {
+    guard let reportingID, let report = message.body as? [String: Double], let offset = report["offset"] else {
+      return
+    }
+
+    didScroll?(offset, reportingID)
   }
 
   func webView(_ webView: WKWebView, didFail _: WKNavigation?, withError _: any Error) {
@@ -95,6 +133,12 @@ final class PageCoordinator: NSObject, WKNavigationDelegate {
   // MARK: Private
 
   private var shown: (documentID: String, page: RenderedPage)?
+
+  /// Where the page now loading starts, until it has.
+  private var startingOffset: Double?
+
+  /// The document whose page is in the web view; behind `shown` while a new one loads.
+  private var reportingID: String?
 
   private let pageFile = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0]
     .appendingPathComponent(Bundle.main.bundleIdentifier ?? "com.kenscott.viewmaster", isDirectory: true)

@@ -52,6 +52,16 @@ enum OpenFoldersSpec {
     }
 
     @Test
+    func `windows stored before places were remembered still come back`() {
+      let stored = Data("""
+        {"windows":[{"folder":"file:///Users/ken/Notes/","state":\
+        {"sidebarWidth":240,"isSidebarVisible":true,"expanded":[]}}]}
+        """.utf8)
+
+      #expect(OpenFolders(stored: stored) == OpenFolders(windows: [.init(folder: notes, state: WindowState())]))
+    }
+
+    @Test
     func `nothing stored means no folders`() {
       #expect(OpenFolders(stored: nil) == OpenFolders())
     }

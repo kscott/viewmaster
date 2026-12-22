@@ -2,13 +2,15 @@ import AppKit
 import SwiftUI
 import ViewmasterCore
 
-/// One folder window: an `NSWindow` hosting `FolderWindow`, titled with its folder (research R8).
+/// One folder window: an `NSWindow` titled with the path to what it shows, opening in its saved
+/// place or offset from the window in front.
 @MainActor
 final class FolderWindowController: NSWindowController, NSWindowDelegate, NSToolbarDelegate {
 
   // MARK: Lifecycle
 
-  init(model: FolderWindowModel, onClose: @escaping (FolderWindowController) -> Void) {
+  /// `inFront` is the folder window now in front, if any: a new window opens offset from it.
+  init(model: FolderWindowModel, inFront: NSWindow?, onClose: @escaping (FolderWindowController) -> Void) {
     self.model = model
     self.onClose = onClose
 
@@ -23,7 +25,7 @@ final class FolderWindowController: NSWindowController, NSWindowDelegate, NSTool
     window.contentMinSize = InitialWindowFrame.minimumSize
     window.toolbarStyle = .unified
 
-    // A folder's first window; a frame saved for the folder replaces it in `showFolder`.
+    // A folder's first window; a frame saved for the folder replaces it in `restoreFrame`.
     if let screen = NSScreen.main {
       window.setFrame(InitialWindowFrame.frame(in: screen.visibleFrame), display: false)
     }
@@ -35,7 +37,12 @@ final class FolderWindowController: NSWindowController, NSWindowDelegate, NSTool
     toolbar.displayMode = .iconOnly
     window.toolbar = toolbar
     window.delegate = self
-    showFolder()
+
+    if !restoreFrame(), let inFront {
+      cascade(from: inFront)
+    }
+
+    showTitle()
   }
 
   @available(*, unavailable)
@@ -54,7 +61,7 @@ final class FolderWindowController: NSWindowController, NSWindowDelegate, NSTool
   /// Shows `folder` in this window: used to fill the empty window.
   func open(_ folder: URL) {
     model.open(folder)
-    showFolder()
+    restoreFrame()
   }
 
   func windowWillClose(_: Notification) {
@@ -84,13 +91,49 @@ final class FolderWindowController: NSWindowController, NSWindowDelegate, NSTool
 
   private let onClose: (FolderWindowController) -> Void
 
-  private func showFolder() {
-    guard let window else { return }
-    window.title = model.title
-    window.representedURL = model.folder
+  /// Gives the window the frame saved for its folder, and saves its frame there from now on.
+  /// False when it has no place of its own: nothing saved, or another window already has that place.
+  @discardableResult
+  private func restoreFrame() -> Bool {
+    guard let window, let folder = model.folder else {
+      return false
+    }
 
-    if let folder = model.folder {
-      window.setFrameAutosaveName("Viewmaster \(folder.path)")
+    let name = "Viewmaster \(folder.path)"
+    let isPlaceTaken = NSApp.windows.contains { $0 !== window && $0.frameAutosaveName == name }
+    let hasSavedFrame = window.setFrameUsingName(name)
+    window.setFrameAutosaveName(name)
+    return hasSavedFrame && !isPlaceTaken
+  }
+
+  /// Places the window by AppKit's own cascade, as Finder's are, stepping on while another window
+  /// is exactly there (research R9).
+  private func cascade(from inFront: NSWindow) {
+    guard let window else {
+      return
+    }
+
+    let others = NSApp.windows.filter { $0 !== window && $0.isVisible }
+    var next = inFront.cascadeTopLeft(from: .zero)
+
+    // One step more than there are windows to land on.
+    for _ in 0...others.count {
+      next = window.cascadeTopLeft(from: next)
+
+      if !others.contains(where: { $0.frame.origin == window.frame.origin }) {
+        return
+      }
+    }
+  }
+
+  /// Titles the window with the path to what it shows, its proxy icon that item, then waits for
+  /// the next change (research R3).
+  private func showTitle() {
+    withObservationTracking {
+      window?.title = model.title
+      window?.representedURL = model.proxyItem
+    } onChange: { [weak self] in
+      Task { @MainActor in self?.showTitle() }
     }
   }
 

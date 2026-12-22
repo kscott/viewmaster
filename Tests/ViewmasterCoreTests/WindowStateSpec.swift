@@ -20,6 +20,11 @@ enum WindowStateSpec {
     }
 
     @Test
+    func `a new window has no place to go back to`() {
+      #expect(WindowState().place == nil)
+    }
+
+    @Test
     func `a new window's sidebar has the default width`() {
       #expect(WindowState().sidebarWidth == WindowState.defaultSidebarWidth)
     }
@@ -85,11 +90,29 @@ enum WindowStateSpec {
         expanded: [notes.appendingPathComponent("projects", isDirectory: true)],
         sidebarWidth: 310,
         isSidebarVisible: false,
+        place: PagePlace(file: notes.appendingPathComponent("plan.md"), offset: 412.5),
       )
 
       let stored = try JSONEncoder().encode(state)
 
       #expect(try JSONDecoder().decode(WindowState.self, from: stored) == state)
+    }
+
+    @Test
+    func `state stored before places were remembered reads back with everything else it held`() throws {
+      let stored = Data("""
+        {"selection":"file:///notes/plan.md","expanded":["file:///notes/projects/"],\
+        "sidebarWidth":310,"isSidebarVisible":false}
+        """.utf8)
+
+      let expected = try WindowState(
+        selection: #require(URL(string: "file:///notes/plan.md")),
+        expanded: [#require(URL(string: "file:///notes/projects/"))],
+        sidebarWidth: 310,
+        isSidebarVisible: false,
+      )
+
+      #expect(try JSONDecoder().decode(WindowState.self, from: stored) == expected)
     }
   }
 }

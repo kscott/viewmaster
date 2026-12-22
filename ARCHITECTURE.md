@@ -12,8 +12,8 @@ Swift package, built with SwiftPM and the Command Line Tools. No Xcode project.
 
 | Target | Kind | Imports | Job |
 |---|---|---|---|
-| `ViewmasterCore` | library | Foundation, Apex | Every decision: file classification (`FileKind`), reading folders (`FolderReader`, `FolderListing`), Marked's render settings and the themed page (`RenderSettings`, `MarkdownRenderer`, `PageBuilder`, `PageAddress`), what the pane shows (`SelectionPreview`, `FolderLanding`, `PaneContent`), links (`LinkPolicy`), launch and windows (`LaunchPlan`, `OpenFolders`, `InitialWindowFrame`, `OpenDialogStart`), updates and releases (`UpdaterSetup`, `AppVersion`, `ReleaseNotes`, `AppcastItem`, `Appcast`, `FeedCheck`, `ReleaseProblem`). Resources: the bundled theme (`Resources/Theme/`). |
-| `ViewmasterApp` | executable | SwiftUI, AppKit, WebKit, Sparkle, ViewmasterCore | `AppDelegate` owns folder windows, launch and `Updates` (Sparkle's updater and Check for Updates…); each `FolderWindowController` is an `NSWindow` whose content is `FolderSplitViewController` (AppKit's sidebar split hosting SwiftUI `SidebarView` and `PaneView`); `PageView` is the web view, fed by `PageFileHandler`; `RecentFolders` feeds Open Recent; `FrontFolderWindow` tells the View menu which window's sidebar it shows or hides. Draws what Core decides. |
+| `ViewmasterCore` | library | Foundation, Apex | Every decision: file classification (`FileKind`), the sidebar's rows, symbols and accent (`Outline`, `SidebarSymbol`, `ThemeColor`), reading folders (`FolderReader`, `FolderListing`), Marked's render settings and the themed page (`RenderSettings`, `MarkdownRenderer`, `PageBuilder`, `PageAddress`), what the pane shows (`SelectionPreview`, `FolderLanding`, `PaneContent`), links (`LinkPolicy`), launch and windows (`WindowTitle`, `WindowState`, `PagePlace`, `LaunchPlan`, `OpenFolders`, `InitialWindowFrame`, `OpenDialogStart`), updates and releases (`UpdaterSetup`, `AppVersion`, `ReleaseNotes`, `AppcastItem`, `Appcast`, `FeedCheck`, `ReleaseProblem`). Resources: the bundled theme (`Resources/Theme/`). |
+| `ViewmasterApp` | executable | SwiftUI, AppKit, WebKit, Sparkle, ViewmasterCore | `AppDelegate` owns folder windows, launch and `Updates` (Sparkle's updater and Check for Updates…); each `FolderWindowController` is an `NSWindow` whose content is `FolderSplitViewController` (AppKit's sidebar split: `SidebarOutlineController`, an `NSOutlineView`, beside SwiftUI's `PaneView`); `PageView` is the web view, fed by `PageFileHandler`; `RecentFolders` feeds Open Recent; `FrontFolderWindow` tells the View menu which window's sidebar it shows or hides. Draws what Core decides. |
 | `ViewmasterRelease` | executable (`viewmaster-release`) | Foundation, ViewmasterCore | The release script's checks and the feed: `notes`, `rises`, `appcast`, `verify-feed`. Parses arguments and prints Core's answers. |
 | `ViewmasterCoreTests` | tests | Testing, ViewmasterCore | Swift Testing, one `*Spec.swift` per Core source file. |
 
@@ -233,6 +233,35 @@ matches the Release page. Verified end to end on primo with a local feed (2026-1
 and relaunch, up to date, failure messages, a wrong signature refused, a copy run from the
 `.dmg` told to move to Applications.
 
+**2026-12-08 — The sidebar is AppKit's `NSOutlineView` (spec 003, #75).** Replaces the SwiftUI
+`List`, and with it the #21 highlight workaround: only Core sets the selection, and the outline's
+own is vetoed. Row and icon sizes follow System Settings by themselves; the leading disclosure is
+AppKit's. The opened folder is the group row heading the tree, which scrolls with it
+(`floatsGroupRows` off, 2026-12-21: pinned, it stretched the title bar's area down past it).
+Icons are system symbols per kind (`SidebarSymbol`), kept apart from `FileKind`, which says how a
+file renders. The accent is the system's, or `Theme.accent` (the system's Red) under Multicolor.
+The background is plain system glass; a wash of the page's color was tried and dropped (#78).
+
+**2026-12-21 — The title bar is AppKit's, untouched (spec 003, #75).** The title is the path from
+the opened folder to what's showing (`WindowTitle`), the proxy icon that item. A long path shortens
+at the end, as AppKit does it: reaching the middle meant hiding the native title, which loses the
+proxy icon, or digging out a private view (Ken: "I want appkit as-is period, I don't want to hack
+it"). The page runs under the bar and the web view keeps WebKit's own backing color, the page's,
+so the bar takes it with no color of ours. Panes without a page keep the system's slightly lighter
+bar.
+
+**2026-12-21 — The place in the page is part of the window's state (spec 003, #75).**
+`viewmaster.js` reports the scroll offset once scrolling stops; the coordinator tags it with the
+document its page belongs to, so a late report can't land on the next note. `WindowState.place`
+is optional, so state stored earlier still reads. A fresh page scrolls there before it's shown.
+The place is only the open note's: moving to another clears it.
+
+**2026-12-21 — New windows cascade; Settings' chooser is a sheet (spec 003, #75).** A folder with
+no saved frame opens by AppKit's `cascadeTopLeft` from the window in front, stepping on while
+another window is exactly there. Settings' folder chooser runs with `beginSheetModal`. SwiftUI's
+`fileImporter` was the simpler route but needs `@State`, now a macro whose plugin comes only with
+Xcode: with the Command Line Tools, `@State` can't be used anywhere in the app.
+
 ---
 
 ## Improvement backlog
@@ -240,22 +269,6 @@ and relaunch, up to date, failure messages, a wrong signature refused, a copy ru
 - **Moving the Airbnb pin.** Bump the `revision:` in `Package.swift` deliberately, run
   `swift package resolve` in Ken's terminal, then `./scripts/format` and review the diff as
   its own commit.
-
-- **Sidebar view: `NSOutlineView` if SwiftUI's `List` keeps fighting.** Making `List` act as an
-  outline cost a click fix (rows own their taps; the sidebar takes focus on open), a
-  first-click hosting view, and a highlight that has to be put back after the List's own ⌘-click
-  toggle (#21). `NSOutlineView` gives native clicks, arrows and focus; its disclosure
-  triangle can be replaced by the chevron. Core's `Outline` stays as is either way; only
-  `SidebarView` would change. Noted 2026-12-02; the split view already went to AppKit
-  (2026-12-05), so weigh this in the Look and feel spec (Look and feel milestone).
-
-- **New windows don't cascade.** Every folder's first window is centered at the same frame, so
-  two new folders opened at once stack exactly. Finder offsets each new window. Noted
-  2026-12-05 for the Look and feel spec.
-
-- **Settings' folder chooser is app-modal.** `SettingsView` runs its Open dialog with
-  `runModal`; the File > Open… dialog went modeless (2026-12-05). A sheet on the Settings
-  window is the Mac pattern. Noted for the Look and feel spec.
 
 - **The pane still reads and renders on the main thread.** Folders read in the background; a
   note or a folder's README is read and rendered on the main actor. Fine for notes so far;
