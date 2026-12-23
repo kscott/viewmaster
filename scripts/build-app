@@ -19,7 +19,7 @@
 #
 # Usage: ./scripts/build-app            → .build/Viewmaster.app
 # Env:   SIGN_IDENTITY (default: the Developer ID Application certificate; "-" signs ad hoc,
-#        without a timestamp, as CI does)
+#        without a timestamp or the hardened runtime, as CI does)
 
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -58,9 +58,11 @@ plist="$contents/Info.plist"
 cp Sources/ViewmasterApp/Info.plist "$plist"
 /usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString $version" -c "Set :CFBundleVersion $version" "$plist"
 
+# Ad hoc signing leaves out the hardened runtime: it only loads frameworks signed by the app's own
+# team, and an ad hoc signature has none, so the app would crash at launch loading Sparkle (#84).
 sign() {
   if [[ "$identity" == "-" ]]; then
-    codesign --force --sign - --options runtime "$1"
+    codesign --force --sign - "$1"
   else
     codesign --force --sign "$identity" --options runtime --timestamp "$1"
   fi
