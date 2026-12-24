@@ -15,6 +15,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
   func applicationDidFinishLaunching(_: Notification) {
     updates.start(info: Bundle.main.infoDictionary ?? [:])
     followFrontWindow()
+    menuShortcuts.start()
     remembered = OpenFolders(stored: defaults.data(forKey: Self.openFoldersKey))
 
     let plan = LaunchPlan(
@@ -89,6 +90,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
   private static let openFoldersKey = "openFolders"
 
   private let defaults = UserDefaults.standard
+  private let findPasteboard = FindPasteboard()
+  private let menuShortcuts = MenuShortcuts()
   private var controllers = [FolderWindowController]()
 
   /// Folders handed in while launching; nil once launch has finished.
@@ -195,7 +198,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
   }
 
   private func show(folder: URL?, state: WindowState = WindowState()) {
-    let model = FolderWindowModel(folder: folder, state: state, theme: theme)
+    let finder = PageFinder(pasteboard: findPasteboard)
+    let model = FolderWindowModel(folder: folder, state: state, theme: theme, finder: finder)
     model.didChange = { [weak self] in self?.storeOpenFolders() }
 
     let inFront = NSApp.orderedWindows.first { window in controllers.contains { $0.window === window } }

@@ -1,9 +1,30 @@
+import Foundation
 import Testing
 @testable import ViewmasterCore
 
 enum PaneContentSpec {
 
   // MARK: Internal
+
+  struct ShowsPage {
+    @Test
+    func `a rendered file is a page`() {
+      let page = RenderedPage(html: "<p>Plan</p>", fragment: "<p>Plan</p>", folder: URL(fileURLWithPath: "/Notes"))
+
+      #expect(PaneContent.page(page).showsPage)
+    }
+
+    @Test(arguments: [
+      PaneContent.folderPlaceholder(name: "Projects", folderCount: 1, fileCount: 2),
+      .noPreview(name: "photo.png"),
+      .problem(PaneProblem(itemName: "plan.md", kind: .missing)),
+      .noFolderOpen,
+      .notReadYet,
+    ])
+    func `anything else isn't`(content: PaneContent) {
+      #expect(!content.showsPage)
+    }
+  }
 
   struct ContentsSummary {
     @Test

@@ -1,5 +1,5 @@
 /*
- * Viewmaster's own layer over the copied theme: page padding, broken images, and the
+ * Viewmaster's own layer over the copied theme: page padding, broken images, Find's marks, and the
  * few places Marked's own styles change how the theme draws a note (live review, 2026-12-01).
  * Loaded after the theme so these win where they overlap.
  */
@@ -72,6 +72,18 @@ section.footnotes li > p {
 /* A header cell with no alignment of its own reads from the left, like its column. */
 th:not([align]) {
   text-align: left;
+}
+
+/* What Find found, and the match he's on: black on yellow and on orange, in light and dark.
+   WebKit takes only background-color here, not the background shorthand. */
+::highlight(viewmaster-match) {
+  background-color: #ffe58a;
+  color: #000;
+}
+
+::highlight(viewmaster-current-match) {
+  background-color: #ff9f0a;
+  color: #000;
 }
 
 /* An image that didn't load (missing, or unreachable on the web): an icon in its place; the hover says what it was. */

@@ -51,6 +51,13 @@ enum PageBuilderSpec {
     }
   }
 
+  struct Scripts {
+    @Test(arguments: ["highlight.min.js", "viewmaster.js", "find.js"])
+    func `each of the page's scripts is loaded`(name: String) throws {
+      #expect(try page().html.contains("/\(name)\"></script>"))
+    }
+  }
+
   struct Theme {
     @Test
     func `dark code colors apply only in dark mode`() throws {
@@ -76,6 +83,7 @@ enum PageBuilderSpec {
         "viewmaster.css",
         "highlight.min.js",
         "viewmaster.js",
+        "find.js",
       ] {
         try folder.file("say \"hi\"/\(name)")
       }
