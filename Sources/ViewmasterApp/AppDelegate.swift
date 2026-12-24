@@ -15,6 +15,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
   func applicationDidFinishLaunching(_: Notification) {
     updates.start(info: Bundle.main.infoDictionary ?? [:])
     followFrontWindow()
+    menuShortcuts.start()
     remembered = OpenFolders(stored: defaults.data(forKey: Self.openFoldersKey))
 
     let plan = LaunchPlan(
@@ -90,6 +91,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
   private let defaults = UserDefaults.standard
   private let findPasteboard = FindPasteboard()
+  private let menuShortcuts = MenuShortcuts()
   private var controllers = [FolderWindowController]()
 
   /// Folders handed in while launching; nil once launch has finished.

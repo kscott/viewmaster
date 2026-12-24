@@ -272,6 +272,11 @@ and again as it scrolls, so a million-character note keeps up with typing. The p
 the bar through `obscuredContentInsets`, measured from where the bar ends. With the bar closed, ⌘G
 selects what it finds; when there's nothing, the bar opens to say so, since Find makes no sound.
 
+**2026-12-23 — Menus are brought up to date before each ⌘ shortcut (#71).** SwiftUI hands menu
+items their new state only when the menu opens, so a shortcut went by what was dimmed the last time
+it did, and beeped. `MenuShortcuts` watches for ⌘ key presses in the app and asks each menu's
+delegate to update first, as AppKit does when a menu opens. It covers every menu, not only Find.
+
 ---
 
 ## Improvement backlog
