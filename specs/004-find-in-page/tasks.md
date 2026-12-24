@@ -49,7 +49,7 @@ quickstart live review from "⌘F from the sidebar" through "Change the note on 
 
 ### Core (tests first)
 
-- [ ] T005 [P] [US1] `FindPosition` in `Sources/ViewmasterCore/FindPosition.swift` with
+- [X] T005 [P] [US1] `FindPosition` in `Sources/ViewmasterCore/FindPosition.swift` with
   `FindPositionSpec.swift`: `FindPosition.count` and `FindPosition.current` per data-model.md;
   `moved` both ways, at each end, with and without wrapping, and with no matches; `label`;
   `updated(count:)` when there are more, fewer or none
