@@ -17,6 +17,14 @@ menu bar, Edit > Find. From docs/hig-review.md (2026-12-05)."
 Viewmaster is a viewer; finding text in kinds of file Viewmaster doesn't show yet (code, tables,
 PDFs: #56–#58), each of which settles it when it's built.
 
+## Clarifications
+
+### Session 2026-12-23
+
+- Q: When the find bar is open and Ken picks another note, does it stay open and look there, or
+  close? → A: It closes. Ken: "each change in note resets the search - close the search UI, show
+  the file selected."
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Find a word in a long note (Priority: P1)
@@ -42,6 +50,8 @@ forward and back through every match, using only the keyboard.
    there's no match and the page stays where it is.
 5. **Given** the find bar is open, **When** he presses Esc or clicks Done, **Then** it closes, the
    highlighting goes, and the page stays where it is.
+6. **Given** the find bar is open, **When** he picks another file or folder, **Then** the find bar
+   closes and what he picked shows, with nothing highlighted.
 
 ---
 
@@ -73,8 +83,6 @@ the page, press ⌘E, then ⌘G.
 
 - The note changes on disk while the find bar is open: the page updates in place as it does today,
   and finding goes on in the new text.
-- Ken picks another note while the find bar is open: [NEEDS CLARIFICATION: does the find bar stay
-  open with its text, now looking in the new note, or close?]
 - Two folder windows: each has its own find bar; ⌘F opens the one in the window in front.
 - A match in text that's formatted partway through (`view**master**`): found as it reads on the
   page, not as it's typed in the file.
@@ -97,6 +105,8 @@ the page, press ⌘E, then ⌘G.
 - **FR-007**: Items that can't act MUST be dimmed, not missing (HIG *Menus*).
 - **FR-008**: The search text MUST be shared with other apps the way Mac apps share it.
 - **FR-009**: Finding MUST write nothing to the viewed folder (constitution II).
+- **FR-010**: Showing another file or folder MUST reset the search: the find bar closes and its
+  highlighting goes (Ken, 2026-12-23). The same note changing on disk doesn't reset it.
 
 ## Success Criteria *(mandatory)*
 
