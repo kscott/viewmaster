@@ -36,6 +36,11 @@ the title bar's height plus the bar's, set again on layout, so entering full scr
 
 **Why:** AppKit's own place for it; the title bar keeps the page's color.
 
+**Measure, don't assume:** AppKit insets the accessory's view, so the bar takes more room than its own
+height. The trial used its height, and a picture of the window showed the controls sitting on the
+line where the page starts. Take the inset from where the bar ends in the window, with even space
+above and below the controls.
+
 **Trap:** the trial crashed when a bar held by constraints was removed from its accessory. Hide the
 accessory; don't remove the bar's view.
 
