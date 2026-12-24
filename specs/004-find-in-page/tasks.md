@@ -53,37 +53,37 @@ quickstart live review from "⌘F from the sidebar" through "Change the note on 
   `FindPositionSpec.swift`: `FindPosition.count` and `FindPosition.current` per data-model.md;
   `moved` both ways, at each end, with and without wrapping, and with no matches; `label`;
   `updated(count:)` when there are more, fewer or none
-- [ ] T006 [US1] `find.js` in `Sources/ViewmasterCore/Resources/Theme/`: `search`, `show`, `clear`,
+- [X] T006 [US1] `find.js` in `Sources/ViewmasterCore/Resources/Theme/`: `search`, `show`, `clear`,
   `pageChanged` per contracts/page-script.md; the text index, single pass and `StaticRange`
   (research R4); what's on screen marked first, the rest in batches a new search drops
-- [ ] T007 [US1] Highlight colors, light and dark, as `background-color` in
+- [X] T007 [US1] Highlight colors, light and dark, as `background-color` in
   `Sources/ViewmasterCore/Resources/Theme/viewmaster.css` (research R2)
-- [ ] T008 [US1] Load the script: `Sources/ViewmasterCore/ThemeFiles.swift` and
+- [X] T008 [US1] Load the script: `Sources/ViewmasterCore/ThemeFiles.swift` and
   `PageBuilder.swift` with `ThemeFilesSpec.swift` and `PageBuilderSpec.swift`; a missing file is
   reported as the others are; `SOURCES.md` lists it
 
 ### App
 
-- [ ] T009 [US1] `FindPasteboard` in `Sources/ViewmasterApp/FindPasteboard.swift`: reads and writes
+- [X] T009 [US1] `FindPasteboard` in `Sources/ViewmasterApp/FindPasteboard.swift`: reads and writes
   the shared search text (research R8)
-- [ ] T010 [US1] `PageFinder` in `Sources/ViewmasterApp/PageFinder.swift`: runs the pattern in the
+- [X] T010 [US1] `PageFinder` in `Sources/ViewmasterApp/PageFinder.swift`: runs the pattern in the
   page, holds options and position, steps, ignores an answer to an earlier search; a script failure
   is said in the bar (constitution V)
-- [ ] T011 [US1] `FindBarController` in `Sources/ViewmasterApp/FindBarController.swift`: search field,
+- [X] T011 [US1] `FindBarController` in `Sources/ViewmasterApp/FindBarController.swift`: search field,
   count in a space that keeps its width, arrows, Done, compact at the right; Return, ⇧Return and Esc
   taken before AppKit can beep; focus to the field on open, to the page on close
-- [ ] T012 [US1] `FolderSplitViewController`: hosts the bar; the page starts where the bar really
+- [X] T012 [US1] `FolderSplitViewController`: hosts the bar; the page starts where the bar really
   ends, with even space above and below the controls (research R3); closes it when a different
   document shows or no page does, never for a scroll or an update on disk (research R6)
-- [ ] T013 [US1] `PageView`: tells the finder when a page has loaded and after an update in place;
+- [X] T013 [US1] `PageView`: tells the finder when a page has loaded and after an update in place;
   the full load after a failed update keeps the search
-- [ ] T014 [US1] Find… (⌘F), Find Next (⌘G) and Find Previous (⇧⌘G) in
+- [X] T014 [US1] Find… (⌘F), Find Next (⌘G) and Find Previous (⇧⌘G) in
   `Sources/ViewmasterApp/FindCommands.swift`, added in `ViewmasterApp.swift`, acting on the window in
   front through `FrontFolderWindow.swift`; dimmed per research R10
 - [ ] T015 [US1] Full screen: find out whether the title bar is darker than the page there without the
   find bar; fix it if the bar causes it, in `FolderSplitViewController.swift`; otherwise file it as
   its own issue
-- [ ] T016 [US1] Measure typing on a page of a million characters, one letter and a word: each
+- [X] T016 [US1] Measure typing on a page of a million characters, one letter and a word: each
   keystroke answered within 50 ms (plan, Performance Goals); record it in research.md R4
 
 **Checkpoint**: Claude checks the whole app (research R7) and pictures of the window, then Ken
@@ -96,10 +96,10 @@ reviews this story live.
 **Goal**: FR-006–FR-008. **Independent test**: quickstart, "Select a word" and "Edit > Find with no
 page showing".
 
-- [ ] T017 [US2] `find.js`: `showSelection`, and `viewmasterSelection` posted when the selection comes
+- [X] T017 [US2] `find.js`: `showSelection`, and `viewmasterSelection` posted when the selection comes
   or goes
-- [ ] T018 [US2] `PageView.swift` passes the selection report to `PageFinder.swift`
-- [ ] T019 [US2] Use Selection for Find (⌘E) and Jump to Selection (⌘J) in `FindCommands.swift`,
+- [X] T018 [US2] `PageView.swift` passes the selection report to `PageFinder.swift`
+- [X] T019 [US2] Use Selection for Find (⌘E) and Jump to Selection (⌘J) in `FindCommands.swift`,
   dimmed with nothing selected; ⌘G with the bar closed uses the shared text and default options
 
 ---
@@ -109,20 +109,20 @@ page showing".
 **Goal**: FR-011–FR-013. **Independent test**: quickstart, "Each option" and "Search the same thing
 again".
 
-- [ ] T020 [P] [US3] `RecentSearches` in `Sources/ViewmasterCore/RecentSearches.swift` with
+- [X] T020 [P] [US3] `RecentSearches` in `Sources/ViewmasterCore/RecentSearches.swift` with
   `RecentSearchesSpec.swift`: `RecentSearches.texts` per data-model.md; adding, repeating in another
   case, empty text, clearing
-- [ ] T021 [US3] The search field's menu in `FindBarController.swift`: the options with those in use
+- [X] T021 [US3] The search field's menu in `FindBarController.swift`: the options with those in use
   checked, then the recent searches, with a separator above Clear Recent Searches; a change applies
   at once
-- [ ] T022 [US3] `PageFinder.swift`: options back to the defaults when the bar closes; recent searches
+- [X] T022 [US3] `PageFinder.swift`: options back to the defaults when the bar closes; recent searches
   added on Return, an arrow or a pick from the menu (research R9)
 
 ---
 
 ## Phase 6: Finish
 
-- [ ] T023 `ARCHITECTURE.md`: module table, and a decision log entry on why the bar is our own
+- [X] T023 `ARCHITECTURE.md`: module table, and a decision log entry on why the bar is our own
 - [ ] T024 Live review with Ken: every step in quickstart.md
 - [ ] T025 PR ready, CI green, squash merge; `docs/spec.md` matches what was built
 

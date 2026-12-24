@@ -39,6 +39,33 @@ enum FindPatternSpec {
     }
   }
 
+  struct AsItReads {
+    @Test
+    func `a space matches a line break in the file`() throws {
+      #expect(try matches(of: "one two", in: "one\ntwo, one  two") == ["one\ntwo", "one  two"])
+    }
+
+    @Test
+    func `a backslash before an s is looked for as typed`() throws {
+      #expect(try matches(of: #"\s\s"#, in: #"\s\s \sss\s"#) == [#"\s\s"#])
+    }
+
+    @Test
+    func `text is never found across two paragraphs`() throws {
+      #expect(try matches(of: "one two", in: "one\0two").isEmpty)
+    }
+
+    @Test(arguments: ["Ken's", "Ken’s", "Ken‘s"])
+    func `an apostrophe matches straight or curly`(text: String) throws {
+      #expect(try matches(of: text, in: "Ken’s, Ken's") == ["Ken’s", "Ken's"])
+    }
+
+    @Test(arguments: ["\"reel\"", "“reel”"])
+    func `quotation marks match straight or curly`(text: String) throws {
+      #expect(try matches(of: text, in: "“reel” \"reel\"") == ["“reel”", "\"reel\""])
+    }
+  }
+
   struct Case {
     @Test
     func `ignoring case finds every capitalization`() throws {

@@ -10,16 +10,25 @@ final class FolderWindowModel {
   // MARK: Lifecycle
 
   /// `state` is what the window remembered at the last quit, or a fresh one.
-  init(folder: URL?, state: WindowState = WindowState(), theme: Result<ThemeFiles, PaneProblem>) {
+  init(
+    folder: URL?,
+    state: WindowState = WindowState(),
+    theme: Result<ThemeFiles, PaneProblem>,
+    finder: PageFinder,
+  ) {
     self.folder = folder
     self.state = state
     self.theme = theme
+    self.finder = finder
     tree = folder.map(FolderTree.init(root:))
     watch()
     refresh()
   }
 
   // MARK: Internal
+
+  /// This window's search in the page the pane shows.
+  let finder: PageFinder
 
   /// Told whenever the folder or what the window remembers changes, so the open windows can be stored.
   @ObservationIgnored var didChange: (() -> Void)?
@@ -239,6 +248,7 @@ final class FolderWindowModel {
   private func showSelection() {
     content = SelectionPreview.content(for: state.selection, in: tree, reader: reader, theme: theme)
     isPaneStale = content == .notReadYet
+    finder.didShow(documentID: documentID, isPage: content.showsPage)
   }
 
 }

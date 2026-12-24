@@ -10,6 +10,23 @@ public struct FindPosition: Equatable, Sendable {
     self.current = self.count == 0 ? nil : min(max(0, current ?? 0), self.count - 1)
   }
 
+  /// Where a search starts: the first match on screen, or the last if they're all above it.
+  /// A `step` taken with the find bar closed goes on from the match that's selected, if one is.
+  public init(count: Int, firstOnScreen: Int, selected: Int?, step: Step? = nil) {
+    let start = FindPosition(count: count, current: firstOnScreen)
+
+    self =
+      switch (step, selected) {
+      case (let step?, let selected?):
+        FindPosition(count: count, current: selected).moved(step, wrappingAround: true)
+      case (.previous, nil):
+        start.moved(.previous, wrappingAround: true)
+      case (.next, nil),
+           (nil, _):
+        start
+      }
+  }
+
   // MARK: Public
 
   /// A step to the match after or before in the page.

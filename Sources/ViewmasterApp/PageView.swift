@@ -19,21 +19,26 @@ struct PageView: NSViewRepresentable {
   /// Told how far down the page is once scrolling stops, and which document's page it was.
   let didScroll: (_ offset: Double, _ documentID: String) -> Void
 
+  /// Looks in the page; told when it loads, changes, or has something selected.
+  let finder: PageFinder
+
   static func dismantleNSView(_: WKWebView, coordinator: PageCoordinator) {
     coordinator.removePageFile()
   }
 
   func makeCoordinator() -> PageCoordinator {
-    PageCoordinator()
+    PageCoordinator(finder: finder)
   }
 
   func makeNSView(context: Context) -> WKWebView {
     let configuration = WKWebViewConfiguration()
     configuration.setURLSchemeHandler(context.coordinator.files, forURLScheme: PageAddress.scheme)
     configuration.userContentController.add(context.coordinator, name: PageCoordinator.scrollMessage)
+    configuration.userContentController.add(context.coordinator, name: PageCoordinator.selectionMessage)
 
     let webView = WKWebView(frame: .zero, configuration: configuration)
     webView.navigationDelegate = context.coordinator
+    finder.script.page = webView
 
     // A new web view backs itself in white and can show it before the first page draws, so it's
     // hidden until the first page finishes. Its backing color stays WebKit's own, the page's,
@@ -51,14 +56,23 @@ struct PageView: NSViewRepresentable {
 // MARK: - PageCoordinator
 
 /// Loads pages from the app's Caches folder (never the viewed folder), follows LinkPolicy, and
-/// passes on the page's scroll reports.
+/// passes on what the page reports: scrolling, selecting, and to Find that it loaded or changed.
 @MainActor
 final class PageCoordinator: NSObject, WKNavigationDelegate, WKScriptMessageHandler {
+
+  // MARK: Lifecycle
+
+  init(finder: PageFinder) {
+    self.finder = finder
+  }
 
   // MARK: Internal
 
   /// The message `viewmaster.js` posts once scrolling stops.
   static let scrollMessage = "viewmasterScroll"
+
+  /// The message `find.js` posts when something is selected on the page, or no longer is.
+  static let selectionMessage = "viewmasterSelection"
 
   /// Serves the page and its files to the web view (`PageAddress`).
   let files = PageFileHandler()
@@ -106,6 +120,8 @@ final class PageCoordinator: NSObject, WKNavigationDelegate, WKScriptMessageHand
 
   /// Scrolls to where the page starts before showing it, so it isn't seen to jump.
   func webView(_ webView: WKWebView, didFinish _: WKNavigation?) {
+    finder.didLoadPage()
+
     guard let offset = startingOffset else {
       webView.isHidden = false
       return
@@ -119,6 +135,11 @@ final class PageCoordinator: NSObject, WKNavigationDelegate, WKScriptMessageHand
   }
 
   func userContentController(_: WKUserContentController, didReceive message: WKScriptMessage) {
+    if message.name == Self.selectionMessage {
+      finder.didChangeSelection((message.body as? [String: Bool])?["isSelected"] ?? false)
+      return
+    }
+
     guard let reportingID, let report = message.body as? [String: Double], let offset = report["offset"] else {
       return
     }
@@ -131,6 +152,8 @@ final class PageCoordinator: NSObject, WKNavigationDelegate, WKScriptMessageHand
   }
 
   // MARK: Private
+
+  private let finder: PageFinder
 
   private var shown: (documentID: String, page: RenderedPage)?
 
@@ -171,8 +194,13 @@ final class PageCoordinator: NSObject, WKNavigationDelegate, WKScriptMessageHand
     }
 
     webView.evaluateJavaScript("viewmaster.update(\(argument))") { [weak self, weak webView] _, error in
-      guard error != nil, let self, let webView else { return }
-      load(page, in: webView)
+      guard let self, let webView else { return }
+
+      if error == nil {
+        finder.didUpdatePage()
+      } else {
+        load(page, in: webView)
+      }
     }
   }
 

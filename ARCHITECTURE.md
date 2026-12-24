@@ -12,8 +12,8 @@ Swift package, built with SwiftPM and the Command Line Tools. No Xcode project.
 
 | Target | Kind | Imports | Job |
 |---|---|---|---|
-| `ViewmasterCore` | library | Foundation, Apex | Every decision: file classification (`FileKind`), the sidebar's rows, symbols and accent (`Outline`, `SidebarSymbol`, `ThemeColor`), reading folders (`FolderReader`, `FolderListing`), Marked's render settings and the themed page (`RenderSettings`, `MarkdownRenderer`, `PageBuilder`, `PageAddress`), what the pane shows (`SelectionPreview`, `FolderLanding`, `PaneContent`), links (`LinkPolicy`), launch and windows (`WindowTitle`, `WindowState`, `PagePlace`, `LaunchPlan`, `OpenFolders`, `InitialWindowFrame`, `OpenDialogStart`), updates and releases (`UpdaterSetup`, `AppVersion`, `ReleaseNotes`, `AppcastItem`, `Appcast`, `FeedCheck`, `ReleaseProblem`). Resources: the bundled theme (`Resources/Theme/`). |
-| `ViewmasterApp` | executable | SwiftUI, AppKit, WebKit, Sparkle, ViewmasterCore | `AppDelegate` owns folder windows, launch and `Updates` (Sparkle's updater and Check for Updates…); each `FolderWindowController` is an `NSWindow` whose content is `FolderSplitViewController` (AppKit's sidebar split: `SidebarOutlineController`, an `NSOutlineView`, beside SwiftUI's `PaneView`); `PageView` is the web view, fed by `PageFileHandler`; `RecentFolders` feeds Open Recent; `FrontFolderWindow` tells the View menu which window's sidebar it shows or hides. Draws what Core decides. |
+| `ViewmasterCore` | library | Foundation, Apex | Every decision: file classification (`FileKind`), the sidebar's rows, symbols and accent (`Outline`, `SidebarSymbol`, `ThemeColor`), reading folders (`FolderReader`, `FolderListing`), Marked's render settings and the themed page (`RenderSettings`, `MarkdownRenderer`, `PageBuilder`, `PageAddress`), what the pane shows (`SelectionPreview`, `FolderLanding`, `PaneContent`), finding in the page (`FindOptions`, `FindPattern`, `FindPosition`, `RecentSearches`), links (`LinkPolicy`), launch and windows (`WindowTitle`, `WindowState`, `PagePlace`, `LaunchPlan`, `OpenFolders`, `InitialWindowFrame`, `OpenDialogStart`), updates and releases (`UpdaterSetup`, `AppVersion`, `ReleaseNotes`, `AppcastItem`, `Appcast`, `FeedCheck`, `ReleaseProblem`). Resources: the bundled theme (`Resources/Theme/`). |
+| `ViewmasterApp` | executable | SwiftUI, AppKit, WebKit, Sparkle, ViewmasterCore | `AppDelegate` owns folder windows, launch and `Updates` (Sparkle's updater and Check for Updates…); each `FolderWindowController` is an `NSWindow` whose content is `FolderSplitViewController` (AppKit's sidebar split: `SidebarOutlineController`, an `NSOutlineView`, beside SwiftUI's `PaneView`); `PageView` is the web view, fed by `PageFileHandler`; each window's `PageFinder` runs its search through `FindScript` and shows it in `FindBarController`, with `FindCommands` as Edit > Find and `FindPasteboard` as the search text Mac apps share; `RecentFolders` feeds Open Recent; `FrontFolderWindow` tells the View and Find menus which window they act on. Draws what Core decides. |
 | `ViewmasterRelease` | executable (`viewmaster-release`) | Foundation, ViewmasterCore | The release script's checks and the feed: `notes`, `rises`, `appcast`, `verify-feed`. Parses arguments and prints Core's answers. |
 | `ViewmasterCoreTests` | tests | Testing, ViewmasterCore | Swift Testing, one `*Spec.swift` per Core source file. |
 
@@ -261,6 +261,16 @@ no saved frame opens by AppKit's `cascadeTopLeft` from the window in front, step
 another window is exactly there. Settings' folder chooser runs with `beginSheetModal`. SwiftUI's
 `fileImporter` was the simpler route but needs `@State`, now a macro whose plugin comes only with
 Xcode: with the Command Line Tools, `@State` can't be used anywhere in the app.
+
+**2026-12-23 — The find bar is our own, not `NSTextFinder` (spec 004, #71).** With a web view as its
+client, Apple's bar counted matches but never highlighted or stepped through them while typing, and
+it beeped. Ours is standard controls in an `NSSplitViewItemAccessoryViewController`. Core makes the
+search a JavaScript pattern (`FindPattern`) and steps through the matches (`FindPosition`);
+`find.js` finds it in the page's text and paints it with the CSS Custom Highlight API, which leaves
+Apex's elements alone. In a page with very many matches only those around the screen are painted,
+and again as it scrolls, so a million-character note keeps up with typing. The page starts below
+the bar through `obscuredContentInsets`, measured from where the bar ends. With the bar closed, ⌘G
+selects what it finds; when there's nothing, the bar opens to say so, since Find makes no sound.
 
 ---
 

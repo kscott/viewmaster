@@ -41,6 +41,8 @@ struct ViewmasterApp: App {
         }
       }
 
+      FindCommands(frontWindow: appDelegate.frontWindow)
+
       // SwiftUI's SidebarCommands follows its own split views, not the window's
       // NSSplitViewController, so its title never changed. This one reads the front window.
       CommandGroup(replacing: .sidebar) {

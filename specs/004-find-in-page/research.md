@@ -58,8 +58,19 @@ Measured on a page of a million characters:
 | Marking those matches | included above | 1.2 s |
 | Finding "needle" (8,000 matches) | 0.5 s, all in | 3 ms, plus 29 ms to mark |
 
-Marking tens of thousands of matches is what's left. The plan is to mark what's on screen first and
-the rest in small batches, dropped if he types again. That isn't measured yet.
+**As built:** batches weren't needed. Matches are kept as plain positions, and ranges are made only
+for those around the screen, which are marked again as the page scrolls. Measured in the whole app,
+from keystroke to answer, on a page of a million characters:
+
+| Typed | Matches | Answered in |
+|---|---|---|
+| "needle" | 21,900 | 43 ms |
+| "ne" | 58,400 | 55 ms |
+| "e" | 146,000 | 74 ms |
+| "n", the first search, which also builds the index | 146,001 | 93 ms |
+
+Words meet the plan's 50 ms, near enough; a single letter doesn't. The search field itself is held
+up for 2 ms at most, so typing never waits.
 
 ## R5: Options as a pattern
 

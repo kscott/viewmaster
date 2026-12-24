@@ -24,6 +24,7 @@ enum ThemeFilesSpec {
         files.pageStylesheet,
         files.highlighter,
         files.pageScript,
+        files.findScript,
       ]
 
       #expect(all.allSatisfy { FileManager.default.fileExists(atPath: $0.path) })
@@ -43,7 +44,7 @@ enum ThemeFilesSpec {
     @Test
     func `a missing theme file is named`() throws {
       let folder = try TemporaryFolder()
-      for name in ["github.css", "syntax-github.css", "viewmaster.css", "highlight.min.js", "viewmaster.js"] {
+      for name in ["github.css", "syntax-github.css", "viewmaster.css", "highlight.min.js", "viewmaster.js", "find.js"] {
         try folder.file(name)
       }
 

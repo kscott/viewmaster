@@ -7,13 +7,20 @@ struct PaneView: View {
   let documentID: String
   let startingOffset: Double?
   let didScroll: (_ offset: Double, _ documentID: String) -> Void
+  let finder: PageFinder
 
   var body: some View {
     switch content {
     case .page(let page):
       // Under the title bar, so the bar takes the page's color; WebKit insets the page's content.
-      PageView(page: page, documentID: documentID, startingOffset: startingOffset, didScroll: didScroll)
-        .ignoresSafeArea(edges: .top)
+      PageView(
+        page: page,
+        documentID: documentID,
+        startingOffset: startingOffset,
+        didScroll: didScroll,
+        finder: finder,
+      )
+      .ignoresSafeArea(edges: .top)
 
     case .folderPlaceholder(let name, let folderCount, let fileCount):
       PaneMessageView.placeholder(name: name, folderCount: folderCount, fileCount: fileCount)

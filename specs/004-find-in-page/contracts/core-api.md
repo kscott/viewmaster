@@ -21,6 +21,8 @@ public struct FindPosition: Equatable, Sendable {
   public let count: Int
   public let current: Int?
   public init(count: Int, current: Int?)
+  /// Where a search starts. A step with the bar closed goes on from the selected match.
+  public init(count: Int, firstOnScreen: Int, selected: Int?, step: Step? = nil)
   public var label: String
   public func moved(_ step: Step, wrappingAround: Bool) -> FindPosition
   public func updated(count: Int) -> FindPosition

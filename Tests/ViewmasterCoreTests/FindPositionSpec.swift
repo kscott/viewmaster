@@ -41,6 +41,43 @@ enum FindPositionSpec {
     }
   }
 
+  struct Arriving {
+    @Test
+    func `a search starts at the first match on screen`() {
+      #expect(FindPosition(count: 5, firstOnScreen: 2, selected: nil).current == 2)
+    }
+
+    @Test
+    func `with every match above the screen, it starts at the last`() {
+      #expect(FindPosition(count: 5, firstOnScreen: 5, selected: nil).current == 4)
+    }
+
+    @Test
+    func `typing doesn't start from the selection`() {
+      #expect(FindPosition(count: 5, firstOnScreen: 2, selected: 4).current == 2)
+    }
+
+    @Test
+    func `next with the bar closed goes to the match after the selected one`() {
+      #expect(FindPosition(count: 5, firstOnScreen: 0, selected: 2, step: .next).current == 3)
+    }
+
+    @Test
+    func `previous with the bar closed goes to the match before the selected one`() {
+      #expect(FindPosition(count: 5, firstOnScreen: 0, selected: 2, step: .previous).current == 1)
+    }
+
+    @Test
+    func `next with nothing selected goes to the first match on screen`() {
+      #expect(FindPosition(count: 5, firstOnScreen: 2, selected: nil, step: .next).current == 2)
+    }
+
+    @Test
+    func `previous with nothing selected goes to the match above the screen`() {
+      #expect(FindPosition(count: 5, firstOnScreen: 2, selected: nil, step: .previous).current == 1)
+    }
+  }
+
   struct Stepping {
     @Test
     func `next goes to the match after`() {

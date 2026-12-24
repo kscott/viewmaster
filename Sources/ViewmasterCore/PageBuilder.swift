@@ -33,6 +33,7 @@ public enum PageBuilder {
       <div id="wrapper">\(fragment)</div>
       \(script(theme.highlighter))
       \(script(theme.pageScript))
+      \(script(theme.findScript))
       </body>
       </html>
       """

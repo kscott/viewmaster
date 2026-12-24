@@ -42,10 +42,35 @@ public struct FindPattern: Encodable, Equatable, Sendable {
   /// other, which rules out Foundation's own escaping.
   private static let syntaxCharacters = Set(#"^$\.*+?()[]{}|/"#.unicodeScalars)
 
+  /// Any run of spaces and line breaks.
+  private static let whitespace = #"\s+"#
+
+  /// The text as it may read on the page: a space there may be a line break in the file, and a
+  /// straight quote is shown curly.
+  ///
   /// Goes by Unicode scalar, as JavaScript does: a bracket with an accent after it is one
   /// character to Swift, and would slip through.
   private static func escaped(_ text: String) -> String {
-    text.unicodeScalars.lazy.map { syntaxCharacters.contains($0) ? "\\\($0)" : String($0) }.joined()
+    text.unicodeScalars.reduce(into: [String]()) { pieces, scalar in
+      let piece = scalar.properties.isWhitespace ? whitespace : escaped(scalar)
+      if piece != whitespace || pieces.last != whitespace {
+        pieces.append(piece)
+      }
+    }
+    .joined()
+  }
+
+  private static func escaped(_ scalar: Unicode.Scalar) -> String {
+    switch scalar {
+    case "'",
+         "‘",
+         "’": "['‘’]"
+    case "\"",
+         "“",
+         "”": #"["“”]"#
+    case _ where syntaxCharacters.contains(scalar): "\\\(scalar)"
+    default: String(scalar)
+    }
   }
 
 }
