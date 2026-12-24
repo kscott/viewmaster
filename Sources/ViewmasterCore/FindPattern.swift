@@ -42,6 +42,11 @@ public struct FindPattern: Encodable, Equatable, Sendable {
   /// other, which rules out Foundation's own escaping.
   private static let syntaxCharacters = Set(#"^$\.*+?()[]{}|/"#.unicodeScalars)
 
+  /// The quotation marks the Mac's own web search takes for one another, measured on macOS 27.3
+  /// (Ken, 2026-12-23: "match the standard").
+  private static let singleQuotes = "'‘’‚‛‹›׳"
+  private static let doubleQuotes = "\"“”„‟«»״"
+
   /// Any run of spaces and line breaks.
   private static let whitespace = #"\s+"#
 
@@ -62,12 +67,8 @@ public struct FindPattern: Encodable, Equatable, Sendable {
 
   private static func escaped(_ scalar: Unicode.Scalar) -> String {
     switch scalar {
-    case "'",
-         "‘",
-         "’": "['‘’]"
-    case "\"",
-         "“",
-         "”": #"["“”]"#
+    case _ where singleQuotes.unicodeScalars.contains(scalar): "[\(singleQuotes)]"
+    case _ where doubleQuotes.unicodeScalars.contains(scalar): "[\(doubleQuotes)]"
     case _ where syntaxCharacters.contains(scalar): "\\\(scalar)"
     default: String(scalar)
     }

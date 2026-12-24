@@ -55,6 +55,16 @@ enum FindPatternSpec {
       #expect(try matches(of: "one two", in: "one\0two").isEmpty)
     }
 
+    @Test(arguments: ["'", "‘", "’", "‚", "‛", "‹", "›", "׳"])
+    func `every single quotation mark matches every other, as in the Mac's own search`(mark: String) throws {
+      #expect(try matches(of: mark, in: "'‘’‚‛‹›׳\"").count == 8)
+    }
+
+    @Test(arguments: ["\"", "“", "”", "„", "‟", "«", "»", "״"])
+    func `every double quotation mark matches every other, as in the Mac's own search`(mark: String) throws {
+      #expect(try matches(of: mark, in: "\"“”„‟«»״'").count == 8)
+    }
+
     @Test(arguments: ["Ken's", "Ken’s", "Ken‘s"])
     func `an apostrophe matches straight or curly`(text: String) throws {
       #expect(try matches(of: text, in: "Ken’s, Ken's") == ["Ken’s", "Ken's"])

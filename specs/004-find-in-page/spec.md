@@ -141,7 +141,10 @@ back; then pick an earlier search from the menu.
   Mac controls: search field, match count, arrows, Done. The page starts below it. With the bar
   already open, ⌘F MUST go back to the search field with its text selected. (Ken, 2026-12-23.
   Replaces "the Mac's standard find bar", which doesn't highlight or step through these pages.)
-- **FR-002**: Finding MUST look in the page as it reads on screen, not in the Markdown source.
+- **FR-002**: Finding MUST look in the page as it reads on screen, not in the Markdown source. A
+  space matches a line break inside a paragraph, which shows as a space, but never a break between
+  paragraphs. Quotation marks match straight or curly, whichever is typed, as in the Mac's own
+  search (Ken, 2026-12-23: "match the standard").
 - **FR-003**: Every match MUST be highlighted, in light and dark; the current one MUST stand out
   from the rest and be scrolled into view.
 - **FR-004**: ⌘G, Return and the right arrow MUST go to the next match; ⇧⌘G, ⇧Return and the left
