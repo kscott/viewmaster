@@ -161,6 +161,11 @@ of one item and nothing else in the file.
      The gate rises when it can and comes down only on Ken's say-so. Uncovered lines are a
      design signal: code that resists coverage usually wants a different interface or layer.
    - The hook lives in `.githooks/`. Enable it once per clone: `git config core.hooksPath .githooks`.
+   - **Temporary, until #90 closes** (Ken, 2026-12-23): GitHub is short of Macs. If a PR's CI job
+     still has no runner after 5 minutes, run every step of `.github/workflows/ci.yml` locally
+     and merge if they all pass. The clean machine still gets its say: after a merge like that,
+     CI on `main` must go green before the next merge. A CI job that ran and failed is red, never
+     an exception.
 8. **Anything user-visible gets a live review.** Build the app, run it, and Ken confirms it's
    what he wants. Green tests check that the code did what it was told; the live review checks
    that it was the right thing.
