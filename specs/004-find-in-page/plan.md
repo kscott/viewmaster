@@ -109,4 +109,8 @@ the bar is our own.
 
 - Marking a very large number of matches without a stall (R4): the approach is chosen, not measured.
 - Whether the page should shift when the bar opens partway down a note (R3): Ken's live review.
-- Full screen: Ken hasn't reported on it yet.
+- Full screen: the trial's bar stays compact and clear of the page, but the title bar above it is
+  darker than the bar's strip, where in a window they match. Check whether the title bar already does
+  that in full screen without the find bar; if it's the find bar's doing, fix it.
+- The search menu needs a separator above Clear Recent Searches, which reads as another search
+  without one.
