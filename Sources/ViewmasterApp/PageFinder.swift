@@ -1,6 +1,8 @@
 import Observation
 import ViewmasterCore
 
+// MARK: - PageFinder
+
 /// One window's search: has the page look for the pattern Core makes, and keeps the options, the
 /// current match and the recent searches. Asks Core; decides nothing.
 @MainActor
@@ -39,8 +41,13 @@ final class PageFinder {
     isPageShown && !searchText.isEmpty
   }
 
+  /// Whether the bar shows a current match; never while it's closed.
   var hasMatches: Bool {
     position?.current != nil
+  }
+
+  var canJump: Bool {
+    hasMatches || hasSelection
   }
 
   /// "3 of 5", "Not found", or that the page couldn't be searched (constitution V).
@@ -128,9 +135,13 @@ final class PageFinder {
     }
   }
 
-  /// ⌘J.
+  /// ⌘J: back to the current match while the bar shows one, otherwise to what's selected.
   func jumpToSelection() {
-    script.showSelection()
+    if let position, hasMatches {
+      show(position)
+    } else {
+      script.showSelection()
+    }
   }
 
   /// The pane shows something: another document, or no page, closes the bar (FR-010). The same
@@ -169,27 +180,6 @@ final class PageFinder {
 
   // MARK: Private
 
-  /// Where a search starts from.
-  private enum Start {
-    /// The first match on screen.
-    case screen
-
-    /// The match that's current now.
-    case current
-
-    /// The match that's selected, or a step from it.
-    case selection(FindPosition.Step?)
-
-    var step: FindPosition.Step? {
-      switch self {
-      case .selection(let step):
-        step
-      default:
-        nil
-      }
-    }
-  }
-
   private let pasteboard: FindPasteboard
   private var position: FindPosition?
   private var hasFailed = false
@@ -208,7 +198,7 @@ final class PageFinder {
     isOpen ? text : pasteboard.text
   }
 
-  private func search(from start: Start) {
+  private func search(from start: SearchStart) {
     guard let pattern = FindPattern(text: searchText, options: options) else {
       clear()
       return
@@ -226,7 +216,7 @@ final class PageFinder {
     }
   }
 
-  private func didSearch(_ answer: FindScript.Answer?, from start: Start) {
+  private func didSearch(_ answer: FindScript.Answer?, from start: SearchStart) {
     hasFailed = answer == nil
 
     guard let answer else {
@@ -292,4 +282,28 @@ final class PageFinder {
     script.clear()
   }
 
+}
+
+// MARK: - SearchStart
+
+/// Where a search starts from.
+private enum SearchStart {
+  /// The first match on screen.
+  case screen
+
+  /// The match that's current now.
+  case current
+
+  /// The match that's selected, or a step from it.
+  case selection(FindPosition.Step?)
+
+  // MARK: Internal
+
+  var step: FindPosition.Step? {
+    switch self {
+    case .selection(let step): step
+    case .screen,
+         .current: nil
+    }
+  }
 }

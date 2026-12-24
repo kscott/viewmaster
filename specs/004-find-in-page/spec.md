@@ -154,7 +154,8 @@ back; then pick an earlier search from the menu.
   width. Finding MUST never make a sound (Ken, 2026-12-23).
 - **FR-006**: Edit > Find MUST list the standard items: Find… (⌘F), Find Next (⌘G), Find Previous
   (⇧⌘G), Use Selection for Find (⌘E) and Jump to Selection (⌘J) (HIG *The menu bar*). Find and
-  Replace is left out: Viewmaster never edits a note.
+  Replace is left out: Viewmaster never edits a note. While the find bar shows a match, ⌘J goes back
+  to the current one, since typing in the bar clears the page's selection (Ken, 2026-12-23).
 - **FR-007**: Items that can't act MUST be dimmed, not missing (HIG *Menus*).
 - **FR-008**: The search text MUST be shared between windows and with other apps the way Mac apps
   share it (Ken, 2026-12-23). Opening the bar shows the last search, selected, so typing replaces

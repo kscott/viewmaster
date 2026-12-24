@@ -30,7 +30,7 @@ struct FindCommands: Commands {
 
         Button("Jump to Selection") { finder?.jumpToSelection() }
           .keyboardShortcut("j")
-          .disabled(!hasSelection)
+          .disabled(!canJump)
       }
     }
   }
@@ -47,6 +47,10 @@ struct FindCommands: Commands {
 
   private var canStep: Bool {
     finder?.canStep ?? false
+  }
+
+  private var canJump: Bool {
+    finder?.canJump ?? false
   }
 
   private var hasSelection: Bool {
