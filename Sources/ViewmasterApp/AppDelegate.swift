@@ -40,8 +40,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
   }
 
+  /// Not while an Open dialog waits for its answer: at first launch it's the only window, and AppKit
+  /// asks as it closes, before the chosen folder's window opens (#86).
   func applicationShouldTerminateAfterLastWindowClosed(_: NSApplication) -> Bool {
-    true
+    openDialogCount == 0
   }
 
   /// ⌘Q leaves the stored windows as they are, so they come back next launch.
@@ -65,9 +67,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
       home: FileManager.default.homeDirectoryForCurrentUser,
     )
 
+    openDialogCount += 1
+
     panel.begin { [weak self] response in
       MainActor.assumeIsolated {
         self?.didChoose(response == .OK ? panel.urls : [], from: inFront)
+        self?.openDialogCount -= 1
       }
     }
   }
@@ -91,6 +96,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
   private var remembered = OpenFolders()
 
   private var isTerminating = false
+
+  /// Open dialogs still waiting for an answer.
+  private var openDialogCount = 0
 
   /// Found once: in the app's Resources, or beside the executable under `swift run` (research R4).
   private lazy var theme = Result { () throws(PaneProblem) in
