@@ -52,14 +52,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
   }
 
   /// File > Open…: choose folders in a modeless panel, as Preview and TextEdit do, so the other
-  /// windows stay usable. Cancelling with no window open leaves the empty window.
-  func chooseFolders() {
+  /// windows stay usable. Cancelling with no window open leaves the empty window. Launch passes a
+  /// `message`, since there the dialog is all that shows and nothing else names the app (#85).
+  func chooseFolders(message: String = "") {
     let inFront = controllers.first { $0.window?.isKeyWindow == true }
     let panel = NSOpenPanel()
     panel.canChooseDirectories = true
     panel.canChooseFiles = false
     panel.allowsMultipleSelection = true
     panel.prompt = "Open"
+    panel.message = message
 
     panel.directoryURL = OpenDialogStart.folder(
       defaultFolder: defaultFolder,
@@ -143,7 +145,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
       reportMissing(defaultFolder: folder)
 
     case .askForFolder:
-      chooseFolders()
+      chooseFolders(message: "Choose a folder to view in Viewmaster.")
     }
   }
 
