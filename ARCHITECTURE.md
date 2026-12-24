@@ -22,7 +22,7 @@ Swift package, built with SwiftPM and the Command Line Tools. No Xcode project.
 (failing if the theme isn't there), embeds `Sparkle.framework` in `Contents/Frameworks`
 without its XPC services, stamps the version from `VERSION`, and signs inside out with the
 Developer ID Application certificate and hardened runtime (`SIGN_IDENTITY=-` signs ad hoc, as
-CI does).
+CI does, without the hardened runtime, which won't load Sparkle under an ad hoc signature).
 
 ---
 
