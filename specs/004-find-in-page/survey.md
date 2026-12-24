@@ -1,5 +1,10 @@
 # Survey: find in the page (spec 004, #71)
 
+**After the trial build (2026-12-23):** Apple's find bar counted matches in the page but never
+highlighted or stepped through them, so Viewmaster draws its own bar and the page does the
+highlighting. `research.md` has what the trial showed; where this survey recommends `NSTextFinder`,
+research wins.
+
 2026-12-23, against `main` at `af7ba11`. Read from the code, the docs and the macOS 27.3 SDK
 headers, plus one check of what WebKit's web view responds to at runtime. No find bar has been
 built or run yet, so the list under "Only a trial build can prove" is open.
