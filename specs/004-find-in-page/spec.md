@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-23
 
-**Status**: Draft
+**Status**: Built
 
 **Input**: Issue #71, milestone "Look and feel": "Edit > Find, as every reading app has. HIG: The
 menu bar, Edit > Find. From docs/hig-review.md (2026-12-05)."

@@ -123,8 +123,8 @@ again".
 ## Phase 6: Finish
 
 - [X] T023 `ARCHITECTURE.md`: module table, and a decision log entry on why the bar is our own
-- [ ] T024 Live review with Ken: every step in quickstart.md
-- [ ] T025 PR ready, CI green, squash merge; `docs/spec.md` matches what was built
+- [X] T024 Live review with Ken: every step in quickstart.md
+- [X] T025 PR ready, CI green, squash merge; `docs/spec.md` matches what was built
 
 ---
 
