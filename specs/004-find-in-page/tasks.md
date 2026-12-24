@@ -80,7 +80,7 @@ quickstart live review from "⌘F from the sidebar" through "Change the note on 
 - [X] T014 [US1] Find… (⌘F), Find Next (⌘G) and Find Previous (⇧⌘G) in
   `Sources/ViewmasterApp/FindCommands.swift`, added in `ViewmasterApp.swift`, acting on the window in
   front through `FrontFolderWindow.swift`; dimmed per research R10
-- [ ] T015 [US1] Full screen: find out whether the title bar is darker than the page there without the
+- [X] T015 [US1] Full screen: find out whether the title bar is darker than the page there without the
   find bar; fix it if the bar causes it, in `FolderSplitViewController.swift`; otherwise file it as
   its own issue
 - [X] T016 [US1] Measure typing on a page of a million characters, one letter and a word: each
