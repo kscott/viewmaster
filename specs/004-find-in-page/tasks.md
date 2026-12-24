@@ -24,20 +24,20 @@ the test output, and says OK before the next starts. The trial's code isn't copi
 
 ## Phase 1: Setup
 
-- [ ] T001 Open the draft PR for `issue-71`: title "Find in the page (#71)", body "Closes #71"
+- [X] T001 Open the draft PR for `issue-71`: title "Find in the page (#71)", body "Closes #71"
 
 ---
 
 ## Phase 2: Foundational (blocks every story)
 
-- [ ] T002 [P] `FindOptions` in `Sources/ViewmasterCore/FindOptions.swift` with
+- [X] T002 [P] `FindOptions` in `Sources/ViewmasterCore/FindOptions.swift` with
   `Tests/ViewmasterCoreTests/FindOptionsSpec.swift`: defaults per data-model.md
   `FindOptions.ignoresCase`, `FindOptions.wrapsAround`, `FindOptions.match`
-- [ ] T003 `FindPattern` in `Sources/ViewmasterCore/FindPattern.swift` with `FindPatternSpec.swift`
+- [X] T003 `FindPattern` in `Sources/ViewmasterCore/FindPattern.swift` with `FindPatternSpec.swift`
   (needs T002): text escaped, so `a.b` and `(` are looked for as typed; case; Starts With and Full
   Word with accented letters, digits and underscore; none for empty text. The specs run the pattern
-  over sample text with Foundation (research R5)
-- [ ] T004 [P] `PaneContent.showsPage` in `Sources/ViewmasterCore/PaneContent.swift` with
+  over sample text in JavaScriptCore, the page's own engine (research R5)
+- [X] T004 [P] `PaneContent.showsPage` in `Sources/ViewmasterCore/PaneContent.swift` with
   `PaneContentSpec.swift`: true for a page, false for every other case
 
 ---

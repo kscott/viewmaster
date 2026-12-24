@@ -25,6 +25,18 @@ public enum PaneContent: Equatable, Sendable {
 
   // MARK: Public
 
+  /// Whether there's a page to act on, as Find does; the other cases are Viewmaster's own words.
+  public var showsPage: Bool {
+    switch self {
+    case .page: true
+    case .folderPlaceholder,
+         .noPreview,
+         .problem,
+         .noFolderOpen,
+         .notReadYet: false
+    }
+  }
+
   /// What a placeholder folder holds, in words: "2 folders, 1 file".
   public static func contentsSummary(folderCount: Int, fileCount: Int) -> String {
     "\(counted(folderCount, "folder")), \(counted(fileCount, "file"))"

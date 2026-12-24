@@ -67,7 +67,9 @@ the rest in small batches, dropped if he types again. That isn't measured yet.
 escaped, so what he types is looked for as typed. Starts With means no letter, digit or underscore
 before the match; Full Word, none on either side. Letters are Unicode letters, so accents count.
 
-**Why:** the rule is Core's and can be tested there: the same syntax runs in Foundation.
+**Why:** the rule is Core's and can be tested there: the specs run the
+pattern in JavaScriptCore, the engine the page uses. Foundation's escaping isn't used: JavaScript's
+Unicode mode refuses some of what it escapes.
 
 **Left out:** Insert Pattern, which Apple's bar also has. Ken's "etc." may have meant it; not asked
 for by name.

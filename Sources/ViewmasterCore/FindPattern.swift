@@ -1,0 +1,51 @@
+/// The search text and options as the regular expression the page looks for, in JavaScript's
+/// syntax (FR-011).
+public struct FindPattern: Encodable, Equatable, Sendable {
+
+  // MARK: Lifecycle
+
+  /// Nil when there's no text to look for.
+  public init?(text: String, options: FindOptions) {
+    guard !text.isEmpty else {
+      return nil
+    }
+
+    let start =
+      switch options.match {
+      case .contains: ""
+      case .startsWith,
+           .fullWord: "(?<!\(Self.wordCharacter))"
+      }
+
+    let end =
+      switch options.match {
+      case .contains,
+           .startsWith: ""
+      case .fullWord: "(?!\(Self.wordCharacter))"
+      }
+
+    source = start + Self.escaped(text) + end
+    flags = options.ignoresCase ? "giu" : "gu"
+  }
+
+  // MARK: Public
+
+  public let source: String
+  public let flags: String
+
+  // MARK: Private
+
+  /// A letter, an accent added to one, a digit or an underscore, in any script.
+  private static let wordCharacter = #"[\p{L}\p{M}\p{N}_]"#
+
+  /// The characters JavaScript lets a pattern escape. Its Unicode mode refuses to escape any
+  /// other, which rules out Foundation's own escaping.
+  private static let syntaxCharacters = Set(#"^$\.*+?()[]{}|/"#.unicodeScalars)
+
+  /// Goes by Unicode scalar, as JavaScript does: a bracket with an accent after it is one
+  /// character to Swift, and would slip through.
+  private static func escaped(_ text: String) -> String {
+    text.unicodeScalars.lazy.map { syntaxCharacters.contains($0) ? "\\\($0)" : String($0) }.joined()
+  }
+
+}
