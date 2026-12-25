@@ -63,6 +63,16 @@ final class FolderWindowModel {
     state.place?.offset(for: shownItem)
   }
 
+  /// How big the page's text is.
+  var textSize: TextSize {
+    state.textSize ?? .normal
+  }
+
+  /// Whether there's a page, and its text isn't the normal size already.
+  var canResetTextSize: Bool {
+    content.showsPage && !textSize.isNormal
+  }
+
   var title: String {
     guard let folder else {
       return "Viewmaster"
@@ -115,7 +125,20 @@ final class FolderWindowModel {
     }
   }
 
-  /// The page stopped scrolling. A late report, from a document no longer shown, is dropped.
+  func canChangeTextSize(_ step: TextSize.Step) -> Bool {
+    content.showsPage && textSize.canMove(step)
+  }
+
+  func changeTextSize(_ step: TextSize.Step) {
+    state.textSize = textSize.moved(step)
+  }
+
+  func resetTextSize() {
+    state.textSize = .normal
+  }
+
+  /// The page stopped scrolling, or its text changed size. A late report, from a document no longer
+  /// shown, is dropped.
   func didScroll(to offset: Double, in documentID: String) {
     if let shownItem, documentID == self.documentID {
       state.place = PagePlace(file: shownItem, offset: offset)
@@ -155,12 +178,6 @@ final class FolderWindowModel {
 
   private func apply(_ next: WindowState) {
     let isNewSelection = next.selection != state.selection
-    var next = next
-
-    // The place was in the page being left; the new one starts at its top.
-    if isNewSelection {
-      next.place = nil
-    }
 
     state = next
     loadOutline()

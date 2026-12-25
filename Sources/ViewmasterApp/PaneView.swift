@@ -6,6 +6,7 @@ struct PaneView: View {
   let content: PaneContent
   let documentID: String
   let startingOffset: Double?
+  let textSize: TextSize
   let didScroll: (_ offset: Double, _ documentID: String) -> Void
   let finder: PageFinder
 
@@ -17,6 +18,7 @@ struct PaneView: View {
         page: page,
         documentID: documentID,
         startingOffset: startingOffset,
+        textSize: textSize,
         didScroll: didScroll,
         finder: finder,
       )

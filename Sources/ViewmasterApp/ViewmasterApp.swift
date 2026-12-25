@@ -46,6 +46,11 @@ struct ViewmasterApp: App {
       // SwiftUI's SidebarCommands follows its own split views, not the window's
       // NSSplitViewController, so its title never changed. This one reads the front window.
       CommandGroup(replacing: .sidebar) {
+        // Here, not in a group of their own: one placed before a replaced group never shows.
+        TextSizeItems(frontWindow: appDelegate.frontWindow)
+
+        Divider()
+
         Button(appDelegate.frontWindow.isSidebarVisible == false ? "Show Sidebar" : "Hide Sidebar") {
           NSApp.sendAction(#selector(NSSplitViewController.toggleSidebar(_:)), to: nil, from: nil)
         }

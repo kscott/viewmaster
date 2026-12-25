@@ -16,7 +16,11 @@ struct PageView: NSViewRepresentable {
   /// How far down a fresh page starts; nil for its top. An update in place keeps its scroll.
   let startingOffset: Double?
 
-  /// Told how far down the page is once scrolling stops, and which document's page it was.
+  /// How big the page's text is.
+  let textSize: TextSize
+
+  /// Told how far down the page is once scrolling stops or its text changes size, and which
+  /// document's page it was.
   let didScroll: (_ offset: Double, _ documentID: String) -> Void
 
   /// Looks in the page; told when it loads, changes, or has something selected.
@@ -50,6 +54,7 @@ struct PageView: NSViewRepresentable {
   func updateNSView(_ webView: WKWebView, context: Context) {
     context.coordinator.didScroll = didScroll
     context.coordinator.show(page, documentID: documentID, startingAt: startingOffset, in: webView)
+    context.coordinator.resizeText(to: textSize, in: webView)
   }
 }
 
@@ -95,6 +100,27 @@ final class PageCoordinator: NSObject, WKNavigationDelegate, WKScriptMessageHand
     update(page, in: webView)
   }
 
+  /// Changes the text's size in the page showing, and reports the place it's kept at, so the two are
+  /// remembered together. A page still loading gets its size when it finishes (`didFinish`); until
+  /// then the web view shows the page being left, which keeps its own.
+  func resizeText(to textSize: TextSize, in webView: WKWebView) {
+    guard textSize != self.textSize else {
+      return
+    }
+
+    self.textSize = textSize
+
+    guard let loadedID, loadedID == shown?.documentID else {
+      return
+    }
+
+    webView.evaluateJavaScript(resizeScript) { [weak self] offset, _ in
+      if let offset = offset as? Double {
+        self?.didScroll?(offset, loadedID)
+      }
+    }
+  }
+
   func removePageFile() {
     try? FileManager.default.removeItem(at: pageFile)
   }
@@ -118,18 +144,25 @@ final class PageCoordinator: NSObject, WKNavigationDelegate, WKScriptMessageHand
     reportingID = shown?.documentID
   }
 
-  /// Scrolls to where the page starts before showing it, so it isn't seen to jump.
+  /// Sizes the text, then scrolls to where the page starts, before showing it, so it isn't seen to
+  /// jump. In that order: the place was remembered at that size.
   func webView(_ webView: WKWebView, didFinish _: WKNavigation?) {
+    loadedID = reportingID
     finder.didLoadPage()
 
-    guard let offset = startingOffset else {
+    let scripts = [
+      textSize.isNormal ? nil : resizeScript,
+      startingOffset.map { "window.scrollTo(0, \($0))" },
+    ].compactMap(\.self)
+
+    startingOffset = nil
+
+    guard !scripts.isEmpty else {
       webView.isHidden = false
       return
     }
 
-    startingOffset = nil
-
-    webView.evaluateJavaScript("window.scrollTo(0, \(offset))") { [weak webView] _, _ in
+    webView.evaluateJavaScript(scripts.joined(separator: ";")) { [weak webView] _, _ in
       webView?.isHidden = false
     }
   }
@@ -163,15 +196,26 @@ final class PageCoordinator: NSObject, WKNavigationDelegate, WKScriptMessageHand
   /// The document whose page is in the web view; behind `shown` while a new one loads.
   private var reportingID: String?
 
+  /// The document whose page has finished loading; nil while one loads.
+  private var loadedID: String?
+
+  private var textSize = TextSize.normal
+
   private let pageFile = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0]
     .appendingPathComponent(Bundle.main.bundleIdentifier ?? "com.kenscott.viewmaster", isDirectory: true)
     .appendingPathComponent("page-\(UUID().uuidString).html")
+
+  private var resizeScript: String {
+    "viewmaster.setTextSize(\(textSize.percent))"
+  }
 
   private static func failurePage(_ error: any Error) -> String {
     "<p>Viewmaster couldn’t prepare the page: \(error.localizedDescription)</p>"
   }
 
   private func load(_ page: RenderedPage, in webView: WKWebView) {
+    loadedID = nil
+
     do {
       try FileManager.default.createDirectory(
         at: pageFile.deletingLastPathComponent(),

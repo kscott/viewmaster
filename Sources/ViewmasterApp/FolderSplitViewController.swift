@@ -164,6 +164,7 @@ private struct PaneColumn: View {
       content: model.content,
       documentID: model.documentID,
       startingOffset: model.startingOffset,
+      textSize: model.textSize,
       didScroll: model.didScroll,
       finder: model.finder,
     )
