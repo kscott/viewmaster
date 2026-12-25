@@ -1,13 +1,23 @@
 /*
- * Viewmaster's own layer over the copied theme: page padding, broken images, Find's marks, and the
- * few places Marked's own styles change how the theme draws a note (live review, 2026-12-01).
- * Loaded after the theme so these win where they overlap.
+ * Viewmaster's own layer over the copied theme: text size, page padding, broken images, Find's
+ * marks, and the few places Marked's own styles change how the theme draws a note (live review,
+ * 2026-12-01). Loaded after the theme so these win where they overlap.
  */
 
-/* The page fills its pane and reflows with it, as Marked's does (issue #15). */
+/* The base size that all of a theme's text is sized from; viewmaster.setTextSize sets it (spec 005).
+   A page prints at its normal size. */
+@media screen {
+  html {
+    font-size: var(--viewmaster-text-size, 100%);
+  }
+}
+
+/* The page fills its pane and reflows with it, as Marked's does (issue #15). Its side margins are
+   fixed, so images don't shrink as text grows; a word or address wider than the page wraps. */
 #wrapper {
   box-sizing: border-box;
-  padding: 2em 1.5em 4em;
+  padding: 2em 24px 4em;
+  overflow-wrap: break-word;
 }
 
 /* A highlighted code block is one box, the highlighter's, not the theme's gray box around it. */
