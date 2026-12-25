@@ -26,11 +26,11 @@ each of which settles it when it's built.
   text only, but again, is there standard behavior?" Text only is the standard for Apple's reading
   apps: Apple's guides give ⌘+ and ⌘− as text or font size in Books, Messages, Mail, News and Notes.
   Safari can do both.
-- Q: Does a size apply to every window, one window or one note? → A: Whatever matches the Mac
-  standard most closely. Ken: "I want this to feel like a native mac experience." Every window, and
-  remembered. Apple's guides don't say how far a size reaches in its reading apps; this is inferred
-  from its being a reading preference there. Safari's size per website is the exception, because
-  each site has its own design; Viewmaster's notes all share one theme. **Ken to confirm.**
+- Q: Does a size apply to every window, one window or one note? → A: The note showing, and it isn't
+  permanent. Ken: "if we choose a reasonable default, then changing text size is a per-document
+  issue, because something doesn't fit or can't be read." He leans to it not being permanent, "a
+  feeling only", so the live review is where it's tested. Picking another note goes back to the
+  normal size, as it already resets Find and the place in the page.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -58,22 +58,27 @@ then ⌘0.
 
 ---
 
-### User Story 2 - The size stays (Priority: P2)
+### User Story 2 - The next note is back to normal (Priority: P2)
 
-Once the text is comfortable, Ken doesn't set it again.
+Ken made one note's text smaller so a wide table fits. The next note he picks reads at the normal
+size, with nothing to undo.
 
-**Why this priority**: the first story works without it, but he'd repeat it for every note.
+**Why this priority**: the first story works without it, but a size meant for one note would follow
+him to the rest.
 
-**Independent Test**: change the size with two folder windows open, move between notes, then quit
-and reopen.
+**Independent Test**: change the size, pick another note, then go back to the first; then change it
+with a second window open, and quit and reopen.
 
 **Acceptance Scenarios**:
 
-1. **Given** he changed the size, **When** he picks another note, **Then** it shows at that size.
-2. **Given** two folder windows are open, **When** he changes the size in one, **Then** the other
-   changes too.
-3. **Given** he changed the size, **When** he quits and reopens Viewmaster, **Then** notes show at
-   that size from the start, without a visible jump.
+1. **Given** he changed the size, **When** he picks another note, **Then** it shows at the normal
+   size.
+2. **Given** he changed a note's size and moved to another, **When** he goes back to the first,
+   **Then** it's at the normal size.
+3. **Given** two folder windows are open, **When** he changes the size in one, **Then** the other
+   stays as it was.
+4. **Given** he changed the size, **When** he quits and reopens Viewmaster, **Then** the open note
+   comes back as he left it, size and place both.
 
 ---
 
@@ -95,19 +100,19 @@ and reopen.
   and tables included, and leave images the size they were.
 - **FR-003**: Text MUST rewrap to the pane at every size.
 - **FR-004**: Changing the size MUST keep what was being read on screen.
-- **FR-005**: The size MUST apply to every window, and be remembered after quitting.
+- **FR-005**: The size MUST apply only to the note showing in that window. Showing another file or
+  folder MUST go back to the normal size. The same note changing on disk doesn't reset it.
 - **FR-006**: Actual Size MUST be the size the theme sets.
 - **FR-007**: Items that can't act MUST be dimmed, not missing (HIG *Menus*).
-- **FR-008**: The size MUST be kept in the app's own settings, never in the viewed folder
-  (constitution II).
+- **FR-008**: A relaunch MUST bring the open note back at the size it had, with its place in the
+  page. The size is kept in the app's own settings, never in the viewed folder (constitution II).
 
 ## Success Criteria *(mandatory)*
 
 ### Measurable Outcomes
 
 - **SC-001**: Ken can make a note comfortable to read without touching the mouse.
-- **SC-002**: He sets the size once, and every note opens at it from then on, including after a
-  relaunch.
+- **SC-002**: He never has to undo a size he set for another note.
 - **SC-003**: Text can reach at least twice its normal size (HIG *Accessibility*: "at least 200
   percent").
 - **SC-004**: In his longest note, each press shows its result with no noticeable wait.
@@ -120,4 +125,6 @@ and reopen.
 - The size moves in fixed steps between a smallest and a biggest size (HIG *Scroll views*: "set
   appropriate maximum and minimum scale values"). The steps are chosen in the plan and judged in the
   live review.
+- The theme's normal size is comfortable on all three of Ken's screens. If he keeps pressing ⌘+ on
+  note after note, the normal size is what's wrong, and that's what changes.
 - There's no toolbar button and no Settings control; neither was asked for.

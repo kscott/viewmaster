@@ -31,5 +31,5 @@
 
 ## Notes
 
-- One size for every window (FR-005) is inferred, not documented by Apple. Ken confirms it before
-  planning.
+- The size lasting only while its note is open (FR-005) is Ken's lean, not a firm rule. The live
+  review tests it.
