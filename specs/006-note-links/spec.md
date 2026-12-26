@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-25
 
-**Status**: Built, waiting for Ken's live review
+**Status**: Built
 
 **Input**: Issue #40, milestone "Links between notes": "Follow relative links and [[wikilinks]] inside
 the app? Back and forward like a browser? Leaning: it depends on the linked item. Some links select it

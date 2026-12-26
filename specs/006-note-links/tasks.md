@@ -74,7 +74,8 @@ Everything else needs these.
 - [X] T021 Walk every step of [quickstart.md](quickstart.md) in the built app, and check every link between notes
   in `~/Notes` by reading only (SC-002). Left to the live review: clicking the PDF, script and app links, which
   open other apps on Ken's Mac; light mode; full screen.
-- [ ] T022 Live review with Ken (SC-005), then merge.
+- [X] T022 Live review with Ken (SC-005), then merge. "links fine otherwise" (2026-12-25): the solid toolbar in
+  full screen is #93.
 
 ## Order
 
