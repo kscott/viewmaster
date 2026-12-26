@@ -35,6 +35,14 @@ proven either.
   ordinary word in a heading no longer fits there and breaks in the middle, and something still runs
   off sideways. 200% meets SC-003.
 
+## The finished build, 2026-12-25
+
+The real feature, driven by its own key presses on the million-character note:
+
+- **Speed:** on screen in 23 to 54 ms, under the 100 ms goal.
+- **The place:** held on all 60 presses, never more than 1 point off, including at the spot near the
+  top where the trial's first run lost it.
+
 ## Noticed, not part of this
 
 - A task list straight after a bulleted list draws each checkbox on a line above its text. Seen at
