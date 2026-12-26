@@ -304,8 +304,10 @@ at another size. `PageNavigator` starts every page, after a relaunch too. A sele
 hasn't listed yet is shown from disk.
 
 **2026-12-25 — The status bar holds the path (spec 006, #40).** Ken: "a blend of safari and finder". It's
-part of the window's body, below the page, as Apple asks of path controls, and it's AppKit's
-`NSPathControl` with names alone: with symbols it squeezed and skewed them. Hidden, it says nothing, broken
+a split view accessory at the bottom of the pane, so AppKit draws its glass and the page runs under it, as
+under the toolbar (Ken: "path bar/status bar have transparency in finder, like toolbar"). WebKit makes room
+by itself only for the title bar, so `PaneView` hands the pane's safe area to the web view. The path is
+AppKit's `NSPathControl` with names alone: with symbols it squeezed and skewed them. Hidden, it says nothing, broken
 links included; that's Ken's exception to "no silent failures".
 
 ---
