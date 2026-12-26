@@ -46,6 +46,10 @@ let go of that first.
 - **The trail in the window's stored state.** It would come back after a relaunch and be written on every step.
 - **Safari's status bar as it is,** over the page only while pointing. Ken chose Finder's permanent bar.
 
-## Noticed, not part of this
+## Settled in the build
 
-- Terminal settings files (`.terminal`) can hold a command to run and aren't caught by the rule. Rare; left.
+- **Terminal settings files and shortcut files** (`.terminal`, `.fileloc`, `.inetloc`) can hold a command or lead
+  to an app, and their type doesn't say so. They're named one by one and shown in Finder too. A Finder alias
+  is judged by what it leads to.
+- **The path has names alone.** Ken, seeing the icons: "those looked terrible they were skewed and didn't fit".
+- **Something gone that Back leads to** is said and dropped from the trail, so the next press gets past it.

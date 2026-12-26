@@ -1,6 +1,7 @@
 # Contract: Core API
 
-Shapes, not final code. Fields and rules are in [data-model.md](../data-model.md).
+Shapes, not final code; the build changed some (`LinkTarget` takes the reader itself, and `Trail` moves with
+`go(_:)`). Fields and rules are in [data-model.md](../data-model.md).
 
 ```swift
 /// What the disk says about one path.

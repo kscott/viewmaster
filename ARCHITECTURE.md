@@ -12,8 +12,8 @@ Swift package, built with SwiftPM and the Command Line Tools. No Xcode project.
 
 | Target | Kind | Imports | Job |
 |---|---|---|---|
-| `ViewmasterCore` | library | Foundation, Apex | Every decision: file classification (`FileKind`), the sidebar's rows, symbols and accent (`Outline`, `SidebarSymbol`, `ThemeColor`), reading folders (`FolderReader`, `FolderListing`), Marked's render settings and the themed page (`RenderSettings`, `MarkdownRenderer`, `PageBuilder`, `PageAddress`), what the pane shows (`SelectionPreview`, `FolderLanding`, `PaneContent`), finding in the page (`FindOptions`, `FindPattern`, `FindPosition`, `RecentSearches`), the page's text size (`TextSize`), links (`LinkPolicy`), launch and windows (`WindowTitle`, `WindowState`, `PagePlace`, `LaunchPlan`, `OpenFolders`, `InitialWindowFrame`, `OpenDialogStart`), updates and releases (`UpdaterSetup`, `AppVersion`, `ReleaseNotes`, `AppcastItem`, `Appcast`, `FeedCheck`, `ReleaseProblem`). Resources: the bundled theme (`Resources/Theme/`). |
-| `ViewmasterApp` | executable | SwiftUI, AppKit, WebKit, Sparkle, ViewmasterCore | `AppDelegate` owns folder windows, launch and `Updates` (Sparkle's updater and Check for Updates…); each `FolderWindowController` is an `NSWindow` whose content is `FolderSplitViewController` (AppKit's sidebar split: `SidebarOutlineController`, an `NSOutlineView`, beside SwiftUI's `PaneView`); `PageView` is the web view, fed by `PageFileHandler`; each window's `PageFinder` runs its search through `FindScript` and shows it in `FindBarController`, with `FindCommands` as Edit > Find and `FindPasteboard` as the search text Mac apps share; `TextSizeItems` is the View menu's text size items; `RecentFolders` feeds Open Recent; `FrontFolderWindow` tells the View and Find menus which window they act on. Draws what Core decides. |
+| `ViewmasterCore` | library | Foundation, Apex | Every decision: file classification (`FileKind`), the sidebar's rows, symbols and accent (`Outline`, `SidebarSymbol`, `ThemeColor`), reading folders (`FolderReader`, `FolderListing`), Marked's render settings and the themed page (`RenderSettings`, `MarkdownRenderer`, `PageBuilder`, `PageAddress`), what the pane shows (`SelectionPreview`, `FolderLanding`, `PaneContent`), finding in the page (`FindOptions`, `FindPattern`, `FindPosition`, `RecentSearches`), the page's text size (`TextSize`), links and the way back (`FileFacts`, `LinkTarget`, `PageStart`, `Trail`), the status bar (`StatusLine`), launch and windows (`WindowTitle`, `WindowState`, `PagePlace`, `LaunchPlan`, `OpenFolders`, `InitialWindowFrame`, `OpenDialogStart`), updates and releases (`UpdaterSetup`, `AppVersion`, `ReleaseNotes`, `AppcastItem`, `Appcast`, `FeedCheck`, `ReleaseProblem`). Resources: the bundled theme (`Resources/Theme/`). |
+| `ViewmasterApp` | executable | SwiftUI, AppKit, WebKit, Sparkle, ViewmasterCore | `AppDelegate` owns folder windows, launch and `Updates` (Sparkle's updater and Check for Updates…); each `FolderWindowController` is an `NSWindow` whose content is `FolderSplitViewController` (AppKit's sidebar split: `SidebarOutlineController`, an `NSOutlineView`, beside SwiftUI's `PaneView`); `PageView` is the web view, fed by `PageFileHandler`; each window's `PageFinder` runs its search through `FindScript` and shows it in `FindBarController`, with `FindCommands` as Edit > Find and `FindPasteboard` as the search text Mac apps share; each window's `PageNavigator` follows links and keeps the trail, asking and moving the page through `PageScript`, with `TrailToolbarItem` as the arrows and `TrailItems` as the Go menu; `StatusBar` is the bar below the page; `TextSizeItems` is the View menu's text size items; `RecentFolders` feeds Open Recent; `FrontFolderWindow` tells the View, Go and Find menus which window they act on. Draws what Core decides. |
 | `ViewmasterRelease` | executable (`viewmaster-release`) | Foundation, ViewmasterCore | The release script's checks and the feed: `notes`, `rises`, `appcast`, `verify-feed`. Parses arguments and prints Core's answers. |
 | `ViewmasterCoreTests` | tests | Testing, ViewmasterCore | Swift Testing, one `*Spec.swift` per Core source file. |
 
@@ -112,7 +112,7 @@ disk or the web; the theme's styles, scripts and fonts are local files only. `Pa
 `~/Library/Caches/<bundle id>/` and loads it with read access to `/`, so local images load.
 The same file changing calls `viewmaster.update(fragment)` instead of reloading, keeping the
 scroll position. Images that don't load become a broken-image icon whose hover gives alt
-text and source. Link clicks go through `LinkPolicy`. (Research R5–R7.)
+text and source. Link clicks go through `LinkTarget`. (Research R5–R7.)
 
 **2026-11-29 — The app delegate owns folder windows; no `WindowGroup`.** A spike showed
 SwiftUI's `WindowGroup(for:)` opening its own empty window for every folder handed in and
@@ -210,7 +210,7 @@ vanished for a folder on another volume. Now every file the page loads has a
 `viewmaster-file:` address (Core's `PageAddress`: the mapping and each file's MIME type), and
 `PageFileHandler` reads it in the app, off the main thread, so a not-yet-downloaded iCloud file
 can't stall the window. The content policy allows only that scheme for disk files;
-`LinkPolicy` maps addresses back to files before deciding.
+`LinkTarget` maps addresses back to files before deciding.
 
 **2026-12-05 — The repo is public.** A Mac updating itself can't sign in to GitHub, so the
 Release assets have to be public. Ken made the repo public after a credentials scan of its
@@ -242,8 +242,8 @@ Icons are system symbols per kind (`SidebarSymbol`), kept apart from `FileKind`,
 file renders. The accent is the system's, or `Theme.accent` (the system's Red) under Multicolor.
 The background is plain system glass; a wash of the page's color was tried and dropped (#78).
 
-**2026-12-21 — The title bar is AppKit's, untouched (spec 003, #75).** The title is the path from
-the opened folder to what's showing (`WindowTitle`), the proxy icon that item. A long path shortens
+**2026-12-21 — The title bar is AppKit's, untouched (spec 003, #75).** The title is the name of what's
+showing (`WindowTitle`; its path until 2026-12-25), the proxy icon that item. A long one shortens
 at the end, as AppKit does it: reaching the middle meant hiding the native title, which loses the
 proxy icon, or digging out a private view (Ken: "I want appkit as-is period, I don't want to hack
 it"). The page runs under the bar and the web view keeps WebKit's own backing color, the page's,
@@ -292,6 +292,21 @@ the toolbar and hidden except while finding. The toolbar puts it in the window a
 shown, so the field takes the keyboard in `viewDidAppear`. AppKit keeps room for the title, and a bar
 that doesn't fit goes to the overflow menu, where it can't be typed in; so the field shrinks, and the
 pane is never narrower than the title and bar need.
+
+**2026-12-25 — Links, and the app's own trail (spec 006, #40).** Everything the page tries to load but
+the app's own page is a link, and Core's `LinkTarget` decides it from the address and what's on disk
+(`FolderReader.facts`). What would run is told by the file's type, after symlinks and Finder aliases,
+never by its "executable" permission. WebKit drops `file:` links without asking, so `viewmaster.js` passes
+those on. Back and Forward are the app's (`Trail`), not WebKit's back list: every page loads from one
+address, so WebKit can't tell them apart. The page is asked for its place as he leaves it, because the
+last report can be 250 ms old, and a place is kept with its text size, since the same offset is other words
+at another size. `PageNavigator` starts every page, after a relaunch too. A selected note the sidebar
+hasn't listed yet is shown from disk.
+
+**2026-12-25 — The status bar holds the path (spec 006, #40).** Ken: "a blend of safari and finder". It's
+part of the window's body, below the page, as Apple asks of path controls, and it's AppKit's
+`NSPathControl` with names alone: with symbols it squeezed and skewed them. Hidden, it says nothing, broken
+links included; that's Ken's exception to "no silent failures".
 
 ---
 

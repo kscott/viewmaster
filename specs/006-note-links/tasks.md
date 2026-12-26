@@ -12,13 +12,13 @@ Built straight through; Ken reviews the finished feature live.
 
 Everything else needs these.
 
-- [ ] T001 [P] `FileFacts` and `FolderReader.facts(at:)`: a folder, a note, something that would run, or another
+- [X] T001 [P] `FileFacts` and `FolderReader.facts(at:)`: a folder, a note, something that would run, or another
   file, after following a symlink, spelled as the folder lists it. `Sources/ViewmasterCore/FileFacts.swift`,
   `FolderReader.swift`; `FileFactsSpec.swift`, `FolderReaderSpec.swift`
-- [ ] T002 [P] `RenderedPage` carries its file. `RenderedPage.swift`, `PageBuilder.swift`,
+- [X] T002 [P] `RenderedPage` carries its file. `RenderedPage.swift`, `PageBuilder.swift`,
   `SelectionPreview.swift`, and their specs
-- [ ] T003 [P] `PageStart`: top, a place at a text size, or a heading. `PageStart.swift`, `PageStartSpec.swift`
-- [ ] T004 The page answers its place and starts where it's told, per
+- [X] T003 [P] `PageStart`: top, a place at a text size, or a heading. `PageStart.swift`, `PageStartSpec.swift`
+- [X] T004 The page answers its place and starts where it's told, per
   [contracts/page-script.md](contracts/page-script.md). `Sources/ViewmasterCore/Resources/Theme/viewmaster.js`,
   `Sources/ViewmasterApp/PageView.swift`
 
@@ -26,53 +26,54 @@ Everything else needs these.
 
 **Check**: links across subfolders, to a heading, to a folder and to a note outside all arrive.
 
-- [ ] T005 [US1] `LinkTarget`, replacing `LinkPolicy` and its spec. `LinkTarget.swift`, `LinkTargetSpec.swift`
-- [ ] T006 [US1] A selected note shows from disk before the sidebar has read its folders, hidden ones included.
+- [X] T005 [US1] `LinkTarget`, replacing `LinkPolicy` and its spec. `LinkTarget.swift`, `LinkTargetSpec.swift`
+- [X] T006 [US1] A selected note shows from disk before the sidebar has read its folders, hidden ones included.
   `SelectionPreview.swift`, `SelectionPreviewSpec.swift`
-- [ ] T007 [US1] `PageNavigator` does what a `LinkTarget` says, within the window; the page hands it every link,
+- [X] T007 [US1] `PageNavigator` does what a `LinkTarget` says, within the window; the page hands it every link,
   `file:` ones and right-click > Open Link included. `PageNavigator.swift`, `PageView.swift`,
   `FolderWindowModel.swift`
-- [ ] T008 [US1] A link outside the open folder opens a new window with the note showing.
+- [X] T008 [US1] A link outside the open folder opens a new window with the note showing.
   `AppDelegate.swift`, `FolderWindowController.swift`
-- [ ] T009 [US1] Two windows on one folder each come back as they were. `OpenFolders.swift`, `LaunchPlan.swift`,
+- [X] T009 [US1] Two windows on one folder each come back as they were. `OpenFolders.swift`, `LaunchPlan.swift`,
   their specs, `AppDelegate.swift`
 
 ## Go back (US2, P2)
 
 **Check**: Back and Forward return to the same line, by link, sidebar, heading and footnote.
 
-- [ ] T010 [P] [US2] `Trail`, with every rule in [data-model.md](data-model.md#trail). `Trail.swift`,
+- [X] T010 [P] [US2] `Trail`, with every rule in [data-model.md](data-model.md#trail). `Trail.swift`,
   `TrailSpec.swift`
-- [ ] T011 [US2] The navigator keeps the trail: asks the page for its place on leaving, and starts it there on
+- [X] T011 [US2] The navigator keeps the trail: asks the page for its place on leaving, and starts it there on
   going back. `PageNavigator.swift`, `FolderWindowModel.swift`, `SidebarOutlineController.swift`
-- [ ] T012 [US2] Go > Back (⌘[) and Forward (⌘]), and the arrows before the title, dimmed with nowhere to go.
+- [X] T012 [US2] Go > Back (⌘[) and Forward (⌘]), and the arrows before the title, dimmed with nowhere to go.
   `TrailItems.swift`, `TrailToolbarItem.swift`, `ViewmasterApp.swift`, `FolderWindowController.swift`
-- [ ] T013 [US2] Measure the narrowest page column and window with the real arrows and find bar, and set them.
+- [X] T013 [US2] Measure the narrowest page column and window with the real arrows and find bar, and set them.
   `InitialWindowFrame.swift`, its spec, `FolderSplitViewController.swift`
 
 ## See where he is (US4, P2)
 
 **Check**: the path is at the bottom, a double-click goes to a folder in it, and ⌘/ hides it.
 
-- [ ] T014 [P] [US4] `StatusLine`: the path, a link or a message. `StatusLine.swift`, `StatusLineSpec.swift`
-- [ ] T015 [P] [US4] The title is the name alone. `WindowTitle.swift`, `WindowTitleSpec.swift`
-- [ ] T016 [US4] The status bar below the page, with double-click, and View > Hide Status Bar (⌘/) for every
+- [X] T014 [P] [US4] `StatusLine`: the path, a link or a message. `StatusLine.swift`, `StatusLineSpec.swift`
+- [X] T015 [P] [US4] The title is the name alone. `WindowTitle.swift`, `WindowTitleSpec.swift`
+- [X] T016 [US4] The status bar below the page, with double-click, and View > Hide Status Bar (⌘/) for every
   window, remembered. `StatusBar.swift`, `PaneView.swift`, `ViewmasterApp.swift`
 
 ## Links to everything else (US3, P3)
 
 **Check**: a PDF opens, a script and an app are shown in Finder, a missing file is named.
 
-- [ ] T017 [US3] Open in its app, show in Finder, and say what's missing or can't be opened.
+- [X] T017 [US3] Open in its app, show in Finder, and say what's missing or can't be opened.
   `PageNavigator.swift`
-- [ ] T018 [US3] Pointing at a link shows where it goes. `viewmaster.js`, `PageView.swift`, `StatusBar.swift`
+- [X] T018 [US3] Pointing at a link shows where it goes. `viewmaster.js`, `PageView.swift`, `StatusBar.swift`
 
 ## Finish
 
-- [ ] T019 `ARCHITECTURE.md`: the module table and decision log. `docs/spec.md`: anything the build settled.
-- [ ] T020 `./scripts/lint` and `./scripts/coverage`; report any fall in coverage.
-- [ ] T021 Walk every step of [quickstart.md](quickstart.md) in the built app, and check every link between notes
-  in `~/Notes` by reading only (SC-002).
+- [X] T019 `ARCHITECTURE.md`: the module table and decision log. `docs/spec.md`: anything the build settled.
+- [X] T020 `./scripts/lint` and `./scripts/coverage`; report any fall in coverage.
+- [X] T021 Walk every step of [quickstart.md](quickstart.md) in the built app, and check every link between notes
+  in `~/Notes` by reading only (SC-002). Left to the live review: clicking the PDF, script and app links, which
+  open other apps on Ken's Mac; light mode; full screen.
 - [ ] T022 Live review with Ken (SC-005), then merge.
 
 ## Order
