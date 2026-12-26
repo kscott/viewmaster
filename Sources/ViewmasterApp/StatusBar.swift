@@ -5,6 +5,9 @@ import ViewmasterCore
 /// (spec 006, FR-007, FR-013); empty otherwise. Centered, as Finder's is; at the left it read as part
 /// of the page (Ken, 2026-12-25).
 struct StatusBar: View {
+
+  // MARK: Internal
+
   let navigator: PageNavigator
   let theme: Theme
 
@@ -15,6 +18,11 @@ struct StatusBar: View {
       .lineLimit(1)
       .truncationMode(.middle)
       .frame(maxWidth: .infinity)
-      .bottomBar(isOverPage: navigator.isShowingPage, theme: theme)
+      .bottomBar(isOverPage: navigator.isShowingPage, isTopmost: !isPathBarVisible, theme: theme)
   }
+
+  // MARK: Private
+
+  @AppStorage(BottomBar.path.visibleKey) private var isPathBarVisible = true
+
 }
