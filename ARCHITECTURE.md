@@ -306,7 +306,9 @@ hasn't listed yet is shown from disk.
 **2026-12-25 — The status bar holds the path (spec 006, #40).** Ken: "a blend of safari and finder". It's
 a split view accessory at the bottom of the pane, so AppKit draws its glass and the page runs under it, as
 under the toolbar (Ken: "path bar/status bar have transparency in finder, like toolbar"). WebKit makes room
-by itself only for the title bar, so `PaneView` hands the pane's safe area to the web view. The path is
+by itself only for the title bar, so `PaneView` hands the pane's safe area to the web view. WebKit also
+colors only the toolbar's glass, so the bar lays `Theme.statusBar` over its own to match (Ken: "I want top
+and bottom bars in vw to be consistent with each other"). The path is
 AppKit's `NSPathControl` with names alone: with symbols it squeezed and skewed them. Hidden, it says nothing, broken
 links included; that's Ken's exception to "no silent failures".
 

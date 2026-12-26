@@ -35,6 +35,11 @@ final class PageNavigator {
     )
   }
 
+  /// Whether the pane shows a page, which gives the toolbar its color.
+  var isShowingPage: Bool {
+    window?.pageFile != nil
+  }
+
   /// A window opens on `item`, or another folder opens in it: the trail starts there.
   func begin(at item: URL?, start: PageStart?) {
     trail = Trail(item: item)

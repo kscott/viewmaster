@@ -185,7 +185,8 @@ bar.
 - **FR-011**: Following a link MUST NOT write anything in the viewed folder (constitution II).
 - **FR-012**: A status bar below the page MUST show the path from the opened folder to what's showing, in
   names alone: no icons (Ken, seeing them: "no folders in the status bar. looks awful"). It covers the bottom of the page, not the sidebar, and the page shows through it as through the
-  toolbar (Ken: "path bar/status bar have transparency in finder, like toolbar"). What it says is centered; at the left, "the link content looks like part of the page" (Ken). Double-clicking a folder in it MUST show that folder.
+  toolbar (Ken: "path bar/status bar have transparency in finder, like toolbar"), in the toolbar's color ("I want top and bottom bars in vw to be consistent with each other").
+  What it says is centered; at the left, "the link content looks like part of the page" (Ken). Double-clicking a folder in it MUST show that folder.
 - **FR-013**: Pointing at a link MUST show where it goes in the status bar, in place of the path.
 - **FR-014**: View > Hide Status Bar / Show Status Bar (⌘/) MUST turn the bar off and on for every window,
   remembered across launches.

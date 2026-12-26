@@ -28,6 +28,17 @@ public struct RGBColor: Equatable, Sendable {
   public let green: Double
   public let blue: Double
 
+  // MARK: Internal
+
+  /// The color with some white mixed in: 0 leaves it as it is, 1 is white.
+  func lightened(by white: Double) -> RGBColor {
+    RGBColor(
+      red: red + (1 - red) * white,
+      green: green + (1 - green) * white,
+      blue: blue + (1 - blue) * white,
+    )
+  }
+
 }
 
 // MARK: - ThemeColor

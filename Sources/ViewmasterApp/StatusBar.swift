@@ -15,6 +15,7 @@ struct StatusBar: View {
   static let visibleKey = "isStatusBarVisible"
 
   let navigator: PageNavigator
+  let theme: Theme
 
   var body: some View {
     // Centered, as Finder's is; at the left it read as part of the page (Ken, 2026-12-25).
@@ -22,6 +23,12 @@ struct StatusBar: View {
       .padding(.horizontal, 8)
       .frame(maxWidth: .infinity)
       .frame(height: 24)
+      .background {
+        // Over a page, WebKit colors the toolbar's glass and nothing colors this bar's.
+        if navigator.isShowingPage {
+          Color(nsColor: NSColor(theme.statusBar)).opacity(0.3)
+        }
+      }
   }
 
   // MARK: Private
