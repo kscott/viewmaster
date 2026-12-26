@@ -1,0 +1,57 @@
+import Foundation
+import UniformTypeIdentifiers
+
+/// What the disk says about one path, as far as following a link to it goes (spec 006).
+public struct FileFacts: Equatable, Sendable {
+
+  // MARK: Lifecycle
+
+  /// `target` is what `item` leads to in the end, symlinks and Finder aliases followed. `type` and
+  /// `isPackage` are the target's.
+  init(item: FolderItem, target: URL, type: UTType?, isPackage: Bool?) {
+    url = item.url
+
+    // A note only ever gets shown, so what it's made of doesn't matter.
+    if item.kind == .file(.markdown) {
+      kind = .note
+    } else if Self.wouldRun(type, fileExtension: target.pathExtension) {
+      kind = .runnable
+    } else if item.isFolder, isPackage != true {
+      kind = .folder
+    } else {
+      kind = .other
+    }
+  }
+
+  // MARK: Public
+
+  public enum Kind: Equatable, Sendable {
+    case folder
+
+    /// A file Viewmaster shows as a page.
+    case note
+
+    /// An app, a script or a program: opening it would run it.
+    case runnable
+
+    /// Any other file, or a document that's a folder on disk, such as an `.rtfd`.
+    case other
+  }
+
+  /// Spelled as the folders holding it list it, whatever the link's capitals.
+  public let url: URL
+
+  public let kind: Kind
+
+  // MARK: Private
+
+  /// Files that can hold a command or lead to an app, though their type doesn't say so.
+  private static let runnableExtensions: Set = ["terminal", "fileloc", "inetloc"]
+
+  /// The type decides, not the "executable" permission, which plain text files can have.
+  private static func wouldRun(_ type: UTType?, fileExtension: String) -> Bool {
+    runnableExtensions.contains(fileExtension.lowercased())
+      || [UTType.executable, .script].contains { type?.conforms(to: $0) == true }
+  }
+
+}

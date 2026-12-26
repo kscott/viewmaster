@@ -5,24 +5,27 @@ import ViewmasterCore
 struct PaneView: View {
   let content: PaneContent
   let documentID: String
-  let startingOffset: Double?
   let textSize: TextSize
   let didScroll: (_ offset: Double, _ documentID: String) -> Void
   let finder: PageFinder
+  let navigator: PageNavigator
 
   var body: some View {
     switch content {
     case .page(let page):
-      // Under the title bar, so the bar takes the page's color; WebKit insets the page's content.
-      PageView(
-        page: page,
-        documentID: documentID,
-        startingOffset: startingOffset,
-        textSize: textSize,
-        didScroll: didScroll,
-        finder: finder,
-      )
-      .ignoresSafeArea(edges: .top)
+      // Under the title bar and the status bar, so both show the page through them.
+      GeometryReader { pane in
+        PageView(
+          page: page,
+          documentID: documentID,
+          textSize: textSize,
+          covered: pane.safeAreaInsets,
+          didScroll: didScroll,
+          finder: finder,
+          navigator: navigator,
+        )
+        .ignoresSafeArea(edges: .vertical)
+      }
 
     case .folderPlaceholder(let name, let folderCount, let fileCount):
       PaneMessageView.placeholder(name: name, folderCount: folderCount, fileCount: fileCount)

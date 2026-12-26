@@ -51,11 +51,18 @@ struct ViewmasterApp: App {
 
         Divider()
 
+        BottomBarItem(.path)
+        BottomBarItem(.status)
+
         Button(appDelegate.frontWindow.isSidebarVisible == false ? "Show Sidebar" : "Hide Sidebar") {
           NSApp.sendAction(#selector(NSSplitViewController.toggleSidebar(_:)), to: nil, from: nil)
         }
         .keyboardShortcut("s", modifiers: [.control, .command])
         .disabled(appDelegate.frontWindow.model == nil)
+      }
+
+      CommandMenu("Go") {
+        TrailItems(frontWindow: appDelegate.frontWindow)
       }
 
       // No help book yet; an item that only says help isn't available is worse than none.

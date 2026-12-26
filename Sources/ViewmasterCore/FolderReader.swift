@@ -56,7 +56,43 @@ public struct FolderReader: Sendable {
     return URL(fileURLWithPath: String(cString: real), isDirectory: url.hasDirectoryPath)
   }
 
+  /// The item at `url` as its folder would list it; nil when nothing is there.
+  public func item(at url: URL) -> FolderItem? {
+    guard FileManager.default.fileExists(atPath: url.path) else {
+      return nil
+    }
+
+    return FolderItem(entry: Self.entry(for: url))
+  }
+
+  /// What following a link to `url` needs to know; nil when nothing is there, or a symlink there
+  /// leads to nothing.
+  public func facts(at url: URL) -> FileFacts? {
+    guard let item = item(at: listedURL(of: url)) else {
+      return nil
+    }
+
+    let options: URL.BookmarkResolutionOptions = [.withoutUI, .withoutMounting]
+    let target = (try? URL(resolvingAliasFileAt: item.resolvedURL, options: options)) ?? item.resolvedURL
+    let values = try? target.resourceValues(forKeys: [.contentTypeKey, .isPackageKey])
+    return FileFacts(item: item, target: target, type: values?.contentType, isPackage: values?.isPackage)
+  }
+
+  /// The names leading from `folder` down to `url`: none when they're the same, nil when `url` is
+  /// outside it. Judged by the path as written, then by where both really are, so a folder opened
+  /// through a symlink still holds its own notes.
+  public func names(from folder: URL, to url: URL) -> [String]? {
+    Self.names(from: listedURL(of: folder), to: listedURL(of: url))
+      ?? Self.names(from: canonicalURL(of: folder), to: canonicalURL(of: url))
+  }
+
   // MARK: Private
+
+  private static func names(from folder: URL, to url: URL) -> [String]? {
+    let above = folder.pathComponents
+    let all = url.pathComponents
+    return all.starts(with: above) ? Array(all.dropFirst(above.count)) : nil
+  }
 
   private static func entry(for url: URL) -> FolderEntry {
     let resolved = url.resolvingSymlinksInPath()
@@ -79,6 +115,17 @@ public struct FolderReader: Sendable {
       return .missing
     default:
       return .other(description: cocoa.localizedDescription)
+    }
+  }
+
+  /// `url` with every name spelled as it is on disk: the Mac finds `plan.md` by `Plan.md`, but the
+  /// sidebar lists only the one.
+  private func listedURL(of url: URL) -> URL {
+    let top = URL(fileURLWithPath: "/", isDirectory: true)
+    return url.standardizedFileURL.pathComponents.dropFirst().reduce(top) { folder, name in
+      let item = folder.appendingPathComponent(name)
+      let listedName = (try? item.resourceValues(forKeys: [.nameKey]))?.name
+      return listedName.map { folder.appendingPathComponent($0) } ?? item
     }
   }
 

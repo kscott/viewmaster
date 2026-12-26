@@ -9,7 +9,7 @@ enum PaneContentSpec {
   struct ShowsPage {
     @Test
     func `a rendered file is a page`() {
-      let page = RenderedPage(html: "<p>Plan</p>", fragment: "<p>Plan</p>", folder: URL(fileURLWithPath: "/Notes"))
+      let page = RenderedPage(html: "<p>Plan</p>", fragment: "<p>Plan</p>", file: URL(fileURLWithPath: "/Notes/plan.md"))
 
       #expect(PaneContent.page(page).showsPage)
     }

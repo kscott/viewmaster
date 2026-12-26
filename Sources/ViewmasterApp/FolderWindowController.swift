@@ -2,7 +2,7 @@ import AppKit
 import SwiftUI
 import ViewmasterCore
 
-/// One folder window: an `NSWindow` titled with the path to what it shows, opening in its saved
+/// One folder window: an `NSWindow` titled with the name of what it shows, opening in its saved
 /// place or offset from the window in front.
 @MainActor
 final class FolderWindowController: NSWindowController, NSWindowDelegate, NSToolbarDelegate {
@@ -14,6 +14,7 @@ final class FolderWindowController: NSWindowController, NSWindowDelegate, NSTool
     self.model = model
     self.onClose = onClose
     findBar = FindBarController(finder: model.finder)
+    arrows = TrailToolbarItem(navigator: model.navigator)
 
     let window = NSWindow(
       contentRect: NSRect(x: 0, y: 0, width: 1000, height: 700),
@@ -72,9 +73,16 @@ final class FolderWindowController: NSWindowController, NSWindowDelegate, NSTool
 
   /// The standard Toggle Sidebar button at the sidebar's trailing edge, where macOS 26 puts it
   /// for a SwiftUI split view; the tracking separator keeps it there as the sidebar resizes. The
-  /// find bar is at the page's end.
+  /// arrows are before the title, and the find bar is at the page's end.
   func toolbarDefaultItemIdentifiers(_: NSToolbar) -> [NSToolbarItem.Identifier] {
-    [.flexibleSpace, .toggleSidebar, .sidebarTrackingSeparator, .flexibleSpace, findBar.item.itemIdentifier]
+    [
+      .flexibleSpace,
+      .toggleSidebar,
+      .sidebarTrackingSeparator,
+      arrows.item.itemIdentifier,
+      .flexibleSpace,
+      findBar.item.itemIdentifier,
+    ]
   }
 
   func toolbarAllowedItemIdentifiers(_ toolbar: NSToolbar) -> [NSToolbarItem.Identifier] {
@@ -87,13 +95,14 @@ final class FolderWindowController: NSWindowController, NSWindowDelegate, NSTool
     willBeInsertedIntoToolbar _: Bool,
   ) -> NSToolbarItem? {
     // The rest are AppKit's own, which it makes without the delegate.
-    identifier == findBar.item.itemIdentifier ? findBar.item : nil
+    [arrows.item, findBar.item].first { $0.itemIdentifier == identifier }
   }
 
   // MARK: Private
 
   private let onClose: (FolderWindowController) -> Void
   private let findBar: FindBarController
+  private let arrows: TrailToolbarItem
 
   /// ⌘F shows the bar and gives it the keyboard; closing it gives the keyboard back to the page.
   private func connectFindBar() {
@@ -146,7 +155,7 @@ final class FolderWindowController: NSWindowController, NSWindowDelegate, NSTool
     }
   }
 
-  /// Titles the window with the path to what it shows, its proxy icon that item, then waits for
+  /// Titles the window with the name of what it shows, its proxy icon that item, then waits for
   /// the next change (research R3).
   private func showTitle() {
     withObservationTracking {

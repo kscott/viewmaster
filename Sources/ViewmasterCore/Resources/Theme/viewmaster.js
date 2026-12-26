@@ -11,6 +11,10 @@
  *   back there (spec 003, FR-011).
  * - viewmaster.setTextSize(percent): makes the text bigger or smaller, keeping what's being read on
  *   screen (spec 005). Core decides the sizes.
+ * - viewmaster.place(), viewmaster.start(…): say how far down the page is, and move it to a place or a
+ *   heading (spec 006).
+ * - Links: tells the app which one the pointer is on, and about clicks WebKit drops (spec 006). Core
+ *   decides where they lead.
  */
 (function () {
   "use strict";
@@ -64,11 +68,15 @@
   var scrollPause = 250;
   var scrollTimer;
 
-  function reportScroll() {
+  function tell(name, body) {
     var handlers = window.webkit && window.webkit.messageHandlers;
-    if (handlers && handlers.viewmasterScroll) {
-      handlers.viewmasterScroll.postMessage({ offset: window.scrollY });
+    if (handlers && handlers[name]) {
+      handlers[name].postMessage(body);
     }
+  }
+
+  function reportScroll() {
+    tell("viewmasterScroll", { offset: window.scrollY });
   }
 
   function didScroll() {
@@ -141,23 +149,80 @@
     held = null;
   }
 
+  function applyTextSize(percent) {
+    document.documentElement.style.setProperty("--viewmaster-text-size", percent + "%");
+  }
+
+  // Gives back how far down the page is now, to be remembered with the size.
+  function setTextSize(percent) {
+    chooseHeld();
+    applyTextSize(percent);
+    if (held) {
+      scrollToHeld();
+      recheckHeld(held, 3);
+    }
+    return window.scrollY;
+  }
+
+  // Apex puts IDs on headings and footnotes; a note's own HTML may name a place the older way.
+  function target(id) {
+    return document.getElementById(id) || document.getElementsByName(id)[0] || null;
+  }
+
+  // The link the pointer is on, as last told; null for none.
+  var pointedAt = null;
+
+  function linkAt(node) {
+    return node && node.closest ? node.closest("a[href]") : null;
+  }
+
+  function point(link) {
+    var href = link ? link.href : null;
+    if (href !== pointedAt) {
+      pointedAt = href;
+      tell("viewmasterLink", { href: href });
+    }
+  }
+
+  // WebKit never asks the app about a link to file:, so this does.
+  function didClick(event) {
+    var link = linkAt(event.target);
+    if (link && link.protocol === "file:") {
+      event.preventDefault();
+      tell("viewmasterFileLink", { href: link.href });
+    }
+  }
+
   window.viewmaster = {
     update: function (html) {
       var wrapper = document.getElementById("wrapper");
       wrapper.innerHTML = html;
       letGo();
+      point(null);
       prepare(wrapper);
     },
 
-    // Gives back how far down the page is now, to be remembered with the size.
-    setTextSize: function (percent) {
-      chooseHeld();
-      document.documentElement.style.setProperty("--viewmaster-text-size", percent + "%");
-      if (held) {
-        scrollToHeld();
-        recheckHeld(held, 3);
-      }
+    setTextSize: setTextSize,
+
+    place: function () {
       return window.scrollY;
+    },
+
+    // `start` has the size the text ends up at (`showing`), and either a heading's ID or an offset with
+    // the size it was read at. A place is found at its own size and then held as the text changes to
+    // the other: the same offset is somewhere else at another size.
+    start: function (start) {
+      var place = start.heading ? target(start.heading) : null;
+      letGo();
+      applyTextSize(start.size || start.showing);
+      if (place) {
+        place.scrollIntoView({ behavior: "instant" });
+      } else {
+        window.scrollTo({ top: start.offset || 0, behavior: "instant" });
+      }
+      if (start.size && start.size !== start.showing) {
+        setTextSize(start.showing);
+      }
     },
   };
 
@@ -165,5 +230,12 @@
   darkMode.addEventListener("change", applyAppearance);
   window.addEventListener("scroll", didScroll, { passive: true });
   window.addEventListener("resize", letGo);
+  document.addEventListener("click", didClick);
+  document.addEventListener("mouseover", function (event) {
+    point(linkAt(event.target));
+  });
+  document.documentElement.addEventListener("mouseleave", function () {
+    point(null);
+  });
   prepare(document.getElementById("wrapper"));
 })();

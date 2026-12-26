@@ -31,8 +31,19 @@ final class FolderSplitViewController: NSSplitViewController {
     sidebar.canCollapse = true
     sidebar.isCollapsed = !model.state.isSidebarVisible
 
-    let pane = NSSplitViewItem(viewController: Self.hosting(PaneColumn(model: model)))
+    let pathBar = Self.accessory(PathBar(navigator: model.navigator, theme: .github))
+    let statusBar = Self.accessory(StatusBar(navigator: model.navigator, theme: .github))
+
+    let column = PaneColumn(model: model) { [weak pathBar, weak statusBar] bar, isVisible in
+      switch bar {
+      case .path: pathBar?.isHidden = !isVisible
+      case .status: statusBar?.isHidden = !isVisible
+      }
+    }
+
+    let pane = NSSplitViewItem(viewController: Self.hosting(column))
     pane.minimumThickness = Self.minimumPaneWidth
+    pane.bottomAlignedAccessoryViewControllers = [pathBar, statusBar]
 
     addSplitViewItem(sidebar)
     addSplitViewItem(pane)
@@ -79,9 +90,9 @@ final class FolderSplitViewController: NSSplitViewController {
 
   private static let minimumSidebarWidth = 180.0
 
-  /// Room above the page for the find bar beside the title. Any narrower and the toolbar moves the
-  /// bar to its overflow menu, where Find can't be typed in.
-  private static let minimumPaneWidth = 510.0
+  /// Room above the page for the arrows, the title and the find bar. Any narrower and the toolbar moves
+  /// the bar to its overflow menu, where Find can't be typed in.
+  private static let minimumPaneWidth = 560.0
 
   private let model: FolderWindowModel
   private var sidebarItem: NSSplitViewItem?
@@ -98,22 +109,48 @@ final class FolderSplitViewController: NSSplitViewController {
     return controller
   }
 
+  /// A bar for the bottom of the pane, which the page runs under.
+  private static func accessory(_ bar: some View) -> NSSplitViewItemAccessoryViewController {
+    let accessory = NSSplitViewItemAccessoryViewController()
+    accessory.view = FirstClickHostingView(rootView: bar)
+    accessory.automaticallyAppliesContentInsets = false
+    return accessory
+  }
+
 }
 
 // MARK: - PaneColumn
 
-/// The pane column: whatever Core decided the pane shows.
+/// The pane column: whatever Core decided the pane shows, running under the path bar and status bar.
+/// It says when each comes and goes, since a hidden bar can't be counted on to.
 private struct PaneColumn: View {
+
+  // MARK: Internal
+
   let model: FolderWindowModel
+  let didShow: (_ bar: BottomBar, _ isVisible: Bool) -> Void
 
   var body: some View {
     PaneView(
       content: model.content,
       documentID: model.documentID,
-      startingOffset: model.startingOffset,
       textSize: model.textSize,
       didScroll: model.didScroll,
       finder: model.finder,
+      navigator: model.navigator,
     )
+    .frame(maxWidth: .infinity, maxHeight: .infinity)
+    .onChange(of: isPathBarVisible && model.folder != nil, initial: true) { _, isVisible in
+      didShow(.path, isVisible)
+    }
+    .onChange(of: isStatusBarVisible && model.folder != nil, initial: true) { _, isVisible in
+      didShow(.status, isVisible)
+    }
   }
+
+  // MARK: Private
+
+  @AppStorage(BottomBar.path.visibleKey) private var isPathBarVisible = true
+  @AppStorage(BottomBar.status.visibleKey) private var isStatusBarVisible = true
+
 }

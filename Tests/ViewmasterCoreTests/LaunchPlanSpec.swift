@@ -9,67 +9,100 @@ enum LaunchPlanSpec {
   struct HandedIn {
     @Test
     func `folders handed in open, each in its own window`() {
-      let plan = LaunchPlan(handedIn: [notes, docs], previouslyOpen: [], defaultFolder: nil, defaultFolderExists: false)
+      let plan = LaunchPlan(handedIn: [notes, docs], previouslyOpen: open(), defaultFolder: nil, defaultFolderExists: false)
 
-      #expect(plan == .open([notes, docs]))
+      #expect(plan == .open([fresh(notes), fresh(docs)]))
     }
 
     @Test
     func `folders handed in open instead of last time's windows`() {
-      let plan = LaunchPlan(handedIn: [docs], previouslyOpen: [notes], defaultFolder: nil, defaultFolderExists: false)
+      let plan = LaunchPlan(
+        handedIn: [docs],
+        previouslyOpen: open(fresh(notes)),
+        defaultFolder: nil,
+        defaultFolderExists: false,
+      )
 
-      #expect(plan == .open([docs]))
+      #expect(plan == .open([fresh(docs)]))
+    }
+
+    @Test
+    func `a folder handed in that was open last time comes back as it was`() {
+      let plan = LaunchPlan(
+        handedIn: [notes],
+        previouslyOpen: open(onPlan),
+        defaultFolder: nil,
+        defaultFolderExists: false,
+      )
+
+      #expect(plan == .open([onPlan]))
     }
 
     @Test
     func `folders handed in open instead of the default folder`() {
-      let plan = LaunchPlan(handedIn: [docs], previouslyOpen: [], defaultFolder: notes, defaultFolderExists: true)
+      let plan = LaunchPlan(handedIn: [docs], previouslyOpen: open(), defaultFolder: notes, defaultFolderExists: true)
 
-      #expect(plan == .open([docs]))
+      #expect(plan == .open([fresh(docs)]))
     }
 
     @Test
     func `folders handed in open even when the default folder is missing`() {
-      let plan = LaunchPlan(handedIn: [docs], previouslyOpen: [], defaultFolder: notes, defaultFolderExists: false)
+      let plan = LaunchPlan(handedIn: [docs], previouslyOpen: open(), defaultFolder: notes, defaultFolderExists: false)
 
-      #expect(plan == .open([docs]))
+      #expect(plan == .open([fresh(docs)]))
     }
   }
 
   struct Restoring {
     @Test
     func `last time's windows come back in their order`() {
-      let plan = LaunchPlan(handedIn: [], previouslyOpen: [docs, notes], defaultFolder: nil, defaultFolderExists: false)
+      let last = open(fresh(docs), onPlan)
 
-      #expect(plan == .open([docs, notes]))
+      let plan = LaunchPlan(handedIn: [], previouslyOpen: last, defaultFolder: nil, defaultFolderExists: false)
+
+      #expect(plan == .open([fresh(docs), onPlan]))
+    }
+
+    @Test
+    func `two windows on one folder each come back as they were`() {
+      let last = open(onPlan, fresh(notes))
+
+      let plan = LaunchPlan(handedIn: [], previouslyOpen: last, defaultFolder: nil, defaultFolderExists: false)
+
+      #expect(plan == .open([onPlan, fresh(notes)]))
     }
 
     @Test
     func `last time's windows come back instead of the default folder`() {
-      let plan = LaunchPlan(handedIn: [], previouslyOpen: [docs], defaultFolder: notes, defaultFolderExists: true)
+      let plan = LaunchPlan(
+        handedIn: [],
+        previouslyOpen: open(fresh(docs)),
+        defaultFolder: notes,
+        defaultFolderExists: true,
+      )
 
-      #expect(plan == .open([docs]))
+      #expect(plan == .open([fresh(docs)]))
     }
   }
 
   struct DefaultFolder {
     @Test
     func `the default folder opens when nothing else says where to start`() {
-      let plan = LaunchPlan(handedIn: [], previouslyOpen: [], defaultFolder: notes, defaultFolderExists: true)
+      let plan = LaunchPlan(handedIn: [], previouslyOpen: open(), defaultFolder: notes, defaultFolderExists: true)
 
-      #expect(plan == .open([notes]))
+      #expect(plan == .open([fresh(notes)]))
     }
 
     @Test
     func `a default folder that's gone is reported by name`() {
-      let plan = LaunchPlan(handedIn: [], previouslyOpen: [], defaultFolder: notes, defaultFolderExists: false)
+      let plan = LaunchPlan(handedIn: [], previouslyOpen: open(), defaultFolder: notes, defaultFolderExists: false)
 
       #expect(plan == .reportMissingDefault(notes))
     }
 
     @Test
     func `with no default folder set the app asks for one`() {
-      let plan = LaunchPlan(handedIn: [], previouslyOpen: [], defaultFolder: nil, defaultFolderExists: false)
+      let plan = LaunchPlan(handedIn: [], previouslyOpen: open(), defaultFolder: nil, defaultFolderExists: false)
 
       #expect(plan == .askForFolder)
     }
@@ -79,5 +112,18 @@ enum LaunchPlanSpec {
 
   private static let notes = URL(fileURLWithPath: "/Users/ken/Notes", isDirectory: true)
   private static let docs = URL(fileURLWithPath: "/Users/ken/dev/penventory/docs", isDirectory: true)
+
+  /// A window on Notes with a note showing.
+  private static var onPlan: OpenFolders.Window {
+    .init(folder: notes, state: WindowState(selection: notes.appendingPathComponent("plan.md")))
+  }
+
+  private static func fresh(_ folder: URL) -> OpenFolders.Window {
+    .init(folder: folder, state: WindowState())
+  }
+
+  private static func open(_ windows: OpenFolders.Window...) -> OpenFolders {
+    OpenFolders(windows: windows)
+  }
 
 }

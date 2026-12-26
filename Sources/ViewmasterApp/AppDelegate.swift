@@ -16,11 +16,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     updates.start(info: Bundle.main.infoDictionary ?? [:])
     followFrontWindow()
     menuShortcuts.start()
-    remembered = OpenFolders(stored: defaults.data(forKey: Self.openFoldersKey))
 
     let plan = LaunchPlan(
       handedIn: handedIn ?? [],
-      previouslyOpen: remembered.folders,
+      previouslyOpen: OpenFolders(stored: defaults.data(forKey: Self.openFoldersKey)),
       defaultFolder: defaultFolder,
       defaultFolderExists: defaultFolder.map(isFolder) ?? false,
     )
@@ -97,9 +96,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
   /// Folders handed in while launching; nil once launch has finished.
   private var handedIn: [URL]? = []
 
-  /// The windows open at the last quit; launch restores each one's state.
-  private var remembered = OpenFolders()
-
   private var isTerminating = false
 
   /// Open dialogs still waiting for an answer.
@@ -138,9 +134,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
   private func carryOut(_ plan: LaunchPlan) {
     switch plan {
-    case .open(let folders):
-      for folder in folders {
-        show(folder: folder, state: remembered.state(for: folder))
+    case .open(let windows):
+      for window in windows {
+        show(folder: window.folder, state: window.state)
       }
 
     case .reportMissingDefault(let folder):
@@ -197,10 +193,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
   }
 
-  private func show(folder: URL?, state: WindowState = WindowState()) {
+  /// `start` is where the page starts, when a link in another window opened this one.
+  private func show(folder: URL?, state: WindowState = WindowState(), start: PageStart? = nil) {
     let finder = PageFinder(pasteboard: findPasteboard)
-    let model = FolderWindowModel(folder: folder, state: state, theme: theme, finder: finder)
+    let model = FolderWindowModel(folder: folder, state: state, start: start, theme: theme, finder: finder)
     model.didChange = { [weak self] in self?.storeOpenFolders() }
+    model.navigator.openWindow = { [weak self] in self?.show(folder: $0.folder, state: $0.state, start: $1) }
 
     let inFront = NSApp.orderedWindows.first { window in controllers.contains { $0.window === window } }
 
