@@ -41,9 +41,12 @@ links already work and stay as they are.
 After the survey:
 
 - Q: How does the window say a file couldn't be found? → A: in a status bar.
-- Q: What does the status bar show the rest of the time? → A: Ken: "status bar like safari." It appears at
-  the bottom left over the page while he points at a link, saying where the link goes, and takes no room
-  otherwise. View > Hide Status Bar (⌘/) turns that off, as in Safari.
+- Q: What does the status bar show the rest of the time? → A: the path to what's showing. Ken: "a blend of
+  safari and finder then. Finder has a permanent status, and I like it. It can get more room in the
+  toolbar, by showing the file path control there." So the bar is always there, below the page; pointing
+  at a link shows where it goes, as in Safari; the title bar's title is the name alone.
+- Q: Can it be hidden? → A: Ken: "status bar could be hidden by menu - lose the functionality if it is
+  hidden." Hidden, it says nothing at all: no path, no link, no message.
 - Q: Does Back stop at every note he passed holding an arrow key in the sidebar? → A: only where he paused.
 - Q: Does Back return from a jump to a heading or footnote in the same note? → A: yes, as in Safari.
 
@@ -120,9 +123,27 @@ A note links to a PDF, a spreadsheet, a script, or something that's gone.
    selected and nothing runs.
 3. **Given** a link to a file that doesn't exist, **When** he clicks it, **Then** the status bar says which
    file it couldn't find, and the note stays where he was.
-4. **Given** a link of any kind, **When** he points at it, **Then** the status bar says where it goes, and it's
-   gone when he points away.
-5. **Given** he chose View > Hide Status Bar, **When** he points at a link, **Then** nothing appears.
+4. **Given** a link of any kind, **When** he points at it, **Then** the status bar says where it goes, and goes
+   back to the path when he points away.
+
+---
+
+### User Story 4 - See where he is (Priority: P2)
+
+He followed a few links and wants to know where this note lives.
+
+**Why this priority**: after a link, he didn't choose the place himself, so the window has to tell him.
+
+**Independent Test**: show notes at different depths, double-click a folder in the path, hide and show the
+bar.
+
+**Acceptance Scenarios**:
+
+1. **Given** a note is showing, **When** he looks at the bottom of the window, **Then** the path from the
+   opened folder to it is there, and the title bar has the note's name.
+2. **Given** the path, **When** he double-clicks a folder in it, **Then** that folder is selected and shows.
+3. **Given** he chose View > Hide Status Bar, **When** he reads, points at links or clicks a broken one,
+   **Then** no bar appears, and it's still hidden after a relaunch.
 
 ---
 
@@ -153,7 +174,7 @@ A note links to a PDF, a spreadsheet, a script, or something that's gone.
 - **FR-005**: A link to any other file, inside the open folder or not, MUST open it in its default app.
 - **FR-006**: A link to an app or to a file that would run MUST show it in Finder and MUST NOT run it.
 - **FR-007**: A link to something that doesn't exist MUST say so in the status bar, naming it, and leave the
-  page as it was. So MUST a file no app can open. The message shows even with the status bar hidden.
+  page as it was. So MUST a file no app can open. With the status bar hidden, nothing is said (Ken).
 - **FR-008**: Back (⌘[) and Forward (⌘]) MUST move through what this window has shown, whether reached by a
   link or the sidebar, each at the place he was reading. Going somewhere new drops what was forward. A
   jump to a heading or footnote in the same note counts. A note passed in under about a second with the
@@ -162,9 +183,13 @@ A note links to a PDF, a spreadsheet, a script, or something that's gone.
   before the title, as in Finder. Both MUST be dimmed when there's nowhere to go.
 - **FR-010**: Each window MUST keep its own trail. It starts empty when the window opens.
 - **FR-011**: Following a link MUST NOT write anything in the viewed folder (constitution II).
-- **FR-012**: Pointing at a link MUST show where it goes in a status bar at the bottom left of the page, as
-  Safari does; it takes no room when there's nothing to show. View > Hide Status Bar / Show Status Bar
-  (⌘/) MUST turn it off and on, remembered across launches.
+- **FR-012**: A status bar below the page MUST show the path from the opened folder to what's showing, each
+  part with its icon, as Finder's path bar does. Double-clicking a folder in it MUST show that folder.
+- **FR-013**: Pointing at a link MUST show where it goes in the status bar, in place of the path.
+- **FR-014**: View > Hide Status Bar / Show Status Bar (⌘/) MUST turn the bar off and on for every window,
+  remembered across launches.
+- **FR-015**: The window's title MUST be the name of what's showing, without its path. This replaces spec
+  003's title.
 
 ### Key Entities
 
@@ -188,5 +213,7 @@ A note links to a PDF, a spreadsheet, a script, or something that's gone.
 - Going back to a note shows it at the normal text size: that's the settled rule for moving to another note
   (spec 005).
 - The trail isn't kept across a relaunch. The window comes back to the open note and its place, as now.
+- A message in the status bar stays until he points at another link or the page changes.
+- Links that belong to other apps, such as `tel:`, are handed to the Mac, as mail links are.
 - A link outside the open folder always opens a new window, even when another window has that folder open:
   the same folder in two windows is allowed (`docs/spec.md`).
