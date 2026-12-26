@@ -35,11 +35,6 @@ final class FolderSplitViewController: NSSplitViewController {
     statusBar.view = FirstClickHostingView(rootView: StatusBar(navigator: model.navigator))
     statusBar.automaticallyAppliesContentInsets = false
 
-    // The system's own choice over a web view is nearly solid, with a hard edge.
-    if #available(macOS 26.1, *) {
-      statusBar.preferredScrollEdgeEffectStyle = .soft
-    }
-
     let column = PaneColumn(model: model) { [weak statusBar] isVisible in
       statusBar?.isHidden = !isVisible
     }
