@@ -28,11 +28,6 @@ public enum StatusLine: Equatable, Sendable {
     public let name: String
     public let url: URL
     public let kind: FolderItem.Kind
-
-    /// The system symbol the sidebar draws for it.
-    public var symbol: String {
-      SidebarSymbol.name(for: FolderItem(entry: FolderEntry(url: url, isFolder: kind == .folder, resolvedURL: url)))
-    }
   }
 
   /// A link leads to nothing.
@@ -77,11 +72,12 @@ public enum StatusLine: Equatable, Sendable {
     return path(of: file, root: root, home: home) + heading
   }
 
-  /// Below the opened folder, the path from it; elsewhere at home, from `~`.
+  /// Below the opened folder, the path from it; elsewhere at home, from `~`. Paths are compared as
+  /// written: standardizing one drops its `/private` only when the file is there, and this one may not be.
   private static func path(of file: URL, root: URL, home: URL) -> String {
-    let path = FolderTree.key(file)
-    let rootPath = FolderTree.key(root)
-    let homePath = FolderTree.key(home)
+    let path = file.path
+    let rootPath = root.path
+    let homePath = home.path
 
     if path == rootPath {
       return root.lastPathComponent

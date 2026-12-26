@@ -73,9 +73,6 @@ struct StatusBarItem: View {
 
 /// AppKit's path control, as at the bottom of a Finder window: a double-click on a folder shows it.
 private struct PathBar: NSViewRepresentable {
-
-  // MARK: Internal
-
   @MainActor
   final class Coordinator: NSObject {
 
@@ -129,20 +126,12 @@ private struct PathBar: NSViewRepresentable {
     }
 
     context.coordinator.parts = parts
-    control.pathItems = parts.map(Self.item)
+
+    // Names alone, no icons (Ken, 2026-12-25).
+    control.pathItems = parts.map { part in
+      let item = NSPathControlItem()
+      item.title = part.name
+      return item
+    }
   }
-
-  // MARK: Private
-
-  /// The same symbol and color as the item's row in the sidebar.
-  private static func item(_ part: StatusLine.PathPart) -> NSPathControlItem {
-    let item = NSPathControlItem()
-    item.title = part.name
-
-    item.image = NSImage(systemSymbolName: part.symbol, accessibilityDescription: nil)?
-      .withSymbolConfiguration(.init(paletteColors: [.sidebarAccent(.github)]))
-
-    return item
-  }
-
 }

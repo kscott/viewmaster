@@ -183,8 +183,8 @@ bar.
   before the title, as in Finder. Both MUST be dimmed when there's nowhere to go.
 - **FR-010**: Each window MUST keep its own trail. It starts empty when the window opens.
 - **FR-011**: Following a link MUST NOT write anything in the viewed folder (constitution II).
-- **FR-012**: A status bar below the page MUST show the path from the opened folder to what's showing, each
-  part with its icon, as Finder's path bar does. Double-clicking a folder in it MUST show that folder.
+- **FR-012**: A status bar below the page MUST show the path from the opened folder to what's showing, in
+  names alone: no icons (Ken, seeing them: "no folders in the status bar. looks awful"). Double-clicking a folder in it MUST show that folder.
 - **FR-013**: Pointing at a link MUST show where it goes in the status bar, in place of the path.
 - **FR-014**: View > Hide Status Bar / Show Status Bar (⌘/) MUST turn the bar off and on for every window,
   remembered across launches.

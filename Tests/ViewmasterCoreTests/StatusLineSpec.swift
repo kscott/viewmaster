@@ -31,11 +31,6 @@ enum StatusLineSpec {
     func `the path ends with what kind of thing is showing`() {
       #expect(parts(line(showing: "work/plan.md")).map(\.kind) == [.folder, .folder, .file(.markdown)])
     }
-
-    @Test
-    func `each part has the symbol the sidebar draws for it`() {
-      #expect(parts(line(showing: "plan.md")).map(\.symbol) == ["folder", "doc.text"])
-    }
   }
 
   struct Links {
@@ -89,6 +84,15 @@ enum StatusLineSpec {
       let gone = root.appendingPathComponent("work/gone.md")
 
       #expect(StatusLine.missing(gone, root: root, home: home) == "Can’t find “work/gone.md”")
+    }
+
+    @Test
+    func `a missing file is named by its path in a folder under private too`() throws {
+      let folder = try TemporaryFolder()
+      let root = URL(fileURLWithPath: "/private" + folder.url.path, isDirectory: true)
+      let gone = root.appendingPathComponent("gone.md")
+
+      #expect(StatusLine.missing(gone, root: root, home: home) == "Can’t find “gone.md”")
     }
 
     @Test
