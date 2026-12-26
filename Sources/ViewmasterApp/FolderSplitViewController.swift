@@ -13,7 +13,6 @@ final class FolderSplitViewController: NSSplitViewController {
 
   init(model: FolderWindowModel) {
     self.model = model
-    findBar = FindBarController(finder: model.finder)
     super.init(nibName: nil, bundle: nil)
   }
 
@@ -34,8 +33,6 @@ final class FolderSplitViewController: NSSplitViewController {
 
     let pane = NSSplitViewItem(viewController: Self.hosting(PaneColumn(model: model)))
     pane.minimumThickness = Self.minimumPaneWidth
-    pane.addTopAlignedAccessoryViewController(findBar)
-    connectFindBar()
 
     addSplitViewItem(sidebar)
     addSplitViewItem(pane)
@@ -63,12 +60,6 @@ final class FolderSplitViewController: NSSplitViewController {
     }
   }
 
-  /// Entering or leaving full screen changes the title bar's height.
-  override func viewDidLayout() {
-    super.viewDidLayout()
-    placePage()
-  }
-
   /// Ken's drags, recorded as the sidebar's own width: the measure `setPosition` sets.
   /// Narrower than the minimum is the sidebar sliding in, not a width he chose.
   override func splitViewDidResizeSubviews(_ notification: Notification) {
@@ -87,10 +78,12 @@ final class FolderSplitViewController: NSSplitViewController {
   // MARK: Private
 
   private static let minimumSidebarWidth = 180.0
-  private static let minimumPaneWidth = 400.0
+
+  /// Room above the page for the find bar beside the title. Any narrower and the toolbar moves the
+  /// bar to its overflow menu, where Find can't be typed in.
+  private static let minimumPaneWidth = 510.0
 
   private let model: FolderWindowModel
-  private let findBar: FindBarController
   private var sidebarItem: NSSplitViewItem?
   private var collapseObservation: NSKeyValueObservation?
   private var hasSetWidth = false
@@ -103,52 +96,6 @@ final class FolderSplitViewController: NSSplitViewController {
     let controller = NSViewController()
     controller.view = hosting
     return controller
-  }
-
-  private func connectFindBar() {
-    let finder = model.finder
-
-    findBar.didLayout = { [weak self] in self?.placePage() }
-    finder.didOpen = { [weak self] in self?.findBar.focus() }
-
-    finder.didClose = { [weak self] in
-      guard let self else { return }
-
-      if findBar.hasFocus {
-        view.window?.makeFirstResponder(finder.script.page)
-      }
-
-      findBar.isHidden = true
-      placePage()
-    }
-  }
-
-  /// Starts the page below the find bar, measured from where the bar really ends (research R3),
-  /// or below the title bar while it's closed. Until the bar first opens, WebKit does that itself.
-  private func placePage() {
-    guard let page = model.finder.script.page, let window = view.window else {
-      return
-    }
-
-    guard model.finder.isOpen || page.obscuredContentInsets.top > 0 else {
-      return
-    }
-
-    let titleBarEnd = window.contentLayoutRect.maxY
-    let bar = findBar.view.convert(findBar.view.bounds, to: nil)
-
-    // As much space below the bar's controls as AppKit leaves above them.
-    let coveredTo =
-      if model.finder.isOpen {
-        bar.minY - (titleBarEnd - bar.maxY)
-      } else {
-        titleBarEnd
-      }
-
-    let top = max(0, page.convert(page.bounds, to: nil).maxY - coveredTo)
-    if page.obscuredContentInsets.top != top {
-      page.obscuredContentInsets.top = top
-    }
   }
 
 }

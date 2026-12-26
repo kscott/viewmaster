@@ -1,16 +1,21 @@
 import AppKit
 import ViewmasterCore
 
-/// The find bar: standard Mac controls, compact, at the right under the title bar. Draws one
-/// window's `PageFinder` and passes on what Ken types and clicks.
+/// The find bar: standard Mac controls, compact, at the right of the window's toolbar while finding.
+/// Draws one window's `PageFinder` and passes on what Ken types and clicks.
 @MainActor
-final class FindBarController: NSSplitViewItemAccessoryViewController, NSSearchFieldDelegate {
+final class FindBarController: NSViewController, NSSearchFieldDelegate {
 
   // MARK: Lifecycle
 
   init(finder: PageFinder) {
     self.finder = finder
     super.init(nibName: nil, bundle: nil)
+
+    item.view = view
+    item.label = "Find"
+    item.isHidden = true
+    item.visibilityPriority = .high
   }
 
   @available(*, unavailable)
@@ -20,8 +25,8 @@ final class FindBarController: NSSplitViewItemAccessoryViewController, NSSearchF
 
   // MARK: Internal
 
-  /// Told whenever the bar's place or height may have changed.
-  var didLayout: (() -> Void)?
+  /// The bar's place in the toolbar, hidden except while finding.
+  let item = NSToolbarItem(itemIdentifier: .init("Find"))
 
   /// Whether the keyboard is in the bar: in the field's editor, or on a button.
   var hasFocus: Bool {
@@ -51,13 +56,15 @@ final class FindBarController: NSSplitViewItemAccessoryViewController, NSSearchF
     view = NSView()
     view.addSubview(row)
 
+    // Between its limits the toolbar decides: the field gives way when the window is narrow.
     NSLayoutConstraint.activate([
-      field.widthAnchor.constraint(equalToConstant: Self.fieldWidth),
+      field.widthAnchor.constraint(greaterThanOrEqualToConstant: Self.minimumFieldWidth),
+      field.widthAnchor.constraint(lessThanOrEqualToConstant: Self.fieldWidth),
       count.widthAnchor.constraint(greaterThanOrEqualToConstant: Self.countWidth),
       row.topAnchor.constraint(equalTo: view.topAnchor),
       row.bottomAnchor.constraint(equalTo: view.bottomAnchor),
       row.trailingAnchor.constraint(equalTo: view.trailingAnchor),
-      row.leadingAnchor.constraint(greaterThanOrEqualTo: view.leadingAnchor),
+      row.leadingAnchor.constraint(equalTo: view.leadingAnchor),
     ])
   }
 
@@ -67,20 +74,18 @@ final class FindBarController: NSSplitViewItemAccessoryViewController, NSSearchF
     showMenu()
   }
 
-  override func viewDidLayout() {
-    super.viewDidLayout()
-    didLayout?()
+  /// The toolbar puts the bar in the window a moment after it's shown, so on opening the field
+  /// takes the keyboard here.
+  override func viewDidAppear() {
+    super.viewDidAppear()
+    view.window?.makeFirstResponder(field)
   }
 
   /// The field takes the keyboard with its text selected, so typing replaces it.
   func focus() {
-    isHidden = false
+    item.isHidden = false
     field.stringValue = finder.text
     view.window?.makeFirstResponder(field)
-
-    // Showing the bar moves it without a layout of its own, so its new place is reported here.
-    view.window?.layoutIfNeeded()
-    didLayout?()
   }
 
   func controlTextDidChange(_: Notification) {
@@ -108,6 +113,9 @@ final class FindBarController: NSSplitViewItemAccessoryViewController, NSSearchF
 
   private static let fieldWidth = 200.0
 
+  /// Less than the narrowest window needs, which leaves room for a longer count.
+  private static let minimumFieldWidth = 80.0
+
   /// Room for "9999 of 9999", so the arrows stay put as the count changes.
   private static let countWidth = 76.0
 
@@ -128,7 +136,7 @@ final class FindBarController: NSSplitViewItemAccessoryViewController, NSSearchF
   /// Draws the search, then waits for its next change.
   private func showSearch() {
     withObservationTracking {
-      isHidden = !finder.isOpen
+      item.isHidden = !finder.isOpen
       count.stringValue = finder.label
       arrows.isEnabled = finder.hasMatches
 
