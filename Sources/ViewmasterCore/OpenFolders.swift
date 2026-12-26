@@ -34,20 +34,16 @@ public struct OpenFolders: Codable, Equatable, Sendable {
 
   public var windows: [Window]
 
-  public var folders: [URL] {
-    windows.map(\.folder)
-  }
-
   /// What to store. Encoding these values can only fail on a non-finite sidebar width; that
   /// stores nothing, and the next launch goes to the default folder.
   public var stored: Data {
     (try? JSONEncoder().encode(self)) ?? Data()
   }
 
-  /// What `folder`'s window remembers; the first window's, if two show it. A fresh state if
-  /// it isn't open.
-  public func state(for folder: URL) -> WindowState {
-    windows.first { $0.folder == folder }?.state ?? WindowState()
+  /// The window to open when `folder` is asked for by name: as its first window was, or fresh if it
+  /// wasn't open.
+  public func window(for folder: URL) -> Window {
+    windows.first { $0.folder == folder } ?? Window(folder: folder, state: WindowState())
   }
 
 }

@@ -77,15 +77,12 @@ final class FindScript {
 
   // MARK: Private
 
-  /// `completion` gets nil when the script failed, or gave nothing back.
   private func call(
     _ script: String,
     arguments: [String: Any] = [:],
     completion: @escaping @MainActor (Any?) -> Void = { _ in },
   ) {
-    page?.callAsyncJavaScript(script, arguments: arguments, in: nil, in: .page) { result in
-      completion(try? result.get())
-    }
+    page?.call(script, arguments: arguments, completion: completion)
   }
 
 }

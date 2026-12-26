@@ -2,6 +2,8 @@ import Foundation
 import Observation
 import ViewmasterCore
 
+// MARK: - FolderWindowModel
+
 /// One window's state: which folder, what's read and selected, and what the pane shows. Asks Core; decides nothing.
 @MainActor
 @Observable
@@ -9,10 +11,12 @@ final class FolderWindowModel {
 
   // MARK: Lifecycle
 
-  /// `state` is what the window remembered at the last quit, or a fresh one.
+  /// `state` is what the window remembered at the last quit, or a fresh one. `start` is where its page
+  /// starts, when a link says; otherwise at the place in `state`.
   init(
     folder: URL?,
     state: WindowState = WindowState(),
+    start: PageStart? = nil,
     theme: Result<ThemeFiles, PaneProblem>,
     finder: PageFinder,
   ) {
@@ -21,6 +25,8 @@ final class FolderWindowModel {
     self.theme = theme
     self.finder = finder
     tree = folder.map(FolderTree.init(root:))
+    navigator.window = self
+    navigator.begin(at: state.selection, start: start)
     watch()
     refresh()
   }
@@ -29,6 +35,9 @@ final class FolderWindowModel {
 
   /// This window's search in the page the pane shows.
   let finder: PageFinder
+
+  /// This window's links, and Back and Forward.
+  let navigator = PageNavigator()
 
   /// Told whenever the folder or what the window remembers changes, so the open windows can be stored.
   @ObservationIgnored var didChange: (() -> Void)?
@@ -58,19 +67,24 @@ final class FolderWindowModel {
     shownItem?.path ?? ""
   }
 
-  /// How far down the page starts when it's first shown: where Ken left it, after a relaunch.
-  var startingOffset: Double? {
-    state.place?.offset(for: shownItem)
+  /// What's selected, as the sidebar lists it; nil for the opened folder, or when it's gone.
+  var selectedItem: FolderItem? {
+    state.selection.flatMap { tree?.item(at: $0) ?? reader.item(at: $0) }
   }
 
-  /// How big the page's text is.
-  var textSize: TextSize {
-    state.textSize ?? .normal
+  /// The file the page showing was made from.
+  var pageFile: URL? {
+    switch content {
+    case .page(let page):
+      page.file
+    default:
+      nil
+    }
   }
 
-  /// Whether there's a page, and its text isn't the normal size already.
-  var canResetTextSize: Bool {
-    content.showsPage && !textSize.isNormal
+  /// Where Ken last was in what's showing, which a relaunch goes back to.
+  var place: PageStart? {
+    state.place?.offset(for: shownItem).map { .place(offset: $0, size: textSize) }
   }
 
   var title: String {
@@ -97,12 +111,20 @@ final class FolderWindowModel {
     state = WindowState()
     stale = []
     isPaneStale = false
+    navigator.begin(at: nil, start: nil)
     watch()
     refresh()
   }
 
+  /// Shows `item`, as a link or the trail asks; nil is the opened folder. The sidebar opens down to it.
+  func select(_ item: URL?) {
+    var next = state
+    next.selection = item.map { tree?.item(at: $0)?.url ?? $0 }
+    apply(next)
+  }
+
   func didClick(_ row: OutlineRow, holdingCommand: Bool) {
-    apply(Outline.clicked(row, state: state, holdingCommand: holdingCommand))
+    didChoose(Outline.clicked(row, state: state, holdingCommand: holdingCommand), by: .click)
   }
 
   /// A click on a folder's disclosure: open or closed in the sidebar, the page unchanged.
@@ -111,7 +133,7 @@ final class FolderWindowModel {
   }
 
   func didPress(_ key: OutlineKey) {
-    apply(Outline.key(key, state: state, rows: rows))
+    didChoose(Outline.key(key, state: state, rows: rows), by: .arrowKey)
   }
 
   func didSetSidebarVisible(_ isVisible: Bool) {
@@ -123,18 +145,6 @@ final class FolderWindowModel {
     if state.isSidebarVisible {
       state.sidebarWidth = width
     }
-  }
-
-  func canChangeTextSize(_ step: TextSize.Step) -> Bool {
-    content.showsPage && textSize.canMove(step)
-  }
-
-  func changeTextSize(_ step: TextSize.Step) {
-    state.textSize = textSize.moved(step)
-  }
-
-  func resetTextSize() {
-    state.textSize = .normal
   }
 
   /// The page stopped scrolling, or its text changed size. A late report, from a document no longer
@@ -174,6 +184,15 @@ final class FolderWindowModel {
     with reader: FolderReader,
   ) async -> FolderTree {
     folders.reduce(tree) { $0.loading($1, with: reader) }
+  }
+
+  /// He did something in the sidebar; showing something else goes on the trail.
+  private func didChoose(_ next: WindowState, by way: Trail.Way) {
+    if next.selection != state.selection {
+      navigator.willSelect(next.selection, by: way)
+    }
+
+    apply(next)
   }
 
   private func apply(_ next: WindowState) {
@@ -266,6 +285,33 @@ final class FolderWindowModel {
     content = SelectionPreview.content(for: state.selection, in: tree, reader: reader, theme: theme)
     isPaneStale = content == .notReadYet
     finder.didShow(documentID: documentID, isPage: content.showsPage)
+    navigator.didShow()
   }
 
+}
+
+// MARK: - Text size
+
+extension FolderWindowModel {
+  /// How big the page's text is.
+  var textSize: TextSize {
+    state.textSize ?? .normal
+  }
+
+  /// Whether there's a page, and its text isn't the normal size already.
+  var canResetTextSize: Bool {
+    content.showsPage && !textSize.isNormal
+  }
+
+  func canChangeTextSize(_ step: TextSize.Step) -> Bool {
+    content.showsPage && textSize.canMove(step)
+  }
+
+  func changeTextSize(_ step: TextSize.Step) {
+    state.textSize = textSize.moved(step)
+  }
+
+  func resetTextSize() {
+    state.textSize = .normal
+  }
 }

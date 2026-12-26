@@ -1,0 +1,221 @@
+import AppKit
+import Observation
+import ViewmasterCore
+
+/// One window's way around: does what Core says a clicked link leads to, keeps the trail that Back
+/// and Forward move through, and starts each page at its place. Asks Core; decides nothing.
+@MainActor
+@Observable
+final class PageNavigator {
+
+  // MARK: Internal
+
+  /// The page it asks for its place, and moves.
+  let script = PageScript()
+
+  /// The window it moves around in, which owns it.
+  @ObservationIgnored weak var window: FolderWindowModel?
+
+  /// Told to open another window, and where its page starts.
+  @ObservationIgnored var openWindow: ((OpenFolders.Window, PageStart) -> Void)?
+
+  /// What the status bar says; nil with no folder open.
+  var statusLine: StatusLine? {
+    guard let window, let root = window.folder else {
+      return nil
+    }
+
+    return StatusLine(
+      root: root,
+      item: window.selectedItem,
+      page: window.pageFile,
+      pointingAt: pointedLink,
+      message: message,
+      home: home,
+    )
+  }
+
+  /// A window opens on `item`, or another folder opens in it: the trail starts there.
+  func begin(at item: URL?, start: PageStart?) {
+    trail = Trail(item: item)
+    self.start = start
+  }
+
+  func canGo(_ direction: Trail.Direction) -> Bool {
+    trail.next(direction) != nil
+  }
+
+  /// Back or Forward, to the place he left. Something gone from the disk is said, and forgotten, so
+  /// the next press gets past it.
+  func go(_ direction: Trail.Direction) {
+    guard let window, let root = window.folder, let stop = trail.next(direction) else {
+      return
+    }
+
+    guard reader.item(at: stop.item ?? root) != nil else {
+      trail.forget(direction)
+      message = StatusLine.missing(stop.item ?? root, root: root, home: home)
+      return
+    }
+
+    leave()
+    trail.go(direction)
+    move(to: stop.item, start: stop.start)
+  }
+
+  /// The sidebar is about to show something else.
+  func willSelect(_ item: URL?, by way: Trail.Way) {
+    leave()
+    trail.visit(item, by: way, at: .now)
+    start = nil
+  }
+
+  /// A link in the note `page` was clicked.
+  func follow(_ link: URL, from page: URL) {
+    guard let root = window?.folder else {
+      return
+    }
+
+    switch LinkTarget(link: link, page: page, root: root, reader: reader) {
+    case .heading(let id):
+      jump(to: .heading(id: id))
+    case .top:
+      jump(to: .top)
+    case .show(let item, let heading):
+      show(item, start: PageStart(heading: heading))
+    case .newWindow(let folder, let selection, let heading):
+      openWindow?(.init(folder: folder, state: WindowState(selection: selection)), PageStart(heading: heading))
+    case .openInApp(let url):
+      open(url)
+    case .showInFinder(let file):
+      NSWorkspace.shared.activateFileViewerSelecting([file])
+    case .missing(let file):
+      message = StatusLine.missing(file, root: root, home: home)
+    }
+  }
+
+  /// A folder in the status bar's path was double-clicked.
+  func didOpen(_ folder: URL) {
+    show(folder == window?.folder ? nil : folder, start: .top)
+  }
+
+  /// The pointer is on a link, or on none. A message stays until he points at another link.
+  func didPoint(at link: URL?) {
+    pointedLink = link
+
+    if link != nil {
+      message = nil
+    }
+  }
+
+  /// The pane shows something else, or the same thing changed.
+  func didShow() {
+    pointedLink = nil
+    message = nil
+  }
+
+  /// A page starts loading; until it has, there's nothing to ask or move.
+  func willLoadPage() {
+    loadedID = nil
+  }
+
+  /// A page finished loading: it goes to where it starts, and then `completion` can show it.
+  func didLoadPage(_ documentID: String?, completion: @escaping @MainActor () -> Void) {
+    loadedID = documentID
+
+    guard let window, documentID == window.documentID else {
+      completion()
+      return
+    }
+
+    let start = start ?? window.place ?? .top
+    self.start = nil
+
+    if start == .top, window.textSize.isNormal {
+      completion()
+    } else {
+      script.start(at: start, showing: window.textSize, completion: completion)
+    }
+  }
+
+  // MARK: Private
+
+  private var trail = Trail()
+  private var message: String?
+  private var pointedLink: URL?
+
+  /// Where the page now loading starts, when a link or the trail says.
+  @ObservationIgnored private var start: PageStart?
+
+  /// The document whose page has loaded; nil while one loads.
+  @ObservationIgnored private var loadedID: String?
+
+  private let reader = FolderReader()
+  private let home = FileManager.default.homeDirectoryForCurrentUser
+
+  private var isPageLoaded: Bool {
+    loadedID != nil && loadedID == window?.documentID
+  }
+
+  private func show(_ item: URL?, start: PageStart) {
+    guard item?.path != window?.state.selection?.path else {
+      jump(to: start)
+      return
+    }
+
+    leave()
+    trail.visit(item, by: .click, at: .now)
+    move(to: item, start: start)
+  }
+
+  /// Somewhere else in the page showing.
+  private func jump(to start: PageStart) {
+    leave()
+    trail.jump()
+    move(to: window?.state.selection, start: start)
+  }
+
+  /// Shows `item` from `start`; within the page showing that's a scroll, not a reload.
+  private func move(to item: URL?, start: PageStart) {
+    guard let window else {
+      return
+    }
+
+    if item?.path == window.state.selection?.path, isPageLoaded {
+      script.start(at: start, showing: window.textSize)
+    } else {
+      self.start = start
+      window.select(item)
+    }
+  }
+
+  /// Keeps the place he's leaving: the last one the page reported, then its answer, which comes
+  /// before the page is replaced (research). A page still loading leaves the stop's place alone.
+  private func leave() {
+    guard let window, isPageLoaded else {
+      return
+    }
+
+    let left = trail.current.id
+    let size = window.textSize
+
+    if let place = window.state.place {
+      trail.leave(left, at: place.offset, size: size)
+    }
+
+    script.place { [weak self] offset in
+      if let offset {
+        self?.trail.leave(left, at: offset, size: size)
+      }
+    }
+  }
+
+  private func open(_ url: URL) {
+    let workspace = NSWorkspace.shared
+
+    if workspace.urlForApplication(toOpen: url) == nil || !workspace.open(url) {
+      message = StatusLine.noApp(for: url)
+    }
+  }
+
+}

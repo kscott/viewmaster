@@ -13,9 +13,6 @@ struct PageView: NSViewRepresentable {
   /// Which file the page is; a change of ID loads a fresh page, the same ID updates in place.
   let documentID: String
 
-  /// How far down a fresh page starts; nil for its top. An update in place keeps its scroll.
-  let startingOffset: Double?
-
   /// How big the page's text is.
   let textSize: TextSize
 
@@ -26,23 +23,29 @@ struct PageView: NSViewRepresentable {
   /// Looks in the page; told when it loads, changes, or has something selected.
   let finder: PageFinder
 
+  /// Follows the page's links, and moves a fresh page to where it starts.
+  let navigator: PageNavigator
+
   static func dismantleNSView(_: WKWebView, coordinator: PageCoordinator) {
     coordinator.removePageFile()
   }
 
   func makeCoordinator() -> PageCoordinator {
-    PageCoordinator(finder: finder)
+    PageCoordinator(finder: finder, navigator: navigator)
   }
 
   func makeNSView(context: Context) -> WKWebView {
     let configuration = WKWebViewConfiguration()
     configuration.setURLSchemeHandler(context.coordinator.files, forURLScheme: PageAddress.scheme)
-    configuration.userContentController.add(context.coordinator, name: PageCoordinator.scrollMessage)
-    configuration.userContentController.add(context.coordinator, name: PageCoordinator.selectionMessage)
+
+    for message in PageMessage.allCases {
+      configuration.userContentController.add(context.coordinator, name: message.rawValue)
+    }
 
     let webView = WKWebView(frame: .zero, configuration: configuration)
     webView.navigationDelegate = context.coordinator
     finder.script.page = webView
+    navigator.script.page = webView
 
     // A new web view backs itself in white and can show it before the first page draws, so it's
     // hidden until the first page finishes. Its backing color stays WebKit's own, the page's,
@@ -53,42 +56,54 @@ struct PageView: NSViewRepresentable {
 
   func updateNSView(_ webView: WKWebView, context: Context) {
     context.coordinator.didScroll = didScroll
-    context.coordinator.show(page, documentID: documentID, startingAt: startingOffset, in: webView)
+    context.coordinator.show(page, documentID: documentID, in: webView)
     context.coordinator.resizeText(to: textSize, in: webView)
   }
 }
 
+// MARK: - PageMessage
+
+/// What the page's scripts post to the app.
+private enum PageMessage: String, CaseIterable {
+  /// Scrolling stopped.
+  case scroll = "viewmasterScroll"
+
+  /// Something is selected on the page, or no longer is.
+  case selection = "viewmasterSelection"
+
+  /// The pointer is on a link, or no longer is.
+  case link = "viewmasterLink"
+
+  /// A `file:` link was clicked, which WebKit drops without asking.
+  case fileLink = "viewmasterFileLink"
+}
+
 // MARK: - PageCoordinator
 
-/// Loads pages from the app's Caches folder (never the viewed folder), follows LinkPolicy, and
-/// passes on what the page reports: scrolling, selecting, and to Find that it loaded or changed.
+/// Loads pages from the app's Caches folder (never the viewed folder), hands every link to the
+/// navigator, and passes on what the page reports: scrolling, selecting, the link pointed at, and to
+/// Find that it loaded or changed.
 @MainActor
 final class PageCoordinator: NSObject, WKNavigationDelegate, WKScriptMessageHandler {
 
   // MARK: Lifecycle
 
-  init(finder: PageFinder) {
+  init(finder: PageFinder, navigator: PageNavigator) {
     self.finder = finder
+    self.navigator = navigator
   }
 
   // MARK: Internal
-
-  /// The message `viewmaster.js` posts once scrolling stops.
-  static let scrollMessage = "viewmasterScroll"
-
-  /// The message `find.js` posts when something is selected on the page, or no longer is.
-  static let selectionMessage = "viewmasterSelection"
 
   /// Serves the page and its files to the web view (`PageAddress`).
   let files = PageFileHandler()
 
   var didScroll: ((_ offset: Double, _ documentID: String) -> Void)?
 
-  func show(_ page: RenderedPage, documentID: String, startingAt offset: Double?, in webView: WKWebView) {
+  func show(_ page: RenderedPage, documentID: String, in webView: WKWebView) {
     defer { shown = (documentID, page) }
 
     guard let shown, shown.documentID == documentID else {
-      startingOffset = offset
       load(page, in: webView)
       return
     }
@@ -125,18 +140,19 @@ final class PageCoordinator: NSObject, WKNavigationDelegate, WKScriptMessageHand
     try? FileManager.default.removeItem(at: pageFile)
   }
 
+  /// Anything but the app's own page is a link, clicked or opened from its menu, and never loads here.
   func webView(
     _: WKWebView,
     decidePolicyFor action: WKNavigationAction,
     decisionHandler: @escaping @MainActor (WKNavigationActionPolicy) -> Void,
   ) {
-    guard action.navigationType == .linkActivated, let link = action.request.url, let shown else {
+    guard let link = action.request.url, !isOwnPage(link) || action.navigationType == .linkActivated else {
       decisionHandler(.allow)
       return
     }
 
     decisionHandler(.cancel)
-    follow(link, policy: LinkPolicy(link: link, folder: shown.page.folder), in: action.targetFrame?.webView)
+    follow(link)
   }
 
   /// From here on, reports come from the new page; until now they were the old one's.
@@ -144,40 +160,38 @@ final class PageCoordinator: NSObject, WKNavigationDelegate, WKScriptMessageHand
     reportingID = shown?.documentID
   }
 
-  /// Sizes the text, then scrolls to where the page starts, before showing it, so it isn't seen to
-  /// jump. In that order: the place was remembered at that size.
+  /// The page goes to where it starts before it's first shown, so it isn't seen to jump.
   func webView(_ webView: WKWebView, didFinish _: WKNavigation?) {
     loadedID = reportingID
     finder.didLoadPage()
 
-    let scripts = [
-      textSize.isNormal ? nil : resizeScript,
-      startingOffset.map { "window.scrollTo(0, \($0))" },
-    ].compactMap(\.self)
-
-    startingOffset = nil
-
-    guard !scripts.isEmpty else {
-      webView.isHidden = false
-      return
-    }
-
-    webView.evaluateJavaScript(scripts.joined(separator: ";")) { [weak webView] _, _ in
+    navigator.didLoadPage(loadedID) { [weak webView] in
       webView?.isHidden = false
     }
   }
 
   func userContentController(_: WKUserContentController, didReceive message: WKScriptMessage) {
-    if message.name == Self.selectionMessage {
-      finder.didChangeSelection((message.body as? [String: Bool])?["isSelected"] ?? false)
-      return
-    }
+    let body = message.body as? [String: Any]
+    let link = (body?["href"] as? String).flatMap(URL.init(string:))
 
-    guard let reportingID, let report = message.body as? [String: Double], let offset = report["offset"] else {
-      return
-    }
+    switch PageMessage(rawValue: message.name) {
+    case .scroll:
+      if let reportingID, let offset = body?["offset"] as? Double {
+        didScroll?(offset, reportingID)
+      }
 
-    didScroll?(offset, reportingID)
+    case .selection:
+      finder.didChangeSelection(body?["isSelected"] as? Bool ?? false)
+
+    case .link:
+      navigator.didPoint(at: link)
+
+    case .fileLink:
+      link.map(follow)
+
+    case nil:
+      break
+    }
   }
 
   func webView(_ webView: WKWebView, didFail _: WKNavigation?, withError _: any Error) {
@@ -187,11 +201,9 @@ final class PageCoordinator: NSObject, WKNavigationDelegate, WKScriptMessageHand
   // MARK: Private
 
   private let finder: PageFinder
+  private let navigator: PageNavigator
 
   private var shown: (documentID: String, page: RenderedPage)?
-
-  /// Where the page now loading starts, until it has.
-  private var startingOffset: Double?
 
   /// The document whose page is in the web view; behind `shown` while a new one loads.
   private var reportingID: String?
@@ -215,6 +227,7 @@ final class PageCoordinator: NSObject, WKNavigationDelegate, WKScriptMessageHand
 
   private func load(_ page: RenderedPage, in webView: WKWebView) {
     loadedID = nil
+    navigator.willLoadPage()
 
     do {
       try FileManager.default.createDirectory(
@@ -248,18 +261,15 @@ final class PageCoordinator: NSObject, WKNavigationDelegate, WKScriptMessageHand
     }
   }
 
-  private func follow(_ link: URL, policy: LinkPolicy, in webView: WKWebView?) {
-    switch policy {
-    case .scroll(let id):
-      let argument = (try? String(data: JSONEncoder().encode(id), encoding: .utf8)) ?? "\"\""
-      webView?.evaluateJavaScript("document.getElementById(\(argument))?.scrollIntoView()")
-
-    case .openExternally:
-      NSWorkspace.shared.open(link)
-
-    case .ignore:
-      break
+  private func follow(_ link: URL) {
+    if let shown {
+      navigator.follow(link, from: shown.page.file)
     }
+  }
+
+  /// The page file, or the blank address of the page that says it couldn't be written.
+  private func isOwnPage(_ address: URL) -> Bool {
+    address.scheme == "about" || PageAddress.file(at: address)?.path == pageFile.path
   }
 
 }

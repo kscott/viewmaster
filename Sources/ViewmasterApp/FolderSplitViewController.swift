@@ -79,9 +79,9 @@ final class FolderSplitViewController: NSSplitViewController {
 
   private static let minimumSidebarWidth = 180.0
 
-  /// Room above the page for the find bar beside the title. Any narrower and the toolbar moves the
-  /// bar to its overflow menu, where Find can't be typed in.
-  private static let minimumPaneWidth = 510.0
+  /// Room above the page for the arrows, the title and the find bar. Any narrower and the toolbar moves
+  /// the bar to its overflow menu, where Find can't be typed in.
+  private static let minimumPaneWidth = 560.0
 
   private let model: FolderWindowModel
   private var sidebarItem: NSSplitViewItem?
@@ -102,18 +102,23 @@ final class FolderSplitViewController: NSSplitViewController {
 
 // MARK: - PaneColumn
 
-/// The pane column: whatever Core decided the pane shows.
+/// The pane column: whatever Core decided the pane shows, over the status bar.
 private struct PaneColumn: View {
   let model: FolderWindowModel
 
   var body: some View {
-    PaneView(
-      content: model.content,
-      documentID: model.documentID,
-      startingOffset: model.startingOffset,
-      textSize: model.textSize,
-      didScroll: model.didScroll,
-      finder: model.finder,
-    )
+    VStack(spacing: 0) {
+      PaneView(
+        content: model.content,
+        documentID: model.documentID,
+        textSize: model.textSize,
+        didScroll: model.didScroll,
+        finder: model.finder,
+        navigator: model.navigator,
+      )
+      .frame(maxWidth: .infinity, maxHeight: .infinity)
+
+      StatusBar(navigator: model.navigator)
+    }
   }
 }

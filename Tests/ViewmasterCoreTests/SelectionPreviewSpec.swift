@@ -83,6 +83,27 @@ enum SelectionPreviewSpec {
     }
 
     @Test
+    func `a note in a folder not yet read is shown from disk`() throws {
+      let notes = try TemporaryFolder()
+      let plan = try notes.file("Later/Deeper/plan.md", "# The plan")
+
+      let content = try sidebarPreview(plan, in: FolderTree(root: notes.url))
+
+      #expect(page(content)?.file == plan)
+    }
+
+    @Test
+    func `a hidden note is shown though the sidebar doesn't list it`() throws {
+      let notes = try TemporaryFolder()
+      let hidden = try notes.file(".drafts/plan.md", "# The plan")
+      let tree = FolderTree(root: notes.url).loading(notes.url, with: FolderReader())
+
+      let content = try sidebarPreview(hidden, in: tree)
+
+      #expect(page(content)?.file == hidden)
+    }
+
+    @Test
     func `a note whose folder was deleted names the folder`() throws {
       let notes = try TemporaryFolder()
       let tree = FolderTree(root: notes.url).loading(notes.url, with: FolderReader())

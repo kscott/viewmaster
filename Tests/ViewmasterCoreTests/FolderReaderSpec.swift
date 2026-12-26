@@ -97,6 +97,115 @@ enum FolderReaderSpec {
     }
   }
 
+  struct Facts {
+    @Test
+    func `nothing there means no facts`() throws {
+      let folder = try TemporaryFolder()
+
+      #expect(FolderReader().facts(at: folder.url.appendingPathComponent("gone.md")) == nil)
+    }
+
+    @Test
+    func `a symlink that leads to nothing has no facts`() throws {
+      let folder = try TemporaryFolder()
+      let link = try folder.symlink("link.md", to: folder.url.appendingPathComponent("gone.md"))
+
+      #expect(FolderReader().facts(at: link) == nil)
+    }
+
+    @Test
+    func `names are spelled as they are on disk, whatever the capitals asked for`() throws {
+      let folder = try TemporaryFolder()
+      let plan = try folder.file("Projects/plan.md")
+
+      let facts = FolderReader().facts(at: folder.url.appendingPathComponent("projects/PLAN.md"))
+
+      #expect(facts?.url.path == plan.standardizedFileURL.path)
+    }
+
+    @Test
+    func `a symlink keeps its own name and is what it leads to`() throws {
+      let folder = try TemporaryFolder()
+      let script = try folder.file("run.sh", "#!/bin/sh")
+      let link = try folder.symlink("harmless.txt", to: script)
+
+      let facts = FolderReader().facts(at: link)
+
+      #expect(facts?.url.lastPathComponent == "harmless.txt" && facts?.kind == .runnable)
+    }
+
+    @Test
+    func `a Finder alias is what it leads to`() throws {
+      let folder = try TemporaryFolder()
+      let script = try folder.file("run.sh", "#!/bin/sh")
+      let alias = folder.url.appendingPathComponent("alias")
+      let bookmark = try script.bookmarkData(options: .suitableForBookmarkFile)
+      try URL.writeBookmarkData(bookmark, to: alias)
+
+      #expect(FolderReader().facts(at: alias)?.kind == .runnable)
+    }
+
+    @Test
+    func `a Finder alias that leads to nothing is just a file`() throws {
+      let folder = try TemporaryFolder()
+      let script = try folder.file("run.sh", "#!/bin/sh")
+      let alias = folder.url.appendingPathComponent("alias")
+      let bookmark = try script.bookmarkData(options: .suitableForBookmarkFile)
+      try URL.writeBookmarkData(bookmark, to: alias)
+      try FileManager.default.removeItem(at: script)
+
+      #expect(FolderReader().facts(at: alias)?.kind == .other)
+    }
+  }
+
+  struct Names {
+    @Test
+    func `the names lead from the folder down to the item`() throws {
+      let folder = try TemporaryFolder()
+      let plan = try folder.file("Projects/plan.md")
+
+      #expect(FolderReader().names(from: folder.url, to: plan) == ["Projects", "plan.md"])
+    }
+
+    @Test
+    func `a folder leads to itself by no names`() throws {
+      let folder = try TemporaryFolder()
+
+      #expect(FolderReader().names(from: folder.url, to: folder.url)?.isEmpty == true)
+    }
+
+    @Test
+    func `an item outside the folder has no names`() throws {
+      let folder = try TemporaryFolder()
+      let inside = try folder.folder("Notes")
+      let beside = try folder.file("Notes and more/plan.md")
+
+      #expect(FolderReader().names(from: inside, to: beside) == nil)
+    }
+
+    @Test
+    func `a folder opened through a symlink holds the items really in it`() throws {
+      let folder = try TemporaryFolder()
+      let real = try folder.folder("real")
+      let plan = try folder.file("real/plan.md")
+      let link = try folder.symlink("link", to: real)
+
+      #expect(FolderReader().names(from: link, to: plan) == ["plan.md"])
+    }
+
+    @Test
+    func `an item under a symlink in the folder is inside it, though it's really elsewhere`() throws {
+      let folder = try TemporaryFolder()
+      let elsewhere = try TemporaryFolder()
+      try elsewhere.file("away.md")
+      let link = try folder.symlink("link", to: elsewhere.url)
+
+      let names = FolderReader().names(from: folder.url, to: link.appendingPathComponent("away.md"))
+
+      #expect(names == ["link", "away.md"])
+    }
+  }
+
   struct Resolving {
     @Test
     func `a symlink resolves to the folder it points at`() throws {

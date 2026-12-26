@@ -64,7 +64,9 @@ public enum SelectionPreview {
       return .problem(PaneProblem(itemName: name, kind: .unreadable(reason: "It loops back to “\(ancestorName)”.")))
     }
 
-    guard let item = tree.item(at: selection) else {
+    // What the sidebar doesn't list may still be there: a link leads into folders not read yet, or to a
+    // hidden note.
+    guard let item = tree.item(at: selection) ?? reader.item(at: selection) else {
       // The opened folder itself gone or unreadable says so, rather than "missing" for the item.
       switch tree.contents(of: tree.root) {
       case .unreadable:
@@ -115,7 +117,7 @@ public enum SelectionPreview {
 
     let source = MarkdownSource(text: text, file: file)
     let fragment = MarkdownRenderer.html(from: source)
-    return .page(PageBuilder.page(fragment: fragment, folder: source.folder, theme: theme))
+    return .page(PageBuilder.page(fragment: fragment, file: file, theme: theme))
   }
 
   private static func problem(for error: FolderReadError, missingKind: PaneProblem.Kind) -> PaneProblem {

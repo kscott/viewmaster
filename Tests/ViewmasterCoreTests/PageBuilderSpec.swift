@@ -28,7 +28,7 @@ enum PageBuilderSpec {
   struct Folder {
     @Test
     func `relative links and images resolve from the note's folder`() throws {
-      let html = try page(folder: URL(fileURLWithPath: "/notes/My Projects", isDirectory: true)).html
+      let html = try page(file: URL(fileURLWithPath: "/notes/My Projects/plan.md")).html
 
       #expect(html.contains("<base href=\"viewmaster-file:///notes/My%20Projects/\">"))
     }
@@ -90,7 +90,9 @@ enum PageBuilderSpec {
 
       let theme = try ThemeFiles(theme: .github, directory: odd)
 
-      #expect(!PageBuilder.page(fragment: "", folder: odd, theme: theme).html.contains("say \"hi\""))
+      let note = odd.appendingPathComponent("plan.md")
+
+      #expect(!PageBuilder.page(fragment: "", file: note, theme: theme).html.contains("say \"hi\""))
     }
   }
 
@@ -98,11 +100,11 @@ enum PageBuilderSpec {
 
   private static func page(
     fragment: String = "<p>Body</p>",
-    folder: URL = URL(fileURLWithPath: "/notes", isDirectory: true),
+    file: URL = URL(fileURLWithPath: "/notes/plan.md"),
   ) throws -> RenderedPage {
     let resources = Bundle.module.bundleURL.deletingLastPathComponent()
     let theme = try ThemeFiles(theme: .github, resources: resources)
-    return PageBuilder.page(fragment: fragment, folder: folder, theme: theme)
+    return PageBuilder.page(fragment: fragment, file: file, theme: theme)
   }
 
 }

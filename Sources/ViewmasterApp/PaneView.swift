@@ -5,10 +5,10 @@ import ViewmasterCore
 struct PaneView: View {
   let content: PaneContent
   let documentID: String
-  let startingOffset: Double?
   let textSize: TextSize
   let didScroll: (_ offset: Double, _ documentID: String) -> Void
   let finder: PageFinder
+  let navigator: PageNavigator
 
   var body: some View {
     switch content {
@@ -17,10 +17,10 @@ struct PaneView: View {
       PageView(
         page: page,
         documentID: documentID,
-        startingOffset: startingOffset,
         textSize: textSize,
         didScroll: didScroll,
         finder: finder,
+        navigator: navigator,
       )
       .ignoresSafeArea(edges: .top)
 

@@ -6,40 +6,26 @@ enum OpenFoldersSpec {
 
   // MARK: Internal
 
-  struct Folders {
+  struct Asking {
     @Test
-    func `the folders are listed in window order`() {
-      let open = OpenFolders(windows: [.init(folder: docs, state: WindowState()), .init(folder: notes, state: WindowState())])
-
-      #expect(open.folders == [docs, notes])
-    }
-
-    @Test
-    func `no windows means no folders`() {
-      #expect(OpenFolders().folders.isEmpty)
-    }
-  }
-
-  struct States {
-    @Test
-    func `an open folder gives back what its window remembers`() {
+    func `an open folder gives back its window`() {
       let open = OpenFolders(windows: [.init(folder: notes, state: plan)])
 
-      #expect(open.state(for: notes) == plan)
+      #expect(open.window(for: notes) == .init(folder: notes, state: plan))
     }
 
     @Test
     func `a folder that wasn't open starts fresh`() {
       let open = OpenFolders(windows: [.init(folder: notes, state: plan)])
 
-      #expect(open.state(for: docs) == WindowState())
+      #expect(open.window(for: docs) == .init(folder: docs, state: WindowState()))
     }
 
     @Test
-    func `a folder open in two windows gives back the first window's state`() {
+    func `a folder open in two windows gives back the first`() {
       let open = OpenFolders(windows: [.init(folder: notes, state: plan), .init(folder: notes, state: WindowState())])
 
-      #expect(open.state(for: notes) == plan)
+      #expect(open.window(for: notes).state == plan)
     }
   }
 
@@ -68,7 +54,7 @@ enum OpenFoldersSpec {
         {"sidebarWidth":240,"isSidebarVisible":true,"expanded":[],"textSize":"huge"}}]}
         """.utf8)
 
-      #expect(OpenFolders(stored: stored).folders == [notes])
+      #expect(OpenFolders(stored: stored).windows.map(\.folder) == [notes])
     }
 
     @Test

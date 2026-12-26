@@ -15,8 +15,9 @@ public enum PageBuilder {
     "font-src \(PageAddress.scheme): data:",
   ].joined(separator: "; ")
 
-  /// `folder` is where the note's relative links and images resolve from.
-  public static func page(fragment: String, folder: URL, theme: ThemeFiles) -> RenderedPage {
+  /// `file` is the note; its relative links and images resolve from the folder that holds it.
+  public static func page(fragment: String, file: URL, theme: ThemeFiles) -> RenderedPage {
+    let folder = file.deletingLastPathComponent()
     let html = """
       <!doctype html>
       <html>
@@ -38,7 +39,7 @@ public enum PageBuilder {
       </html>
       """
 
-    return RenderedPage(html: html, fragment: fragment, folder: folder)
+    return RenderedPage(html: html, fragment: fragment, file: file)
   }
 
   // MARK: Private

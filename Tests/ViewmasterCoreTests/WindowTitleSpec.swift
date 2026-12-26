@@ -11,51 +11,26 @@ enum WindowTitleSpec {
     func `with nothing selected the title is the folder's name`() {
       #expect(WindowTitle.text(root: root, selection: nil) == "Notes")
     }
-
-    @Test
-    func `a root spelled with a trailing slash still titles as its name`() {
-      let slashed = URL(fileURLWithPath: "/Users/ken/Notes/", isDirectory: true)
-
-      #expect(WindowTitle.text(root: slashed, selection: nil) == "Notes")
-    }
   }
 
   struct InsideTheFolder {
     @Test
-    func `a top-level file follows the folder's name`() {
-      #expect(title("plan.md") == "Notes › plan.md")
+    func `a file deep in the folder titles as its name alone, extension and all`() {
+      let spec = root.appendingPathComponent("work/projects/spec.md")
+
+      #expect(WindowTitle.text(root: root, selection: spec) == "spec.md")
     }
 
     @Test
-    func `a file three folders deep names every folder down to it`() {
-      #expect(title("work/projects/viewmaster/spec.md") == "Notes › work › projects › viewmaster › spec.md")
-    }
+    func `a selected subfolder titles as its name`() {
+      let projects = root.appendingPathComponent("work/projects", isDirectory: true)
 
-    @Test
-    func `a selected subfolder ends the title`() {
-      #expect(title("work/projects") == "Notes › work › projects")
-    }
-
-    @Test
-    func `a selected subfolder spelled with a trailing slash shows none`() {
-      let folder = URL(fileURLWithPath: "/Users/ken/Notes/work/projects/", isDirectory: true)
-
-      #expect(WindowTitle.text(root: root, selection: folder) == "Notes › work › projects")
-    }
-
-    @Test
-    func `names keep their extensions`() {
-      #expect(title("v1.2/budget.csv") == "Notes › v1.2 › budget.csv")
+      #expect(WindowTitle.text(root: root, selection: projects) == "projects")
     }
   }
 
   // MARK: Private
 
   private static let root = URL(fileURLWithPath: "/Users/ken/Notes", isDirectory: true)
-
-  /// The title for a selection given relative to `root`.
-  private static func title(_ relativePath: String) -> String {
-    WindowTitle.text(root: root, selection: root.appendingPathComponent(relativePath))
-  }
 
 }
