@@ -31,8 +31,16 @@ final class FolderSplitViewController: NSSplitViewController {
     sidebar.canCollapse = true
     sidebar.isCollapsed = !model.state.isSidebarVisible
 
-    let pane = NSSplitViewItem(viewController: Self.hosting(PaneColumn(model: model)))
+    let statusBar = NSSplitViewItemAccessoryViewController()
+    statusBar.view = FirstClickHostingView(rootView: StatusBar(navigator: model.navigator))
+
+    let column = PaneColumn(model: model) { [weak statusBar] isVisible in
+      statusBar?.isHidden = !isVisible
+    }
+
+    let pane = NSSplitViewItem(viewController: Self.hosting(column))
     pane.minimumThickness = Self.minimumPaneWidth
+    pane.addBottomAlignedAccessoryViewController(statusBar)
 
     addSplitViewItem(sidebar)
     addSplitViewItem(pane)
@@ -102,23 +110,32 @@ final class FolderSplitViewController: NSSplitViewController {
 
 // MARK: - PaneColumn
 
-/// The pane column: whatever Core decided the pane shows, over the status bar.
+/// The pane column: whatever Core decided the pane shows, running under the status bar. It says when
+/// the bar comes and goes, since a hidden bar can't be counted on to.
 private struct PaneColumn: View {
+
+  // MARK: Internal
+
   let model: FolderWindowModel
+  let didShowStatusBar: (Bool) -> Void
 
   var body: some View {
-    VStack(spacing: 0) {
-      PaneView(
-        content: model.content,
-        documentID: model.documentID,
-        textSize: model.textSize,
-        didScroll: model.didScroll,
-        finder: model.finder,
-        navigator: model.navigator,
-      )
-      .frame(maxWidth: .infinity, maxHeight: .infinity)
-
-      StatusBar(navigator: model.navigator)
+    PaneView(
+      content: model.content,
+      documentID: model.documentID,
+      textSize: model.textSize,
+      didScroll: model.didScroll,
+      finder: model.finder,
+      navigator: model.navigator,
+    )
+    .frame(maxWidth: .infinity, maxHeight: .infinity)
+    .onChange(of: isStatusBarVisible && model.navigator.statusLine != nil, initial: true) { _, isVisible in
+      didShowStatusBar(isVisible)
     }
   }
+
+  // MARK: Private
+
+  @AppStorage(StatusBar.visibleKey) private var isStatusBarVisible = true
+
 }

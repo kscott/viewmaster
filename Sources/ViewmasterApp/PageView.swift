@@ -42,7 +42,7 @@ struct PageView: NSViewRepresentable {
       configuration.userContentController.add(context.coordinator, name: message.rawValue)
     }
 
-    let webView = WKWebView(frame: .zero, configuration: configuration)
+    let webView = PageWebView(frame: .zero, configuration: configuration)
     webView.navigationDelegate = context.coordinator
     finder.script.page = webView
     navigator.script.page = webView
@@ -58,6 +58,22 @@ struct PageView: NSViewRepresentable {
     context.coordinator.didScroll = didScroll
     context.coordinator.show(page, documentID: documentID, in: webView)
     context.coordinator.resizeText(to: textSize, in: webView)
+  }
+}
+
+// MARK: - PageWebView
+
+/// The web view under the title bar and the status bar: the page starts below one and ends above the
+/// other. WebKit does that by itself only for the title bar.
+private final class PageWebView: WKWebView {
+  override func layout() {
+    super.layout()
+
+    let covered = safeAreaInsets
+
+    if obscuredContentInsets.top != covered.top || obscuredContentInsets.bottom != covered.bottom {
+      obscuredContentInsets = NSEdgeInsets(top: covered.top, left: 0, bottom: covered.bottom, right: 0)
+    }
   }
 }
 

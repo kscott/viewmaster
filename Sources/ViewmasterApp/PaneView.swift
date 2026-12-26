@@ -13,7 +13,7 @@ struct PaneView: View {
   var body: some View {
     switch content {
     case .page(let page):
-      // Under the title bar, so the bar takes the page's color; WebKit insets the page's content.
+      // Under the title bar and the status bar, so both show the page through them.
       PageView(
         page: page,
         documentID: documentID,
@@ -22,7 +22,7 @@ struct PaneView: View {
         finder: finder,
         navigator: navigator,
       )
-      .ignoresSafeArea(edges: .top)
+      .ignoresSafeArea(edges: .vertical)
 
     case .folderPlaceholder(let name, let folderCount, let fileCount):
       PaneMessageView.placeholder(name: name, folderCount: folderCount, fileCount: fileCount)

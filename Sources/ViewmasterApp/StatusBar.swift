@@ -4,8 +4,9 @@ import ViewmasterCore
 
 // MARK: - StatusBar
 
-/// The bar below the page: the path to what's showing, or where a link goes, or what couldn't be
-/// found (spec 006, FR-012, FR-013). Hidden, it's not there at all (FR-014).
+/// The bar at the bottom of the pane: the path to what's showing, or where a link goes, or what
+/// couldn't be found (spec 006, FR-012, FR-013). The split view attaches it, draws the system's glass
+/// behind it, and hides it (FR-014); the page runs under it, as under the title bar.
 struct StatusBar: View {
 
   // MARK: Internal
@@ -16,26 +17,18 @@ struct StatusBar: View {
   let navigator: PageNavigator
 
   var body: some View {
-    if isVisible, let line = navigator.statusLine {
-      Divider()
-
-      // Centered on the system's bar, as Finder's is; at the left it read as part of the page (Ken,
-      // 2026-12-25).
-      content(line)
-        .padding(.horizontal, 8)
-        .frame(maxWidth: .infinity)
-        .frame(height: 24)
-        .background(.bar)
-    }
+    // Centered, as Finder's is; at the left it read as part of the page (Ken, 2026-12-25).
+    content
+      .padding(.horizontal, 8)
+      .frame(maxWidth: .infinity)
+      .frame(height: 24)
   }
 
   // MARK: Private
 
-  @AppStorage(Self.visibleKey) private var isVisible = true
-
   @ViewBuilder
-  private func content(_ line: StatusLine) -> some View {
-    switch line {
+  private var content: some View {
+    switch navigator.statusLine {
     case .path(let parts):
       PathBar(parts: parts, didOpen: navigator.didOpen)
 
@@ -46,6 +39,9 @@ struct StatusBar: View {
         .foregroundStyle(.secondary)
         .lineLimit(1)
         .truncationMode(.middle)
+
+    case nil:
+      EmptyView()
     }
   }
 
