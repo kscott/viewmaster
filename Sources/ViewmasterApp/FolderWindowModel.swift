@@ -104,14 +104,15 @@ final class FolderWindowModel {
     return tree.resolvedURL(of: shownItem)
   }
 
-  /// Opens `folder` in this window, starting from its top (spec clarification 2).
-  func open(_ folder: URL) {
-    self.folder = folder
-    tree = FolderTree(root: folder)
-    state = WindowState()
+  /// Opens another folder in this window, showing what `window` has selected, or the folder's top
+  /// (spec clarification 2).
+  func open(_ window: OpenFolders.Window) {
+    folder = window.folder
+    tree = FolderTree(root: window.folder)
+    state = window.state
     stale = []
     isPaneStale = false
-    navigator.begin(at: nil, start: nil)
+    navigator.begin(at: state.selection, start: nil)
     watch()
     refresh()
   }

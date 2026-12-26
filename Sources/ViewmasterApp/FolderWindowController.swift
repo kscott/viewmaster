@@ -61,9 +61,9 @@ final class FolderWindowController: NSWindowController, NSWindowDelegate, NSTool
     model.folder == nil
   }
 
-  /// Shows `folder` in this window: used to fill the empty window.
-  func open(_ folder: URL) {
-    model.open(folder)
+  /// Shows `window`'s folder in this one: used to fill the empty window.
+  func open(_ window: OpenFolders.Window) {
+    model.open(window)
     restoreFrame()
   }
 

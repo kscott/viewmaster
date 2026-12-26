@@ -21,7 +21,7 @@ struct ViewmasterApp: App {
 
       CommandGroup(replacing: .newItem) {
         Button("Open…") {
-          appDelegate.chooseFolders()
+          appDelegate.showOpenDialog()
         }
         .keyboardShortcut("o")
 
