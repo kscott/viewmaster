@@ -312,6 +312,13 @@ and bottom bars in vw to be consistent with each other"). The path is AppKit's `
 alone: with symbols it squeezed and skewed them. With the status bar hidden, nothing is said, broken links
 included; that's Ken's exception to "no silent failures".
 
+**2026-12-25 — The app says which SDK it was built with (#93).** SwiftPM stamps an executable with the
+deployment target (26.0) as its SDK, and AppKit keeps old behavior for old SDKs: in full screen it drew
+the toolbar's background on the strip that holds the buttons, solid, instead of in the window over the
+page. `scripts/build-app` stamps the real SDK with `vtool` before signing. `swift run` still has SwiftPM's
+stamp, so judge looks only in the built app. A new SDK can change how AppKit draws the app: look it over
+after updating the Command Line Tools.
+
 ---
 
 ## Improvement backlog

@@ -35,7 +35,16 @@ bin=$(swift build -c release --arch arm64 --show-bin-path)
 rm -rf "$app"
 mkdir -p "$contents/MacOS" "$contents/Resources"
 
-cp "$bin/viewmaster-app" "$contents/MacOS/Viewmaster"
+# SwiftPM stamps the executable as built with the oldest macOS it supports, not the SDK it was built
+# with. AppKit goes by that stamp and draws as it did then: in full screen, a solid toolbar (#93).
+executable="$contents/MacOS/Viewmaster"
+sdk=$(xcrun --sdk macosx --show-sdk-version)
+minimum=$(/usr/libexec/PlistBuddy -c "Print :LSMinimumSystemVersion" Sources/ViewmasterApp/Info.plist)
+vtool -set-build-version macos "$minimum" "$sdk" -replace -output "$executable" "$bin/viewmaster-app"
+if ! vtool -show-build "$executable" | grep -qE "^ *sdk ${sdk//./\\.}$"; then
+  echo "build-app: the app isn't stamped with the SDK it was built with ($sdk)" >&2
+  exit 1
+fi
 
 sparkle="$contents/Frameworks/Sparkle.framework"
 mkdir -p "$contents/Frameworks"
