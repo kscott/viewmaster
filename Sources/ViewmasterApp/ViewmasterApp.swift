@@ -51,7 +51,8 @@ struct ViewmasterApp: App {
 
         Divider()
 
-        StatusBarItem()
+        BottomBarItem(.path)
+        BottomBarItem(.status)
 
         Button(appDelegate.frontWindow.isSidebarVisible == false ? "Show Sidebar" : "Hide Sidebar") {
           NSApp.sendAction(#selector(NSSplitViewController.toggleSidebar(_:)), to: nil, from: nil)

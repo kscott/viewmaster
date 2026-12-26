@@ -55,10 +55,9 @@ One window's history. Not stored.
 
 ## StatusLine
 
-What the status bar shows, first that applies: `message(text)`, `link(text)`, `path([PathPart])`. Nothing with
-no folder open.
+What the status bar shows, first that applies: a message, or where the link pointed at goes. Nil otherwise.
+The path bar shows `PathPart`s: a name and its URL, from the opened folder down to what's showing.
 
-- `PathPart`: a name and its URL, from the opened folder down to what's showing.
 - A link's text is its web address, or for a file its path from the opened folder, or from home (`~/…`) outside
   it.
 - A message goes when he points at another link or the page changes.

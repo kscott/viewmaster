@@ -19,7 +19,16 @@ final class PageNavigator {
   /// Told to open another window, and where its page starts.
   @ObservationIgnored var openWindow: ((OpenFolders.Window, PageStart) -> Void)?
 
-  /// What the status bar says; nil with no folder open.
+  /// The path to what's showing; empty with no folder open.
+  var path: [PathPart] {
+    guard let window, let root = window.folder else {
+      return []
+    }
+
+    return PathPart.parts(root: root, item: window.selectedItem)
+  }
+
+  /// What the status bar says; nil with nothing to say.
   var statusLine: StatusLine? {
     guard let window, let root = window.folder else {
       return nil
@@ -27,7 +36,6 @@ final class PageNavigator {
 
     return StatusLine(
       root: root,
-      item: window.selectedItem,
       page: window.pageFile,
       pointingAt: pointedLink,
       message: message,

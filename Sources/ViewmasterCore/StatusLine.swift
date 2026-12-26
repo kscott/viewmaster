@@ -1,34 +1,26 @@
 import Foundation
 
-/// What a window's status bar says: the path to what's showing, or in its place where the link he
-/// points at goes, or that one leads nowhere (spec 006, FR-007, FR-012, FR-013).
-public enum StatusLine: Equatable, Sendable {
-  case path([PathPart])
-  case link(String)
-  case message(String)
+/// What a window's status bar says: where the link he points at goes, or that one leads nowhere (spec
+/// 006, FR-007, FR-013).
+public struct StatusLine: Equatable, Sendable {
 
   // MARK: Lifecycle
 
-  /// A message comes before a link, and a link before the path. `item` is what's showing, nil for the
-  /// opened folder; `page` is the file it's shown from, which a `#id` link is in.
-  public init(root: URL, item: FolderItem?, page: URL?, pointingAt link: URL?, message: String?, home: URL) {
+  /// A message comes before a link; nil with neither. `page` is the file the page is shown from, which
+  /// a `#id` link is in.
+  public init?(root: URL, page: URL?, pointingAt link: URL?, message: String?, home: URL) {
     if let message {
-      self = .message(message)
+      text = message
     } else if let link {
-      self = .link(Self.text(for: link, page: page, root: root, home: home))
+      text = Self.text(for: link, page: page, root: root, home: home)
     } else {
-      self = .path(Self.parts(root: root, item: item))
+      return nil
     }
   }
 
   // MARK: Public
 
-  /// One folder in the path, or what it ends at.
-  public struct PathPart: Equatable, Sendable {
-    public let name: String
-    public let url: URL
-    public let kind: FolderItem.Kind
-  }
+  public let text: String
 
   /// A link leads to nothing.
   public static func missing(_ file: URL, root: URL, home: URL) -> String {
@@ -41,21 +33,6 @@ public enum StatusLine: Equatable, Sendable {
   }
 
   // MARK: Private
-
-  private static func parts(root: URL, item: FolderItem?) -> [PathPart] {
-    let top = PathPart(name: root.lastPathComponent, url: root, kind: .folder)
-    guard let item else {
-      return [top]
-    }
-
-    let names = item.url.pathComponents.dropFirst(root.pathComponents.count)
-    let folders = names.dropLast().indices.map { index in
-      let url = names[...index].reduce(root) { $0.appendingPathComponent($1, isDirectory: true) }
-      return PathPart(name: names[index], url: url, kind: .folder)
-    }
-
-    return [top] + folders + [PathPart(name: item.name, url: item.url, kind: item.kind)]
-  }
 
   /// A link's address, or for a file the path to it and the heading it names.
   private static func text(for link: URL, page: URL?, root: URL, home: URL) -> String {
@@ -89,4 +66,5 @@ public enum StatusLine: Equatable, Sendable {
       return path
     }
   }
+
 }

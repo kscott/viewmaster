@@ -27,10 +27,10 @@ public struct Theme: Equatable, Sendable {
   /// The page's background, as the stylesheet has it.
   public let page: ThemeColor
 
-  /// Laid thinly over the system's status bar, it brings the bar to the toolbar's tone, which is a
+  /// Laid thinly over the path bar and status bar, it brings them to the toolbar's tone, which is a
   /// little lighter than the page. Measured on macOS 27 (Ken, 2026-12-25: "I want top and bottom bars
   /// in vw to be consistent with each other").
-  public var statusBar: ThemeColor {
+  public var bottomBars: ThemeColor {
     ThemeColor(light: page.light.lightened(by: 0.1), dark: page.dark.lightened(by: 0.1))
   }
 

@@ -31,17 +31,19 @@ final class FolderSplitViewController: NSSplitViewController {
     sidebar.canCollapse = true
     sidebar.isCollapsed = !model.state.isSidebarVisible
 
-    let statusBar = NSSplitViewItemAccessoryViewController()
-    statusBar.view = FirstClickHostingView(rootView: StatusBar(navigator: model.navigator, theme: .github))
-    statusBar.automaticallyAppliesContentInsets = false
+    let pathBar = Self.accessory(PathBar(navigator: model.navigator, theme: .github))
+    let statusBar = Self.accessory(StatusBar(navigator: model.navigator, theme: .github))
 
-    let column = PaneColumn(model: model) { [weak statusBar] isVisible in
-      statusBar?.isHidden = !isVisible
+    let column = PaneColumn(model: model) { [weak pathBar, weak statusBar] bar, isVisible in
+      switch bar {
+      case .path: pathBar?.isHidden = !isVisible
+      case .status: statusBar?.isHidden = !isVisible
+      }
     }
 
     let pane = NSSplitViewItem(viewController: Self.hosting(column))
     pane.minimumThickness = Self.minimumPaneWidth
-    pane.addBottomAlignedAccessoryViewController(statusBar)
+    pane.bottomAlignedAccessoryViewControllers = [pathBar, statusBar]
 
     addSplitViewItem(sidebar)
     addSplitViewItem(pane)
@@ -107,18 +109,26 @@ final class FolderSplitViewController: NSSplitViewController {
     return controller
   }
 
+  /// A bar for the bottom of the pane, which the page runs under.
+  private static func accessory(_ bar: some View) -> NSSplitViewItemAccessoryViewController {
+    let accessory = NSSplitViewItemAccessoryViewController()
+    accessory.view = FirstClickHostingView(rootView: bar)
+    accessory.automaticallyAppliesContentInsets = false
+    return accessory
+  }
+
 }
 
 // MARK: - PaneColumn
 
-/// The pane column: whatever Core decided the pane shows, running under the status bar. It says when
-/// the bar comes and goes, since a hidden bar can't be counted on to.
+/// The pane column: whatever Core decided the pane shows, running under the path bar and status bar.
+/// It says when each comes and goes, since a hidden bar can't be counted on to.
 private struct PaneColumn: View {
 
   // MARK: Internal
 
   let model: FolderWindowModel
-  let didShowStatusBar: (Bool) -> Void
+  let didShow: (_ bar: BottomBar, _ isVisible: Bool) -> Void
 
   var body: some View {
     PaneView(
@@ -130,13 +140,17 @@ private struct PaneColumn: View {
       navigator: model.navigator,
     )
     .frame(maxWidth: .infinity, maxHeight: .infinity)
-    .onChange(of: isStatusBarVisible && model.navigator.statusLine != nil, initial: true) { _, isVisible in
-      didShowStatusBar(isVisible)
+    .onChange(of: isPathBarVisible && model.folder != nil, initial: true) { _, isVisible in
+      didShow(.path, isVisible)
+    }
+    .onChange(of: isStatusBarVisible && model.folder != nil, initial: true) { _, isVisible in
+      didShow(.status, isVisible)
     }
   }
 
   // MARK: Private
 
-  @AppStorage(StatusBar.visibleKey) private var isStatusBarVisible = true
+  @AppStorage(BottomBar.path.visibleKey) private var isPathBarVisible = true
+  @AppStorage(BottomBar.status.visibleKey) private var isStatusBarVisible = true
 
 }

@@ -12,8 +12,8 @@ Swift package, built with SwiftPM and the Command Line Tools. No Xcode project.
 
 | Target | Kind | Imports | Job |
 |---|---|---|---|
-| `ViewmasterCore` | library | Foundation, Apex | Every decision: file classification (`FileKind`), the sidebar's rows, symbols and accent (`Outline`, `SidebarSymbol`, `ThemeColor`), reading folders (`FolderReader`, `FolderListing`), Marked's render settings and the themed page (`RenderSettings`, `MarkdownRenderer`, `PageBuilder`, `PageAddress`), what the pane shows (`SelectionPreview`, `FolderLanding`, `PaneContent`), finding in the page (`FindOptions`, `FindPattern`, `FindPosition`, `RecentSearches`), the page's text size (`TextSize`), links and the way back (`FileFacts`, `LinkTarget`, `PageStart`, `Trail`), the status bar (`StatusLine`), launch and windows (`WindowTitle`, `WindowState`, `PagePlace`, `LaunchPlan`, `OpenFolders`, `InitialWindowFrame`, `OpenDialogStart`), updates and releases (`UpdaterSetup`, `AppVersion`, `ReleaseNotes`, `AppcastItem`, `Appcast`, `FeedCheck`, `ReleaseProblem`). Resources: the bundled theme (`Resources/Theme/`). |
-| `ViewmasterApp` | executable | SwiftUI, AppKit, WebKit, Sparkle, ViewmasterCore | `AppDelegate` owns folder windows, launch and `Updates` (Sparkle's updater and Check for Updates…); each `FolderWindowController` is an `NSWindow` whose content is `FolderSplitViewController` (AppKit's sidebar split: `SidebarOutlineController`, an `NSOutlineView`, beside SwiftUI's `PaneView`); `PageView` is the web view, fed by `PageFileHandler`; each window's `PageFinder` runs its search through `FindScript` and shows it in `FindBarController`, with `FindCommands` as Edit > Find and `FindPasteboard` as the search text Mac apps share; each window's `PageNavigator` follows links and keeps the trail, asking and moving the page through `PageScript`, with `TrailToolbarItem` as the arrows and `TrailItems` as the Go menu; `StatusBar` is the bar below the page; `TextSizeItems` is the View menu's text size items; `RecentFolders` feeds Open Recent; `FrontFolderWindow` tells the View, Go and Find menus which window they act on. Draws what Core decides. |
+| `ViewmasterCore` | library | Foundation, Apex | Every decision: file classification (`FileKind`), the sidebar's rows, symbols and accent (`Outline`, `SidebarSymbol`, `ThemeColor`), reading folders (`FolderReader`, `FolderListing`), Marked's render settings and the themed page (`RenderSettings`, `MarkdownRenderer`, `PageBuilder`, `PageAddress`), what the pane shows (`SelectionPreview`, `FolderLanding`, `PaneContent`), finding in the page (`FindOptions`, `FindPattern`, `FindPosition`, `RecentSearches`), the page's text size (`TextSize`), links and the way back (`FileFacts`, `LinkTarget`, `PageStart`, `Trail`), the path bar and status bar (`PathPart`, `StatusLine`), launch and windows (`WindowTitle`, `WindowState`, `PagePlace`, `LaunchPlan`, `OpenFolders`, `InitialWindowFrame`, `OpenDialogStart`), updates and releases (`UpdaterSetup`, `AppVersion`, `ReleaseNotes`, `AppcastItem`, `Appcast`, `FeedCheck`, `ReleaseProblem`). Resources: the bundled theme (`Resources/Theme/`). |
+| `ViewmasterApp` | executable | SwiftUI, AppKit, WebKit, Sparkle, ViewmasterCore | `AppDelegate` owns folder windows, launch and `Updates` (Sparkle's updater and Check for Updates…); each `FolderWindowController` is an `NSWindow` whose content is `FolderSplitViewController` (AppKit's sidebar split: `SidebarOutlineController`, an `NSOutlineView`, beside SwiftUI's `PaneView`); `PageView` is the web view, fed by `PageFileHandler`; each window's `PageFinder` runs its search through `FindScript` and shows it in `FindBarController`, with `FindCommands` as Edit > Find and `FindPasteboard` as the search text Mac apps share; each window's `PageNavigator` follows links and keeps the trail, asking and moving the page through `PageScript`, with `TrailToolbarItem` as the arrows and `TrailItems` as the Go menu; `PathBar` and `StatusBar` are the bars at the bottom of the page, with `BottomBar` as their look and View menu items; `TextSizeItems` is the View menu's text size items; `RecentFolders` feeds Open Recent; `FrontFolderWindow` tells the View, Go and Find menus which window they act on. Draws what Core decides. |
 | `ViewmasterRelease` | executable (`viewmaster-release`) | Foundation, ViewmasterCore | The release script's checks and the feed: `notes`, `rises`, `appcast`, `verify-feed`. Parses arguments and prints Core's answers. |
 | `ViewmasterCoreTests` | tests | Testing, ViewmasterCore | Swift Testing, one `*Spec.swift` per Core source file. |
 
@@ -303,14 +303,14 @@ last report can be 250 ms old, and a place is kept with its text size, since the
 at another size. `PageNavigator` starts every page, after a relaunch too. A selected note the sidebar
 hasn't listed yet is shown from disk.
 
-**2026-12-25 — The status bar holds the path (spec 006, #40).** Ken: "a blend of safari and finder". It's
-a split view accessory at the bottom of the pane, so AppKit draws its glass and the page runs under it, as
-under the toolbar (Ken: "path bar/status bar have transparency in finder, like toolbar"). WebKit makes room
+**2026-12-25 — A path bar over a status bar (spec 006, #40).** One bar held both until Ken saw it: "I don't
+want the path info to be hidden/overwritten by the link info." They're split view accessories at the bottom
+of the pane, so AppKit draws one sheet of glass behind both and the page runs under them, as under the toolbar (Ken: "path bar/status bar have transparency in finder, like toolbar"). WebKit makes room
 by itself only for the title bar, so `PaneView` hands the pane's safe area to the web view. WebKit also
-colors only the toolbar's glass, so the bar lays `Theme.statusBar` over its own to match (Ken: "I want top
-and bottom bars in vw to be consistent with each other"). The path is
-AppKit's `NSPathControl` with names alone: with symbols it squeezed and skewed them. Hidden, it says nothing, broken
-links included; that's Ken's exception to "no silent failures".
+colors only the toolbar's glass, so the bars lay `Theme.bottomBars` over theirs to match (Ken: "I want top
+and bottom bars in vw to be consistent with each other"). The path is AppKit's `NSPathControl` with names
+alone: with symbols it squeezed and skewed them. With the status bar hidden, nothing is said, broken links
+included; that's Ken's exception to "no silent failures".
 
 ---
 

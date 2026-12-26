@@ -51,15 +51,15 @@ enum ThemeSpec {
 
   }
 
-  struct StatusBar {
+  struct BottomBars {
     @Test
-    func `the status bar is lighter than a dark page`() {
-      #expect(Theme.github.statusBar.dark.green > Theme.github.page.dark.green)
+    func `the bottom bars are lighter than a dark page`() {
+      #expect(Theme.github.bottomBars.dark.green > Theme.github.page.dark.green)
     }
 
     @Test
-    func `the status bar is as white as a white page`() {
-      #expect(Theme.github.statusBar.light == Theme.github.page.light)
+    func `the bottom bars are as white as a white page`() {
+      #expect(Theme.github.bottomBars.light == Theme.github.page.light)
     }
   }
 }

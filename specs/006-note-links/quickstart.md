@@ -17,12 +17,12 @@ between notes in `~/Notes` that names a real file reaches it (SC-002), by readin
 1. Hold the down arrow past several notes, then press ⌘[. It skips the ones you passed.
 1. Click a footnote link, then ⌘[. You're back at the sentence.
 1. Look at the bottom of the window. The path is there; double-click a folder in it.
-1. Point at links of each kind. The bar says where each goes.
+1. Point at links of each kind. The status bar says where each goes, and the path stays.
 1. Click the link to the missing file. The bar says so and the note stays.
 1. Click the links to the PDF, the script and the app. The first opens in its app; the others show in Finder.
 1. Right-click a link and choose Open Link. The same as clicking it.
 1. Click the link to the note outside the folder. A new window opens on its folder.
-1. View > Hide Status Bar, then ⌘/ to bring it back.
+1. View > Hide Status Bar, then ⌘/ to bring it back. The same with Hide Path Bar and ⌥⌘P.
 1. Quit with two windows open on one folder, each on a different note. Both come back as they were.
 1. Make the window as narrow as it goes and press ⌘F. The arrows, the name and the find bar all fit.
 1. Light, dark and full screen.

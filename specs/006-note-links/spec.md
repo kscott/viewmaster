@@ -44,7 +44,8 @@ After the survey:
 - Q: What does the status bar show the rest of the time? → A: the path to what's showing. Ken: "a blend of
   safari and finder then. Finder has a permanent status, and I like it. It can get more room in the
   toolbar, by showing the file path control there." So the bar is always there, below the page; pointing
-  at a link shows where it goes, as in Safari; the title bar's title is the name alone.
+  at a link shows where it goes, as in Safari; the title bar's title is the name alone. Changed by Ken at the
+  live review the same day: the path has a bar of its own (FR-012).
 - Q: Can it be hidden? → A: Ken: "status bar could be hidden by menu - lose the functionality if it is
   hidden." Hidden, it says nothing at all: no path, no link, no message.
 - Q: Does Back stop at every note he passed holding an arrow key in the sidebar? → A: only where he paused.
@@ -183,13 +184,15 @@ bar.
   before the title, as in Finder. Both MUST be dimmed when there's nowhere to go.
 - **FR-010**: Each window MUST keep its own trail. It starts empty when the window opens.
 - **FR-011**: Following a link MUST NOT write anything in the viewed folder (constitution II).
-- **FR-012**: A status bar below the page MUST show the path from the opened folder to what's showing, in
-  names alone: no icons (Ken, seeing them: "no folders in the status bar. looks awful"). It covers the bottom of the page, not the sidebar, and the page shows through it as through the
-  toolbar (Ken: "path bar/status bar have transparency in finder, like toolbar"), in the toolbar's color ("I want top and bottom bars in vw to be consistent with each other").
-  What it says is centered; at the left, "the link content looks like part of the page" (Ken). Double-clicking a folder in it MUST show that folder.
-- **FR-013**: Pointing at a link MUST show where it goes in the status bar, in place of the path.
-- **FR-014**: View > Hide Status Bar / Show Status Bar (⌘/) MUST turn the bar off and on for every window,
-  remembered across launches.
+- **FR-012**: A path bar, above the status bar, MUST show the path from the opened folder to what's showing,
+  always and at the left (Ken: "I don't want the path info to be hidden/overwritten by the link info"), in
+  names alone: no icons (Ken, seeing them: "no folders in the status bar. looks awful"). Both bars cover the bottom of the page, not the sidebar, and the page shows through them as
+  through the toolbar (Ken: "path bar/status bar have transparency in finder, like toolbar"), in the toolbar's color ("I want top and bottom bars in vw to be consistent with each other").
+  Double-clicking a folder in the path MUST show that folder.
+- **FR-013**: Pointing at a link MUST show where it goes in the status bar, centered; at the left, "the link
+  content looks like part of the page" (Ken).
+- **FR-014**: View > Hide Path Bar / Show Path Bar (⌥⌘P) and Hide Status Bar / Show Status Bar (⌘/) MUST turn
+  each bar off and on for every window, remembered across launches.
 - **FR-015**: The window's title MUST be the name of what's showing, without its path. This replaces spec
   003's title.
 
