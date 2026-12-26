@@ -72,10 +72,14 @@ public struct FolderReader: Sendable {
       return nil
     }
 
-    let options: URL.BookmarkResolutionOptions = [.withoutUI, .withoutMounting]
-    let target = (try? URL(resolvingAliasFileAt: item.resolvedURL, options: options)) ?? item.resolvedURL
+    let target = aliasTarget(of: item.resolvedURL)
     let values = try? target.resourceValues(forKeys: [.contentTypeKey, .isPackageKey])
     return FileFacts(item: item, target: target, type: values?.contentType, isPackage: values?.isPackage)
+  }
+
+  /// What a Finder alias at `url` leads to; `url` itself when it isn't one, or it leads to nothing.
+  public func aliasTarget(of url: URL) -> URL {
+    (try? URL(resolvingAliasFileAt: url, options: [.withoutUI, .withoutMounting])) ?? url
   }
 
   /// The names leading from `folder` down to `url`: none when they're the same, nil when `url` is

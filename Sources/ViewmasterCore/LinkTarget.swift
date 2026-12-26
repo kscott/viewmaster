@@ -87,7 +87,8 @@ public enum LinkTarget: Equatable, Sendable {
     reader: FolderReader,
   ) -> LinkTarget {
     guard let names = reader.names(from: root, to: facts.url) else {
-      return newWindow(facts, heading: heading)
+      let window = facts.window
+      return .newWindow(folder: window.folder, selection: window.state.selection, heading: heading)
     }
 
     // Built down from the opened folder, as the sidebar's items are, so it's the same URL as the row's.
@@ -98,13 +99,5 @@ public enum LinkTarget: Equatable, Sendable {
     }
 
     return .show(item: names.isEmpty ? nil : item, heading: heading)
-  }
-
-  private static func newWindow(_ facts: FileFacts, heading: String?) -> LinkTarget {
-    if facts.kind == .folder {
-      .newWindow(folder: facts.url, selection: nil, heading: heading)
-    } else {
-      .newWindow(folder: facts.url.deletingLastPathComponent(), selection: facts.url, heading: heading)
-    }
   }
 }

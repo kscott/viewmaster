@@ -43,6 +43,16 @@ public struct FileFacts: Equatable, Sendable {
 
   public let kind: Kind
 
+  /// The window that shows it: a folder's own, or for a file the one on the folder holding it, with
+  /// the file selected.
+  public var window: OpenFolders.Window {
+    if kind == .folder {
+      OpenFolders.Window(folder: url, state: WindowState())
+    } else {
+      OpenFolders.Window(folder: url.deletingLastPathComponent(), state: WindowState(selection: url))
+    }
+  }
+
   // MARK: Private
 
   /// Files that can hold a command or lead to an app, though their type doesn't say so.

@@ -1,6 +1,8 @@
 import AppKit
 import ViewmasterCore
 
+// MARK: - AppDelegate
+
 /// Owns the folder windows: decides at launch what opens, opens folders handed in or chosen,
 /// remembers the open windows for next time, and quits after the last closes (research R8).
 @MainActor
@@ -57,14 +59,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     isTerminating = true
   }
 
-  /// File > Open…: choose folders in a modeless panel, as Preview and TextEdit do, so the other
-  /// windows stay usable. Cancelling with no window open leaves the empty window. Launch passes a
-  /// `message`, since there the dialog is all that shows and nothing else names the app (#85).
-  func chooseFolders(message: String = "") {
+  /// File > Open…: choose folders or notes in a modeless panel, as Preview and TextEdit do, so the
+  /// other windows stay usable; what can't be shown is dimmed (#37). Cancelling with no window open
+  /// leaves the empty window. Launch passes a `message`, since there the dialog is all that shows and
+  /// nothing else names the app (#85).
+  func showOpenDialog(message: String = "") {
     let inFront = controllers.first { $0.window?.isKeyWindow == true }
     let panel = NSOpenPanel()
     panel.canChooseDirectories = true
-    panel.canChooseFiles = false
+    panel.canChooseFiles = true
+    panel.delegate = self
     panel.allowsMultipleSelection = true
     panel.prompt = "Open"
     panel.message = message
@@ -87,7 +91,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
   /// Fills the empty window if it's in front; otherwise opens a new one.
   func open(_ folder: URL) {
-    open(folder, from: controllers.first { $0.window?.isKeyWindow == true })
+    let window = OpenFolders.Window(folder: folder, state: WindowState())
+    open(window, from: controllers.first { $0.window?.isKeyWindow == true })
   }
 
   // MARK: Private
@@ -97,6 +102,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
   private let defaults = UserDefaults.standard
   private let findPasteboard = FindPasteboard()
   private let menuShortcuts = MenuShortcuts()
+  private let reader = FolderReader()
   private var controllers = [FolderWindowController]()
 
   /// Folders handed in while launching; nil once launch has finished.
@@ -118,23 +124,25 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
       .flatMap { $0.isEmpty ? nil : URL(fileURLWithPath: $0, isDirectory: true) }
   }
 
-  private func didChoose(_ folders: [URL], from inFront: FolderWindowController?) {
-    if folders.isEmpty, controllers.isEmpty {
+  private func didChoose(_ urls: [URL], from inFront: FolderWindowController?) {
+    let windows = urls.compactMap { OpenDialogChoice.window(for: $0, reader: reader) }
+
+    if windows.isEmpty, controllers.isEmpty {
       show(folder: nil)
     }
 
-    for folder in folders {
-      open(folder, from: inFront)
+    for window in windows {
+      open(window, from: inFront)
     }
   }
 
   /// `inFront` is the window in front when the open was asked for; an empty one is filled once.
-  private func open(_ folder: URL, from inFront: FolderWindowController?) {
+  private func open(_ window: OpenFolders.Window, from inFront: FolderWindowController?) {
     if let empty = inFront, empty.isEmpty, controllers.contains(where: { $0 === empty }) {
-      empty.open(folder)
-      recentFolders.note(folder)
+      empty.open(window)
+      recentFolders.note(window.folder)
     } else {
-      show(folder: folder)
+      show(folder: window.folder, state: window.state)
     }
   }
 
@@ -150,7 +158,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
       reportMissing(defaultFolder: folder)
 
     case .askForFolder:
-      chooseFolders(message: "Choose a folder to view in Viewmaster.")
+      showOpenDialog(message: "Choose a folder to view in Viewmaster.")
     }
   }
 
@@ -242,4 +250,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     return FileManager.default.fileExists(atPath: url.path, isDirectory: &isDirectory) && isDirectory.boolValue
   }
 
+}
+
+// MARK: NSOpenSavePanelDelegate
+
+extension AppDelegate: NSOpenSavePanelDelegate {
+  func panel(_: Any, shouldEnable url: URL) -> Bool {
+    OpenDialogChoice.window(for: url, reader: reader) != nil
+  }
 }
