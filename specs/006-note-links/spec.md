@@ -40,8 +40,10 @@ links already work and stay as they are.
 
 After the survey:
 
-- Q: How does the window say a file couldn't be found? → A: in a status bar, a strip along the bottom of
-  the window.
+- Q: How does the window say a file couldn't be found? → A: in a status bar.
+- Q: What does the status bar show the rest of the time? → A: Ken: "status bar like safari." It appears at
+  the bottom left over the page while he points at a link, saying where the link goes, and takes no room
+  otherwise. View > Hide Status Bar (⌘/) turns that off, as in Safari.
 - Q: Does Back stop at every note he passed holding an arrow key in the sidebar? → A: only where he paused.
 - Q: Does Back return from a jump to a heading or footnote in the same note? → A: yes, as in Safari.
 
@@ -116,8 +118,11 @@ A note links to a PDF, a spreadsheet, a script, or something that's gone.
    app and Viewmaster keeps showing the note.
 2. **Given** a link to an app, or to a file that would run, **When** he clicks it, **Then** Finder shows it
    selected and nothing runs.
-3. **Given** a link to a file that doesn't exist, **When** he clicks it, **Then** the window says which file
-   it couldn't find, and the note stays where he was.
+3. **Given** a link to a file that doesn't exist, **When** he clicks it, **Then** the status bar says which
+   file it couldn't find, and the note stays where he was.
+4. **Given** a link of any kind, **When** he points at it, **Then** the status bar says where it goes, and it's
+   gone when he points away.
+5. **Given** he chose View > Hide Status Bar, **When** he points at a link, **Then** nothing appears.
 
 ---
 
@@ -147,8 +152,8 @@ A note links to a PDF, a spreadsheet, a script, or something that's gone.
   folder with the note showing, or on the folder itself. The current window MUST NOT change.
 - **FR-005**: A link to any other file, inside the open folder or not, MUST open it in its default app.
 - **FR-006**: A link to an app or to a file that would run MUST show it in Finder and MUST NOT run it.
-- **FR-007**: A link to something that doesn't exist MUST say so in a status bar along the bottom of the
-  window, naming it, and leave the page as it was. So MUST a file no app can open.
+- **FR-007**: A link to something that doesn't exist MUST say so in the status bar, naming it, and leave the
+  page as it was. So MUST a file no app can open. The message shows even with the status bar hidden.
 - **FR-008**: Back (⌘[) and Forward (⌘]) MUST move through what this window has shown, whether reached by a
   link or the sidebar, each at the place he was reading. Going somewhere new drops what was forward. A
   jump to a heading or footnote in the same note counts. A note passed in under about a second with the
@@ -157,6 +162,9 @@ A note links to a PDF, a spreadsheet, a script, or something that's gone.
   before the title, as in Finder. Both MUST be dimmed when there's nowhere to go.
 - **FR-010**: Each window MUST keep its own trail. It starts empty when the window opens.
 - **FR-011**: Following a link MUST NOT write anything in the viewed folder (constitution II).
+- **FR-012**: Pointing at a link MUST show where it goes in a status bar at the bottom left of the page, as
+  Safari does; it takes no room when there's nothing to show. View > Hide Status Bar / Show Status Bar
+  (⌘/) MUST turn it off and on, remembered across launches.
 
 ### Key Entities
 
