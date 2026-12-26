@@ -81,8 +81,8 @@ reopen".
   page from two places
 - [X] T011 Claude walks every step in `specs/005-text-size/quickstart.md` in the built app, in order
   (all but light mode and Ken's other screens, which wait for the live review)
-- [ ] T012 Live review with Ken: every step in `specs/005-text-size/quickstart.md`
-- [ ] T013 PR ready, CI green, squash merge; `docs/spec.md` matches what was built; the local
+- [X] T012 Live review with Ken: every step in `specs/005-text-size/quickstart.md`
+- [X] T013 PR ready, CI green, squash merge; `docs/spec.md` matches what was built; the local
   `trial-72` branch deleted
 
 ---

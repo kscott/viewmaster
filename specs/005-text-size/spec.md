@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-25
 
-**Status**: Draft
+**Status**: Built
 
 **Input**: Issue #72, milestone "Look and feel": "Text size (⌘+, ⌘−, ⌘0). The View menu items every
 reading app has (Safari, Mail, Marked). From docs/hig-review.md (2026-12-05). A feature of its own
