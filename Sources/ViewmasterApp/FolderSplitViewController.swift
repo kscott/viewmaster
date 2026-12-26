@@ -33,6 +33,7 @@ final class FolderSplitViewController: NSSplitViewController {
 
     let statusBar = NSSplitViewItemAccessoryViewController()
     statusBar.view = FirstClickHostingView(rootView: StatusBar(navigator: model.navigator))
+    statusBar.automaticallyAppliesContentInsets = false
 
     let column = PaneColumn(model: model) { [weak statusBar] isVisible in
       statusBar?.isHidden = !isVisible

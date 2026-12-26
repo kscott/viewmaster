@@ -14,15 +14,18 @@ struct PaneView: View {
     switch content {
     case .page(let page):
       // Under the title bar and the status bar, so both show the page through them.
-      PageView(
-        page: page,
-        documentID: documentID,
-        textSize: textSize,
-        didScroll: didScroll,
-        finder: finder,
-        navigator: navigator,
-      )
-      .ignoresSafeArea(edges: .vertical)
+      GeometryReader { pane in
+        PageView(
+          page: page,
+          documentID: documentID,
+          textSize: textSize,
+          covered: pane.safeAreaInsets,
+          didScroll: didScroll,
+          finder: finder,
+          navigator: navigator,
+        )
+        .ignoresSafeArea(edges: .vertical)
+      }
 
     case .folderPlaceholder(let name, let folderCount, let fileCount):
       PaneMessageView.placeholder(name: name, folderCount: folderCount, fileCount: fileCount)

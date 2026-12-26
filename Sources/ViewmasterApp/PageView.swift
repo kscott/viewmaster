@@ -16,6 +16,10 @@ struct PageView: NSViewRepresentable {
   /// How big the page's text is.
   let textSize: TextSize
 
+  /// How much of the web view the title bar and the status bar cover: the page starts below one and
+  /// ends above the other. WebKit works that out by itself only for the title bar.
+  let covered: EdgeInsets
+
   /// Told how far down the page is once scrolling stops or its text changes size, and which
   /// document's page it was.
   let didScroll: (_ offset: Double, _ documentID: String) -> Void
@@ -42,7 +46,7 @@ struct PageView: NSViewRepresentable {
       configuration.userContentController.add(context.coordinator, name: message.rawValue)
     }
 
-    let webView = PageWebView(frame: .zero, configuration: configuration)
+    let webView = WKWebView(frame: .zero, configuration: configuration)
     webView.navigationDelegate = context.coordinator
     finder.script.page = webView
     navigator.script.page = webView
@@ -56,24 +60,13 @@ struct PageView: NSViewRepresentable {
 
   func updateNSView(_ webView: WKWebView, context: Context) {
     context.coordinator.didScroll = didScroll
+
+    if webView.obscuredContentInsets.top != covered.top || webView.obscuredContentInsets.bottom != covered.bottom {
+      webView.obscuredContentInsets = NSEdgeInsets(top: covered.top, left: 0, bottom: covered.bottom, right: 0)
+    }
+
     context.coordinator.show(page, documentID: documentID, in: webView)
     context.coordinator.resizeText(to: textSize, in: webView)
-  }
-}
-
-// MARK: - PageWebView
-
-/// The web view under the title bar and the status bar: the page starts below one and ends above the
-/// other. WebKit does that by itself only for the title bar.
-private final class PageWebView: WKWebView {
-  override func layout() {
-    super.layout()
-
-    let covered = safeAreaInsets
-
-    if obscuredContentInsets.top != covered.top || obscuredContentInsets.bottom != covered.bottom {
-      obscuredContentInsets = NSEdgeInsets(top: covered.top, left: 0, bottom: covered.bottom, right: 0)
-    }
   }
 }
 
