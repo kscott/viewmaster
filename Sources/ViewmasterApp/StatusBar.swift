@@ -19,10 +19,13 @@ struct StatusBar: View {
     if isVisible, let line = navigator.statusLine {
       Divider()
 
+      // Centered on the system's bar, as Finder's is; at the left it read as part of the page (Ken,
+      // 2026-12-25).
       content(line)
-        .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, 8)
+        .frame(maxWidth: .infinity)
         .frame(height: 24)
+        .background(.bar)
     }
   }
 
@@ -43,7 +46,6 @@ struct StatusBar: View {
         .foregroundStyle(.secondary)
         .lineLimit(1)
         .truncationMode(.middle)
-        .padding(.leading, 4)
     }
   }
 
@@ -133,5 +135,11 @@ private struct PathBar: NSViewRepresentable {
       item.title = part.name
       return item
     }
+  }
+
+  /// As wide as the path, so the bar can center it, or the bar's width when it doesn't fit.
+  func sizeThatFits(_ proposal: ProposedViewSize, nsView control: NSPathControl, context _: Context) -> CGSize? {
+    let size = control.intrinsicContentSize
+    return CGSize(width: min(size.width, proposal.width ?? size.width), height: size.height)
   }
 }
