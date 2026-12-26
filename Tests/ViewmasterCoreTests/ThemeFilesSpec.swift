@@ -44,6 +44,17 @@ enum ThemeFilesSpec {
 
       #expect(onScreen.flatMap { $0.matches(of: fixedSize).map { String($0.output) } } == [])
     }
+
+    /// Ken, 2026-12-26: "the border is annoying in this context" (#103). The theme's own border is
+    /// `!important`, so only another `!important` removes it.
+    @Test
+    func `the page has no box around it`() throws {
+      let resources = Bundle.module.bundleURL.deletingLastPathComponent()
+      let files = try ThemeFiles(theme: .github, resources: resources)
+      let pageStyles = try String(contentsOf: files.pageStylesheet, encoding: .utf8)
+
+      #expect(pageStyles.contains(/\n#wrapper \{[^}]*border: none !important;/))
+    }
   }
 
   struct Missing {
