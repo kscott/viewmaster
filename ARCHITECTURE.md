@@ -285,6 +285,14 @@ test holds the bundled stylesheets to it. The page keeps the character at the to
 place, or Find's current match when it's on screen. The size is in `WindowState` beside the place,
 and moving to another note clears both.
 
+**2026-12-25 — The find bar is a toolbar item (#95).** Replaces the split view accessory under the
+title bar, and with it the measuring that moved the page down through `obscuredContentInsets`: the
+title bar keeps its height, so WebKit places the page itself. `FindBarController`'s item is always in
+the toolbar and hidden except while finding. The toolbar puts it in the window a moment after it's
+shown, so the field takes the keyboard in `viewDidAppear`. AppKit keeps room for the title, and a bar
+that doesn't fit goes to the overflow menu, where it can't be typed in; so the field shrinks, and the
+pane is never narrower than the title and bar need.
+
 ---
 
 ## Improvement backlog
