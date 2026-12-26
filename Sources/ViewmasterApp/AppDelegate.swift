@@ -12,6 +12,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
   let frontWindow = FrontFolderWindow()
   let updates = Updates()
 
+  /// One folder per window, never tabs (#36): this takes AppKit's tab items out of the menus. Set
+  /// before the first window, which would otherwise already allow them.
+  func applicationWillFinishLaunching(_: Notification) {
+    NSWindow.allowsAutomaticWindowTabbing = false
+  }
+
   func applicationDidFinishLaunching(_: Notification) {
     updates.start(info: Bundle.main.infoDictionary ?? [:])
     followFrontWindow()
