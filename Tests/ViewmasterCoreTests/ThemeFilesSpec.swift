@@ -29,6 +29,21 @@ enum ThemeFilesSpec {
 
       #expect(all.allSatisfy { FileManager.default.fileExists(atPath: $0.path) })
     }
+
+    /// Text size changes the page's base size, so text with a fixed size of its own would stay
+    /// behind (spec 005).
+    @Test
+    func `on screen, no stylesheet gives text a fixed size`() throws {
+      let resources = Bundle.module.bundleURL.deletingLastPathComponent()
+      let files = try ThemeFiles(theme: .github, resources: resources)
+      let printRules = /@media print\s*\{(?:[^{}]*\{[^{}]*\})*[^{}]*\}/
+      let fixedSize = /font(?:-size)?\s*:[^;}]*\d(?:px|pt)/
+
+      let onScreen = try [files.stylesheet, files.lightSyntax, files.darkSyntax, files.pageStylesheet]
+        .map { try String(contentsOf: $0, encoding: .utf8).replacing(printRules, with: "") }
+
+      #expect(onScreen.flatMap { $0.matches(of: fixedSize).map { String($0.output) } } == [])
+    }
   }
 
   struct Missing {

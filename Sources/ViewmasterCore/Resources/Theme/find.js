@@ -21,6 +21,9 @@
   var marked = { from: 0, to: 0 };
   var isSelected = false;
 
+  // The current match's range, while one is marked.
+  var current = null;
+
   // MARK: Reading the page
 
   function buildIndex() {
@@ -181,6 +184,7 @@
   function unmark() {
     CSS.highlights.delete("viewmaster-match");
     CSS.highlights.delete("viewmaster-current-match");
+    current = null;
   }
 
   // MARK: Scrolling to a match
@@ -236,6 +240,7 @@
       var highlight = new Highlight(staticRangeOf(matches[at]));
       highlight.priority = 1;
       CSS.highlights.set("viewmaster-current-match", highlight);
+      current = range;
       if (scrolls) {
         reveal(range);
       }
@@ -256,6 +261,13 @@
     pageChanged: function () {
       index = null;
       matches = [];
+      current = null;
+    },
+
+    // The current match's range if any of it is on screen, otherwise null.
+    currentOnScreen: function () {
+      var place = current && current.getBoundingClientRect();
+      return place && place.bottom > 0 && place.top < window.innerHeight ? current : null;
     },
 
     selectedText: function () {

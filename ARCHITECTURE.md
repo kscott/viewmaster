@@ -12,8 +12,8 @@ Swift package, built with SwiftPM and the Command Line Tools. No Xcode project.
 
 | Target | Kind | Imports | Job |
 |---|---|---|---|
-| `ViewmasterCore` | library | Foundation, Apex | Every decision: file classification (`FileKind`), the sidebar's rows, symbols and accent (`Outline`, `SidebarSymbol`, `ThemeColor`), reading folders (`FolderReader`, `FolderListing`), Marked's render settings and the themed page (`RenderSettings`, `MarkdownRenderer`, `PageBuilder`, `PageAddress`), what the pane shows (`SelectionPreview`, `FolderLanding`, `PaneContent`), finding in the page (`FindOptions`, `FindPattern`, `FindPosition`, `RecentSearches`), links (`LinkPolicy`), launch and windows (`WindowTitle`, `WindowState`, `PagePlace`, `LaunchPlan`, `OpenFolders`, `InitialWindowFrame`, `OpenDialogStart`), updates and releases (`UpdaterSetup`, `AppVersion`, `ReleaseNotes`, `AppcastItem`, `Appcast`, `FeedCheck`, `ReleaseProblem`). Resources: the bundled theme (`Resources/Theme/`). |
-| `ViewmasterApp` | executable | SwiftUI, AppKit, WebKit, Sparkle, ViewmasterCore | `AppDelegate` owns folder windows, launch and `Updates` (Sparkle's updater and Check for Updates…); each `FolderWindowController` is an `NSWindow` whose content is `FolderSplitViewController` (AppKit's sidebar split: `SidebarOutlineController`, an `NSOutlineView`, beside SwiftUI's `PaneView`); `PageView` is the web view, fed by `PageFileHandler`; each window's `PageFinder` runs its search through `FindScript` and shows it in `FindBarController`, with `FindCommands` as Edit > Find and `FindPasteboard` as the search text Mac apps share; `RecentFolders` feeds Open Recent; `FrontFolderWindow` tells the View and Find menus which window they act on. Draws what Core decides. |
+| `ViewmasterCore` | library | Foundation, Apex | Every decision: file classification (`FileKind`), the sidebar's rows, symbols and accent (`Outline`, `SidebarSymbol`, `ThemeColor`), reading folders (`FolderReader`, `FolderListing`), Marked's render settings and the themed page (`RenderSettings`, `MarkdownRenderer`, `PageBuilder`, `PageAddress`), what the pane shows (`SelectionPreview`, `FolderLanding`, `PaneContent`), finding in the page (`FindOptions`, `FindPattern`, `FindPosition`, `RecentSearches`), the page's text size (`TextSize`), links (`LinkPolicy`), launch and windows (`WindowTitle`, `WindowState`, `PagePlace`, `LaunchPlan`, `OpenFolders`, `InitialWindowFrame`, `OpenDialogStart`), updates and releases (`UpdaterSetup`, `AppVersion`, `ReleaseNotes`, `AppcastItem`, `Appcast`, `FeedCheck`, `ReleaseProblem`). Resources: the bundled theme (`Resources/Theme/`). |
+| `ViewmasterApp` | executable | SwiftUI, AppKit, WebKit, Sparkle, ViewmasterCore | `AppDelegate` owns folder windows, launch and `Updates` (Sparkle's updater and Check for Updates…); each `FolderWindowController` is an `NSWindow` whose content is `FolderSplitViewController` (AppKit's sidebar split: `SidebarOutlineController`, an `NSOutlineView`, beside SwiftUI's `PaneView`); `PageView` is the web view, fed by `PageFileHandler`; each window's `PageFinder` runs its search through `FindScript` and shows it in `FindBarController`, with `FindCommands` as Edit > Find and `FindPasteboard` as the search text Mac apps share; `TextSizeItems` is the View menu's text size items; `RecentFolders` feeds Open Recent; `FrontFolderWindow` tells the View and Find menus which window they act on. Draws what Core decides. |
 | `ViewmasterRelease` | executable (`viewmaster-release`) | Foundation, ViewmasterCore | The release script's checks and the feed: `notes`, `rises`, `appcast`, `verify-feed`. Parses arguments and prints Core's answers. |
 | `ViewmasterCoreTests` | tests | Testing, ViewmasterCore | Swift Testing, one `*Spec.swift` per Core source file. |
 
@@ -277,6 +277,14 @@ items their new state only when the menu opens, so a shortcut went by what was d
 it did, and beeped. `MenuShortcuts` watches for ⌘ key presses in the app and asks each menu's
 delegate to update first, as AppKit does when a menu opens. It covers every menu, not only Find.
 
+**2026-12-25 — Text size is the page's base font size (spec 005, #72).** WebKit's `pageZoom` scales
+images too, and it has no public text-only zoom. So `viewmaster.js` sets `--viewmaster-text-size` on
+the root element, for the screen only, and everything else follows. That binds every theme (#35,
+#61): text sizes are relative (`rem`, `em`, `%`), never points or pixels, or that text won't grow; a
+test holds the bundled stylesheets to it. The page keeps the character at the top of the screen in
+place, or Find's current match when it's on screen. The size is in `WindowState` beside the place,
+and moving to another note clears both.
+
 ---
 
 ## Improvement backlog
@@ -288,3 +296,7 @@ delegate to update first, as AppKit does when a menu opens. It covers every menu
 - **The pane still reads and renders on the main thread.** Folders read in the background; a
   note or a folder's README is read and rendered on the main actor. Fine for notes so far;
   move it to the background task if a large note ever stalls a click.
+
+- **The page's script is called in two styles.** `FindScript` passes arguments to
+  `callAsyncJavaScript`; `PageView`'s coordinator writes them into the text it hands to
+  `evaluateJavaScript`. One way of calling the page, with arguments passed, would serve both.

@@ -25,9 +25,61 @@ enum WindowStateSpec {
     }
 
     @Test
+    func `a new window's text is the normal size`() {
+      #expect(WindowState().textSize == nil)
+    }
+
+    @Test
     func `a new window's sidebar has the default width`() {
       #expect(WindowState().sidebarWidth == WindowState.defaultSidebarWidth)
     }
+  }
+
+  struct LeavingAPage {
+
+    // MARK: Internal
+
+    @Test
+    func `another selection starts at its top`() {
+      var state = reading
+      state.selection = todo
+
+      #expect(state.place == nil)
+    }
+
+    @Test
+    func `another selection starts at the normal text size`() {
+      var state = reading
+      state.selection = todo
+
+      #expect(state.textSize == nil)
+    }
+
+    @Test
+    func `nothing selected is another page too`() {
+      var state = reading
+      state.selection = nil
+
+      #expect(state == WindowState())
+    }
+
+    @Test
+    func `the same selection again keeps the place and the text size`() {
+      var state = reading
+      state.selection = plan
+
+      #expect(state == reading)
+    }
+
+    // MARK: Private
+
+    private let plan = URL(fileURLWithPath: "/notes/plan.md")
+    private let todo = URL(fileURLWithPath: "/notes/todo.md")
+
+    private var reading: WindowState {
+      WindowState(selection: plan, place: PagePlace(file: plan, offset: 412.5), textSize: TextSize(percent: 150))
+    }
+
   }
 
   struct Reconciling {
@@ -91,6 +143,7 @@ enum WindowStateSpec {
         sidebarWidth: 310,
         isSidebarVisible: false,
         place: PagePlace(file: notes.appendingPathComponent("plan.md"), offset: 412.5),
+        textSize: TextSize(percent: 150),
       )
 
       let stored = try JSONEncoder().encode(state)
@@ -99,7 +152,7 @@ enum WindowStateSpec {
     }
 
     @Test
-    func `state stored before places were remembered reads back with everything else it held`() throws {
+    func `state stored before places and text sizes were remembered reads back with everything else it held`() throws {
       let stored = Data("""
         {"selection":"file:///notes/plan.md","expanded":["file:///notes/projects/"],\
         "sidebarWidth":310,"isSidebarVisible":false}

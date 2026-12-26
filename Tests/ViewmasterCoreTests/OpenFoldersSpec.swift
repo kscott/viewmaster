@@ -52,13 +52,23 @@ enum OpenFoldersSpec {
     }
 
     @Test
-    func `windows stored before places were remembered still come back`() {
+    func `windows stored before places and text sizes were remembered still come back`() {
       let stored = Data("""
         {"windows":[{"folder":"file:///Users/ken/Notes/","state":\
         {"sidebarWidth":240,"isSidebarVisible":true,"expanded":[]}}]}
         """.utf8)
 
       #expect(OpenFolders(stored: stored) == OpenFolders(windows: [.init(folder: notes, state: WindowState())]))
+    }
+
+    @Test
+    func `a text size that can't be read doesn't lose the windows`() {
+      let stored = Data("""
+        {"windows":[{"folder":"file:///Users/ken/Notes/","state":\
+        {"sidebarWidth":240,"isSidebarVisible":true,"expanded":[],"textSize":"huge"}}]}
+        """.utf8)
+
+      #expect(OpenFolders(stored: stored).folders == [notes])
     }
 
     @Test
