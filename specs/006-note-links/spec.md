@@ -38,6 +38,13 @@ links already work and stay as they are.
 - Q: A script or an app, where opening means running it? → A: Finder shows it, and nothing runs.
 - Q: `[[wikilinks]]`? → A: left out for now.
 
+After the survey:
+
+- Q: How does the window say a file couldn't be found? → A: in a status bar, a strip along the bottom of
+  the window.
+- Q: Does Back stop at every note he passed holding an arrow key in the sidebar? → A: only where he paused.
+- Q: Does Back return from a jump to a heading or footnote in the same note? → A: yes, as in Safari.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Follow a link to another note (Priority: P1)
@@ -87,7 +94,11 @@ go Back twice and Forward twice.
    dimmed.
 6. **Given** he followed a link, **When** he clicks the Back arrow in the title bar, **Then** it does what ⌘[
    does.
-7. **Given** two windows, **When** he goes back in one, **Then** the other doesn't change.
+7. **Given** he clicked a footnote link, **When** he presses ⌘[, **Then** he's back at the sentence he
+   clicked it in.
+8. **Given** he held the down arrow past several notes and stopped at one, **When** he presses ⌘[, **Then**
+   it goes to the note he was reading before, not to one he passed.
+9. **Given** two windows, **When** he goes back in one, **Then** the other doesn't change.
 
 ---
 
@@ -136,10 +147,12 @@ A note links to a PDF, a spreadsheet, a script, or something that's gone.
   folder with the note showing, or on the folder itself. The current window MUST NOT change.
 - **FR-005**: A link to any other file, inside the open folder or not, MUST open it in its default app.
 - **FR-006**: A link to an app or to a file that would run MUST show it in Finder and MUST NOT run it.
-- **FR-007**: A link to something that doesn't exist MUST say so in the window, naming it, and leave the
-  page as it was. So MUST a file no app can open.
+- **FR-007**: A link to something that doesn't exist MUST say so in a status bar along the bottom of the
+  window, naming it, and leave the page as it was. So MUST a file no app can open.
 - **FR-008**: Back (⌘[) and Forward (⌘]) MUST move through what this window has shown, whether reached by a
-  link or the sidebar, each at the place he was reading. Going somewhere new drops what was forward.
+  link or the sidebar, each at the place he was reading. Going somewhere new drops what was forward. A
+  jump to a heading or footnote in the same note counts. A note passed in under about a second with the
+  arrow keys doesn't.
 - **FR-009**: Back and Forward MUST be in the menu bar with their shortcuts, and as arrows in the title bar
   before the title, as in Finder. Both MUST be dimmed when there's nowhere to go.
 - **FR-010**: Each window MUST keep its own trail. It starts empty when the window opens.

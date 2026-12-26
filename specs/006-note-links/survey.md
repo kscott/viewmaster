@@ -3,7 +3,9 @@
 Two agents read the codebase on 2026-12-25; nothing was built or run. "To test" marks what nobody has
 seen happen yet.
 
-## For Ken to settle
+## Settled with Ken
+
+Answered the same day: a status bar; only notes he paused at; yes. The answers are in spec.md.
 
 - **How the window says a file couldn't be found.** Today every problem replaces the page, and this one
   mustn't. Nothing in the app shows a message over a page. Whatever this uses is the natural answer to
