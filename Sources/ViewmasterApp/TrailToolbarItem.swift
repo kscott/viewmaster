@@ -10,39 +10,26 @@ final class TrailToolbarItem: NSObject {
   init(navigator: PageNavigator) {
     self.navigator = navigator
 
-    item = NSToolbarItemGroup(
-      itemIdentifier: NSToolbarItem.Identifier("Trail"),
-      images: ["chevron.backward", "chevron.forward"].compactMap {
-        NSImage(systemSymbolName: $0, accessibilityDescription: nil)
-      },
-      selectionMode: .momentary,
-      labels: ["Back", "Forward"],
-      target: nil,
-      action: nil,
-    )
-
     super.init()
 
+    arrows.target = self
+    arrows.action = #selector(didClick)
+    arrows.setToolTip("Back", forSegment: 0)
+    arrows.setToolTip("Forward", forSegment: 1)
+
     item.label = "Back/Forward"
+    item.view = arrows
     item.isNavigational = true
-    item.target = self
-    item.action = #selector(didClick)
-    item.autovalidates = false
 
     // As high as the find bar's, so opening it doesn't move the arrows to the overflow menu.
     item.visibilityPriority = .high
-
-    for arrow in item.subitems {
-      arrow.toolTip = arrow.label
-      arrow.autovalidates = false
-    }
 
     dim()
   }
 
   // MARK: Internal
 
-  let item: NSToolbarItemGroup
+  let item = NSToolbarItem(itemIdentifier: NSToolbarItem.Identifier("Trail"))
 
   // MARK: Private
 
@@ -51,18 +38,28 @@ final class TrailToolbarItem: NSObject {
 
   private let navigator: PageNavigator
 
+  /// The size of Finder's; a toolbar item group makes the same control wider.
+  private let arrows = NSSegmentedControl(
+    images: [("chevron.backward", "Back"), ("chevron.forward", "Forward")].compactMap { symbol, name in
+      NSImage(systemSymbolName: symbol, accessibilityDescription: name)
+    },
+    trackingMode: .momentary,
+    target: nil,
+    action: nil,
+  )
+
   @objc
   private func didClick() {
-    if Self.directions.indices.contains(item.selectedIndex) {
-      navigator.go(Self.directions[item.selectedIndex])
+    if Self.directions.indices.contains(arrows.selectedSegment) {
+      navigator.go(Self.directions[arrows.selectedSegment])
     }
   }
 
   /// Dims the arrows as the trail stands, then waits for the next change.
   private func dim() {
     withObservationTracking {
-      for (arrow, direction) in zip(item.subitems, Self.directions) {
-        arrow.isEnabled = navigator.canGo(direction)
+      for (segment, direction) in Self.directions.enumerated() {
+        arrows.setEnabled(navigator.canGo(direction), forSegment: segment)
       }
     } onChange: { [weak self] in
       Task { @MainActor in self?.dim() }
