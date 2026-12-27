@@ -31,8 +31,8 @@ final class FolderSplitViewController: NSSplitViewController {
     sidebar.canCollapse = true
     sidebar.isCollapsed = !model.state.isSidebarVisible
 
-    let pathBar = Self.accessory(PathBar(navigator: model.navigator, theme: .github))
-    let statusBar = Self.accessory(StatusBar(navigator: model.navigator, theme: .github))
+    let pathBar = Self.accessory(PathBar(navigator: model.navigator, finder: model.finder, theme: .github))
+    let statusBar = Self.accessory(StatusBar(navigator: model.navigator, finder: model.finder, theme: .github))
 
     let column = PaneColumn(model: model) { [weak pathBar, weak statusBar] bar, isVisible in
       switch bar {
@@ -90,8 +90,7 @@ final class FolderSplitViewController: NSSplitViewController {
 
   private static let minimumSidebarWidth = 180.0
 
-  /// Room above the page for the arrows, the title and the find bar. Any narrower and the toolbar moves
-  /// the bar to its overflow menu, where Find can't be typed in.
+  /// Room for the arrows and the title above the page, and for the find bar and a link's address below it.
   private static let minimumPaneWidth = 560.0
 
   private let model: FolderWindowModel
@@ -146,7 +145,7 @@ private struct PaneColumn: View {
     .onChange(of: isPathBarVisible && model.folder != nil, initial: true) { _, isVisible in
       didShow(.path, isVisible)
     }
-    .onChange(of: isStatusBarVisible && model.folder != nil, initial: true) { _, isVisible in
+    .onChange(of: isStatusBarShown && model.folder != nil, initial: true) { _, isVisible in
       didShow(.status, isVisible)
     }
   }
@@ -155,5 +154,9 @@ private struct PaneColumn: View {
 
   @AppStorage(BottomBar.path.visibleKey) private var isPathBarVisible = true
   @AppStorage(BottomBar.status.visibleKey) private var isStatusBarVisible = true
+
+  private var isStatusBarShown: Bool {
+    StatusBar.isShown(isChosen: isStatusBarVisible, finder: model.finder)
+  }
 
 }

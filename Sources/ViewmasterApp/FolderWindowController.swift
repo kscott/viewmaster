@@ -13,7 +13,6 @@ final class FolderWindowController: NSWindowController, NSWindowDelegate, NSTool
   init(model: FolderWindowModel, inFront: NSWindow?, onClose: @escaping (FolderWindowController) -> Void) {
     self.model = model
     self.onClose = onClose
-    findBar = FindBarController(finder: model.finder)
     arrows = TrailToolbarItem(navigator: model.navigator)
 
     let window = NSWindow(
@@ -39,7 +38,6 @@ final class FolderWindowController: NSWindowController, NSWindowDelegate, NSTool
     toolbar.displayMode = .iconOnly
     window.toolbar = toolbar
     window.delegate = self
-    connectFindBar()
 
     if !restoreFrame(), let inFront {
       cascade(from: inFront)
@@ -80,15 +78,13 @@ final class FolderWindowController: NSWindowController, NSWindowDelegate, NSTool
 
   /// The standard Toggle Sidebar button at the sidebar's trailing edge, where macOS 26 puts it
   /// for a SwiftUI split view; the tracking separator keeps it there as the sidebar resizes. The
-  /// arrows are before the title, and the find bar is at the page's end.
+  /// arrows are before the title.
   func toolbarDefaultItemIdentifiers(_: NSToolbar) -> [NSToolbarItem.Identifier] {
     [
       .flexibleSpace,
       .toggleSidebar,
       .sidebarTrackingSeparator,
       arrows.item.itemIdentifier,
-      .flexibleSpace,
-      findBar.item.itemIdentifier,
     ]
   }
 
@@ -102,30 +98,13 @@ final class FolderWindowController: NSWindowController, NSWindowDelegate, NSTool
     willBeInsertedIntoToolbar _: Bool,
   ) -> NSToolbarItem? {
     // The rest are AppKit's own, which it makes without the delegate.
-    [arrows.item, findBar.item].first { $0.itemIdentifier == identifier }
+    identifier == arrows.item.itemIdentifier ? arrows.item : nil
   }
 
   // MARK: Private
 
   private let onClose: (FolderWindowController) -> Void
-  private let findBar: FindBarController
   private let arrows: TrailToolbarItem
-
-  /// ⌘F shows the bar and gives it the keyboard; closing it gives the keyboard back to the page.
-  private func connectFindBar() {
-    let finder = model.finder
-    finder.didOpen = { [weak self] in self?.findBar.focus() }
-
-    finder.didClose = { [weak self] in
-      guard let self else { return }
-
-      if findBar.hasFocus {
-        window?.makeFirstResponder(finder.script.page)
-      }
-
-      findBar.item.isHidden = true
-    }
-  }
 
   /// Gives the window the frame saved for its folder, and saves its frame there from now on.
   /// False when it has no place of its own: nothing saved, or another window already has that place.

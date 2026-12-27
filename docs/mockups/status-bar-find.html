@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Viewmaster — find in the status bar mockup</title>
+<!-- #126: find at the left of the status bar, file details at the right, a link he points at in place of
+     the details; and the room it makes in the title bar for the zoom buttons (#120). -->
+<style>
+  :root {
+    --desk: #c9ccd3; --win: #ffffff; --side: #f2f2f4; --line: #dedee2; --text: #1d1d1f; --muted: #6e6e73;
+    --accent: #e0383e; --sel: #dcdce1; --bar: rgba(250,250,250,.96); --btn: #ececef; --field: #ffffff;
+    --edge: #cfcfd4; --mark: #ffe58a; --current: #ffb02e; --link: #0969da;
+  }
+  .dark {
+    --desk: #14161a; --win: #252a2a; --side: #2f3434; --line: #3d4343; --text: #e6e8e8; --muted: #a0a6a6;
+    --accent: #ff5257; --sel: #454b4b; --bar: rgba(48,53,53,.96); --btn: #3c4242; --field: #1d2121;
+    --edge: #505757; --mark: #6b5a1e; --current: #b87a12; --link: #6cb0ff;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 13px -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+         background: var(--desk); color: var(--text); min-height: 100vh; }
+  header { padding: 14px 24px; display: flex; gap: 14px; align-items: center; flex-wrap: wrap;
+           background: var(--win); border-bottom: 1px solid var(--line); }
+  header h1 { font-size: 15px; margin: 0; font-weight: 600; }
+  .modes { display: flex; border: 1px solid var(--line); border-radius: 7px; overflow: hidden; }
+  .modes button { font: inherit; color: var(--text); background: transparent; border: 0; padding: 6px 12px;
+                  cursor: pointer; }
+  .modes button + button { border-left: 1px solid var(--line); }
+  .modes button.on { background: var(--accent); color: #fff; }
+  .explain { color: var(--muted); max-width: 100ch; flex-basis: 100%; line-height: 1.45; }
+
+  .stage { padding: 30px; display: flex; justify-content: center; }
+  .window { width: 1100px; height: 560px; background: var(--win); border-radius: 12px; flex: none;
+            box-shadow: 0 20px 60px rgba(0,0,0,.3), 0 0 0 1px rgba(0,0,0,.15); display: grid;
+            grid-template-columns: 190px minmax(0, 1fr); overflow: hidden; }
+  aside { background: var(--side); border-right: 1px solid var(--line); }
+  .lights { height: 52px; display: flex; align-items: center; gap: 8px; padding: 0 16px; }
+  .lights i { width: 12px; height: 12px; border-radius: 50%; }
+  .lights i:nth-child(1) { background: #ff5f57; } .lights i:nth-child(2) { background: #febc2e; }
+  .lights i:nth-child(3) { background: #28c840; }
+  .row { height: 26px; line-height: 26px; margin: 0 10px; padding: 0 10px; border-radius: 6px; }
+  .row.sel { background: var(--sel); }
+
+  .content { position: relative; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+  .toolbar { height: 52px; flex: none; display: flex; align-items: center; gap: 12px; padding: 0 12px; }
+  .title { font-weight: 600; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+           min-width: 0; }
+  .pair { display: flex; flex: none; background: var(--btn); border-radius: 18px; height: 34px; }
+  .pair button { width: 37px; border: 0; background: none; color: var(--text); padding: 0; display: grid;
+                 place-items: center; }
+  .pair button:disabled { opacity: .3; }
+  .zoom { margin-left: auto; }
+  svg { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+
+  .page { overflow: auto; flex: 1; padding: 6px 40px 70px; font-size: 16px; line-height: 1.55; }
+  .page a, .explain a { color: var(--link); }
+  mark { background: var(--mark); color: inherit; border-radius: 2px; }
+  mark.current { background: var(--current); }
+
+  .bars { position: absolute; left: 0; right: 0; bottom: 0; background: var(--bar);
+          backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-top: 1px solid var(--line); }
+  .path { height: 24px; line-height: 24px; padding: 0 8px; font-size: 11px; color: var(--muted); }
+  .status { height: var(--status, 24px); padding: 0 8px; display: flex; align-items: center; gap: 14px;
+            color: var(--muted); font-size: 12px; position: relative; }
+  .status[hidden] { display: none; }
+
+  .find { display: flex; align-items: center; gap: 6px; flex: none; }
+  .find[hidden] { display: none; }
+  .field { height: calc(var(--status, 24px) - 4px); width: 200px; display: flex; align-items: center; gap: 4px;
+           padding: 0 7px; background: var(--field); border: 1px solid var(--edge); border-radius: 20px; }
+  .field:focus-within { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+  .field input { font: inherit; border: 0; outline: 0; background: none; color: var(--text); width: 100%;
+                 padding: 0; min-width: 0; }
+  .narrow .field { width: 110px; }
+  .count { min-width: 58px; text-align: center; font-size: 11px; font-variant-numeric: tabular-nums; }
+  .find button { height: calc(var(--status, 24px) - 6px); border: 0; border-radius: 10px; color: var(--text);
+                 background: var(--btn); font: inherit; font-size: 11px; padding: 0 8px; display: grid;
+                 place-items: center; }
+  .find button:disabled { opacity: .35; }
+  .steps { display: flex; gap: 1px; }
+  .steps button { padding: 0 6px; }
+  .steps button:first-child { border-radius: 10px 0 0 10px; } .steps button:last-child { border-radius: 0 10px 10px 0; }
+
+  .details, .link { white-space: nowrap; }
+  .details { margin-left: auto; overflow: hidden; text-overflow: ellipsis; }
+  .link { display: none; min-width: 0; }
+  .link .head { overflow: hidden; text-overflow: ellipsis; }
+  .link .tail { flex: none; }
+  .pointing .details { display: none; }
+  .pointing .link { display: flex; justify-content: center; width: 100%; }
+  .pointing.finding .link { flex: 1; width: auto; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Find in the status bar</h1>
+  <div class="modes" data-set="size">
+    <button data-v="narrow">Narrowest window</button>
+    <button data-v="medium" class="on">Medium</button>
+    <button data-v="wide">Wide</button>
+  </div>
+  <div class="modes" data-set="bar">
+    <button data-v="24" class="on">Bar 24 points, as now</button>
+    <button data-v="28">Bar 28 points</button>
+  </div>
+  <div class="modes" data-set="status">
+    <button data-v="shown" class="on">Status bar shown</button>
+    <button data-v="hidden">Status bar hidden</button>
+  </div>
+  <div class="modes" data-set="look">
+    <button data-v="light" class="on">Light</button>
+    <button data-v="dark">Dark</button>
+  </div>
+  <div class="explain">⌘F opens find (or <a href="#" id="open">open it here</a>). Type to search the page; Return and
+    ⇧Return step through the matches; Esc or Done closes it. Point at a link on the page, with find open and closed.
+    What the file details say is a placeholder (#100).</div>
+</header>
+
+<div class="stage">
+  <div class="window" id="window">
+    <aside>
+      <div class="lights"><i></i><i></i><i></i></div>
+      <div class="row">engineering</div>
+      <div class="row">homelab</div>
+      <div class="row sel">relay-wiring.md</div>
+      <div class="row">doing.md</div>
+      <div class="row">projects.md</div>
+    </aside>
+    <div class="content">
+      <div class="toolbar">
+        <div class="pair">
+          <button title="Back"><svg width="16" height="16" viewBox="0 0 16 16"><path d="M10 3L5 8l5 5"/></svg></button>
+          <button title="Forward" disabled><svg width="16" height="16" viewBox="0 0 16 16"><path d="M6 3l5 5-5 5"/></svg></button>
+        </div>
+        <div class="title">relay-wiring.md</div>
+        <div class="pair zoom">
+          <button id="smaller" title="Make Text Smaller"><svg width="18" height="18" viewBox="0 0 18 18"><circle cx="7.5" cy="7.5" r="5.5"/><path d="M11.7 11.7L16 16M5 7.5h5"/></svg></button>
+          <button id="bigger" title="Make Text Bigger"><svg width="18" height="18" viewBox="0 0 18 18"><circle cx="7.5" cy="7.5" r="5.5"/><path d="M11.7 11.7L16 16M5 7.5h5M7.5 5v5"/></svg></button>
+        </div>
+      </div>
+      <div class="page" id="page">
+        <h2>Relay wiring</h2>
+        <p>The relay sits behind the ceiling light and switches the lamp, not the fan. The panel feeds it from
+          <a href="homelab/panel-map.md#breaker-14">breaker 14</a>, and the wall switch only tells the relay what to do.</p>
+        <p>If the relay stops answering, check <a href="homelab/home-assistant/automations/ceiling-light-and-fan-troubleshooting.md#when-the-relay-does-not-answer">the
+          troubleshooting note</a> before opening the box. Most of the time the radio has dropped off the network and the
+          relay itself is fine.</p>
+        <h3>Parts</h3>
+        <ul>
+          <li>One relay, rated for 10 amps</li>
+          <li>Two lever connectors for the neutral</li>
+          <li>The <a href="https://example.com/manuals/relay-module/installation-guide.pdf">maker's guide</a>, which
+            shows the terminals upside down</li>
+        </ul>
+        <h3>Steps</h3>
+        <p>Turn the breaker off and test the wires. Move the lamp's hot wire from the switch to the relay's output. The
+          supply goes to the relay's input. Join the neutrals.</p>
+        <p>Close the box, turn the breaker on, and pair the relay. It clicks when it switches. If the relay clicks and the
+          lamp stays dark, the output wire is loose.</p>
+        <p>Write the date on the panel map when it's done, so the next person knows the relay is there.</p>
+      </div>
+      <div class="bars">
+        <div class="status" id="status">
+          <div class="find" id="find" hidden>
+            <label class="field">
+              <svg width="12" height="12" viewBox="0 0 12 12" style="flex:none"><circle cx="5" cy="5" r="3.6"/><path d="M7.8 7.8L11 11"/></svg>
+              <input id="text" placeholder="Find" spellcheck="false" autocomplete="off" aria-label="Find">
+            </label>
+            <span class="count" id="count"></span>
+            <span class="steps">
+              <button id="previous" title="Find Previous"><svg width="9" height="10" viewBox="0 0 9 10"><path d="M6.5 1.5L3 5l3.5 3.5"/></svg></button>
+              <button id="next" title="Find Next"><svg width="9" height="10" viewBox="0 0 9 10"><path d="M2.5 1.5L6 5 2.5 8.5"/></svg></button>
+            </span>
+            <button id="done">Done</button>
+          </div>
+          <div class="link" id="link"><span class="head"></span><span class="tail"></span></div>
+          <div class="details">1,204 words · 8 KB</div>
+        </div>
+        <div class="path">Notes › homelab › relay-wiring.md</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const page = $("page"), status = $("status"), find = $("find"), text = $("text");
+const original = page.innerHTML;
+const widths = { narrow: 750, medium: 1000, wide: 1280 };
+const sizes = [12, 14, 16, 18, 21, 24];
+let isStatusShown = true, matches = [], current = 0, size = 2;
+
+function showStatus() { status.hidden = !(isStatusShown || !find.hidden); }
+
+function open() {
+  find.hidden = false;
+  status.classList.add("finding");
+  showStatus(); search(); text.focus(); text.select();
+}
+
+function close() {
+  find.hidden = true;
+  status.classList.remove("finding");
+  page.innerHTML = original;
+  showStatus();
+}
+
+function search() {
+  page.innerHTML = original;
+  matches = [];
+  const wanted = text.value.toLowerCase();
+  if (wanted) {
+    const walker = document.createTreeWalker(page, NodeFilter.SHOW_TEXT), nodes = [];
+    while (walker.nextNode()) nodes.push(walker.currentNode);
+    for (let node of nodes) {
+      let at;
+      while ((at = node.data.toLowerCase().indexOf(wanted)) >= 0) {
+        const hit = node.splitText(at), rest = hit.splitText(wanted.length), mark = document.createElement("mark");
+        hit.replaceWith(mark); mark.append(hit); matches.push(mark); node = rest;
+      }
+    }
+  }
+  current = 0; showMatch();
+}
+
+function showMatch() {
+  matches.forEach((m, i) => m.classList.toggle("current", i === current));
+  matches[current]?.scrollIntoView({ block: "center" });
+  $("count").textContent = !text.value ? "" : matches.length ? `${current + 1} of ${matches.length}` : "Not found";
+  $("previous").disabled = $("next").disabled = !matches.length;
+}
+
+function step(by) {
+  if (matches.length) { current = (current + by + matches.length) % matches.length; showMatch(); }
+}
+
+function zoom(by) {
+  size = Math.min(Math.max(size + by, 0), sizes.length - 1);
+  page.style.fontSize = sizes[size] + "px";
+  $("smaller").disabled = size === 0;
+  $("bigger").disabled = size === sizes.length - 1;
+}
+
+// The end of a long link stays readable: it's shortened in the middle, as the app does.
+page.addEventListener("mouseover", e => {
+  const link = e.target.closest("a"), to = link?.getAttribute("href") ?? "";
+  status.classList.toggle("pointing", !!link);
+  $("link").children[0].textContent = to.slice(0, -14);
+  $("link").children[1].textContent = to.slice(-14);
+});
+page.addEventListener("mouseleave", () => status.classList.remove("pointing"));
+page.addEventListener("click", e => { if (e.target.closest("a")) e.preventDefault(); });
+
+text.addEventListener("input", search);
+text.addEventListener("keydown", e => { if (e.key === "Enter") step(e.shiftKey ? -1 : 1); });
+document.addEventListener("keydown", e => {
+  if (e.metaKey && e.key === "f") { e.preventDefault(); open(); }
+  if (e.metaKey && e.key.toLowerCase() === "g" && !find.hidden) { e.preventDefault(); step(e.shiftKey ? -1 : 1); }
+  if (e.key === "Escape" && !find.hidden) close();
+});
+$("open").onclick = e => { e.preventDefault(); open(); };
+$("done").onclick = close;
+$("previous").onclick = () => step(-1);
+$("next").onclick = () => step(1);
+$("smaller").onclick = () => zoom(-1);
+$("bigger").onclick = () => zoom(1);
+
+const choose = {
+  size: v => { $("window").style.width = widths[v] + "px"; $("window").classList.toggle("narrow", v === "narrow"); },
+  bar: v => document.body.style.setProperty("--status", v + "px"),
+  status: v => { isStatusShown = v === "shown"; showStatus(); },
+  look: v => document.body.classList.toggle("dark", v === "dark"),
+};
+document.querySelectorAll(".modes").forEach(group => group.querySelectorAll("button").forEach(b => b.onclick = () => {
+  group.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b));
+  choose[group.dataset.set](b.dataset.v);
+}));
+choose.size("medium");
+text.value = "relay";
+</script>
+</body>
+</html>

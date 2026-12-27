@@ -21,9 +21,6 @@ final class TrailToolbarItem: NSObject {
     item.view = arrows
     item.isNavigational = true
 
-    // As high as the find bar's, so opening it doesn't move the arrows to the overflow menu.
-    item.visibilityPriority = .high
-
     dim()
   }
 
