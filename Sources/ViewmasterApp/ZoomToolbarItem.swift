@@ -54,9 +54,8 @@ final class ZoomToolbarItem: NSObject {
   private func showCommands() {
     withObservationTracking {
       for (segment, command) in Self.commands.enumerated() {
-        let title = command.title(for: model.sizing)
-        buttons.setToolTip(title, forSegment: segment)
-        buttons.image(forSegment: segment)?.accessibilityDescription = title
+        buttons.setToolTip(command.tip(for: model.sizing), forSegment: segment)
+        buttons.image(forSegment: segment)?.accessibilityDescription = command.title(for: model.sizing)
         buttons.setEnabled(model.canResize(command), forSegment: segment)
       }
     } onChange: { [weak self] in

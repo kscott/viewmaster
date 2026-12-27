@@ -49,7 +49,7 @@ right.
 2. **Given** a note, code, a table or plain text is showing, **When** he clicks either button, **Then** the text
    steps larger or smaller exactly as ⌘+ or ⌘− would.
 3. **Given** he rests the pointer on a button, **When** its tip appears, **Then** it says what the View menu calls
-   the same command for the page showing: "Zoom In" for a picture, "Make Text Bigger" for text.
+   the same command for the page showing: "Zoom in" for a picture, "Make text bigger" for text.
 
 ---
 
@@ -104,7 +104,8 @@ He makes the window narrow, searches the page and closes the search, and the but
 - **FR-002**: The buttons MUST be at the right end of the toolbar.
 - **FR-003**: Each button MUST do exactly what its View menu item does to the page in its own window.
 - **FR-004**: Each button MUST be dimmed whenever its menu item would be for that window, and never otherwise.
-- **FR-005**: Each button MUST have a tip and a VoiceOver name that match its menu item's wording.
+- **FR-005**: Each button MUST have a tip and a VoiceOver name that match its menu item's wording, the
+  tip in sentence case, as Apple's guidelines ask.
 - **FR-006**: In every window size allowed, the arrows and both buttons MUST show, whether he's finding or not. The
   narrowest window MUST NOT get wider.
 
