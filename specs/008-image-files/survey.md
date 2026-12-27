@@ -78,7 +78,6 @@ color belongs in `Theme`, and the rule covers `.viewmaster-picture` only, so ima
 - PNG, JPEG, GIF and WebP by address; animated GIFs play.
 - What ⌘0 means for an SVG that gives no size of its own.
 
-## Questions for Ken
+## Settled with Ken after the survey
 
-- On a Retina screen, is full size one image pixel per screen pixel, or twice that?
-- Does ⌘9 enlarge a picture smaller than the window?
+Full size on Retina screens, and ⌘9 enlarging a small picture: both are in the spec's Clarifications.

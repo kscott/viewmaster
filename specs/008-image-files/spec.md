@@ -27,6 +27,17 @@ screenshots, icons and drawings.
 - Q: "if an image is shrunk, how do I get the full size?" → A: Zoom, the way Preview does it: ⌘0 for full size,
   ⌘+ and ⌘− to step, ⌘9 to fit it to the window again.
 
+After the survey:
+
+- Q: Does ⌘9 enlarge a picture smaller than the window? → A: Yes: "size to fit makes images bigger. cmd=0 is for
+  actual size".
+- Q: What is full size on a Retina screen? → A: "do the right thing on retina screens - this should be a solved
+  thing". Claude's choice: one image pixel to one screen pixel, so a picture is as sharp as it can be.
+- Q: What does ⌘0 do for an SVG? → A: "cmd=0 for an svg (or other image without native info) is same as fit to
+  window".
+- Photos turn the right way up: "images need to be rotated properly when displayed, assuming exif data includes
+  rotation" (FR-003).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - See an image (Priority: P1)
@@ -101,15 +112,17 @@ A photo is shrunk to fit and he wants to read the label in it.
    part of it.
 2. **Given** a picture at any size, **When** he presses ⌘+ or ⌘−, **Then** it steps larger or smaller from the
    size it is, keeping the middle of what he was looking at in view.
-3. **Given** a zoomed picture, **When** he presses ⌘9, **Then** the whole picture fits the window again.
+3. **Given** a picture at any size, **When** he presses ⌘9, **Then** the whole picture is as large as fits the
+   window, a small one enlarged.
 4. **Given** a zoomed picture, **When** he goes to another file, **Then** that one shows at its normal size.
 
 ---
 
 ### Edge Cases
 
-- A file named as an image whose contents aren't one, or are cut short: the window names it and says it can't be
-  drawn.
+- A file named as an image whose contents aren't one: the window names it and says it can't be drawn.
+- An image cut short, as by a broken download: as much of it as there is shows, or the window says it can't be
+  drawn. The Mac doesn't tell a cut-short photo from a whole one (research).
 - An empty file: the window says it's empty.
 - An image that takes noticeably long to load: the spinner, as for any file, and he can click something else.
 - An image iCloud hasn't downloaded yet: it downloads, then shows.
@@ -129,8 +142,11 @@ A photo is shrunk to fit and he wants to read the label in it.
 - **FR-005**: In dark mode, every picture with clear parts, SVGs included, MUST show on a light backing the size
   of the picture. The backing MUST be a pale grey or cream, never white. In light mode there's no backing.
 - **FR-006**: For a picture, SVGs included, View MUST offer Actual Size (⌘0) for full size, zooming in (⌘+) and out
-  (⌘−), and Zoom to Fit (⌘9) for the whole picture. Zoom to Fit MUST be dimmed for anything else. The zoom
-  belongs to the picture showing, as text size does to a note: another file starts at its normal size.
+  (⌘−), and Zoom to Fit (⌘9), which makes the whole picture as large as fits the window, enlarging a small one.
+  Zoom to Fit MUST be dimmed for anything else. The zoom belongs to the picture showing, as text size does to a
+  note: another file starts at its normal size, and Back or a relaunch returns a picture at the zoom he left.
+- **FR-012**: Full size MUST be one image pixel to one screen pixel, on Retina screens and others alike. For an
+  SVG, or any image with no size of its own in pixels, Actual Size MUST do the same as Zoom to Fit.
 - **FR-007**: Live update, Back and Forward, links, File > Open…, and files handed in from Finder, the Dock or
   the command line MUST work for an image as they do for a text file.
 - **FR-008**: View > Show Source MUST be dimmed for an image; only an SVG has source to show.
