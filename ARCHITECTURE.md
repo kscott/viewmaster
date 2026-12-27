@@ -331,6 +331,11 @@ files handed in while running and `LaunchPlan` at launch all go through it. A no
 goes on its trail, so Back returns; one already showing keeps its place. `Info.plist` claims Markdown as an
 Alternate viewer and imports its type, since macOS doesn't know every extension `FileKind` does.
 
+**2026-12-26 — A file's window is its git project's (#113).** `FileFacts.window` roots it at the nearest
+folder holding `.git`, else the direct parent as before, so the Open dialog, files handed in, launch and links
+all follow. A link outside the open folder now goes through `OpenRequest` too, and reuses an open window. Every
+git folder counts; Ken is trying that on `~/Notes` and `~/ai`, and it may change.
+
 **2026-12-26 — Every text file is a page (spec 007, #57, #56).** Core turns each kind into a fragment for
 the same `PageBuilder` page as a note, so find, text size, links and live update come along. `FileKind`
 goes by known names, then extensions, never the Mac's own file types: they count RTF and HTML as text and

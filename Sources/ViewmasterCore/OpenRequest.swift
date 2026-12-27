@@ -11,8 +11,8 @@ public enum OpenRequest: Equatable, Sendable {
   // MARK: Lifecycle
 
   /// `asked` is the window that would show it by itself; `openFolders` are the open windows' folders,
-  /// front to back. A file goes to a window only when the folder right around it is that window's root,
-  /// not when it's further down (Ken, 2026-12-26). A folder always gets a window of its own.
+  /// front to back. A file goes to a window only when the folder it would open is that window's root, not
+  /// when it's further down (Ken, 2026-12-26). A folder always gets a window of its own.
   public init(_ asked: OpenFolders.Window, openFolders: [URL]) {
     let folder = FolderTree.key(asked.folder)
 
@@ -24,7 +24,9 @@ public enum OpenRequest: Equatable, Sendable {
       return
     }
 
-    self = .show(item: openFolders[index].appendingPathComponent(file.lastPathComponent), inWindow: index)
+    // Built down from the open folder, so it's spelled as that window's sidebar spells it.
+    let names = file.pathComponents.dropFirst(asked.folder.pathComponents.count)
+    self = .show(item: names.reduce(openFolders[index]) { $0.appendingPathComponent($1) }, inWindow: index)
   }
 
   // MARK: Public

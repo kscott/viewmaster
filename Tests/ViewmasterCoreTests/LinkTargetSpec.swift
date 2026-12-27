@@ -179,6 +179,22 @@ enum LinkTargetSpec {
     }
 
     @Test
+    func `a file in a git project opens a window on the project`() throws {
+      let folder = try TemporaryFolder()
+      try folder.folder("Notes")
+      try folder.folder("app/.git")
+      try folder.file("app/docs/spec.md")
+
+      let expected = LinkTarget.newWindow(
+        folder: listed("app", in: folder),
+        selection: listed("app/docs/spec.md", in: folder),
+        heading: nil,
+      )
+
+      #expect(try target("../app/docs/spec.md", in: folder, opened: "Notes") == expected)
+    }
+
+    @Test
     func `a folder opens a window on itself`() throws {
       let folder = try TemporaryFolder()
       try folder.folder("Notes")

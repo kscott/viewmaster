@@ -144,27 +144,27 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
   }
 
-  /// Shows a file in the window already open on its folder, if there is one (#106).
-  private func open(_ window: OpenFolders.Window, from inFront: FolderWindowController?) {
+  /// Shows a file in the window already open on its project or folder, if there is one (#106, #113).
+  private func open(_ window: OpenFolders.Window, start: PageStart = .top, from inFront: FolderWindowController?) {
     let open = controllersInOrder.filter { !$0.isEmpty }
 
     switch OpenRequest(window, openFolders: open.compactMap(\.model.folder)) {
     case .show(let item, let index):
-      open[index].show(item)
+      open[index].show(item, start: start)
       recentFolders.note(window.folder)
 
     case .newWindow(let new):
-      openNew(new, from: inFront)
+      openNew(new, start: start, from: inFront)
     }
   }
 
   /// `inFront` is the window in front when the open was asked for; an empty one is filled once.
-  private func openNew(_ window: OpenFolders.Window, from inFront: FolderWindowController?) {
+  private func openNew(_ window: OpenFolders.Window, start: PageStart, from inFront: FolderWindowController?) {
     if let empty = inFront, empty.isEmpty, controllers.contains(where: { $0 === empty }) {
       empty.open(window)
       recentFolders.note(window.folder)
     } else {
-      show(folder: window.folder, state: window.state)
+      show(folder: window.folder, state: window.state, start: start)
     }
   }
 
@@ -234,7 +234,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     let finder = PageFinder(pasteboard: findPasteboard)
     let model = FolderWindowModel(folder: folder, state: state, start: start, theme: theme, finder: finder)
     model.didChange = { [weak self] in self?.storeOpenFolders() }
-    model.navigator.openWindow = { [weak self] in self?.show(folder: $0.folder, state: $0.state, start: $1) }
+    model.navigator.openWindow = { [weak self] in self?.open($0, start: $1, from: nil) }
 
     let inFront = NSApp.orderedWindows.first { window in controllers.contains { $0.window === window } }
 

@@ -32,6 +32,14 @@ enum OpenRequestSpec {
     }
 
     @Test
+    func `a file deep in a git project shows in the window open on the project`() {
+      let file = docs.appendingPathComponent("adr/one.md")
+      let asked = OpenFolders.Window(folder: docs, state: WindowState(selection: file))
+
+      #expect(OpenRequest(asked, openFolders: [notes, docs]) == .show(item: file, inWindow: 1))
+    }
+
+    @Test
     func `a folder is the same one however its path is spelled`() {
       let spelled = URL(fileURLWithPath: "/Users/ken/dev/../Notes", isDirectory: false)
 
@@ -63,6 +71,29 @@ enum OpenRequestSpec {
         plan.deletingLastPathComponent().standardizedFileURL.path,
         plan.standardizedFileURL.path,
       ])
+    }
+
+    @Test
+    func `a file inside a git project is selected in the project`() throws {
+      let folder = try TemporaryFolder()
+      try folder.folder("app/.git")
+      let file = try folder.file("app/Sources/Core/App.swift")
+
+      let window = OpenRequest.window(for: file, reader: FolderReader())
+
+      #expect([window.folder.path, window.state.selection?.path] == [
+        folder.url.appendingPathComponent("app").standardizedFileURL.path,
+        file.standardizedFileURL.path,
+      ])
+    }
+
+    @Test
+    func `a folder inside a git project still opens by itself`() throws {
+      let folder = try TemporaryFolder()
+      try folder.folder(".git")
+      let docs = try folder.folder("docs")
+
+      #expect(OpenRequest.window(for: docs, reader: FolderReader()).folder.path == docs.standardizedFileURL.path)
     }
 
     @Test

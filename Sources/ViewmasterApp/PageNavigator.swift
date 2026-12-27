@@ -16,7 +16,7 @@ final class PageNavigator {
   /// The window it moves around in, which owns it.
   @ObservationIgnored weak var window: FolderWindowModel?
 
-  /// Told to open another window, and where its page starts.
+  /// Told to show something in another window, and where its page starts.
   @ObservationIgnored var openWindow: ((OpenFolders.Window, PageStart) -> Void)?
 
   /// The path to what's showing; empty with no folder open.
@@ -112,10 +112,11 @@ final class PageNavigator {
     show(folder == window?.folder ? nil : folder, start: .top)
   }
 
-  /// `item` was asked for from outside the window. Showing already, it stays where he's reading.
-  func didAsk(for item: URL) {
-    if item.path != window?.shownItem?.path {
-      show(item, start: .top)
+  /// `item` was asked for from outside the window. Showing already, it stays where he's reading, unless
+  /// a link names a heading in it.
+  func didAsk(for item: URL, start: PageStart) {
+    if item.path != window?.shownItem?.path || start != .top {
+      show(item, start: start)
     }
   }
 
