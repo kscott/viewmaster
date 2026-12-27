@@ -24,23 +24,18 @@ enum FileFactsSpec {
   }
 
   struct Files {
-    @Test(arguments: ["plan.md", "plan.markdown"])
-    func `a Markdown file is a note`(name: String) throws {
-      #expect(try kind(ofFile: name) == .note)
+    @Test(arguments: ["plan.md", "notes.txt", "data.json", "App.swift", "budget.csv", "icon.svg", "LICENSE"])
+    func `a text file is shown`(name: String) throws {
+      #expect(try kind(ofFile: name) == .shown)
     }
 
-    @Test(arguments: [
-      "run.sh",
-      "run.command",
-      "run.tool",
-      "run.py",
-      "run.rb",
-      "run.js",
-      "run.scpt",
-      "run.applescript",
-      "run.jar",
-    ])
-    func `a script is something that would run`(name: String) throws {
+    @Test(arguments: ["run.sh", "run.command", "run.py", "run.rb", "run.js", "run.applescript", "run"])
+    func `a script is shown, as text`(name: String) throws {
+      #expect(try kind(ofFile: name) == .shown)
+    }
+
+    @Test(arguments: ["run.tool", "run.scpt", "run.jar"])
+    func `a script or program Viewmaster can't show is something that would run`(name: String) throws {
       #expect(try kind(ofFile: name) == .runnable)
     }
 
@@ -49,7 +44,7 @@ enum FileFactsSpec {
       #expect(try kind(ofFile: name) == .runnable)
     }
 
-    @Test(arguments: ["bill.pdf", "notes.txt", "page.html", "data.json", "App.swift", "photo.png", "budget.xlsx", "LICENSE"])
+    @Test(arguments: ["bill.pdf", "page.html", "photo.png", "budget.xlsx"])
     func `any other file is just a file`(name: String) throws {
       #expect(try kind(ofFile: name) == .other)
     }
@@ -58,12 +53,12 @@ enum FileFactsSpec {
   struct Permissions {
     @Test
     func `a program with no extension is something that would run`() throws {
-      #expect(try kind(ofExecutable: "tool") == .runnable)
+      #expect(try kind(ofExecutable: "tool", Data([0xCF, 0xFA, 0xED, 0xFE, 0x00])) == .runnable)
     }
 
     @Test
-    func `a text file marked executable is still just a file`() throws {
-      #expect(try kind(ofExecutable: "notes.txt") == .other)
+    func `a script with no extension is shown, though it's marked executable`() throws {
+      #expect(try kind(ofExecutable: "build-app", Data("#!/bin/sh".utf8)) == .shown)
     }
   }
 
@@ -79,9 +74,9 @@ enum FileFactsSpec {
     return FolderReader().facts(at: try folder.file(name))?.kind
   }
 
-  private static func kind(ofExecutable name: String) throws -> FileFacts.Kind? {
+  private static func kind(ofExecutable name: String, _ contents: Data) throws -> FileFacts.Kind? {
     let folder = try TemporaryFolder()
-    let file = try folder.file(name, "#!/bin/sh")
+    let file = try folder.data(name, contents)
     try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: file.path)
     return FolderReader().facts(at: file)?.kind
   }

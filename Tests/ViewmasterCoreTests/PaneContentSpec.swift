@@ -9,7 +9,8 @@ enum PaneContentSpec {
   struct ShowsPage {
     @Test
     func `a rendered file is a page`() {
-      let page = RenderedPage(html: "<p>Plan</p>", fragment: "<p>Plan</p>", file: URL(fileURLWithPath: "/Notes/plan.md"))
+      let file = URL(fileURLWithPath: "/Notes/plan.md")
+      let page = RenderedPage(id: PageID(item: file, form: .page), html: "<p>Plan</p>", fragment: "<p>Plan</p>", file: file)
 
       #expect(PaneContent.page(page).showsPage)
     }
@@ -55,8 +56,18 @@ enum PaneContentSpec {
     }
 
     @Test
-    func `an empty folder says it's empty`() {
-      #expect(PaneProblem(itemName: "Archive", kind: .emptyFolder).headline == "“Archive” is empty")
+    func `an empty file says it's empty`() {
+      #expect(PaneProblem(itemName: "todo.txt", kind: .empty).headline == "“todo.txt” is empty")
+    }
+
+    @Test
+    func `a file past the size limit says it's too big`() {
+      #expect(PaneProblem(itemName: "log.txt", kind: .tooBig).headline == "“log.txt” is too big to show")
+    }
+
+    @Test
+    func `a page whose process died says it stopped`() {
+      #expect(pageStopped.headline == "The page for “data.json” stopped working")
     }
 
     @Test
@@ -77,6 +88,11 @@ enum PaneContentSpec {
     }
 
     @Test
+    func `a page whose process died says how to try again`() {
+      #expect(pageStopped.detail == "Go to another file and back to try again.")
+    }
+
+    @Test
     func `a removed item says nothing more than its headline`() {
       #expect(PaneProblem(itemName: "Projects", kind: .missing).detail == nil)
     }
@@ -85,6 +101,7 @@ enum PaneContentSpec {
   // MARK: Private
 
   private static let unreadable = PaneProblem(itemName: "plan.md", kind: .unreadable(reason: "Permission denied."))
+  private static let pageStopped = PaneProblem(itemName: "data.json", kind: .pageStopped)
   private static let themeMissing = PaneProblem(itemName: "github.css", kind: .themeMissing)
 
 }

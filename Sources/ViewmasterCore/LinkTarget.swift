@@ -50,7 +50,7 @@ public enum LinkTarget: Equatable, Sendable {
       self = .showInFinder(facts.url)
     case .other:
       self = .openInApp(facts.url)
-    case .note,
+    case .shown,
          .folder:
       self = Self.shown(facts, heading: heading, page: page, root: root, reader: reader)
     }

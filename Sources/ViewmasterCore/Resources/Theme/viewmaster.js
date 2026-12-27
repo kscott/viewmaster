@@ -3,7 +3,8 @@
  * highlighting code and standing in for images that didn't load (constitution I, as Ken read it).
  *
  * - Light or dark: sets Marked's body.inverted from the system appearance, live (FR-012).
- * - Code: highlights fenced blocks Apex marked with <pre lang="…">.
+ * - Code: highlights fenced blocks Apex marked with <pre lang="…">, and a whole file shown as source: a
+ *   short one as it loads, a long one beside the page, within the limits Core gives (spec 007).
  * - Images: one that fails to load (missing, or unreachable on the web) becomes an icon whose hover gives its
  *   alt text and source (FR-020, FR-021).
  * - viewmaster.update(html): replaces the page body in place, keeping the scroll position (FR-018).
@@ -30,10 +31,77 @@
     if (!window.hljs) {
       return;
     }
-    root.querySelectorAll("pre[lang] > code").forEach(function (code) {
+    root.querySelectorAll("pre[lang]:not(.viewmaster-source) > code").forEach(function (code) {
       code.classList.add("language-" + code.parentElement.getAttribute("lang"));
       window.hljs.highlightElement(code);
     });
+  }
+
+  // The worker is in the folder this script is in.
+  var workerAddress = new URL("color-worker.js", document.currentScript.src).href;
+
+  // Stops the coloring under way beside the page; null when there's none.
+  var stopColoring = null;
+
+  // Colors the file shown as source in `root`, if there is one. `completion` is called once it's as
+  // colored as it will be: at once for a short file, later for a long one.
+  function colorSource(root, completion) {
+    var source = root.querySelector("pre.viewmaster-source[lang]");
+    if (!source || !window.hljs) {
+      completion();
+      return;
+    }
+
+    var code = source.firstElementChild;
+    var language = source.getAttribute("lang");
+    if (code.textContent.length <= Number(source.dataset.colorNow)) {
+      code.innerHTML = window.hljs.highlight(code.textContent, { language: language, ignoreIllegals: true }).value;
+      completion();
+      return;
+    }
+
+    var allowed = Number(source.dataset.colorTime) * 1000;
+    var started = performance.now();
+    var worker = new Worker(workerAddress);
+    var timer = setTimeout(giveUp, allowed);
+
+    stopColoring = function () {
+      clearTimeout(timer);
+      worker.terminate();
+      stopColoring = null;
+      tell("viewmasterColoring", { isBusy: false });
+    };
+
+    function giveUp() {
+      var note = document.createElement("p");
+      note.className = "viewmaster-page-note";
+      note.textContent = source.dataset.noColors;
+      var top = source.getBoundingClientRect().top;
+      source.before(note);
+      // What he's reading stays where it is, with the note above it.
+      if (window.scrollY > 0) {
+        window.scrollBy({ top: source.getBoundingClientRect().top - top, behavior: "instant" });
+      }
+      completion();
+      stopColoring();
+    }
+
+    // Putting the colors in can't be interrupted, so what it will take is worked out first.
+    worker.onmessage = function (event) {
+      var toCome = event.data.pieces * Number(source.dataset.pieceTime) * 1000;
+      if (performance.now() - started + toCome > allowed) {
+        giveUp();
+        return;
+      }
+      code.innerHTML = event.data.html;
+      letGo();
+      completion();
+      stopColoring();
+    };
+    worker.onerror = giveUp;
+
+    tell("viewmasterColoring", { isBusy: true });
+    worker.postMessage({ text: code.textContent, language: language });
   }
 
   function replaceBrokenImage(image) {
@@ -110,7 +178,20 @@
   }
 
   function hold(anchor) {
-    held = anchor && { anchor: anchor, top: anchor.getBoundingClientRect().top, scroll: window.scrollY };
+    var place = anchor && anchor.getBoundingClientRect();
+    held = anchor && {
+      anchor: anchor,
+      top: place.top,
+      // Code and wide tables scroll sideways too; a page at its left edge stays there.
+      left: window.scrollX > 0 ? place.left : null,
+      scroll: window.scrollY,
+    };
+  }
+
+  // How far the held place has moved on screen.
+  function drift() {
+    var place = held.anchor.getBoundingClientRect();
+    return { top: place.top - held.top, left: held.left === null ? 0 : place.left - held.left };
   }
 
   // Find's current match if it's on screen, otherwise what's at the top. The top of the page stays
@@ -125,7 +206,8 @@
   }
 
   function scrollToHeld() {
-    window.scrollBy({ top: held.anchor.getBoundingClientRect().top - held.top, behavior: "instant" });
+    var by = drift();
+    window.scrollBy({ top: by.top, left: by.left, behavior: "instant" });
     held.scroll = window.scrollY;
   }
 
@@ -136,7 +218,8 @@
       if (held !== wasHeld) {
         return;
       }
-      if (Math.abs(held.anchor.getBoundingClientRect().top - held.top) >= 2) {
+      var by = drift();
+      if (Math.abs(by.top) >= 2 || Math.abs(by.left) >= 2) {
         scrollToHeld();
       }
       if (framesLeft > 1) {
@@ -194,12 +277,24 @@
   }
 
   window.viewmaster = {
+    // A long file's old text stays until the new one is colored, rather than lose its colors on every save.
     update: function (html) {
-      var wrapper = document.getElementById("wrapper");
-      wrapper.innerHTML = html;
-      letGo();
-      point(null);
-      prepare(wrapper);
+      var fresh = document.createElement("div");
+      fresh.innerHTML = html;
+      if (stopColoring) {
+        stopColoring();
+      }
+      colorSource(fresh, function () {
+        var wrapper = document.getElementById("wrapper");
+        var parts = document.createDocumentFragment();
+        while (fresh.firstChild) {
+          parts.appendChild(fresh.firstChild);
+        }
+        wrapper.replaceChildren(parts);
+        letGo();
+        point(null);
+        prepare(wrapper);
+      });
     },
 
     setTextSize: setTextSize,
@@ -237,5 +332,6 @@
   document.documentElement.addEventListener("mouseleave", function () {
     point(null);
   });
+  colorSource(document.getElementById("wrapper"), function () { });
   prepare(document.getElementById("wrapper"));
 })();

@@ -40,6 +40,28 @@ public struct FolderReader: Sendable {
     return text
   }
 
+  /// The file's size in bytes, without reading it.
+  public func size(of file: URL) throws(FolderReadError) -> Int {
+    do {
+      return try resolvedURL(of: file).resourceValues(forKeys: [.fileSizeKey]).fileSize ?? 0
+    } catch {
+      throw Self.readError(for: file, error)
+    }
+  }
+
+  /// Whether `file` starts as text does, with no zero byte. One that can't be read counts as text, so
+  /// that reading it says why; so does one that's only in iCloud, rather than download it to ask.
+  public func holdsText(_ file: URL) -> Bool {
+    let values = try? file.resourceValues(forKeys: [.ubiquitousItemDownloadingStatusKey])
+    guard values?.ubiquitousItemDownloadingStatus != .notDownloaded, let handle = try? FileHandle(forReadingFrom: file) else {
+      return true
+    }
+
+    defer { try? handle.close() }
+    let start = try? handle.read(upToCount: Self.bytesThatTell)
+    return start?.contains(0) != true
+  }
+
   /// `url` with symlinks followed, for telling whether two paths are the same folder.
   public func resolvedURL(of url: URL) -> URL {
     url.resolvingSymlinksInPath()
@@ -74,7 +96,14 @@ public struct FolderReader: Sendable {
 
     let target = aliasTarget(of: item.resolvedURL)
     let values = try? target.resourceValues(forKeys: [.contentTypeKey, .isPackageKey])
-    return FileFacts(item: item, target: target, type: values?.contentType, isPackage: values?.isPackage)
+
+    return FileFacts(
+      item: item,
+      target: target,
+      type: values?.contentType,
+      isPackage: values?.isPackage,
+      holdsText: item.kind != .file(.undetermined) || holdsText(item.resolvedURL),
+    )
   }
 
   /// What a Finder alias at `url` leads to; `url` itself when it isn't one, or it leads to nothing.
@@ -91,6 +120,9 @@ public struct FolderReader: Sendable {
   }
 
   // MARK: Private
+
+  /// How much of a file is looked at to tell whether it's text.
+  private static let bytesThatTell = 8192
 
   private static func names(from folder: URL, to url: URL) -> [String]? {
     let above = folder.pathComponents

@@ -71,6 +71,11 @@ enum SidebarSymbolSpec {
     }
 
     @Test
+    func `an SVG shows a photo, though its text is code`() {
+      #expect(symbol("AppIcon.svg") == "photo")
+    }
+
+    @Test
     func `an archive shows a zipped page`() {
       #expect(symbol("backup.zip") == "doc.zipper")
     }

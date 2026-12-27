@@ -7,11 +7,12 @@ import WebKit
 
 /// Shows a rendered page in a web view; the same document updates in place to keep its scroll.
 struct PageView: NSViewRepresentable {
-  /// The page to show.
+  /// The page to show. Another ID loads a fresh page; the same one updates in place.
   let page: RenderedPage
 
-  /// Which file the page is; a change of ID loads a fresh page, the same ID updates in place.
-  let documentID: String
+  /// Whether the page is what he chose last; until the next one is ready, it isn't, and the text size
+  /// is already the next one's.
+  let isCurrent: Bool
 
   /// How big the page's text is.
   let textSize: TextSize
@@ -22,7 +23,7 @@ struct PageView: NSViewRepresentable {
 
   /// Told how far down the page is once scrolling stops or its text changes size, and which
   /// document's page it was.
-  let didScroll: (_ offset: Double, _ documentID: String) -> Void
+  let didScroll: (_ offset: Double, _ documentID: PageID) -> Void
 
   /// Looks in the page; told when it loads, changes, or has something selected.
   let finder: PageFinder
@@ -65,8 +66,11 @@ struct PageView: NSViewRepresentable {
       webView.obscuredContentInsets = NSEdgeInsets(top: covered.top, left: 0, bottom: covered.bottom, right: 0)
     }
 
-    context.coordinator.show(page, documentID: documentID, in: webView)
-    context.coordinator.resizeText(to: textSize, in: webView)
+    context.coordinator.show(page, in: webView)
+
+    if isCurrent {
+      context.coordinator.resizeText(to: textSize, in: webView)
+    }
   }
 }
 
@@ -85,6 +89,9 @@ private enum PageMessage: String, CaseIterable {
 
   /// A `file:` link was clicked, which WebKit drops without asking.
   case fileLink = "viewmasterFileLink"
+
+  /// Coloring a long file started, or is over.
+  case coloring = "viewmasterColoring"
 }
 
 // MARK: - PageCoordinator
@@ -107,17 +114,17 @@ final class PageCoordinator: NSObject, WKNavigationDelegate, WKScriptMessageHand
   /// Serves the page and its files to the web view (`PageAddress`).
   let files = PageFileHandler()
 
-  var didScroll: ((_ offset: Double, _ documentID: String) -> Void)?
+  var didScroll: ((_ offset: Double, _ documentID: PageID) -> Void)?
 
-  func show(_ page: RenderedPage, documentID: String, in webView: WKWebView) {
-    defer { shown = (documentID, page) }
+  func show(_ page: RenderedPage, in webView: WKWebView) {
+    defer { shown = page }
 
-    guard let shown, shown.documentID == documentID else {
+    guard let shown, shown.id == page.id else {
       load(page, in: webView)
       return
     }
 
-    guard shown.page.fragment != page.fragment else {
+    guard shown.fragment != page.fragment else {
       return
     }
 
@@ -134,7 +141,7 @@ final class PageCoordinator: NSObject, WKNavigationDelegate, WKScriptMessageHand
 
     self.textSize = textSize
 
-    guard let loadedID, loadedID == shown?.documentID else {
+    guard let loadedID, loadedID == shown?.id else {
       return
     }
 
@@ -166,7 +173,7 @@ final class PageCoordinator: NSObject, WKNavigationDelegate, WKScriptMessageHand
 
   /// From here on, reports come from the new page; until now they were the old one's.
   func webView(_: WKWebView, didCommit _: WKNavigation?) {
-    reportingID = shown?.documentID
+    reportingID = shown?.id
   }
 
   /// The page goes to where it starts before it's first shown, so it isn't seen to jump.
@@ -198,6 +205,15 @@ final class PageCoordinator: NSObject, WKNavigationDelegate, WKScriptMessageHand
     case .fileLink:
       link.map(follow)
 
+    case .coloring:
+      let isBusy = body?["isBusy"] as? Bool ?? false
+      navigator.window?.loader.didChangeColoring(isBusy: isBusy)
+
+      // The colors replaced the text Find was looking in.
+      if !isBusy {
+        finder.didUpdatePage()
+      }
+
     case nil:
       break
     }
@@ -205,6 +221,22 @@ final class PageCoordinator: NSObject, WKNavigationDelegate, WKScriptMessageHand
 
   func webView(_ webView: WKWebView, didFail _: WKNavigation?, withError _: any Error) {
     webView.isHidden = false
+    navigator.window?.loader.didLoadPage(shown?.id)
+  }
+
+  /// The Mac ends an idle page's process when memory is short, and that page just loads again. One that
+  /// died while it was busy would only die again, so the window says so.
+  func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
+    guard let shown, let window = navigator.window else {
+      return
+    }
+
+    if window.loader.isPageBusy {
+      window.didStopPage(shown)
+    } else {
+      window.loader.willReloadPage()
+      load(shown, in: webView)
+    }
   }
 
   // MARK: Private
@@ -212,13 +244,13 @@ final class PageCoordinator: NSObject, WKNavigationDelegate, WKScriptMessageHand
   private let finder: PageFinder
   private let navigator: PageNavigator
 
-  private var shown: (documentID: String, page: RenderedPage)?
+  private var shown: RenderedPage?
 
   /// The document whose page is in the web view; behind `shown` while a new one loads.
-  private var reportingID: String?
+  private var reportingID: PageID?
 
   /// The document whose page has finished loading; nil while one loads.
-  private var loadedID: String?
+  private var loadedID: PageID?
 
   private var textSize = TextSize.normal
 
@@ -272,7 +304,7 @@ final class PageCoordinator: NSObject, WKNavigationDelegate, WKScriptMessageHand
 
   private func follow(_ link: URL) {
     if let shown {
-      navigator.follow(link, from: shown.page.file)
+      navigator.follow(link, from: shown.file)
     }
   }
 

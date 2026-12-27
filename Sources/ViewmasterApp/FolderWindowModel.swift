@@ -24,11 +24,10 @@ final class FolderWindowModel {
     self.state = state
     self.theme = theme
     self.finder = finder
-    tree = folder.map(FolderTree.init(root:))
+    content = folder == nil ? .noFolderOpen : .notReadYet
     navigator.window = self
     navigator.begin(at: state.selection, start: start)
-    watch()
-    refresh()
+    read(folder)
   }
 
   // MARK: Internal
@@ -39,11 +38,22 @@ final class FolderWindowModel {
   /// This window's links, and Back and Forward.
   let navigator = PageNavigator()
 
+  /// Makes what the pane shows, in the background.
+  let loader = PaneLoader()
+
   /// Told whenever the folder or what the window remembers changes, so the open windows can be stored.
   @ObservationIgnored var didChange: (() -> Void)?
 
   private(set) var rows = [OutlineRow]()
-  private(set) var content = PaneContent.noFolderOpen
+
+  /// What the pane shows; behind the selection until the next thing is ready.
+  private(set) var content: PaneContent
+
+  /// Whether the pane shows the selection's page or its source, which lasts until he goes elsewhere.
+  private(set) var form = PageID.Form.page
+
+  /// Where he was on the page when he switched to its source.
+  @ObservationIgnored private(set) var pagePlace: PageStart?
 
   private(set) var folder: URL? {
     didSet { didChange?() }
@@ -62,9 +72,9 @@ final class FolderWindowModel {
     state.selection ?? folder
   }
 
-  /// Which document the pane shows, so the page can tell a new file from an edit to the same one.
-  var documentID: String {
-    shownItem?.path ?? ""
+  /// Which document he chose, so a new file can be told from an edit to the same one.
+  var documentID: PageID? {
+    shownItem.map { PageID(item: $0, form: form) }
   }
 
   /// What's selected, as the sidebar lists it; nil for the opened folder, or when it's gone.
@@ -74,17 +84,16 @@ final class FolderWindowModel {
 
   /// The file the page showing was made from.
   var pageFile: URL? {
-    switch content {
-    case .page(let page):
-      page.file
-    default:
-      nil
-    }
+    page?.file
   }
 
-  /// Where Ken last was in what's showing, which a relaunch goes back to.
+  /// Where Ken last was on the page showing, which a relaunch goes back to; a source has no place.
   var place: PageStart? {
-    state.place?.offset(for: shownItem).map { .place(offset: $0, size: textSize) }
+    guard !isShowingSource else {
+      return nil
+    }
+
+    return state.place?.offset(for: shownItem).map { .place(offset: $0, size: textSize) }
   }
 
   var title: String {
@@ -108,13 +117,12 @@ final class FolderWindowModel {
   /// (spec clarification 2).
   func open(_ window: OpenFolders.Window) {
     folder = window.folder
-    tree = FolderTree(root: window.folder)
     state = window.state
-    stale = []
+    content = .notReadYet
+    form = .page
     isPaneStale = false
     navigator.begin(at: state.selection, start: nil)
-    watch()
-    refresh()
+    read(window.folder)
   }
 
   /// Shows `item`, as a link or the trail asks; nil is the opened folder. The sidebar opens down to it.
@@ -150,8 +158,8 @@ final class FolderWindowModel {
 
   /// The page stopped scrolling, or its text changed size. A late report, from a document no longer
   /// shown, is dropped.
-  func didScroll(to offset: Double, in documentID: String) {
-    if let shownItem, documentID == self.documentID {
+  func didScroll(to offset: Double, in documentID: PageID) {
+    if let shownItem, documentID == self.documentID, !isShowingSource {
       state.place = PagePlace(file: shownItem, offset: offset)
     }
   }
@@ -160,31 +168,26 @@ final class FolderWindowModel {
 
   private let theme: Result<ThemeFiles, PaneProblem>
   private let reader = FolderReader()
-  private var tree: FolderTree?
 
-  /// The background read under way, if any; one at a time.
-  private var loading: Task<Void, Never>?
-
-  /// Watches the opened folder while the window is open; released with the window.
-  private var watcher: FolderWatcher?
-
-  /// The opened folder as the watcher spells changed paths.
-  private var watchedRoot: URL?
-
-  /// Folders changed on disk, waiting for the next background read.
-  private var stale = [URL]()
+  /// The opened folder on disk; nil in an empty window.
+  private var opened: OpenedFolder?
 
   /// The pane's item changed on disk; it's shown again once the changed folders are read.
   private var isPaneStale = false
 
-  /// Reads `folders` into `tree` off the main thread.
-  @concurrent
-  private nonisolated static func reading(
-    _ folders: [URL],
-    into tree: FolderTree,
-    with reader: FolderReader,
-  ) async -> FolderTree {
-    folders.reduce(tree) { $0.loading($1, with: reader) }
+  private var tree: FolderTree? {
+    opened?.tree
+  }
+
+  /// Starts on `folder`; the one before, its reads and its watcher go as it's released.
+  private func read(_ folder: URL?) {
+    opened?.didRead = nil
+    opened = folder.map { OpenedFolder(root: $0, reader: reader) }
+    opened?.didRead = { [weak self] in self?.loadOutline() }
+    opened?.didChange = { [weak self] in self?.didChangeOnDisk($0) }
+    opened?.watch()
+    loadOutline()
+    showSelection()
   }
 
   /// He did something in the sidebar; showing something else goes on the trail.
@@ -203,72 +206,31 @@ final class FolderWindowModel {
     loadOutline()
 
     if isNewSelection {
+      form = .page
       showSelection()
     }
   }
 
-  private func refresh() {
-    loadOutline()
-    showSelection()
-  }
-
-  /// Draws what's read so far, then reads what the outline needs next in the background.
+  /// Draws what's read so far, then reads what the outline needs next in the background, until nothing
+  /// is left.
   private func loadOutline() {
-    guard let tree else {
+    guard let opened else {
       rows = []
       return
     }
 
-    state = state.reconciled(with: tree)
-    rows = Outline.rows(tree: tree, expanded: state.expanded)
+    state = state.reconciled(with: opened.tree)
+    rows = Outline.rows(tree: opened.tree, expanded: state.expanded)
+    opened.read(Outline.foldersToLoad(state: state, tree: opened.tree))
 
-    guard loading == nil else {
-      return
-    }
-
-    let pending = stale + Outline.foldersToLoad(state: state, tree: tree)
-    guard !pending.isEmpty else {
+    if !opened.isReading {
       showSelectionIfStale()
-      return
-    }
-
-    stale = []
-
-    loading = Task { [reader] in
-      didRead(await Self.reading(pending, into: tree, with: reader))
-    }
-  }
-
-  /// Keeps the result unless another folder was opened meanwhile, then reads on until nothing is left.
-  private func didRead(_ read: FolderTree) {
-    loading = nil
-
-    if read.root == tree?.root {
-      tree = read
-    }
-
-    loadOutline()
-  }
-
-  /// Starts watching the opened folder; the old watcher, if any, stops as it's released.
-  private func watch() {
-    watchedRoot = folder.map(reader.canonicalURL(of:))
-
-    watcher = watchedRoot.flatMap { root in
-      FolderWatcher(folder: root) { [weak self] paths in
-        self?.didChangeOnDisk(paths)
-      }
     }
   }
 
   private func didChangeOnDisk(_ paths: [String]) {
-    guard let tree, let watchedRoot else {
-      return
-    }
-
-    let changes = DiskChanges(paths: paths, watchedRoot: watchedRoot, tree: tree, selection: state.selection)
-    stale += changes.foldersToReread
-    isPaneStale = isPaneStale || changes.isPaneAffected
+    let isAffected = opened?.note(paths, selection: state.selection) == true
+    isPaneStale = isPaneStale || isAffected
     loadOutline()
   }
 
@@ -281,12 +243,85 @@ final class FolderWindowModel {
     showSelection()
   }
 
-  /// A selection whose folders aren't read yet is shown again once the reads land.
+  /// Has the selection's content made in the background; what's showing stays until it's ready.
   private func showSelection() {
-    content = SelectionPreview.content(for: state.selection, in: tree, reader: reader, theme: theme)
-    isPaneStale = content == .notReadYet
-    finder.didShow(documentID: documentID, isPage: content.showsPage)
     navigator.didShow()
+
+    let work = { @Sendable [selection = state.selection, form, tree, reader, theme] in
+      SelectionPreview.content(for: selection, form: form, in: tree, reader: reader, theme: theme)
+    }
+
+    loader.load(documentID, work: work) { [weak self, reads = opened?.reads] content in
+      self?.didMake(content, afterReads: reads)
+    }
+  }
+
+  /// A selection whose folders weren't read yet is shown again once the reads land, or now if they did
+  /// meanwhile.
+  private func didMake(_ content: PaneContent, afterReads reads: Int?) {
+    self.content = content
+    finder.didShow(documentID: documentID, isPage: content.showsPage)
+
+    if content == .notReadYet {
+      isPaneStale = true
+
+      if opened?.isReading == false, reads != opened?.reads {
+        showSelectionIfStale()
+      }
+    }
+  }
+
+}
+
+// MARK: - Page or source
+
+extension FolderWindowModel {
+
+  // MARK: Internal
+
+  var isShowingSource: Bool {
+    form == .source
+  }
+
+  /// Whether what's showing has a source to switch to, or back from.
+  var canToggleSource: Bool {
+    page?.hasSource == true && page?.id == documentID
+  }
+
+  /// View > Show Source, and back to the same place on the page.
+  func toggleSource() {
+    if isShowingSource {
+      showPage(at: pagePlace)
+    } else {
+      pagePlace = place
+      form = .source
+      showSelection()
+    }
+  }
+
+  /// From the source, back to the page.
+  func showPage(at start: PageStart?) {
+    navigator.willStart(at: start)
+    form = .page
+    showSelection()
+  }
+
+  /// The page's process died while it was busy.
+  func didStopPage(_ page: RenderedPage) {
+    loader.didStopPage()
+    content = .problem(PaneProblem(itemName: page.file.lastPathComponent, kind: .pageStopped))
+    finder.didShow(documentID: documentID, isPage: false)
+  }
+
+  // MARK: Private
+
+  private var page: RenderedPage? {
+    switch content {
+    case .page(let page):
+      page
+    default:
+      nil
+    }
   }
 
 }
@@ -299,13 +334,13 @@ extension FolderWindowModel {
     state.textSize ?? .normal
   }
 
-  /// Whether there's a page, and its text isn't the normal size already.
+  /// Whether there's a page with text, and it isn't the normal size already.
   var canResetTextSize: Bool {
-    content.showsPage && !textSize.isNormal
+    page?.hasText == true && !textSize.isNormal
   }
 
   func canChangeTextSize(_ step: TextSize.Step) -> Bool {
-    content.showsPage && textSize.canMove(step)
+    page?.hasText == true && textSize.canMove(step)
   }
 
   func changeTextSize(_ step: TextSize.Step) {

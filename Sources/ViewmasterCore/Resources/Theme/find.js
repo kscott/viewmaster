@@ -202,9 +202,16 @@
       }
     }
 
+    // The page itself scrolls sideways when it's a whole file of code or a wide table.
     var place = range.getBoundingClientRect();
-    if (place.top < 0 || place.bottom > window.innerHeight) {
-      window.scrollBy({ top: place.top - window.innerHeight / 3, behavior: "instant" });
+    var isAcross = place.left >= 0 && place.right <= document.documentElement.clientWidth;
+    var isDown = place.top >= 0 && place.bottom <= window.innerHeight;
+    if (!isAcross || !isDown) {
+      window.scrollBy({
+        left: isAcross ? 0 : place.left - window.innerWidth / 3,
+        top: isDown ? 0 : place.top - window.innerHeight / 3,
+        behavior: "instant",
+      });
     }
   }
 

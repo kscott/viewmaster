@@ -83,6 +83,48 @@ enum FolderReaderSpec {
     }
   }
 
+  struct Sizes {
+    @Test
+    func `a file's size is its bytes, a symlink's its target's`() throws {
+      let folder = try TemporaryFolder()
+      let link = try folder.symlink("link.txt", to: try folder.file("film.txt", "Heat"))
+
+      #expect(try FolderReader().size(of: link) == 4)
+    }
+
+    @Test
+    func `a file that isn't there has no size`() throws {
+      let folder = try TemporaryFolder()
+
+      #expect(throws: FolderReadError(itemName: "gone.txt", cause: .missing)) {
+        try FolderReader().size(of: folder.url.appendingPathComponent("gone.txt"))
+      }
+    }
+  }
+
+  struct TextOrNot {
+    @Test
+    func `a file with a zero byte near its start isn't text`() throws {
+      let folder = try TemporaryFolder()
+
+      #expect(!FolderReader().holdsText(try folder.data("tool", Data([0x7F, 0x00]))))
+    }
+
+    @Test(arguments: ["", "café"])
+    func `any other file is, an empty one included`(text: String) throws {
+      let folder = try TemporaryFolder()
+
+      #expect(FolderReader().holdsText(try folder.file("notes", text)))
+    }
+
+    @Test
+    func `a file that can't be read counts as text, so reading it says why`() throws {
+      let folder = try TemporaryFolder()
+
+      #expect(FolderReader().holdsText(folder.url.appendingPathComponent("gone")))
+    }
+  }
+
   struct SymlinkedFolders {
     @Test
     func `a symlinked folder's items are listed under the link`() throws {
@@ -126,8 +168,8 @@ enum FolderReaderSpec {
     @Test
     func `a symlink keeps its own name and is what it leads to`() throws {
       let folder = try TemporaryFolder()
-      let script = try folder.file("run.sh", "#!/bin/sh")
-      let link = try folder.symlink("harmless.txt", to: script)
+      let app = try folder.folder("Reader.app")
+      let link = try folder.symlink("harmless.txt", to: app)
 
       let facts = FolderReader().facts(at: link)
 

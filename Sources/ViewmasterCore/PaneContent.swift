@@ -4,7 +4,7 @@ import Foundation
 
 /// What the main pane shows. Everything that isn't a page names its item (constitution V).
 public enum PaneContent: Equatable, Sendable {
-  /// A rendered Markdown file, or a folder's README or index.
+  /// A file Viewmaster shows, or a folder's README or index.
   case page(RenderedPage)
 
   /// A folder with no README or index (FR-016).
@@ -61,14 +61,24 @@ public struct PaneProblem: Error, Equatable, Sendable {
     self.kind = kind
   }
 
+  /// Why reading failed; `missingKind` says what it means for the item to be gone.
+  init(_ error: FolderReadError, missingKind: Kind) {
+    let kind = error.cause == .missing ? missingKind : .unreadable(reason: error.reason)
+    self.init(itemName: error.itemName, kind: kind)
+  }
+
   // MARK: Public
 
   public enum Kind: Equatable, Sendable {
     case unreadable(reason: String)
     case missing
     case folderMissing
-    case emptyFolder
+    case empty
+    case tooBig
     case themeMissing
+
+    /// WebKit's process for the page died, as it can on a huge one.
+    case pageStopped
   }
 
   public let itemName: String
@@ -80,8 +90,10 @@ public struct PaneProblem: Error, Equatable, Sendable {
     case .unreadable: "Can’t read “\(itemName)”"
     case .missing: "“\(itemName)” was removed"
     case .folderMissing: "The folder “\(itemName)” was removed"
-    case .emptyFolder: "“\(itemName)” is empty"
+    case .empty: "“\(itemName)” is empty"
+    case .tooBig: "“\(itemName)” is too big to show"
     case .themeMissing: "Viewmaster’s theme file “\(itemName)” is missing"
+    case .pageStopped: "The page for “\(itemName)” stopped working"
     }
   }
 
@@ -90,9 +102,11 @@ public struct PaneProblem: Error, Equatable, Sendable {
     switch kind {
     case .unreadable(let reason): reason
     case .themeMissing: "Reinstall the app."
+    case .pageStopped: "Go to another file and back to try again."
     case .missing,
          .folderMissing,
-         .emptyFolder: nil
+         .empty,
+         .tooBig: nil
     }
   }
 

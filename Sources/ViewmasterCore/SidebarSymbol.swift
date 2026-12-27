@@ -3,8 +3,8 @@ import Foundation
 /// The system symbol the sidebar draws for an item: what kind of thing it is (FR-002).
 ///
 /// This isn't `FileKind`, though they look alike: `FileKind` says how a file renders, and lumps
-/// images, spreadsheets and text together as Quick Look's; the symbol says what the file is.
-/// Markdown and code are the same sets in both, so those are read from `FileKind`.
+/// images and spreadsheets together as Quick Look's; the symbol says what the file is. Markdown and
+/// code are the same sets in both, so those are read from there.
 public enum SidebarSymbol {
 
   // MARK: Public
@@ -20,7 +20,7 @@ public enum SidebarSymbol {
       return "doc.text"
     }
 
-    if FileKind.codeLanguages[ext] != nil {
+    if SourceLanguage.byExtension[ext] != nil {
       return "curlybraces"
     }
 

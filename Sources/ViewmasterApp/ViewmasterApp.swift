@@ -51,6 +51,10 @@ struct ViewmasterApp: App {
 
         Divider()
 
+        ShowSourceItem(frontWindow: appDelegate.frontWindow)
+
+        Divider()
+
         BottomBarItem(.path)
         BottomBarItem(.status)
 

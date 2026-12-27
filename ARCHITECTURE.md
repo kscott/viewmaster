@@ -12,8 +12,8 @@ Swift package, built with SwiftPM and the Command Line Tools. No Xcode project.
 
 | Target | Kind | Imports | Job |
 |---|---|---|---|
-| `ViewmasterCore` | library | Foundation, Apex | Every decision: file classification (`FileKind`), the sidebar's rows, symbols and accent (`Outline`, `SidebarSymbol`, `ThemeColor`), reading folders (`FolderReader`, `FolderListing`), Marked's render settings and the themed page (`RenderSettings`, `MarkdownRenderer`, `PageBuilder`, `PageAddress`), what the pane shows (`SelectionPreview`, `FolderLanding`, `PaneContent`), finding in the page (`FindOptions`, `FindPattern`, `FindPosition`, `RecentSearches`), the page's text size (`TextSize`), links and the way back (`FileFacts`, `LinkTarget`, `PageStart`, `Trail`), the path bar and status bar (`PathPart`, `StatusLine`), launch and windows (`WindowTitle`, `WindowState`, `PagePlace`, `LaunchPlan`, `OpenFolders`, `InitialWindowFrame`, `OpenDialogStart`, `OpenDialogChoice`, `OpenRequest`), updates and releases (`UpdaterSetup`, `AppVersion`, `ReleaseNotes`, `AppcastItem`, `Appcast`, `FeedCheck`, `ReleaseProblem`). Resources: the bundled theme (`Resources/Theme/`). |
-| `ViewmasterApp` | executable | SwiftUI, AppKit, WebKit, Sparkle, ViewmasterCore | `AppDelegate` owns folder windows, launch and `Updates` (Sparkle's updater and Check for Updates…); each `FolderWindowController` is an `NSWindow` whose content is `FolderSplitViewController` (AppKit's sidebar split: `SidebarOutlineController`, an `NSOutlineView`, beside SwiftUI's `PaneView`); `PageView` is the web view, fed by `PageFileHandler`; each window's `PageFinder` runs its search through `FindScript` and shows it in `FindBarController`, with `FindCommands` as Edit > Find and `FindPasteboard` as the search text Mac apps share; each window's `PageNavigator` follows links and keeps the trail, asking and moving the page through `PageScript`, with `TrailToolbarItem` as the arrows and `TrailItems` as the Go menu; `PathBar` and `StatusBar` are the bars at the bottom of the page, with `BottomBar` as their look and View menu items; `TextSizeItems` is the View menu's text size items; `RecentFolders` feeds Open Recent; `FrontFolderWindow` tells the View, Go and Find menus which window they act on. Draws what Core decides. |
+| `ViewmasterCore` | library | Foundation, Apex | Every decision: file classification (`FileKind`, `SourceLanguage`), the sidebar's rows, symbols and accent (`Outline`, `SidebarSymbol`, `ThemeColor`), reading folders (`FolderReader`, `FolderListing`), Marked's render settings and the themed page (`RenderSettings`, `MarkdownRenderer`, `PageBuilder`, `PageAddress`, `PageID`), every kind of text file as a page (`FilePage` picks among `SourceFragment`, `TableFragment` and `PictureFragment`; `DelimitedText`, `JSONLayout`, `HTMLText`, and `RenderLimits` and `PageNote` for files too big for one), what the pane shows (`SelectionPreview`, `FolderLanding`, `PaneContent`), finding in the page (`FindOptions`, `FindPattern`, `FindPosition`, `RecentSearches`), the page's text size (`TextSize`), links and the way back (`FileFacts`, `LinkTarget`, `PageStart`, `Trail`), the path bar and status bar (`PathPart`, `StatusLine`), launch and windows (`WindowTitle`, `WindowState`, `PagePlace`, `LaunchPlan`, `OpenFolders`, `InitialWindowFrame`, `OpenDialogStart`, `OpenDialogChoice`, `OpenRequest`), updates and releases (`UpdaterSetup`, `AppVersion`, `ReleaseNotes`, `AppcastItem`, `Appcast`, `FeedCheck`, `ReleaseProblem`). Resources: the bundled theme (`Resources/Theme/`). |
+| `ViewmasterApp` | executable | SwiftUI, AppKit, WebKit, Sparkle, ViewmasterCore | `AppDelegate` owns folder windows, launch and `Updates` (Sparkle's updater and Check for Updates…); each `FolderWindowController` is an `NSWindow` whose content is `FolderSplitViewController` (AppKit's sidebar split: `SidebarOutlineController`, an `NSOutlineView`, beside SwiftUI's `PaneView`); `FolderWindowModel` is one window's state, over an `OpenedFolder`, which reads and watches the disk, and a `PaneLoader`, which has the pane's content made in the background; `PageView` is the web view, fed by `PageFileHandler`; each window's `PageFinder` runs its search through `FindScript` and shows it in `FindBarController`, with `FindCommands` as Edit > Find and `FindPasteboard` as the search text Mac apps share; each window's `PageNavigator` follows links and keeps the trail, asking and moving the page through `PageScript`, with `TrailToolbarItem` as the arrows and `TrailItems` as the Go menu; `PathBar` and `StatusBar` are the bars at the bottom of the page, with `BottomBar` as their look and View menu items; `TextSizeItems` and `ShowSourceItem` are the View menu's items for the page; `RecentFolders` feeds Open Recent; `FrontFolderWindow` tells the View, Go and Find menus which window they act on. Draws what Core decides. |
 | `ViewmasterRelease` | executable (`viewmaster-release`) | Foundation, ViewmasterCore | The release script's checks and the feed: `notes`, `rises`, `appcast`, `verify-feed`. Parses arguments and prints Core's answers. |
 | `ViewmasterCoreTests` | tests | Testing, ViewmasterCore | Swift Testing, one `*Spec.swift` per Core source file. |
 
@@ -50,7 +50,7 @@ rule. Core imports no UI framework, so the package graph enforces the boundary.
 **2026-11-29 — `FileKind` from extension only.** Markdown (`md`, `markdown`, `mdown`, `mkd`,
 `mmd`), CSV/TSV, PDF, a fixed map of code extensions to highlight.js language names, everything
 else → Quick Look. No content sniffing. `.txt` and `.html` deliberately go to Quick Look for
-now.
+now. (Replaced 2026-12-26 by "Every text file is a page", but for `.html`, which waits for #112.)
 
 **2026-11-29 — Spec Kit 1.4.5 with Python scripts.** Same workflow as Get Clear, current
 version. The shell variant of Spec Kit's scripts calls `sed` (`create-new-feature.sh`, a
@@ -331,6 +331,28 @@ files handed in while running and `LaunchPlan` at launch all go through it. A no
 goes on its trail, so Back returns; one already showing keeps its place. `Info.plist` claims Markdown as an
 Alternate viewer and imports its type, since macOS doesn't know every extension `FileKind` does.
 
+**2026-12-26 — Every text file is a page (spec 007, #57, #56).** Core turns each kind into a fragment for
+the same `PageBuilder` page as a note, so find, text size, links and live update come along. `FileKind`
+goes by known names, then extensions, never the Mac's own file types: they count RTF and HTML as text and
+don't know `.resolved` or `.toml`. Only a file with neither is opened, when it's chosen, linked to or
+offered in the Open dialog: a zero byte in its first 8 KB means it isn't text, a `#!` line names the
+language, and the rest are shell (Ken). A link's kind is its target's. `FileFacts.shown` replaces "note", so links, the
+Open dialog and `OpenRequest` all grew with it, and only what Viewmaster can't show can count as a program.
+
+**2026-12-26 — Limits go by time, not kind (spec 007).** Measured in `specs/007-text-files/research.md` and
+kept in `RenderLimits`. A short file is colored as its page loads. A long one shows plain first while
+`color-worker.js` colors it beside the page; the page works out what putting the colors in would cost, since
+that can't be interrupted, and gives up past 5 seconds. A table with too many cells and a note too long for Apex
+show as text, with a `PageNote` saying why. The biggest files aren't read at all.
+
+**2026-12-26 — The pane's content is made off the main thread (spec 007).** `PaneLoader` runs Core's
+`SelectionPreview` in the background and drops an answer he's no longer waiting for; the old page stays until
+the new one is ready, under a spinner after half a second. A page left while still busy would hold up the
+next one in the same web view, so the next gets a new web view. Apex keeps shared state, so
+`MarkdownRenderer` renders one note at a time. A page is a `PageID`, the item and its form, page or source: Show
+Source is another document, with no place of its own. When a page's process dies while idle, macOS wanted
+its memory and the page loads again; one that dies while busy would die again, so the window says so.
+
 ---
 
 ## Improvement backlog
@@ -338,10 +360,6 @@ Alternate viewer and imports its type, since macOS doesn't know every extension 
 - **Moving the Airbnb pin.** Bump the `revision:` in `Package.swift` deliberately, run
   `swift package resolve` in Ken's terminal, then `./scripts/format` and review the diff as
   its own commit.
-
-- **The pane still reads and renders on the main thread.** Folders read in the background; a
-  note or a folder's README is read and rendered on the main actor. Fine for notes so far;
-  move it to the background task if a large note ever stalls a click.
 
 - **The page's script is called in two styles.** `FindScript` passes arguments to
   `callAsyncJavaScript`; `PageView`'s coordinator writes them into the text it hands to
