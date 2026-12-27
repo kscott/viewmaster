@@ -103,7 +103,7 @@
 /* What shows through a picture's clear parts on the dark page, so dark lines can be seen: tinted, not
    white (Ken, 2026-12-27). */
 .inverted .viewmaster-picture {
-  background-color: #e9e6df;
+  background-color: #f6f4ef;
 }
 
 /* Why the page isn't what he'd expect: no colors, no table. */
