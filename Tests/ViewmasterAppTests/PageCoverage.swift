@@ -58,8 +58,16 @@ final class PageCoverage: NSObject, WKScriptMessageHandler {
 
   private static let message = "pageCounts"
   private static let read = "JSON.stringify(self.__coverage__ || {})"
+
+  /// The marked worker's answers carry its own counts (`scripts/page-coverage/instrument.mjs`).
   private static let handOver = """
-    window.addEventListener("pagehide", () => window.webkit.messageHandlers.\(message).postMessage(\(read)))
+    window.addEventListener("pagehide", () => window.webkit.messageHandlers.\(message).postMessage(\(read)));
+    window.Worker = class extends window.Worker {
+      constructor(address) {
+        super(address);
+        this.addEventListener("message", (event) => Object.assign(self.__coverage__, event.data.counts));
+      }
+    }
     """
 
   private let counts: URL

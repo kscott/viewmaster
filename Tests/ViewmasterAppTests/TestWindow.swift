@@ -12,8 +12,7 @@ final class TestWindow {
 
   /// Opens `folderName` holding `files`, and returns once the first one's page is showing.
   init(folderName: String = "Notes", files: KeyValuePairs<String, String> = ["note.md": "# Note"]) async throws {
-    // Never in the Dock, and never in front of what he's doing.
-    NSApplication.shared.setActivationPolicy(.accessory)
+    try await TestApp.run()
 
     contents = try TestFolder(named: folderName, files: files)
     folder = contents.url
@@ -91,6 +90,21 @@ final class TestWindow {
     editor.doCommand(by: command)
   }
 
+  /// The mouse's button going down or up at a place in the window.
+  func mouse(_ type: NSEvent.EventType, at place: NSPoint) throws -> NSEvent {
+    try #require(NSEvent.mouseEvent(
+      with: type,
+      location: place,
+      modifierFlags: [],
+      timestamp: ProcessInfo.processInfo.systemUptime,
+      windowNumber: window.windowNumber,
+      context: nil,
+      eventNumber: 0,
+      clickCount: 1,
+      pressure: 1,
+    ))
+  }
+
   /// Waits until a line of JavaScript gives this answer in the page.
   func waitForPage(_ script: String, toBe expected: String) async throws {
     let page = try #require(finder.script.page)
@@ -98,19 +112,14 @@ final class TestWindow {
     var answer = ""
 
     while answer != expected {
-      try #require(ContinuousClock.now - start < .seconds(20), "The page says “\(answer)”, not “\(expected)”.")
+      try #require(ContinuousClock.now - start < Wait.limit, "The page says “\(answer)”, not “\(expected)”.")
       answer = try await page.evaluateJavaScript("String(\(script))") as? String ?? ""
     }
   }
 
   /// Waits for something the window does in its own time; fails after a generous limit.
-  func wait(until isDone: () -> Bool) async throws {
-    let start = ContinuousClock.now
-
-    while !isDone() {
-      try #require(ContinuousClock.now - start < .seconds(20), "The window never got there.")
-      try await Task.sleep(for: .milliseconds(10))
-    }
+  func wait(until isDone: () async throws -> Bool) async throws {
+    try await Wait.until(isDone)
   }
 
   // MARK: Private
@@ -140,22 +149,10 @@ final class TestWindow {
   }
 
   private func click(_ control: NSControl, at share: Double) throws {
-    let place = NSPoint(x: control.bounds.width * share, y: control.bounds.midY)
+    let place = control.convert(NSPoint(x: control.bounds.width * share, y: control.bounds.midY), to: nil)
 
     for type in [NSEvent.EventType.leftMouseDown, .leftMouseUp] {
-      let event = try #require(NSEvent.mouseEvent(
-        with: type,
-        location: control.convert(place, to: nil),
-        modifierFlags: [],
-        timestamp: ProcessInfo.processInfo.systemUptime,
-        windowNumber: window.windowNumber,
-        context: nil,
-        eventNumber: 0,
-        clickCount: 1,
-        pressure: 1,
-      ))
-
-      window.sendEvent(event)
+      try window.sendEvent(mouse(type, at: place))
     }
   }
 

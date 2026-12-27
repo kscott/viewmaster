@@ -32,9 +32,49 @@ fi
 # test binary so @rpath/Testing.framework and @rpath/lib_TestingInterop.dylib
 # resolve at run time. DYLD_* env vars are stripped from the Apple-signed
 # swiftpm-testing-helper by SIP, so rpaths are the only option.
-exec swift test \
+LOG=$(mktemp)
+
+# A run that hangs is stopped, and fails (Ken, 2026-12-27: "tests can't take this long going
+# forward"). The limit is for each package target's tests once they're running; building isn't
+# counted, since a first build takes as long as it takes.
+LIMIT=120
+
+stop_when_stuck() {
+    local running="" since=0
+    while sleep 1; do
+        local swift_test helper
+        swift_test=$(pgrep -P $$ -f "swift-test|swift test" | head -1)
+        [[ -n "$swift_test" ]] || continue
+        helper=$(pgrep -P "$swift_test" -f swiftpm-testing-helper | head -1)
+        if [[ -z "$helper" || "$helper" != "$running" ]]; then
+            running=$helper
+            since=$SECONDS
+        elif (( SECONDS - since >= LIMIT )); then
+            echo "error: the tests were still running after $LIMIT seconds, so they were stopped" >&2
+            kill "$helper"
+        fi
+    done
+}
+
+stop_when_stuck &
+WATCH=$!
+trap 'kill "$WATCH" 2>/dev/null; rm -f "$LOG"' EXIT
+
+swift test \
     -Xswiftc -F -Xswiftc "$FRAMEWORKS" \
     -Xlinker -rpath -Xlinker "$FRAMEWORKS" \
     -Xlinker -rpath -Xlinker "$INTEROP_LIB" \
     ${PLUGIN_ARGS[@]+"${PLUGIN_ARGS[@]}"} \
-    "$@"
+    "$@" 2>&1 | tee "$LOG"
+STATUS=${PIPESTATUS[0]}
+
+# AppKit can stop the test process's main loop, and Swift then exits as if all went well, with tests
+# still to run (#128). Every run that starts has to end with its summary.
+STARTED=$(grep -c "Test run started" "$LOG")
+ENDED=$(grep -cE "Test run with .* (passed|failed) after" "$LOG")
+if [[ "$STATUS" == 0 && "$STARTED" != "$ENDED" ]]; then
+    echo "error: a test run stopped before it finished" >&2
+    exit 1
+fi
+
+exit "$STATUS"

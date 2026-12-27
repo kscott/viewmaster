@@ -1,13 +1,21 @@
 import AppKit
 import ViewmasterCore
 
+// MARK: - HandedOver
+
+/// SwiftUI makes the app delegate itself, so a test that starts the whole app hands over its
+/// surroundings here; nil otherwise. Not in `Surroundings`: a type on the main actor can't hold a
+/// task-local for every compiler we build with.
+enum HandedOver {
+  @TaskLocal static var surroundings: Surroundings?
+}
+
+// MARK: - Surroundings
+
 /// What the app shares with the rest of the Mac: its settings, the recent list, the search text, its
 /// own files, and putting things on screen. Tests put their own in its place, so they never touch his.
 @MainActor
 struct Surroundings {
-  /// Set while a test starts the app, whose delegate SwiftUI makes itself; nil otherwise.
-  @TaskLocal nonisolated static var current: Surroundings?
-
   var defaults = UserDefaults.standard
   var recentFolders = RecentFolders()
   var findPasteboard = FindPasteboard()

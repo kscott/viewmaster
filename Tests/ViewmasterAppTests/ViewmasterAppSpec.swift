@@ -4,7 +4,7 @@ import Testing
 
 /// The running app's menus. Each file of menu items has its tests in an extension of this one, so they
 /// all take turns with the one app.
-@Suite(.serialized)
+@Suite(.oneAtATime)
 @MainActor
 struct ViewmasterAppSpec {
 
@@ -32,8 +32,7 @@ struct ViewmasterAppSpec {
     func `Open Recent lists the folder opened`() async throws {
       let app = try await TestApp.showingNote()
       app.mac.recentFolders.note(app.folder.url)
-      let recent = try #require(app.item("Open Recent")?.submenu)
-      #expect(recent.items.first?.title == "Notes")
+      try await app.wait { try app.item("Open Recent")?.submenu?.items.first?.title == "Notes" }
     }
 
     @Test

@@ -43,14 +43,7 @@ extension ViewmasterAppSpec {
       let page = try #require(app.model.finder.script.page)
       _ = try await page.evaluateJavaScript("document.body.style.minHeight = '5000px'; scrollTo(0, 3000); true")
       try await app.choose("Jump to Selection")
-
-      let start = ContinuousClock.now
-      var isBack = false
-
-      while !isBack {
-        try #require(ContinuousClock.now - start < .seconds(20), "The page never went back.")
-        isBack = try await page.evaluateJavaScript("scrollY < 1000") as? Bool ?? false
-      }
+      try await app.wait { try await page.evaluateJavaScript("scrollY < 1000") as? Bool ?? false }
     }
   }
 

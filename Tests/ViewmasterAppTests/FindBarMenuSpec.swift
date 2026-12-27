@@ -3,7 +3,8 @@ import Testing
 import ViewmasterCore
 @testable import ViewmasterApp
 
-enum FindBarMenuSpec {
+@Suite(.oneAtATime)
+struct FindBarMenuSpec {
 
   // MARK: Internal
 

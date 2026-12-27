@@ -3,7 +3,8 @@ import Testing
 import ViewmasterCore
 @testable import ViewmasterApp
 
-enum PageNavigatorSpec {
+@Suite(.oneAtATime)
+struct PageNavigatorSpec {
 
   // MARK: Internal
 

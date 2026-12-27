@@ -9,6 +9,13 @@ const [theme, copy] = process.argv.slice(2).map((path) => resolve(path));
 rmSync(copy, { recursive: true, force: true });
 cpSync(theme, copy, { recursive: true });
 
+// The page can't read a worker's counts, so the worker's answers carry them (PageCoverage.swift).
+const worker = "color-worker.js";
+const sendsCounts = `
+const answer = self.postMessage.bind(self);
+self.postMessage = (message) => answer({ ...message, counts: self.__coverage__ });
+`;
+
 for (const name of pageScripts) {
   // `self` is the page, or the worker that colors long files.
   const marker = instrument.createInstrumenter({
@@ -17,5 +24,6 @@ for (const name of pageScripts) {
     coverageGlobalScopeFunc: false,
   });
   const source = join(theme, name);
-  writeFileSync(join(copy, name), marker.instrumentSync(readFileSync(source, "utf8"), source));
+  const marked = marker.instrumentSync(readFileSync(source, "utf8"), source);
+  writeFileSync(join(copy, name), name === worker ? marked + sendsCounts : marked);
 }

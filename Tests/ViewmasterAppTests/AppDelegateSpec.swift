@@ -3,7 +3,8 @@ import Testing
 import ViewmasterCore
 @testable import ViewmasterApp
 
-enum AppDelegateSpec {
+@Suite(.oneAtATime)
+struct AppDelegateSpec {
 
   @MainActor
   struct Launching {

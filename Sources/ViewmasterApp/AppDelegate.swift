@@ -17,7 +17,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
   /// How SwiftUI makes it.
   override convenience init() {
-    self.init(surroundings: Surroundings.current ?? Surroundings())
+    self.init(surroundings: HandedOver.surroundings ?? Surroundings())
   }
 
   // MARK: Internal

@@ -2,7 +2,8 @@ import Testing
 import ViewmasterCore
 @testable import ViewmasterApp
 
-enum ZoomToolbarItemSpec {
+@Suite(.oneAtATime)
+struct ZoomToolbarItemSpec {
 
   // MARK: Internal
 

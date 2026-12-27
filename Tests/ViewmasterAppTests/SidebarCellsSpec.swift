@@ -2,7 +2,8 @@ import AppKit
 import Testing
 @testable import ViewmasterApp
 
-enum SidebarCellsSpec {
+@Suite(.oneAtATime)
+struct SidebarCellsSpec {
   @MainActor
   struct Heading {
     @Test

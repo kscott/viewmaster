@@ -2,7 +2,8 @@ import AppKit
 import Testing
 @testable import ViewmasterApp
 
-enum FindBarControllerSpec {
+@Suite(.oneAtATime)
+struct FindBarControllerSpec {
 
   // MARK: Internal
 

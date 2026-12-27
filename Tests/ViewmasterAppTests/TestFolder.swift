@@ -10,7 +10,10 @@ final class TestFolder {
     url = home.appending(path: name, directoryHint: .isDirectory)
     try FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
 
+    // A name can have folders in it.
     for (name, text) in files {
+      let folder = file(name).deletingLastPathComponent()
+      try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
       try Data(text.utf8).write(to: file(name))
     }
   }

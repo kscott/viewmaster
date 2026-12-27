@@ -4,13 +4,14 @@ import Testing
 
 /// The whole app, running in the test process with its real menus and one invisible window on a
 /// folder of its own. An app runs once per process, so its tests share it and take turns
-/// (`ViewmasterAppSpec` is serialized).
+/// (`OneAtATime`).
 @MainActor
 final class TestApp {
 
   // MARK: Lifecycle
 
   private init() async throws {
+    // Never in the Dock, and never in front of what he's doing.
     NSApplication.shared.setActivationPolicy(.accessory)
     folder = try TestFolder(files: ["note.md": "# Note\n\nA needle, and a needle.", "other.md": "# Other"])
     mac = TestSurroundings(defaultFolder: folder.url)
@@ -23,12 +24,14 @@ final class TestApp {
     // From the run loop, not a task: the app's own loop never returns, and tasks go on inside it.
     RunLoop.main.perform { [surroundings = mac.surroundings] in
       MainActor.assumeIsolated {
-        Surroundings.$current.withValue(surroundings) { ViewmasterApp.main() }
+        HandedOver.$surroundings.withValue(surroundings) { ViewmasterApp.main() }
       }
     }
 
     try await wait { mac.controllers.first != nil && NSApp.mainMenu != nil }
     try window.becomeMain()
+    try await show("note.md")
+    try await PageCoverage.follow(#require(model.finder.script.page))
   }
 
   // MARK: Internal
@@ -54,6 +57,13 @@ final class TestApp {
     _ = try await finder.script.page?.evaluateJavaScript("getSelection().removeAllRanges(); true")
     try await app.wait { try !finder.hasSelection && app.window.views(NSSearchField.self).isEmpty }
     return app
+  }
+
+  /// Starts the app if it isn't running. Every window test needs it: without a running app, AppKit
+  /// stops the main loop when it's sent an event, which ends the whole test run.
+  static func run() async throws {
+    try #require(OneAtATime.hasTurn, "A suite that uses a window needs @Suite(.oneAtATime).")
+    _ = try await start.value
   }
 
   /// Opens the find bar, and waits until its field has the keyboard.
@@ -123,13 +133,8 @@ final class TestApp {
     NSApp.postEvent(event, atStart: false)
   }
 
-  func wait(until isDone: () throws -> Bool) async throws {
-    let start = ContinuousClock.now
-
-    while try !isDone() {
-      try #require(ContinuousClock.now - start < .seconds(20), "The app never got there.")
-      try await Task.sleep(for: .milliseconds(10))
-    }
+  func wait(until isDone: () async throws -> Bool) async throws {
+    try await Wait.until(isDone)
   }
 
   // MARK: Private
