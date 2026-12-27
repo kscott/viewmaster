@@ -19,6 +19,13 @@ public enum SizeCommand: Equatable, Hashable, Sendable {
     }
   }
 
+  /// What a toolbar button for the command says when he points at it: the title in sentence case, as
+  /// Apple's guidelines ask of tooltips.
+  public func tip(for sizing: PageSizing?) -> String {
+    let title = title(for: sizing)
+    return title.prefix(1) + title.dropFirst().lowercased()
+  }
+
   /// The window's state after the command; nil when it would change nothing, and the item is dimmed.
   /// `drawnPercent` is how large the page says its picture is drawn, nil until it has.
   public func applied(to state: WindowState, sizing: PageSizing, drawnPercent: Double?) -> WindowState? {

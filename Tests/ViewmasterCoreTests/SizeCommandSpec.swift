@@ -27,6 +27,14 @@ enum SizeCommandSpec {
     }
   }
 
+  struct Tips {
+    @Test
+    func `a tip is the title in sentence case`() {
+      let command = SizeCommand.step(.bigger)
+      #expect([.text, .picture(.bitmap)].map(command.tip) == ["Make text bigger", "Zoom in"])
+    }
+  }
+
   struct OnText {
     @Test
     func `bigger makes the text bigger`() {
