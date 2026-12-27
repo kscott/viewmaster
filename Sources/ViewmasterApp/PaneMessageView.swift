@@ -25,6 +25,9 @@ struct PaneMessageView: View {
 }
 
 extension PaneMessageView {
+
+  // MARK: Internal
+
   static let noFolderOpen = PaneMessageView(
     title: "No folder open",
     detail: "Press ⌘O, or choose File > Open…, to pick a folder.",
@@ -44,6 +47,22 @@ extension PaneMessageView {
   }
 
   static func problem(_ problem: PaneProblem) -> Self {
-    PaneMessageView(title: problem.headline, detail: problem.detail, systemImage: "questionmark.folder")
+    PaneMessageView(title: problem.headline, detail: problem.detail, systemImage: symbol(for: problem.kind))
   }
+
+  // MARK: Private
+
+  private static func symbol(for kind: PaneProblem.Kind) -> String {
+    switch kind {
+    case .empty,
+         .tooBig,
+         .pageStopped: "doc"
+
+    case .unreadable,
+         .missing,
+         .folderMissing,
+         .themeMissing: "questionmark.folder"
+    }
+  }
+
 }

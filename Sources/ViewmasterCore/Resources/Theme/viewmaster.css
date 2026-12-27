@@ -38,7 +38,18 @@
   padding: 0;
   overflow: visible;
   background: transparent;
+  color: inherit;
   font-size: 0.875rem;
+}
+
+#wrapper .viewmaster-source > code {
+  background: transparent;
+  color: inherit;
+}
+
+/* The theme's selection color for code is made for a light box, and can't be seen on the dark page. */
+.inverted .viewmaster-source :is(code, code span)::selection {
+  background-color: rgba(157, 193, 200, 0.5) !important;
 }
 
 .viewmaster-wraps > code {
@@ -74,7 +85,7 @@
 
 /* Why the page isn't what he'd expect: no colors, no table. */
 .viewmaster-page-note {
-  color: #777;
+  opacity: 0.6;
   font-size: 0.875rem;
 }
 
