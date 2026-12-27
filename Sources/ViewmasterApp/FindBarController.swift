@@ -33,18 +33,14 @@ final class FindBarController: NSViewController, NSSearchFieldDelegate {
     field.sendsSearchStringImmediately = true
     field.placeholderString = "Find"
 
-    // The focus ring is taller than the status bar has room for (Ken, 2026-12-27); the cursor shows
-    // where the keyboard is.
-    field.focusRingType = .none
-
     count.alignment = .center
     count.textColor = .secondaryLabelColor
     count.font = .monospacedDigitSystemFont(ofSize: NSFont.smallSystemFontSize, weight: .regular)
 
     arrows.target = self
     arrows.action = #selector(didClickArrow)
-    arrows.setToolTip("Find Previous", forSegment: 0)
-    arrows.setToolTip("Find Next", forSegment: 1)
+    arrows.setToolTip("Find previous", forSegment: 0)
+    arrows.setToolTip("Find next", forSegment: 1)
 
     let done = NSButton(title: "Done", target: self, action: #selector(didClickDone))
 

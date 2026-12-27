@@ -376,7 +376,7 @@ pixel. A place in a page (`PageOffset`) is now across as well as down.
 room for zoom buttons (#120) beside it in the narrowest window: measured, the toolbar's » button pushed the find
 bar into the overflow menu. The status bar makes a new `FindBarController` each time finding starts, so its field takes the
 keyboard as it appears. With the status bar hidden, `StatusBar.isShown` brings it back while finding. The controls
-are AppKit's small size, 20 points in a bar of 24, which leaves no room for the field's focus ring, so it has none.
+are AppKit's small size, 20 points in a bar of 24. The field keeps the Mac's focus ring, which is a close fit (Ken).
 
 ---
 
