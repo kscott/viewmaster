@@ -9,15 +9,56 @@ enum LaunchPlanSpec {
   struct HandedIn {
     @Test
     func `folders handed in open, each in its own window`() {
-      let plan = LaunchPlan(handedIn: [notes, docs], previouslyOpen: open(), defaultFolder: nil, defaultFolderExists: false)
+      let plan = LaunchPlan(
+        handedIn: [fresh(notes), fresh(docs)],
+        previouslyOpen: open(),
+        defaultFolder: nil,
+        defaultFolderExists: false,
+      )
 
       #expect(plan == .open([fresh(notes), fresh(docs)]))
     }
 
     @Test
+    func `a note handed in shows in its folder's window as it was last time`() {
+      let wide = OpenFolders.Window(folder: notes, state: WindowState(sidebarWidth: 310))
+
+      let shown = OpenFolders.Window(
+        folder: notes,
+        state: WindowState(selection: onPlan.state.selection, sidebarWidth: 310),
+      )
+
+      let plan = LaunchPlan(
+        handedIn: [onPlan],
+        previouslyOpen: open(wide),
+        defaultFolder: nil,
+        defaultFolderExists: false,
+      )
+
+      #expect(plan == .open([shown]))
+    }
+
+    @Test
+    func `notes handed in from one folder share a window, showing the last`() {
+      let onToday = OpenFolders.Window(
+        folder: notes,
+        state: WindowState(selection: notes.appendingPathComponent("today.md")),
+      )
+
+      let plan = LaunchPlan(
+        handedIn: [onPlan, onToday],
+        previouslyOpen: open(),
+        defaultFolder: nil,
+        defaultFolderExists: false,
+      )
+
+      #expect(plan == .open([onToday]))
+    }
+
+    @Test
     func `folders handed in open instead of last time's windows`() {
       let plan = LaunchPlan(
-        handedIn: [docs],
+        handedIn: [fresh(docs)],
         previouslyOpen: open(fresh(notes)),
         defaultFolder: nil,
         defaultFolderExists: false,
@@ -29,7 +70,7 @@ enum LaunchPlanSpec {
     @Test
     func `a folder handed in that was open last time comes back as it was`() {
       let plan = LaunchPlan(
-        handedIn: [notes],
+        handedIn: [fresh(notes)],
         previouslyOpen: open(onPlan),
         defaultFolder: nil,
         defaultFolderExists: false,
@@ -40,14 +81,14 @@ enum LaunchPlanSpec {
 
     @Test
     func `folders handed in open instead of the default folder`() {
-      let plan = LaunchPlan(handedIn: [docs], previouslyOpen: open(), defaultFolder: notes, defaultFolderExists: true)
+      let plan = LaunchPlan(handedIn: [fresh(docs)], previouslyOpen: open(), defaultFolder: notes, defaultFolderExists: true)
 
       #expect(plan == .open([fresh(docs)]))
     }
 
     @Test
     func `folders handed in open even when the default folder is missing`() {
-      let plan = LaunchPlan(handedIn: [docs], previouslyOpen: open(), defaultFolder: notes, defaultFolderExists: false)
+      let plan = LaunchPlan(handedIn: [fresh(docs)], previouslyOpen: open(), defaultFolder: notes, defaultFolderExists: false)
 
       #expect(plan == .open([fresh(docs)]))
     }
