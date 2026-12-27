@@ -102,6 +102,35 @@ enum FolderReaderSpec {
     }
   }
 
+  struct Versions {
+    @Test
+    func `a file that hasn't been saved keeps its version`() throws {
+      let folder = try TemporaryFolder()
+      let file = try folder.file("film.txt", "Heat")
+
+      #expect(try FolderReader().version(of: file) == FolderReader().version(of: file))
+    }
+
+    @Test
+    func `a file saved at another time is another version`() throws {
+      let folder = try TemporaryFolder()
+      let file = try folder.file("film.txt", "Heat")
+      let before = try FolderReader().version(of: file)
+      try FileManager.default.setAttributes([.modificationDate: Date(timeIntervalSince1970: 0)], ofItemAtPath: file.path)
+
+      #expect(try FolderReader().version(of: file) != before)
+    }
+
+    @Test
+    func `a file that isn't there has no version`() throws {
+      let folder = try TemporaryFolder()
+
+      #expect(throws: FolderReadError(itemName: "gone.txt", cause: .missing)) {
+        try FolderReader().version(of: folder.url.appendingPathComponent("gone.txt"))
+      }
+    }
+  }
+
   struct TextOrNot {
     @Test
     func `a file with a zero byte near its start isn't text`() throws {

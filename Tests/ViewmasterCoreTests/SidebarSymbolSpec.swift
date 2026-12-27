@@ -45,9 +45,9 @@ enum SidebarSymbolSpec {
       #expect(symbol("budget.xlsx") == "tablecells")
     }
 
-    @Test
-    func `an image shows a photo`() {
-      #expect(symbol("diagram.png") == "photo")
+    @Test(arguments: ["diagram.png", "AppIcon.icns"])
+    func `an image shows a photo`(name: String) {
+      #expect(symbol(name) == "photo")
     }
 
     @Test

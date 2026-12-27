@@ -32,7 +32,7 @@ public enum SidebarSymbol {
   private static let byExtension: [String: String] = symbols([
     "doc.plaintext": ["txt", "text", "log"],
     "tablecells": ["csv", "tsv", "xlsx", "xls", "numbers"],
-    "photo": ["png", "jpg", "jpeg", "gif", "heic", "tif", "tiff", "webp", "bmp", "svg"],
+    "photo": ["png", "jpg", "jpeg", "gif", "heic", "tif", "tiff", "webp", "bmp", "icns", "svg"],
     "doc.richtext": ["pdf", "doc", "docx", "rtf", "pages", "odt"],
     "curlybraces": ["html", "xml"],
     "doc.zipper": ["zip", "gz", "tgz", "tar", "bz2", "7z", "rar"],

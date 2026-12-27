@@ -1,6 +1,6 @@
 import Foundation
 
-/// Makes one file's page: chooses how its kind is drawn, and says so when it can't be (spec 007).
+/// Makes one file's page: chooses how its kind is drawn, and says so when it can't be (specs 007, 008).
 struct FilePage {
 
   // MARK: Internal
@@ -12,13 +12,17 @@ struct FilePage {
   /// `id` says which document the page is, and whether he asked for its source.
   func content(of file: URL, kind: FileKind, id: PageID) -> PaneContent {
     let name = file.lastPathComponent
-    guard kind.isText else {
+    guard kind.isShown else {
       return .noPreview(name: name)
     }
 
     do {
       guard try reader.size(of: file) <= limits.fileBytes else {
         return .problem(PaneProblem(itemName: name, kind: .tooBig))
+      }
+
+      guard kind.isText else {
+        return try bitmap(file, id: id)
       }
 
       guard reader.holdsText(file) else {
@@ -41,7 +45,7 @@ struct FilePage {
   private func page(of text: String, in file: URL, kind: FileKind, id: PageID) -> PaneContent {
     let fragment: String
     var hasSource = false
-    var hasText = true
+    var sizing = PageSizing.text
 
     switch kind {
     case .markdown where id.form == .source:
@@ -59,7 +63,7 @@ struct FilePage {
       fragment = source(text, .svg)
       hasSource = true
 
-    case .picture:
+    case .picture(let format):
       do {
         fragment = try PictureFragment.html(from: text, name: file.lastPathComponent)
       } catch {
@@ -67,7 +71,7 @@ struct FilePage {
       }
 
       hasSource = true
-      hasText = false
+      sizing = .picture(format)
 
     case .delimited(let delimiter):
       fragment = table(text, delimiter: delimiter)
@@ -86,7 +90,30 @@ struct FilePage {
 
     var page = PageBuilder.page(fragment: fragment, file: file, id: id, theme: theme)
     page.hasSource = hasSource
-    page.hasText = hasText
+    page.sizing = sizing
+    return .page(page)
+  }
+
+  /// The page loads the picture by its address, but only once it's known to be one: a page can't say
+  /// what's wrong with an image. A link's picture is loaded as its target, whose name says its type.
+  private func bitmap(_ file: URL, id: PageID) throws(FolderReadError) -> PaneContent {
+    let name = file.lastPathComponent
+    let data = try reader.data(of: file)
+    guard !data.isEmpty else {
+      return .problem(PaneProblem(itemName: name, kind: .empty))
+    }
+
+    do {
+      _ = try Bitmap(data)
+    } catch {
+      return .problem(PaneProblem(itemName: name, kind: .unreadable(reason: error.reason)))
+    }
+
+    let address = PageAddress.address(of: reader.resolvedURL(of: file), version: try reader.version(of: file))
+    let fragment = PictureFragment.html(at: address, name: name)
+
+    var page = PageBuilder.page(fragment: fragment, file: file, id: id, theme: theme)
+    page.sizing = .picture(.bitmap)
     return .page(page)
   }
 

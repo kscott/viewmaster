@@ -76,11 +76,33 @@
   max-width: 40rem;
 }
 
-/* An SVG at its own size, or as big as fits: the window less the page's margins. */
+/* A picture file. Until its size is known, and in print, it's at its own size or as big as fits: the
+   window less the page's margins. */
 .viewmaster-picture {
   display: block;
   max-height: calc(100vh - 30px - 6em);
   margin: 0 auto;
+}
+
+/* Then viewmaster.js draws it at the zoom (spec 008), and one larger than the window scrolls the page. */
+@media screen {
+  #wrapper > .viewmaster-drawn {
+    width: var(--viewmaster-picture-width);
+    height: var(--viewmaster-picture-height);
+    max-width: none;
+    max-height: none;
+  }
+
+  #wrapper:has(> .viewmaster-drawn) {
+    width: max-content;
+    min-width: 100%;
+  }
+}
+
+/* What shows through a picture's clear parts on the dark page, so dark lines can be seen: tinted, not
+   white (Ken, 2026-12-27). */
+.inverted .viewmaster-picture {
+  background-color: #e9e6df;
 }
 
 /* Why the page isn't what he'd expect: no colors, no table. */

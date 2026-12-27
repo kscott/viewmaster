@@ -21,12 +21,6 @@ public struct TextSize: Codable, Equatable, Sendable {
 
   // MARK: Public
 
-  /// A step to the next size up or down.
-  public enum Step: Sendable {
-    case bigger
-    case smaller
-  }
-
   /// The theme's own size.
   public static let normal = TextSize(percent: 100)
 
@@ -37,12 +31,12 @@ public struct TextSize: Codable, Equatable, Sendable {
     self == .normal
   }
 
-  public func canMove(_ step: Step) -> Bool {
+  public func canMove(_ step: SizeStep) -> Bool {
     percent(after: step) != nil
   }
 
   /// One step on, or this size at an end.
-  public func moved(_ step: Step) -> TextSize {
+  public func moved(_ step: SizeStep) -> TextSize {
     percent(after: step).map(Self.init(percent:)) ?? self
   }
 
@@ -61,7 +55,7 @@ public struct TextSize: Codable, Equatable, Sendable {
   private static let steps = [smallest, 75, 85, 100, 115, 125, 150, 175, biggest]
 
   /// Nil at an end.
-  private func percent(after step: Step) -> Int? {
+  private func percent(after step: SizeStep) -> Int? {
     switch step {
     case .bigger: Self.steps.first { $0 > percent }
     case .smaller: Self.steps.last { $0 < percent }

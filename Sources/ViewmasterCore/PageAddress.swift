@@ -17,13 +17,26 @@ public enum PageAddress {
     return URL(string: "\(scheme)://\(path)") ?? file
   }
 
-  /// The file an address names, with any fragment; nil for any other kind of URL.
+  /// `file`'s address with its `version` after a `?`, so that a changed file has another address and the
+  /// page loads it again (spec 008).
+  public static func address(of file: URL, version: String) -> URL {
+    address(of: file).appending(queryItems: [URLQueryItem(name: "version", value: version)])
+  }
+
+  /// Whether an address has a version, as a picture file's does on its own page; an image in a note has none.
+  public static func isVersioned(_ address: URL) -> Bool {
+    address.absoluteString.contains("?version=")
+  }
+
+  /// The file an address names, with any fragment but no version; nil for any other kind of URL. Any other
+  /// `?` stays: a link to a note with one in its name may have it plain.
   public static func file(at address: URL) -> URL? {
     guard address.scheme?.lowercased() == scheme, (address.host() ?? "").isEmpty else {
       return nil
     }
 
-    return URL(string: fileSchemePrefix + address.absoluteString.dropFirst(scheme.count + 3))
+    let named = address.absoluteString.dropFirst(scheme.count + 3).replacing(/\?version=[^#]*/, with: "")
+    return URL(string: fileSchemePrefix + named)
   }
 
   /// The type a file is served as: the page and the theme's own kinds by name, anything else by

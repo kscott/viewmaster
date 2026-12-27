@@ -17,13 +17,16 @@ struct PageView: NSViewRepresentable {
   /// How big the page's text is.
   let textSize: TextSize
 
+  /// How large the page's picture is drawn.
+  let zoom: PictureZoom
+
   /// How much of the web view the title bar and the status bar cover: the page starts below one and
   /// ends above the other. WebKit works that out by itself only for the title bar.
   let covered: EdgeInsets
 
-  /// Told how far down the page is once scrolling stops or its text changes size, and which
+  /// Told where the page is once scrolling stops or its text or picture changes size, and which
   /// document's page it was.
-  let didScroll: (_ offset: Double, _ documentID: PageID) -> Void
+  let didScroll: (_ offset: PageOffset, _ documentID: PageID) -> Void
 
   /// Looks in the page; told when it loads, changes, or has something selected.
   let finder: PageFinder
@@ -70,6 +73,7 @@ struct PageView: NSViewRepresentable {
 
     if isCurrent {
       context.coordinator.resizeText(to: textSize, in: webView)
+      context.coordinator.zoomPicture(to: zoom, in: webView)
     }
   }
 }
@@ -92,6 +96,9 @@ private enum PageMessage: String, CaseIterable {
 
   /// Coloring a long file started, or is over.
   case coloring = "viewmasterColoring"
+
+  /// The picture was drawn at another size.
+  case picture = "viewmasterPicture"
 }
 
 // MARK: - PageCoordinator
@@ -114,7 +121,7 @@ final class PageCoordinator: NSObject, WKNavigationDelegate, WKScriptMessageHand
   /// Serves the page and its files to the web view (`PageAddress`).
   let files = PageFileHandler()
 
-  var didScroll: ((_ offset: Double, _ documentID: PageID) -> Void)?
+  var didScroll: ((_ offset: PageOffset, _ documentID: PageID) -> Void)?
 
   func show(_ page: RenderedPage, in webView: WKWebView) {
     defer { shown = page }
@@ -140,16 +147,17 @@ final class PageCoordinator: NSObject, WKNavigationDelegate, WKScriptMessageHand
     }
 
     self.textSize = textSize
+    resize("return viewmaster.setTextSize(size)", to: textSize.percent, in: webView)
+  }
 
-    guard let loadedID, loadedID == shown?.id else {
+  /// The same for the picture on the page showing.
+  func zoomPicture(to zoom: PictureZoom, in webView: WKWebView) {
+    guard zoom != self.zoom else {
       return
     }
 
-    webView.evaluateJavaScript(resizeScript) { [weak self] offset, _ in
-      if let offset = offset as? Double {
-        self?.didScroll?(offset, loadedID)
-      }
-    }
+    self.zoom = zoom
+    resize("return viewmaster.setZoom(size)", to: zoom.argument, in: webView)
   }
 
   func removePageFile() {
@@ -192,9 +200,7 @@ final class PageCoordinator: NSObject, WKNavigationDelegate, WKScriptMessageHand
 
     switch PageMessage(rawValue: message.name) {
     case .scroll:
-      if let reportingID, let offset = body?["offset"] as? Double {
-        didScroll?(offset, reportingID)
-      }
+      report(body, from: reportingID)
 
     case .selection:
       finder.didChangeSelection(body?["isSelected"] as? Bool ?? false)
@@ -212,6 +218,11 @@ final class PageCoordinator: NSObject, WKNavigationDelegate, WKScriptMessageHand
       // The colors replaced the text Find was looking in.
       if !isBusy {
         finder.didUpdatePage()
+      }
+
+    case .picture:
+      if let reportingID, let percent = body?["percent"] as? Double {
+        navigator.window?.didDrawPicture(at: percent, in: reportingID)
       }
 
     case nil:
@@ -253,14 +264,11 @@ final class PageCoordinator: NSObject, WKNavigationDelegate, WKScriptMessageHand
   private var loadedID: PageID?
 
   private var textSize = TextSize.normal
+  private var zoom = PictureZoom.automatic
 
   private let pageFile = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0]
     .appendingPathComponent(Bundle.main.bundleIdentifier ?? "com.kenscott.viewmaster", isDirectory: true)
     .appendingPathComponent("page-\(UUID().uuidString).html")
-
-  private var resizeScript: String {
-    "viewmaster.setTextSize(\(textSize.percent))"
-  }
 
   private static func failurePage(_ error: any Error) -> String {
     "<p>Viewmaster couldn’t prepare the page: \(error.localizedDescription)</p>"
@@ -299,6 +307,24 @@ final class PageCoordinator: NSObject, WKNavigationDelegate, WKScriptMessageHand
       } else {
         load(page, in: webView)
       }
+    }
+  }
+
+  /// Runs `script` with `size` in the page showing, once it's loaded, and reports the place it gives back.
+  private func resize(_ script: String, to size: Any, in webView: WKWebView) {
+    guard let loadedID, loadedID == shown?.id else {
+      return
+    }
+
+    webView.call(script, arguments: ["size": size]) { [weak self] place in
+      self?.report(place, from: loadedID)
+    }
+  }
+
+  /// Passes on where a page says it is; `documentID` is nil until the first one shows.
+  private func report(_ place: Any?, from documentID: PageID?) {
+    if let documentID, let offset = PageOffset(reported: place) {
+      didScroll?(offset, documentID)
     }
   }
 

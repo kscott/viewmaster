@@ -2,9 +2,9 @@
 public enum PageStart: Equatable, Sendable {
   case top
 
-  /// Where he was reading, `offset` points down, with the text at the size it had then. The same
-  /// words are somewhere else at another size.
-  case place(offset: Double, size: TextSize)
+  /// Where he was reading, with the text at the size it had then. The same words are somewhere else at
+  /// another size.
+  case place(offset: PageOffset, size: TextSize)
 
   /// A heading or footnote; the top when the page has none by that ID.
   case heading(id: String)

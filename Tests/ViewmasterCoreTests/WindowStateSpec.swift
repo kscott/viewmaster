@@ -30,6 +30,11 @@ enum WindowStateSpec {
     }
 
     @Test
+    func `a new window's picture isn't zoomed`() {
+      #expect(WindowState().zoom == nil)
+    }
+
+    @Test
     func `a new window's sidebar has the default width`() {
       #expect(WindowState().sidebarWidth == WindowState.defaultSidebarWidth)
     }
@@ -56,6 +61,14 @@ enum WindowStateSpec {
     }
 
     @Test
+    func `another selection isn't zoomed`() {
+      var state = WindowState(selection: plan, zoom: .fit)
+      state.selection = todo
+
+      #expect(state.zoom == nil)
+    }
+
+    @Test
     func `nothing selected is another page too`() {
       var state = reading
       state.selection = nil
@@ -77,7 +90,11 @@ enum WindowStateSpec {
     private let todo = URL(fileURLWithPath: "/notes/todo.md")
 
     private var reading: WindowState {
-      WindowState(selection: plan, place: PagePlace(file: plan, offset: 412.5), textSize: TextSize(percent: 150))
+      WindowState(
+        selection: plan,
+        place: PagePlace(file: plan, offset: PageOffset(down: 412.5)),
+        textSize: TextSize(percent: 150),
+      )
     }
 
   }
@@ -142,8 +159,9 @@ enum WindowStateSpec {
         expanded: [notes.appendingPathComponent("projects", isDirectory: true)],
         sidebarWidth: 310,
         isSidebarVisible: false,
-        place: PagePlace(file: notes.appendingPathComponent("plan.md"), offset: 412.5),
+        place: PagePlace(file: notes.appendingPathComponent("plan.md"), offset: PageOffset(down: 412.5)),
         textSize: TextSize(percent: 150),
+        zoom: .percent(40),
       )
 
       let stored = try JSONEncoder().encode(state)

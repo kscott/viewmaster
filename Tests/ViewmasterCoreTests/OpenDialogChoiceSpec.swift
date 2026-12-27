@@ -56,7 +56,7 @@ enum OpenDialogChoiceSpec {
   }
 
   struct Dimmed {
-    @Test(arguments: ["budget.xlsx", "bill.pdf", "photo.png", "mockup.html"])
+    @Test(arguments: ["budget.xlsx", "bill.pdf", "photo.dng", "mockup.html"])
     func `a file Viewmaster doesn't show yet can't be chosen`(name: String) throws {
       let folder = try TemporaryFolder()
       let file = try folder.file(name)

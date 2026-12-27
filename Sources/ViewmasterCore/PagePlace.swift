@@ -1,16 +1,25 @@
 import Foundation
 
-/// Where Ken was in a file: how far down its page was scrolled, so a relaunch can go back there
-/// (FR-011).
+/// Where Ken was in a file: how far its page was scrolled, so a relaunch can go back there (FR-011).
 public struct PagePlace: Codable, Equatable, Sendable {
 
   // MARK: Lifecycle
 
-  /// A negative `offset`, from a page pulled past its top, is the top. So is one that isn't
-  /// finite: it couldn't be stored, and would take every remembered window with it.
-  public init(file: URL, offset: Double) {
+  public init(file: URL, offset: PageOffset) {
     self.file = file
-    self.offset = offset.isFinite ? max(0, offset) : 0
+    self.offset = offset
+  }
+
+  /// A place stored before pages scrolled across is at the left edge.
+  public init(from decoder: any Decoder) throws {
+    let stored = try decoder.container(keyedBy: CodingKeys.self)
+
+    file = try stored.decode(URL.self, forKey: .file)
+
+    offset = PageOffset(
+      down: try stored.decode(Double.self, forKey: .offset),
+      across: try stored.decodeIfPresent(Double.self, forKey: .across) ?? 0,
+    )
   }
 
   // MARK: Public
@@ -18,16 +27,30 @@ public struct PagePlace: Codable, Equatable, Sendable {
   /// The file that was showing.
   public let file: URL
 
-  /// Points scrolled from the top of its page.
-  public let offset: Double
+  public let offset: PageOffset
 
   /// The offset to restore when `file` is this place's file; otherwise nil.
-  public func offset(for file: URL?) -> Double? {
+  public func offset(for file: URL?) -> PageOffset? {
     if file == self.file {
       offset
     } else {
       nil
     }
+  }
+
+  public func encode(to encoder: any Encoder) throws {
+    var container = encoder.container(keyedBy: CodingKeys.self)
+    try container.encode(file, forKey: .file)
+    try container.encode(offset.down, forKey: .offset)
+    try container.encode(offset.across, forKey: .across)
+  }
+
+  // MARK: Private
+
+  private enum CodingKeys: CodingKey {
+    case file
+    case offset
+    case across
   }
 
 }

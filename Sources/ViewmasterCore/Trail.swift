@@ -21,8 +21,11 @@ public struct Trail: Equatable, Sendable {
     /// Nil is the opened folder.
     public let item: URL?
 
-    public fileprivate(set) var offset = 0.0
+    public fileprivate(set) var offset = PageOffset.start
     public fileprivate(set) var size = TextSize.normal
+
+    /// How large a picture was drawn; going back to it draws it that way again.
+    public fileprivate(set) var zoom = PictureZoom.automatic
 
     /// The page starts where he left it.
     public var start: PageStart {
@@ -85,10 +88,11 @@ public struct Trail: Equatable, Sendable {
   }
 
   /// Where he left the stop `id`. A stop that's gone since is left alone.
-  public mutating func leave(_ id: Int, at offset: Double, size: TextSize) {
+  public mutating func leave(_ id: Int, at offset: PageOffset, size: TextSize, zoom: PictureZoom = .automatic) {
     if let left = stops.firstIndex(where: { $0.id == id }) {
       stops[left].offset = offset
       stops[left].size = size
+      stops[left].zoom = zoom
     }
   }
 

@@ -49,6 +49,20 @@ enum PageAddressSpec {
     }
   }
 
+  struct Versions {
+    @Test
+    func `another version is another address`() {
+      #expect(PageAddress.address(of: file, version: "1") != PageAddress.address(of: file, version: "2"))
+    }
+
+    @Test(arguments: ["red.png", "what?.png", "#1 100%.png"])
+    func `a versioned address leads back to its file, whatever the name has in it`(name: String) {
+      let named = folder.appendingPathComponent(name)
+
+      #expect(PageAddress.file(at: PageAddress.address(of: named, version: "1-2")) == named)
+    }
+  }
+
   struct MIMETypes {
     @Test
     func `a stylesheet is served as CSS`() {

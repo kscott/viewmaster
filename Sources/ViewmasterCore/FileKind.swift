@@ -14,8 +14,8 @@ public enum FileKind: Equatable, Hashable, Sendable {
   /// Shown as it is, long lines wrapped.
   case plainText
 
-  /// An SVG, shown as the picture it draws.
-  case picture
+  /// Shown as a picture.
+  case picture(PictureFormat)
 
   /// No extension, and no name that says: its first line decides, once it's opened (spec 007, FR-005).
   case undetermined
@@ -54,30 +54,42 @@ public enum FileKind: Equatable, Hashable, Sendable {
 
   static let markdownExtensions: Set = ["md", "markdown", "mdown", "mkd", "mmd"]
 
-  /// Whether Viewmaster draws it itself, from its text.
+  /// Whether Viewmaster shows it itself, on a page.
+  var isShown: Bool {
+    isText || self == .picture(.bitmap)
+  }
+
+  /// Whether its page is made from its text.
   var isText: Bool {
     switch self {
     case .markdown,
          .delimited,
          .source,
          .plainText,
-         .picture,
+         .picture(.svg),
          .undetermined: true
-    case .pdf,
+    case .picture(.bitmap),
+         .pdf,
          .other: false
     }
   }
 
   // MARK: Private
 
+  private static let plainTextExtensions = ["txt", "text", "log", "lock", "rst", "srt", "vtt"]
+  private static let bitmapExtensions = ["png", "jpg", "jpeg", "heic", "gif", "tif", "tiff", "webp", "bmp", "icns"]
+
   private static let byExtension: [String: FileKind] = [
     "csv": .delimited(.comma),
     "tsv": .delimited(.tab),
     "pdf": .pdf,
-    "svg": .picture,
+    "svg": .picture(.svg),
   ]
-  .merging(markdownExtensions.map { ($0, .markdown) }) { $1 }
-  .merging(["txt", "text", "log", "lock", "rst", "srt", "vtt"].map { ($0, .plainText) }) { $1 }
+  .merging(
+    markdownExtensions.map { ($0, .markdown) }
+      + plainTextExtensions.map { ($0, .plainText) }
+      + bitmapExtensions.map { ($0, .picture(.bitmap)) }
+  ) { $1 }
 
   private static let plainTextNames: Set = [
     "authors",
