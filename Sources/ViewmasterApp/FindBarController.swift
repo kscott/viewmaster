@@ -1,7 +1,7 @@
 import AppKit
 import ViewmasterCore
 
-/// The find bar: standard Mac controls, compact, at the right of the window's toolbar while finding.
+/// The find bar: standard Mac controls, small enough for the status bar, there only while finding.
 /// Draws one window's `PageFinder` and passes on what Ken types and clicks.
 @MainActor
 final class FindBarController: NSViewController, NSSearchFieldDelegate {
@@ -11,11 +11,6 @@ final class FindBarController: NSViewController, NSSearchFieldDelegate {
   init(finder: PageFinder) {
     self.finder = finder
     super.init(nibName: nil, bundle: nil)
-
-    item.view = view
-    item.label = "Find"
-    item.isHidden = true
-    item.visibilityPriority = .high
   }
 
   @available(*, unavailable)
@@ -25,12 +20,10 @@ final class FindBarController: NSViewController, NSSearchFieldDelegate {
 
   // MARK: Internal
 
-  /// The bar's place in the toolbar, hidden except while finding.
-  let item = NSToolbarItem(itemIdentifier: .init("Find"))
-
-  /// Whether the keyboard is in the bar: in the field's editor, or on a button.
-  var hasFocus: Bool {
-    (view.window?.firstResponder as? NSView)?.isDescendant(of: view) ?? false
+  /// From the field at its narrowest to its widest.
+  var widths: ClosedRange<Double> {
+    let narrowest = view.fittingSize.width
+    return narrowest...(narrowest + Self.fieldWidth - Self.minimumFieldWidth)
   }
 
   override func loadView() {
@@ -39,6 +32,10 @@ final class FindBarController: NSViewController, NSSearchFieldDelegate {
     field.action = #selector(didSearch)
     field.sendsSearchStringImmediately = true
     field.placeholderString = "Find"
+
+    // The focus ring is taller than the status bar has room for (Ken, 2026-12-27); the cursor shows
+    // where the keyboard is.
+    field.focusRingType = .none
 
     count.alignment = .center
     count.textColor = .secondaryLabelColor
@@ -50,13 +47,19 @@ final class FindBarController: NSViewController, NSSearchFieldDelegate {
     arrows.setToolTip("Find Next", forSegment: 1)
 
     let done = NSButton(title: "Done", target: self, action: #selector(didClickDone))
+
+    for control in [field, arrows, done] {
+      control.controlSize = .small
+      control.font = .systemFont(ofSize: NSFont.smallSystemFontSize)
+    }
+
     let row = NSStackView(views: [field, count, arrows, done])
     row.translatesAutoresizingMaskIntoConstraints = false
 
     view = NSView()
     view.addSubview(row)
 
-    // Between its limits the toolbar decides: the field gives way when the window is narrow.
+    // Between its limits the status bar decides: the field gives way when the window is narrow.
     NSLayoutConstraint.activate([
       field.widthAnchor.constraint(greaterThanOrEqualToConstant: Self.minimumFieldWidth),
       field.widthAnchor.constraint(lessThanOrEqualToConstant: Self.fieldWidth),
@@ -74,18 +77,13 @@ final class FindBarController: NSViewController, NSSearchFieldDelegate {
     showMenu()
   }
 
-  /// The toolbar puts the bar in the window a moment after it's shown, so on opening the field
-  /// takes the keyboard here.
+  /// The bar is made each time finding starts, and the field takes the keyboard as it shows. ⌘F with
+  /// the bar open brings the keyboard back to it.
   override func viewDidAppear() {
     super.viewDidAppear()
-    view.window?.makeFirstResponder(field)
-  }
-
-  /// The field takes the keyboard with its text selected, so typing replaces it.
-  func focus() {
-    item.isHidden = false
-    field.stringValue = finder.text
-    view.window?.makeFirstResponder(field)
+    finder.didOpen = { [weak self] in self?.focus() }
+    finder.didClose = { [weak self] in self?.giveKeyboardBack() }
+    focus()
   }
 
   func controlTextDidChange(_: Notification) {
@@ -113,8 +111,8 @@ final class FindBarController: NSViewController, NSSearchFieldDelegate {
 
   private static let fieldWidth = 200.0
 
-  /// Less than the narrowest window needs, which leaves room for a longer count.
-  private static let minimumFieldWidth = 80.0
+  /// Leaves about half the narrowest status bar for a link's address.
+  private static let minimumFieldWidth = 110.0
 
   /// Room for "9999 of 9999", so the arrows stay put as the count changes.
   private static let countWidth = 76.0
@@ -133,10 +131,22 @@ final class FindBarController: NSViewController, NSSearchFieldDelegate {
     action: nil,
   )
 
+  /// The field takes the keyboard with its text selected, so typing replaces it.
+  private func focus() {
+    view.window?.makeFirstResponder(field)
+  }
+
+  /// Closing the bar leaves the keyboard with the page, if the bar had it: in the field's editor, or on
+  /// a button.
+  private func giveKeyboardBack() {
+    if let window = view.window, (window.firstResponder as? NSView)?.isDescendant(of: view) == true {
+      window.makeFirstResponder(finder.script.page)
+    }
+  }
+
   /// Draws the search, then waits for its next change.
   private func showSearch() {
     withObservationTracking {
-      item.isHidden = !finder.isOpen
       count.stringValue = finder.label
       arrows.isEnabled = finder.hasMatches
 

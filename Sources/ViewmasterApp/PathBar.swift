@@ -11,12 +11,17 @@ struct PathBar: View {
   // MARK: Internal
 
   let navigator: PageNavigator
+  let finder: PageFinder
   let theme: Theme
 
   var body: some View {
     PathControl(parts: navigator.path, didOpen: navigator.didOpen)
       .frame(maxWidth: .infinity, alignment: .leading)
-      .bottomBar(isOverPage: navigator.isShowingPage, isTopmost: !isStatusBarVisible, theme: theme)
+      .bottomBar(
+        isOverPage: navigator.isShowingPage,
+        isTopmost: !StatusBar.isShown(isChosen: isStatusBarVisible, finder: finder),
+        theme: theme,
+      )
   }
 
   // MARK: Private
