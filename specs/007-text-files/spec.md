@@ -40,6 +40,8 @@ After reading the first draft:
 - Q: SVG? → A: "svg as image, for same reason."
 - Q: What counts as very large? → A: no fixed size: "go by the wait, and bias toward a spinner or other
   notification while the file is loading/rendering".
+- Q: How does he switch to the source? → A: View > Show Source (⌥⌘U, as in Safari), for HTML and SVG, and
+  "markdown too".
 
 ### To settle
 
@@ -47,8 +49,6 @@ Claude's suggestions, each waiting for Ken's answer. None is a requirement until
 
 - **HTML acts as it does in a browser:** its scripts run and what it loads from the web loads, kept apart from
   Viewmaster's own pages. Every HTML mockup in `docs/mockups/` needs its script to work.
-- **View > Show Source (⌥⌘U, as in Safari)** switches an HTML or SVG file between what it makes and its
-  highlighted source. Each file opens as what it makes.
 - **The spinner waits half a second,** so a file that shows quickly never flashes one.
 - **Colors, or the table, are given up only when they'd take more than about five seconds.** Then the file shows
   as plain text, and the window says why. A file too big to show even as text says so. The plan measures where
@@ -137,6 +137,8 @@ He clicks a mockup and sees the mockup, not the code behind it.
 
 1. **Given** an HTML file, **When** he clicks it, **Then** the page it makes shows.
 2. **Given** an SVG file, **When** he clicks it, **Then** the picture shows, fitted to the window.
+3. **Given** an HTML file, an SVG or a note, **When** he chooses View > Show Source, **Then** its highlighted
+   source shows, and choosing it again brings the page or picture back.
 
 ---
 
@@ -177,7 +179,10 @@ He clicks a mockup and sees the mockup, not the code behind it.
   of file this feature shows, by the rule for notes (#106).
 - **FR-010**: What a code file, plain text or a table contains MUST be shown as text and never run or loaded.
 - **FR-014**: An HTML file MUST show as the page it makes, and an SVG file as its picture. Whether HTML's
-  scripts run, and the command to see the source, are under "To settle".
+  scripts run is under "To settle".
+- **FR-016**: View > Show Source (⌥⌘U) MUST switch an HTML file, an SVG file or a note to its highlighted
+  source, looking as any code file does, and back. It MUST be dimmed for anything else. Every file opens as
+  what it makes, not as its source.
 - **FR-011**: Nothing MUST be written to any file or to the folder being viewed (constitution II).
 - **FR-012**: A file that can't be shown MUST say so in the window, by name and with the reason.
 - **FR-013**: While a file takes noticeably long to load or draw, the window MUST show that it's working on it.
