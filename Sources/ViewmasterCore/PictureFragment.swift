@@ -2,9 +2,13 @@ import Foundation
 
 // MARK: - PictureFragment
 
-/// An SVG as a picture. Its data is in the page, so an edit to the file changes the page; and as an
-/// image, scripts in it don't run (spec 007, FR-014).
+/// A picture file as an image on the page.
 enum PictureFragment {
+
+  // MARK: Internal
+
+  /// An SVG. Its data is in the page, so an edit to the file changes the page; and as an image, scripts
+  /// in it don't run (spec 007, FR-014).
   static func html(from svg: String, name: String) throws(PictureProblem) -> String {
     let data = Data(svg.utf8)
     let checker = PictureChecker()
@@ -20,23 +24,37 @@ enum PictureFragment {
       throw .notSVG
     }
 
-    let source = "data:image/svg+xml;base64,\(data.base64EncodedString())"
-    return "<img class=\"viewmaster-picture\" alt=\"\(HTMLText.escaped(name))\" src=\"\(source)\">"
+    return image(name: name, source: "data:image/svg+xml;base64,\(data.base64EncodedString())")
   }
+
+  /// A bitmap, loaded by its address: a photo's data is too big to hold in the page. The address has the
+  /// file's version in it, so a saved change changes the page (spec 008).
+  static func html(at address: URL, name: String) -> String {
+    image(name: name, source: address.absoluteString, attributes: " data-pixels")
+  }
+
+  // MARK: Private
+
+  private static func image(name: String, source: String, attributes: String = "") -> String {
+    "<img class=\"viewmaster-picture\"\(attributes) alt=\"\(HTMLText.escaped(name))\" src=\"\(HTMLText.escaped(source))\">"
+  }
+
 }
 
 // MARK: - PictureProblem
 
-/// Why an SVG can't be drawn.
+/// Why a picture can't be drawn.
 enum PictureProblem: Error, Equatable {
   case broken(line: Int)
   case notSVG
+  case notBitmap
 
   /// In words for the window.
   var reason: String {
     switch self {
     case .broken(let line): "It isn’t a complete SVG: something is wrong on line \(line)."
     case .notSVG: "It isn’t an SVG picture."
+    case .notBitmap: "There’s no picture in it that can be drawn."
     }
   }
 }

@@ -8,12 +8,15 @@
  * - Images: one that fails to load (missing, or unreachable on the web) becomes an icon whose hover gives its
  *   alt text and source (FR-020, FR-021).
  * - viewmaster.update(html): replaces the page body in place, keeping the scroll position (FR-018).
- * - Scrolling: once it has stopped, tells the app how far down the page is, so a relaunch can go
- *   back there (spec 003, FR-011).
+ * - Scrolling: once it has stopped, tells the app how far down and across the page is, so a relaunch
+ *   can go back there (spec 003, FR-011).
  * - viewmaster.setTextSize(percent): makes the text bigger or smaller, keeping what's being read on
  *   screen (spec 005). Core decides the sizes.
- * - viewmaster.place(), viewmaster.start(…): say how far down the page is, and move it to a place or a
- *   heading (spec 006).
+ * - viewmaster.setZoom(zoom): draws a picture file fitted, or at a percentage of its full size, keeping
+ *   the middle of what's on screen there; and tells the app the size it's drawn at (spec 008). Core
+ *   decides the zoom.
+ * - viewmaster.place(), viewmaster.start(…): say how far down and across the page is, and move it to a
+ *   place or a heading (spec 006).
  * - Links: tells the app which one the pointer is on, and about clicks WebKit drops (spec 006). Core
  *   decides where they lead.
  */
@@ -130,6 +133,7 @@
   function prepare(root) {
     highlightCode(root);
     watchImages(root);
+    preparePicture();
   }
 
   // How long scrolling has to have stopped before it's reported, in milliseconds.
@@ -143,8 +147,12 @@
     }
   }
 
+  function place() {
+    return { down: window.scrollY, across: window.scrollX };
+  }
+
   function reportScroll() {
-    tell("viewmasterScroll", { offset: window.scrollY });
+    tell("viewmasterScroll", place());
   }
 
   function didScroll() {
@@ -156,8 +164,9 @@
   var insideText = 60;
   var nearTop = 8;
 
-  // What a change of text size keeps in place (a range or an image), how far down the screen, and
-  // the scroll that put it there. Kept until he scrolls, so pressing ⌘+ again and again doesn't drift.
+  // What a change of size keeps in place (a range or an image), the point in it that's kept, where on
+  // screen that is, and the scroll that put it there. Kept until he scrolls, so pressing ⌘+ again and
+  // again doesn't drift.
   var held = null;
 
   function isOnScreen(anchor) {
@@ -181,17 +190,43 @@
     var place = anchor && anchor.getBoundingClientRect();
     held = anchor && {
       anchor: anchor,
+      // The top left corner, as shares of its size.
+      point: { down: 0, across: 0 },
       top: place.top,
       // Code and wide tables scroll sideways too; a page at its left edge stays there.
       left: window.scrollX > 0 ? place.left : null,
       scroll: window.scrollY,
+      scrollAcross: window.scrollX,
+    };
+  }
+
+  // Holds the point of the picture that's in the middle of the screen, or the nearest one to it.
+  function holdMiddle(image) {
+    var place = image.getBoundingClientRect();
+    var point = {
+      down: Math.min(Math.max((window.innerHeight / 2 - place.top) / place.height, 0), 1),
+      across: Math.min(Math.max((window.innerWidth / 2 - place.left) / place.width, 0), 1),
+    };
+    held = {
+      anchor: image,
+      point: point,
+      top: place.top + point.down * place.height,
+      left: place.left + point.across * place.width,
+      scroll: window.scrollY,
+      scrollAcross: window.scrollX,
     };
   }
 
   // How far the held place has moved on screen.
   function drift() {
     var place = held.anchor.getBoundingClientRect();
-    return { top: place.top - held.top, left: held.left === null ? 0 : place.left - held.left };
+    var top = place.top + held.point.down * place.height;
+    var left = place.left + held.point.across * place.width;
+    return { top: top - held.top, left: held.left === null ? 0 : left - held.left };
+  }
+
+  function hasScrolledSinceHeld() {
+    return Math.abs(window.scrollY - held.scroll) >= 2 || Math.abs(window.scrollX - held.scrollAcross) >= 2;
   }
 
   // Find's current match if it's on screen, otherwise what's at the top. The top of the page stays
@@ -200,7 +235,7 @@
     var match = window.viewmasterFind && window.viewmasterFind.currentOnScreen();
     if (match) {
       hold(match);
-    } else if (!held || Math.abs(window.scrollY - held.scroll) >= 2) {
+    } else if (!held || hasScrolledSinceHeld()) {
       hold(window.scrollY > 0 ? firstReadable() : null);
     }
   }
@@ -209,6 +244,7 @@
     var by = drift();
     window.scrollBy({ top: by.top, left: by.left, behavior: "instant" });
     held.scroll = window.scrollY;
+    held.scrollAcross = window.scrollX;
   }
 
   // The trial once lost a scroll made right after the text changed size, so the place is checked
@@ -236,15 +272,103 @@
     document.documentElement.style.setProperty("--viewmaster-text-size", percent + "%");
   }
 
-  // Gives back how far down the page is now, to be remembered with the size.
-  function setTextSize(percent) {
-    chooseHeld();
-    applyTextSize(percent);
+  function keepHeld() {
     if (held) {
       scrollToHeld();
       recheckHeld(held, 3);
     }
-    return window.scrollY;
+  }
+
+  // Gives back where the page is now, to be remembered with the size.
+  function setTextSize(percent) {
+    chooseHeld();
+    applyTextSize(percent);
+    keepHeld();
+    return place();
+  }
+
+  // How large a picture file is drawn: "automatic" (its own size, or shrunk to fit), "fit", or a
+  // percentage of its full size. The page's, not the picture's, so a saved change keeps it.
+  var zoom = "automatic";
+
+  // The percentage last told to the app.
+  var toldPercent = null;
+
+  // Null on any other page, and until the picture has loaded.
+  function loadedPicture() {
+    var image = document.querySelector("#wrapper > .viewmaster-picture");
+    return image && image.naturalWidth > 0 && image.naturalHeight > 0 ? image : null;
+  }
+
+  // The window less the page's margins. Above and below, the body's and the wrapper's overlap.
+  function roomForPicture() {
+    var body = getComputedStyle(document.body);
+    var wrapper = getComputedStyle(document.getElementById("wrapper"));
+    function across(side) {
+      return parseFloat(body["margin" + side]) + parseFloat(wrapper["margin" + side]) + parseFloat(wrapper["padding" + side]);
+    }
+    function down(side) {
+      return Math.max(parseFloat(body["margin" + side]), parseFloat(wrapper["margin" + side])) + parseFloat(wrapper["padding" + side]);
+    }
+    return {
+      width: window.innerWidth - across("Left") - across("Right"),
+      height: window.innerHeight - down("Top") - down("Bottom"),
+    };
+  }
+
+  // Full size is one of a bitmap's pixels to one of the screen's (FR-012); an SVG has none, so it's the
+  // size it gives itself.
+  function drawPicture() {
+    var image = loadedPicture();
+    if (!image) {
+      return;
+    }
+    var pixel = image.hasAttribute("data-pixels") ? 1 / window.devicePixelRatio : 1;
+    var width = image.naturalWidth * pixel;
+    var height = image.naturalHeight * pixel;
+    var room = roomForPicture();
+    var fit = Math.max(Math.min(room.width / width, room.height / height), 0.001);
+    var scale = zoom === "fit" ? fit : zoom === "automatic" ? Math.min(fit, 1) : zoom / 100;
+
+    image.style.setProperty("--viewmaster-picture-width", width * scale + "px");
+    image.style.setProperty("--viewmaster-picture-height", height * scale + "px");
+    image.classList.add("viewmaster-drawn");
+
+    if (scale * 100 !== toldPercent) {
+      toldPercent = scale * 100;
+      tell("viewmasterPicture", { percent: toldPercent });
+    }
+  }
+
+  function preparePicture() {
+    var image = document.querySelector("#wrapper > .viewmaster-picture");
+    if (image && !image.complete) {
+      image.addEventListener("load", drawPicture);
+    }
+    drawPicture();
+  }
+
+  // Gives back where the page is now, to be remembered with the zoom.
+  function setZoom(next) {
+    var image = loadedPicture();
+    zoom = next;
+    if (image) {
+      if (!held || hasScrolledSinceHeld()) {
+        holdMiddle(image);
+      }
+      drawPicture();
+      keepHeld();
+    }
+    return place();
+  }
+
+  // The window moved to a screen with other pixels. Each screen's query only tells of leaving it.
+  function watchScreen() {
+    var screen = window.matchMedia("(resolution: " + window.devicePixelRatio + "dppx)");
+    screen.addEventListener("change", function () {
+      drawPicture();
+      watchScreen();
+    }, { once: true });
   }
 
   // Apex puts IDs on headings and footnotes; a note's own HTML may name a place the older way.
@@ -276,44 +400,68 @@
     }
   }
 
+  function replaceBody(fresh) {
+    var wrapper = document.getElementById("wrapper");
+    var parts = document.createDocumentFragment();
+    while (fresh.firstChild) {
+      parts.appendChild(fresh.firstChild);
+    }
+    wrapper.replaceChildren(parts);
+    letGo();
+    point(null);
+    prepare(wrapper);
+  }
+
+  // The latest update, so a picture that's slow to load doesn't replace a later one.
+  var latest = null;
+
   window.viewmaster = {
-    // A long file's old text stays until the new one is colored, rather than lose its colors on every save.
+    // A long file's old text stays until the new one is colored, rather than lose its colors on every
+    // save; and an old picture until the new one can be drawn, rather than lose its place.
     update: function (html) {
       var fresh = document.createElement("div");
       fresh.innerHTML = html;
+      latest = fresh;
       if (stopColoring) {
         stopColoring();
       }
+
+      var image = fresh.querySelector(".viewmaster-picture");
+      if (image) {
+        var replace = function () {
+          if (latest === fresh) {
+            // The page is short for a moment, until the new picture is drawn, and loses its place.
+            var kept = place();
+            replaceBody(fresh);
+            window.scrollTo({ top: kept.down, left: kept.across, behavior: "instant" });
+          }
+        };
+        image.decode().then(replace, replace);
+        return;
+      }
+
       colorSource(fresh, function () {
-        var wrapper = document.getElementById("wrapper");
-        var parts = document.createDocumentFragment();
-        while (fresh.firstChild) {
-          parts.appendChild(fresh.firstChild);
-        }
-        wrapper.replaceChildren(parts);
-        letGo();
-        point(null);
-        prepare(wrapper);
+        replaceBody(fresh);
       });
     },
 
     setTextSize: setTextSize,
+    setZoom: setZoom,
+    place: place,
 
-    place: function () {
-      return window.scrollY;
-    },
-
-    // `start` has the size the text ends up at (`showing`), and either a heading's ID or an offset with
-    // the size it was read at. A place is found at its own size and then held as the text changes to
-    // the other: the same offset is somewhere else at another size.
+    // `start` has the size the text ends up at (`showing`), a picture's zoom, and either a heading's ID or
+    // how far down and across to go, with the size it was read at. A place is found at its own size and
+    // then held as the text changes to the other: the same offset is somewhere else at another size.
     start: function (start) {
-      var place = start.heading ? target(start.heading) : null;
+      var heading = start.heading ? target(start.heading) : null;
       letGo();
       applyTextSize(start.size || start.showing);
-      if (place) {
-        place.scrollIntoView({ behavior: "instant" });
+      zoom = start.zoom;
+      drawPicture();
+      if (heading) {
+        heading.scrollIntoView({ behavior: "instant" });
       } else {
-        window.scrollTo({ top: start.offset || 0, behavior: "instant" });
+        window.scrollTo({ top: start.down || 0, left: start.across || 0, behavior: "instant" });
       }
       if (start.size && start.size !== start.showing) {
         setTextSize(start.showing);
@@ -324,7 +472,11 @@
   applyAppearance();
   darkMode.addEventListener("change", applyAppearance);
   window.addEventListener("scroll", didScroll, { passive: true });
-  window.addEventListener("resize", letGo);
+  window.addEventListener("resize", function () {
+    letGo();
+    drawPicture();
+  });
+  watchScreen();
   document.addEventListener("click", didClick);
   document.addEventListener("mouseover", function (event) {
     point(linkAt(event.target));

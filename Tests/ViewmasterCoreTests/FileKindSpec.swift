@@ -77,8 +77,13 @@ enum FileKindSpec {
 
   struct Pictures {
     @Test
-    func `an .svg file is a picture`() {
-      #expect(FileKind(fileName: "AppIcon.svg") == .picture)
+    func `an .svg file is a picture made from its text`() {
+      #expect(FileKind(fileName: "AppIcon.svg") == .picture(.svg))
+    }
+
+    @Test(arguments: ["a.png", "a.jpg", "a.JPEG", "a.heic", "a.gif", "a.tif", "a.tiff", "a.webp", "a.bmp", "a.icns"])
+    func `an image is a picture made of pixels`(name: String) {
+      #expect(FileKind(fileName: name) == .picture(.bitmap))
     }
   }
 
@@ -97,9 +102,9 @@ enum FileKindSpec {
   }
 
   struct EverythingElse {
-    @Test
-    func `an image goes to Quick Look`() {
-      #expect(FileKind(fileName: "swatch.heic") == .other)
+    @Test(arguments: ["swatch.dng", "poster.psd"])
+    func `a camera's raw file and a Photoshop document go to Quick Look`(name: String) {
+      #expect(FileKind(fileName: name) == .other)
     }
 
     @Test
@@ -110,6 +115,23 @@ enum FileKindSpec {
     @Test
     func `an extension that isn't on the list goes to Quick Look`() {
       #expect(FileKind(fileName: "design.sketch") == .other)
+    }
+  }
+
+  struct Showing {
+    @Test(arguments: ["plan.md", "films.csv", "App.swift", "LICENSE", "run", "icon.svg", "photo.jpg"])
+    func `Viewmaster shows text and pictures itself`(name: String) {
+      #expect(FileKind(fileName: name).isShown)
+    }
+
+    @Test(arguments: ["bill.pdf", "budget.xlsx"])
+    func `it doesn't show anything else yet`(name: String) {
+      #expect(!FileKind(fileName: name).isShown)
+    }
+
+    @Test
+    func `an image's page isn't made from text`() {
+      #expect(!FileKind(fileName: "photo.jpg").isText)
     }
   }
 }

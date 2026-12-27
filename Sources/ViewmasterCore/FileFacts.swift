@@ -14,7 +14,7 @@ public struct FileFacts: Equatable, Sendable {
     self.gitFolder = gitFolder
 
     // Viewmaster shows a script as text and never runs it, so what it could do doesn't matter.
-    if case .file(let fileKind) = item.kind, fileKind.isText, holdsText {
+    if case .file(let fileKind) = item.kind, fileKind.isShown, holdsText {
       kind = .shown
     } else if Self.wouldRun(type, fileExtension: target.pathExtension) {
       kind = .runnable

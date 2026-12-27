@@ -73,7 +73,7 @@ final class PageNavigator {
 
     leave()
     trail.go(direction)
-    move(to: stop.item, start: stop.start)
+    move(to: stop.item, start: stop.start, zoom: stop.zoom)
   }
 
   /// The sidebar is about to show something else.
@@ -157,10 +157,10 @@ final class PageNavigator {
     let start = start ?? window.place ?? .top
     self.start = nil
 
-    if start == .top, window.textSize.isNormal {
+    if start == .top, window.textSize.isNormal, window.zoom == .automatic {
       finish()
     } else {
-      script.start(at: start, showing: window.textSize, completion: finish)
+      script.start(at: start, showing: window.textSize, zoom: window.zoom, completion: finish)
     }
   }
 
@@ -206,8 +206,8 @@ final class PageNavigator {
     move(to: window?.state.selection, start: start)
   }
 
-  /// Shows `item` from `start`; within the page showing that's a scroll, not a reload.
-  private func move(to item: URL?, start: PageStart) {
+  /// Shows `item` from `start`, a picture at `zoom`; within the page showing that's a scroll, not a reload.
+  private func move(to item: URL?, start: PageStart, zoom: PictureZoom? = nil) {
     guard let window else {
       return
     }
@@ -217,10 +217,10 @@ final class PageNavigator {
     if isShowing, window.isShowingSource {
       window.showPage(at: start)
     } else if isShowing, isPageLoaded {
-      script.start(at: start, showing: window.textSize)
+      script.start(at: start, showing: window.textSize, zoom: window.zoom)
     } else {
       self.start = start
-      window.select(item)
+      window.select(item, zoom: zoom)
     }
   }
 
@@ -233,10 +233,11 @@ final class PageNavigator {
     }
 
     let left = trail.current.id
+    let zoom = window.zoom
 
     if window.isShowingSource {
       if case .place(let offset, let size) = window.pagePlace {
-        trail.leave(left, at: offset, size: size)
+        trail.leave(left, at: offset, size: size, zoom: zoom)
       }
 
       return
@@ -245,12 +246,12 @@ final class PageNavigator {
     let size = window.textSize
 
     if let place = window.state.place {
-      trail.leave(left, at: place.offset, size: size)
+      trail.leave(left, at: place.offset, size: size, zoom: zoom)
     }
 
     script.place { [weak self] offset in
       if let offset {
-        self?.trail.leave(left, at: offset, size: size)
+        self?.trail.leave(left, at: offset, size: size, zoom: zoom)
       }
     }
   }

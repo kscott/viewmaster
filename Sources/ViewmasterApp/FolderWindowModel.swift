@@ -126,9 +126,15 @@ final class FolderWindowModel {
   }
 
   /// Shows `item`, as a link or the trail asks; nil is the opened folder. The sidebar opens down to it.
-  func select(_ item: URL?) {
+  /// `zoom` is how a picture was left; nil leaves it as it opens.
+  func select(_ item: URL?, zoom: PictureZoom? = nil) {
     var next = state
     next.selection = item.map { tree?.item(at: $0)?.url ?? $0 }
+
+    if let zoom {
+      next.zoom = zoom
+    }
+
     apply(next)
   }
 
@@ -156,9 +162,9 @@ final class FolderWindowModel {
     }
   }
 
-  /// The page stopped scrolling, or its text changed size. A late report, from a document no longer
-  /// shown, is dropped.
-  func didScroll(to offset: Double, in documentID: PageID) {
+  /// The page stopped scrolling, or its text or picture changed size. A late report, from a document no
+  /// longer shown, is dropped.
+  func didScroll(to offset: PageOffset, in documentID: PageID) {
     if let shownItem, documentID == self.documentID, !isShowingSource {
       state.place = PagePlace(file: shownItem, offset: offset)
     }
@@ -174,6 +180,9 @@ final class FolderWindowModel {
 
   /// The pane's item changed on disk; it's shown again once the changed folders are read.
   private var isPaneStale = false
+
+  /// How large the page last said its picture is drawn, and which document's page that was.
+  private var drawn: (id: PageID, percent: Double)?
 
   private var tree: FolderTree? {
     opened?.tree
@@ -326,28 +335,52 @@ extension FolderWindowModel {
 
 }
 
-// MARK: - Text size
+// MARK: - Size
 
 extension FolderWindowModel {
+
+  // MARK: Internal
+
   /// How big the page's text is.
   var textSize: TextSize {
     state.textSize ?? .normal
   }
 
-  /// Whether there's a page with text, and it isn't the normal size already.
-  var canResetTextSize: Bool {
-    page?.hasText == true && !textSize.isNormal
+  /// How large the picture is drawn.
+  var zoom: PictureZoom {
+    state.zoom ?? .automatic
   }
 
-  func canChangeTextSize(_ step: TextSize.Step) -> Bool {
-    page?.hasText == true && textSize.canMove(step)
+  /// What the size items change on the page showing; nil without one.
+  var sizing: PageSizing? {
+    page?.sizing
   }
 
-  func changeTextSize(_ step: TextSize.Step) {
-    state.textSize = textSize.moved(step)
+  func canResize(_ command: SizeCommand) -> Bool {
+    resized(command) != nil
   }
 
-  func resetTextSize() {
-    state.textSize = .normal
+  func resize(_ command: SizeCommand) {
+    if let next = resized(command) {
+      state = next
+    }
   }
+
+  /// The page drew its picture, at this percentage of its full size.
+  func didDrawPicture(at percent: Double, in documentID: PageID) {
+    drawn = (documentID, percent)
+  }
+
+  // MARK: Private
+
+  /// Nil when the command would change nothing, or the page isn't yet what he chose.
+  private func resized(_ command: SizeCommand) -> WindowState? {
+    guard let page, page.id == documentID else {
+      return nil
+    }
+
+    let drawnPercent = drawn?.id == page.id ? drawn?.percent : nil
+    return command.applied(to: state, sizing: page.sizing, drawnPercent: drawnPercent)
+  }
+
 }

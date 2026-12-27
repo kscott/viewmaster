@@ -13,33 +13,64 @@ final class PageScript {
   /// The web view showing the page, while there is one.
   weak var page: WKWebView?
 
-  /// How far down the page is now; nil when it can't say.
-  func place(completion: @escaping @MainActor (Double?) -> Void) {
+  /// Where the page is now; nil when it can't say.
+  func place(completion: @escaping @MainActor (PageOffset?) -> Void) {
     page?.call("return viewmaster.place()") {
-      completion($0 as? Double)
+      completion(PageOffset(reported: $0))
     }
   }
 
-  /// Moves the page to `start`, its text ending up at `size`.
-  func start(at start: PageStart, showing size: TextSize, completion: @escaping @MainActor () -> Void = { }) {
-    page?.call("viewmaster.start(start)", arguments: ["start": Self.argument(start, showing: size)]) { _ in
+  /// Moves the page to `start`, its text ending up at `size`, or its picture at `zoom`.
+  func start(
+    at start: PageStart,
+    showing size: TextSize,
+    zoom: PictureZoom,
+    completion: @escaping @MainActor () -> Void = { },
+  ) {
+    var argument = Self.argument(start)
+    argument["showing"] = size.percent
+    argument["zoom"] = zoom.argument
+
+    page?.call("viewmaster.start(start)", arguments: ["start": argument]) { _ in
       completion()
     }
   }
 
   // MARK: Private
 
-  private static func argument(_ start: PageStart, showing size: TextSize) -> [String: Any] {
+  private static func argument(_ start: PageStart) -> [String: Any] {
     switch start {
     case .top:
-      ["showing": size.percent]
-    case .place(let offset, let placeSize):
-      ["showing": size.percent, "offset": offset, "size": placeSize.percent]
+      [:]
+    case .place(let offset, let size):
+      ["down": offset.down, "across": offset.across, "size": size.percent]
     case .heading(let id):
-      ["showing": size.percent, "heading": id]
+      ["heading": id]
     }
   }
 
+}
+
+extension PageOffset {
+  /// As the page's scripts report it; nil when that isn't a place.
+  init?(reported: Any?) {
+    guard let place = reported as? [String: Any], let down = place["down"] as? Double else {
+      return nil
+    }
+
+    self.init(down: down, across: place["across"] as? Double ?? 0)
+  }
+}
+
+extension PictureZoom {
+  /// As the page's scripts take it: a word, or a percentage.
+  var argument: Any {
+    switch self {
+    case .automatic: "automatic"
+    case .fit: "fit"
+    case .percent(let percent): percent
+    }
+  }
 }
 
 extension WKWebView {

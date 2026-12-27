@@ -24,20 +24,33 @@ public struct FolderReader: Sendable {
     return names.map { Self.entry(for: folder.appendingPathComponent($0)) }
   }
 
-  /// The file's contents as UTF-8 text.
-  public func text(of file: URL) throws(FolderReadError) -> String {
-    let data: Data
+  /// The file's bytes. One that's only in iCloud downloads first.
+  public func data(of file: URL) throws(FolderReadError) -> Data {
     do {
-      data = try Data(contentsOf: file)
+      return try Data(contentsOf: file)
     } catch {
       throw Self.readError(for: file, error)
     }
+  }
 
-    guard let text = String(data: data, encoding: .utf8) else {
+  /// The file's contents as UTF-8 text.
+  public func text(of file: URL) throws(FolderReadError) -> String {
+    guard let text = String(data: try data(of: file), encoding: .utf8) else {
       throw FolderReadError(itemName: file.lastPathComponent, cause: .notText)
     }
 
     return text
+  }
+
+  /// Something that's different once the file has been saved again: when that was, and its size.
+  public func version(of file: URL) throws(FolderReadError) -> String {
+    do {
+      let values = try resolvedURL(of: file).resourceValues(forKeys: [.contentModificationDateKey, .fileSizeKey])
+      let saved = values.contentModificationDate?.timeIntervalSinceReferenceDate ?? 0
+      return "\(saved)-\(values.fileSize ?? 0)"
+    } catch {
+      throw Self.readError(for: file, error)
+    }
   }
 
   /// The file's size in bytes, without reading it.

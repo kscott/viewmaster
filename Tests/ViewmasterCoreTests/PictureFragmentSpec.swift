@@ -20,6 +20,16 @@ enum PictureFragmentSpec {
     }
   }
 
+  struct Bitmaps {
+    @Test
+    func `a bitmap is loaded by its address, and marked as made of pixels`() throws {
+      let address = try #require(URL(string: "viewmaster-file:///a.png?version=1"))
+      let html = "<img class=\"viewmaster-picture\" data-pixels alt=\"a.png\" src=\"viewmaster-file:///a.png?version=1\">"
+
+      #expect(PictureFragment.html(at: address, name: "a.png") == html)
+    }
+  }
+
   struct Problems {
     @Test
     func `a broken SVG gives the line that's wrong`() {
@@ -43,6 +53,11 @@ enum PictureFragmentSpec {
     @Test
     func `a document that isn't an SVG says so`() {
       #expect(PictureProblem.notSVG.reason == "It isn’t an SVG picture.")
+    }
+
+    @Test
+    func `a file with no image in it says so`() {
+      #expect(PictureProblem.notBitmap.reason == "There’s no picture in it that can be drawn.")
     }
   }
 

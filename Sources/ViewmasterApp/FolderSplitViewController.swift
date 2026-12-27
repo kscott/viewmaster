@@ -136,6 +136,7 @@ private struct PaneColumn: View {
       theme: .github,
       documentID: model.documentID,
       textSize: model.textSize,
+      zoom: model.zoom,
       didScroll: model.didScroll,
       loader: model.loader,
       finder: model.finder,

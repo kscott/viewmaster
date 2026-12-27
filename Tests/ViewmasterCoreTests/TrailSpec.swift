@@ -98,20 +98,29 @@ enum TrailSpec {
     @Test
     func `going back starts at the place and size he left`() {
       var trail = Trail(item: a)
-      trail.leave(trail.current.id, at: 420, size: TextSize(percent: 150))
+      trail.leave(trail.current.id, at: PageOffset(down: 420), size: TextSize(percent: 150))
       trail.visit(b, by: .click, at: start)
 
-      #expect(trail.next(.back)?.start == .place(offset: 420, size: TextSize(percent: 150)))
+      #expect(trail.next(.back)?.start == .place(offset: PageOffset(down: 420), size: TextSize(percent: 150)))
+    }
+
+    @Test
+    func `going back to a picture finds it zoomed as he left it`() {
+      var trail = Trail(item: a)
+      trail.leave(trail.current.id, at: .start, size: .normal, zoom: .percent(100))
+      trail.visit(b, by: .click, at: start)
+
+      #expect(trail.next(.back)?.zoom == .percent(100))
     }
 
     @Test
     func `each visit to an item keeps its own place`() {
       var trail = Trail(item: a)
-      trail.leave(trail.current.id, at: 100, size: .normal)
+      trail.leave(trail.current.id, at: PageOffset(down: 100), size: .normal)
       trail.jump()
-      trail.leave(trail.current.id, at: 900, size: .normal)
+      trail.leave(trail.current.id, at: PageOffset(down: 900), size: .normal)
 
-      #expect(trail.next(.back)?.offset == 100)
+      #expect(trail.next(.back)?.offset == PageOffset(down: 100))
     }
 
     @Test
@@ -119,9 +128,9 @@ enum TrailSpec {
       var trail = Trail(item: a)
       let left = trail.current.id
       trail.visit(b, by: .click, at: start)
-      trail.leave(left, at: 300, size: .normal)
+      trail.leave(left, at: PageOffset(down: 300), size: .normal)
 
-      #expect(trail.next(.back)?.offset == 300)
+      #expect(trail.next(.back)?.offset == PageOffset(down: 300))
     }
 
     @Test
@@ -131,7 +140,7 @@ enum TrailSpec {
       trail.go(.back)
       trail.forget(.forward)
       let before = trail
-      trail.leave(gone, at: 300, size: .normal)
+      trail.leave(gone, at: PageOffset(down: 300), size: .normal)
 
       #expect(trail == before)
     }

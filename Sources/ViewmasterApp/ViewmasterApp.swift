@@ -47,7 +47,7 @@ struct ViewmasterApp: App {
       // NSSplitViewController, so its title never changed. This one reads the front window.
       CommandGroup(replacing: .sidebar) {
         // Here, not in a group of their own: one placed before a replaced group never shows.
-        TextSizeItems(frontWindow: appDelegate.frontWindow)
+        PageSizeItems(frontWindow: appDelegate.frontWindow)
 
         Divider()
 

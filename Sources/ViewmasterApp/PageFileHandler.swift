@@ -10,7 +10,7 @@ final class PageFileHandler: NSObject, WKURLSchemeHandler {
   // MARK: Internal
 
   func webView(_: WKWebView, start task: any WKURLSchemeTask) {
-    guard let address = task.request.url, let file = PageAddress.file(at: address) else {
+    guard let address = task.request.url else {
       task.didFailWithError(URLError(.unsupportedURL))
       return
     }
@@ -20,19 +20,19 @@ final class PageFileHandler: NSObject, WKURLSchemeHandler {
 
     // Off the main thread: an iCloud file that isn't downloaded yet downloads as it's read.
     Task {
-      let result = await Task.detached { Result { try Data(contentsOf: file) } }.value
+      let result = await Task.detached { Result { try PageFile(at: address) } }.value
       guard running.remove(id) != nil else { return }
 
       switch result {
-      case .success(let data):
+      case .success(let served):
         task.didReceive(URLResponse(
           url: address,
-          mimeType: PageAddress.mimeType(of: file),
-          expectedContentLength: data.count,
+          mimeType: served.mimeType,
+          expectedContentLength: served.data.count,
           textEncodingName: nil,
         ))
 
-        task.didReceive(data)
+        task.didReceive(served.data)
         task.didFinish()
 
       case .failure(let error):

@@ -1,7 +1,7 @@
 import Foundation
 
 /// What one folder window remembers: the selection, open folders, the sidebar's shape, and the
-/// place in the page and its text size.
+/// place in the page and its text size or zoom.
 public struct WindowState: Codable, Equatable, Sendable {
 
   // MARK: Lifecycle
@@ -13,6 +13,7 @@ public struct WindowState: Codable, Equatable, Sendable {
     isSidebarVisible: Bool = true,
     place: PagePlace? = nil,
     textSize: TextSize? = nil,
+    zoom: PictureZoom? = nil,
   ) {
     self.selection = selection
     self.expanded = expanded
@@ -20,6 +21,7 @@ public struct WindowState: Codable, Equatable, Sendable {
     self.isSidebarVisible = isSidebarVisible
     self.place = place
     self.textSize = textSize
+    self.zoom = zoom
   }
 
   // MARK: Public
@@ -38,13 +40,18 @@ public struct WindowState: Codable, Equatable, Sendable {
   /// were remembered still reads.
   public var textSize: TextSize?
 
-  /// Nil shows the top folder (spec clarification 2). The place and the text size belong to the
-  /// page being left, so the next one starts at its top, at the normal size (spec 005, FR-005).
+  /// How large the picture showing is drawn; nil is as it opens. Apart from the text size, so an SVG's
+  /// zoom doesn't change its source's text. Optional so that state stored before zooms still reads.
+  public var zoom: PictureZoom?
+
+  /// Nil shows the top folder (spec clarification 2). The place, the text size and the zoom belong to
+  /// the page being left, so the next one starts at its top, at the normal size (spec 005, FR-005).
   public var selection: URL? {
     didSet {
       if selection != oldValue {
         place = nil
         textSize = nil
+        zoom = nil
       }
     }
   }

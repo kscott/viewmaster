@@ -31,7 +31,7 @@ public struct RenderedPage: Equatable, Sendable {
   /// Whether View > Show Source has something to switch to: the source behind the page, or back.
   public internal(set) var hasSource = false
 
-  /// Whether there's text to make bigger; a picture has none.
-  public internal(set) var hasText = true
+  /// What ⌘+ changes: the text, or how large the picture is drawn.
+  public internal(set) var sizing = PageSizing.text
 
 }

@@ -22,7 +22,7 @@ enum FilePageSpec {
     }
 
     @Test
-    func `a kind that isn't text has no preview`() throws {
+    func `a kind Viewmaster doesn't show has no preview`() throws {
       #expect(try content("bill.pdf", "text") == .noPreview(name: "bill.pdf"))
     }
 
@@ -54,20 +54,68 @@ enum FilePageSpec {
     }
   }
 
-  struct Text {
+  struct Sizing {
     @Test
-    func `a picture has no text to make bigger`() throws {
-      #expect(try !page("icon.svg", svg).hasText)
+    func `an SVG zooms`() throws {
+      #expect(try page("icon.svg", svg).sizing == .picture(.svg))
+    }
+
+    @Test(arguments: [("icon.svg", PageID.Form.source), ("plan.md", .page)])
+    func `a picture's source, like any text, changes its text's size`(name: String, form: PageID.Form) throws {
+      #expect(try page(name, svg, form: form).sizing == .text)
+    }
+  }
+
+  struct Bitmaps {
+    @Test
+    func `an image is loaded by its address`() throws {
+      let folder = try TemporaryFolder()
+      let photo = try folder.data("red dot.png", SampleImage.data())
+
+      #expect(try page(of: photo).fragment.contains("src=\"\(PageAddress.address(of: photo).absoluteString)?version="))
     }
 
     @Test
-    func `a picture's source does`() throws {
-      #expect(try page("icon.svg", svg, form: .source).hasText)
+    func `an image zooms`() throws {
+      let folder = try TemporaryFolder()
+
+      #expect(try page(of: folder.data("photo.png", SampleImage.data())).sizing == .picture(.bitmap))
+    }
+
+    @Test
+    func `an image has no source to switch to`() throws {
+      let folder = try TemporaryFolder()
+
+      #expect(try !page(of: folder.data("photo.png", SampleImage.data())).hasSource)
+    }
+
+    @Test
+    func `an image saved again is another page`() throws {
+      let folder = try TemporaryFolder()
+      let before = try page(of: folder.data("photo.png", SampleImage.data(widths: [4])))
+      let after = try page(of: folder.data("photo.png", SampleImage.data(widths: [64])))
+
+      #expect(before.fragment != after.fragment)
+    }
+
+    @Test
+    func `a link's image is loaded as its target, whose name says its type`() throws {
+      let folder = try TemporaryFolder()
+      let link = try folder.symlink("cover", to: folder.data("photo.png", SampleImage.data()))
+
+      #expect(try page(of: link).fragment.contains("photo.png?version="))
+    }
+
+    @Test
+    func `text named as an image says there's no picture in it`() throws {
+      let problem = PaneProblem(itemName: "a.png", kind: .unreadable(reason: PictureProblem.notBitmap.reason))
+
+      #expect(try content("a.png", "text") == .problem(problem))
     }
   }
 
   struct Problems {
-    @Test(arguments: ["plan.md", "films.csv", "run"])
+    @Test(arguments: ["plan.md", "films.csv", "run", "photo.png"])
     func `an empty file says it's empty`(name: String) throws {
       #expect(try content(name, "") == .problem(PaneProblem(itemName: name, kind: .empty)))
     }
@@ -131,7 +179,17 @@ enum FilePageSpec {
     form: PageID.Form = .page,
     limits: RenderLimits = .standard,
   ) throws -> RenderedPage {
-    let content = try content(name, text, form: form, limits: limits)
+    try page(in: content(name, text, form: form, limits: limits))
+  }
+
+  /// The page of an image at `file`, or a link to one.
+  private static func page(of file: URL) throws -> RenderedPage {
+    let theme = try ThemeFiles(theme: .github, resources: Bundle.module.bundleURL.deletingLastPathComponent())
+    let maker = FilePage(reader: FolderReader(), theme: theme)
+    return try page(in: maker.content(of: file, kind: .picture(.bitmap), id: PageID(item: file, form: .page)))
+  }
+
+  private static func page(in content: PaneContent) throws -> RenderedPage {
     let page: RenderedPage? =
       switch content {
       case .page(let page):
