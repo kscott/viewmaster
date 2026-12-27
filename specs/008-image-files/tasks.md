@@ -75,9 +75,9 @@ Everything else needs these.
   ([research.md](research.md)).
 - [X] T018 `ARCHITECTURE.md`: the module table and decision log. `docs/spec.md`: ⌘+ zooms a picture.
 - [X] T019 `./scripts/lint` and `./scripts/coverage`; report any fall in coverage.
-- [ ] T020 Walk every step of [quickstart.md](quickstart.md) in the built app, leaving for the live review what would
-  take over the screen.
-- [ ] T021 Live review with Ken (SC-004), then merge.
+- [X] T020 Check the pages out of sight, every image in `~/Notes` and this project included; what needs key presses in
+  the app was left for the live review.
+- [X] T021 Live review with Ken (SC-004), then merge. Ken, 2026-12-27: "images build looks ok".
 
 ## Order
 
