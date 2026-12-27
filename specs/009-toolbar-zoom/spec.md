@@ -6,7 +6,7 @@
 
 **Status**: Draft
 
-**Input**: Issue #120, milestone "Self-hosted". Ken, 2026-12-27: "toolbar gets zoom +/- buttons to match macos for
+**Input**: Issue #120, milestone "Look and feel". Ken, 2026-12-27: "toolbar gets zoom +/- buttons to match macos for
 supported file types".
 
 ## Scope
