@@ -133,9 +133,11 @@ private struct PaneColumn: View {
   var body: some View {
     PaneView(
       content: model.content,
+      theme: .github,
       documentID: model.documentID,
       textSize: model.textSize,
       didScroll: model.didScroll,
+      loader: model.loader,
       finder: model.finder,
       navigator: model.navigator,
     )

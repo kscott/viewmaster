@@ -34,17 +34,58 @@ enum FileKindSpec {
   struct CodeFiles {
     @Test
     func `a .json file is highlighted as JSON`() {
-      #expect(FileKind(fileName: "config.json") == .code(language: "json"))
+      #expect(FileKind(fileName: "config.json") == .source(SourceLanguage("json")))
     }
 
     @Test
     func `a .yml file is highlighted as YAML`() {
-      #expect(FileKind(fileName: "ci.yml") == .code(language: "yaml"))
+      #expect(FileKind(fileName: "ci.yml") == .source(SourceLanguage("yaml")))
     }
 
     @Test
     func `a .zsh file is highlighted as bash`() {
-      #expect(FileKind(fileName: "prompt.zsh") == .code(language: "bash"))
+      #expect(FileKind(fileName: "prompt.zsh") == .source(.shell))
+    }
+
+    @Test(arguments: ["Info.plist", "Viewmaster.entitlements", "feed.xml"])
+    func `a property list is highlighted as the XML it is`(name: String) {
+      #expect(FileKind(fileName: name) == .source(SourceLanguage("xml")))
+    }
+
+    @Test
+    func `Swift's list of resolved packages is JSON`() {
+      #expect(FileKind(fileName: "Package.resolved") == .source(SourceLanguage("json")))
+    }
+
+    @Test(arguments: [("Makefile", "makefile"), ("Brewfile", "ruby"), ("DOCKERFILE", "dockerfile")])
+    func `a known name says the language, in any capitals`(name: String, language: String) {
+      #expect(FileKind(fileName: name) == .source(SourceLanguage(language)))
+    }
+
+    @Test
+    func `a known name counts for more than its extension`() {
+      #expect(FileKind(fileName: "CMakeLists.txt") == .source(SourceLanguage("cmake")))
+    }
+  }
+
+  struct PlainText {
+    @Test(arguments: ["todo.txt", "server.log", "LICENSE", "README", "VERSION"])
+    func `plain text goes by its extension or a known name`(name: String) {
+      #expect(FileKind(fileName: name) == .plainText)
+    }
+  }
+
+  struct Pictures {
+    @Test
+    func `an .svg file is a picture`() {
+      #expect(FileKind(fileName: "AppIcon.svg") == .picture)
+    }
+  }
+
+  struct Undetermined {
+    @Test(arguments: ["build-app", ".gitignore"])
+    func `a file with no extension and no known name waits to be opened`(name: String) {
+      #expect(FileKind(fileName: name) == .undetermined)
     }
   }
 
@@ -62,13 +103,13 @@ enum FileKindSpec {
     }
 
     @Test
-    func `a file with no extension goes to Quick Look`() {
-      #expect(FileKind(fileName: "Makefile") == .other)
+    func `an HTML file's page is not yet supported`() {
+      #expect(FileKind(fileName: "mockup.html") == .other)
     }
 
     @Test
-    func `a dotfile with no extension goes to Quick Look`() {
-      #expect(FileKind(fileName: ".gitignore") == .other)
+    func `an extension that isn't on the list goes to Quick Look`() {
+      #expect(FileKind(fileName: "design.sketch") == .other)
     }
   }
 }

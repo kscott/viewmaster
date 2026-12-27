@@ -10,7 +10,9 @@ public struct FolderItem: Equatable, Hashable, Sendable {
     name = entry.name
     resolvedURL = entry.resolvedURL
     isLink = entry.isLink
-    kind = entry.isFolder ? .folder : .file(FileKind(fileName: entry.name))
+
+    // A symlink's kind is its target's, whatever the link is called.
+    kind = entry.isFolder ? .folder : .file(FileKind(fileName: entry.resolvedURL.lastPathComponent))
   }
 
   // MARK: Public

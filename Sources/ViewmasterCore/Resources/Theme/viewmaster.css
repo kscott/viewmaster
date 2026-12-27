@@ -31,6 +31,53 @@
   background: transparent;
 }
 
+/* A whole file as source: straight on the page, with no box, at 14 points beside the notes' 16
+   (spec 007, FR-002). */
+#wrapper pre.viewmaster-source {
+  margin: 0;
+  padding: 0;
+  overflow: visible;
+  background: transparent;
+  font-size: 0.875rem;
+}
+
+.viewmaster-wraps > code {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* Long lines of code and wide tables scroll the page itself, so its scroll bar is always in reach and
+   its right margin is past the end of the longest line (FR-003). */
+#wrapper:has(> pre.viewmaster-source:not(.viewmaster-wraps)),
+#wrapper:has(> .viewmaster-table) {
+  width: max-content;
+  min-width: 100%;
+}
+
+/* A whole file as a table: a note's table, minus its own scrolling. Long text in a cell wraps. */
+.viewmaster-table {
+  display: table;
+  width: auto;
+  overflow: visible;
+}
+
+.viewmaster-table :is(th, td) {
+  max-width: 40rem;
+}
+
+/* An SVG at its own size, or as big as fits: the window less the page's margins. */
+.viewmaster-picture {
+  display: block;
+  max-height: calc(100vh - 30px - 6em);
+  margin: 0 auto;
+}
+
+/* Why the page isn't what he'd expect: no colors, no table. */
+.viewmaster-page-note {
+  color: #777;
+  font-size: 0.875rem;
+}
+
 /* Task items: the checkbox stands where the bullet would, drawn the same in light and dark. */
 li:has(> input[type="checkbox"]:first-child) {
   list-style: none;

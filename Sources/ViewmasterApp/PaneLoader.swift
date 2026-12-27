@@ -1,0 +1,153 @@
+import Observation
+import ViewmasterCore
+
+/// Has one window's pane made off the main thread: drops an answer he's no longer waiting for, and says
+/// when he's been waiting long enough for a spinner (spec 007, FR-013).
+@MainActor
+@Observable
+final class PaneLoader {
+
+  // MARK: Internal
+
+  /// Whether a spinner covers the pane: what he chose is taking a while.
+  private(set) var isWaiting = false
+
+  /// Whether the page can be read, but its colors are taking a while.
+  private(set) var isColoringSlowly = false
+
+  /// Which web view the pane uses. One left while its page is still busy would hold up the next page,
+  /// so that page gets a new one (research).
+  private(set) var webViewID = 0
+
+  /// The page is still loading, or being colored.
+  var isPageBusy: Bool {
+    isLoadingPage || isColoring
+  }
+
+  /// Runs `work` in the background for the document `id`, in place of any earlier request. The same
+  /// document again is an update, which shows no spinner.
+  func load(
+    _ id: PageID?,
+    work: @escaping @Sendable () -> PaneContent,
+    completion: @escaping @MainActor (PaneContent) -> Void,
+  ) {
+    request?.cancel()
+
+    if id != requestedID {
+      requestedID = id
+      startWaiting()
+    }
+
+    request = Task {
+      let content = await Self.running(work)
+      if !Task.isCancelled {
+        willShow(content)
+        completion(content)
+      }
+    }
+  }
+
+  /// The page is loading again after its process went away while idle.
+  func willReloadPage() {
+    isLoadingPage = true
+  }
+
+  func didLoadPage(_ id: PageID?) {
+    guard id == shownID else {
+      return
+    }
+
+    isLoadingPage = false
+
+    if shownID == requestedID {
+      stopWaiting()
+    }
+  }
+
+  func didChangeColoring(isBusy: Bool) {
+    isColoring = isBusy
+    coloringDelay?.cancel()
+    isColoringSlowly = false
+
+    if isBusy {
+      coloringDelay = afterDelay { $0.isColoringSlowly = true }
+    }
+  }
+
+  /// The page's process died: there's no page anymore.
+  func didStopPage() {
+    shownID = nil
+    isLoadingPage = false
+    didChangeColoring(isBusy: false)
+    stopWaiting()
+  }
+
+  // MARK: Private
+
+  @ObservationIgnored private var request: Task<Void, Never>?
+  @ObservationIgnored private var waitingDelay: Task<Void, Never>?
+  @ObservationIgnored private var coloringDelay: Task<Void, Never>?
+
+  /// The document last asked for.
+  @ObservationIgnored private var requestedID: PageID?
+
+  /// The document whose page the web view has, or is loading; nil when the pane isn't a page.
+  @ObservationIgnored private var shownID: PageID?
+
+  @ObservationIgnored private var isLoadingPage = false
+  @ObservationIgnored private var isColoring = false
+
+  @concurrent
+  private nonisolated static func running(_ work: @Sendable () -> PaneContent) async -> PaneContent {
+    work()
+  }
+
+  private func willShow(_ content: PaneContent) {
+    switch content {
+    case .page(let page) where page.id == shownID:
+      if !isLoadingPage {
+        stopWaiting()
+      }
+
+    case .page(let page):
+      if isPageBusy {
+        webViewID += 1
+      }
+
+      shownID = page.id
+      isLoadingPage = true
+      didChangeColoring(isBusy: false)
+
+    case .notReadYet:
+      // Asked for again once its folder is read; he's still waiting.
+      break
+
+    case .folderPlaceholder,
+         .noPreview,
+         .problem,
+         .noFolderOpen:
+      didStopPage()
+    }
+  }
+
+  private func startWaiting() {
+    waitingDelay?.cancel()
+    waitingDelay = afterDelay { $0.isWaiting = true }
+  }
+
+  private func stopWaiting() {
+    waitingDelay?.cancel()
+    isWaiting = false
+  }
+
+  private func afterDelay(_ action: @escaping @MainActor (PaneLoader) -> Void) -> Task<Void, Never> {
+    Task { [weak self] in
+      try? await Task.sleep(for: RenderLimits.spinnerDelay)
+
+      if let self, !Task.isCancelled {
+        action(self)
+      }
+    }
+  }
+
+}

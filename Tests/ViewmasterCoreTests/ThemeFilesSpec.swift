@@ -25,6 +25,7 @@ enum ThemeFilesSpec {
         files.highlighter,
         files.pageScript,
         files.findScript,
+        files.colorScript,
       ]
 
       #expect(all.allSatisfy { FileManager.default.fileExists(atPath: $0.path) })

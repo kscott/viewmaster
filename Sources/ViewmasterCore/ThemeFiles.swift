@@ -23,6 +23,7 @@ public struct ThemeFiles: Equatable, Sendable {
     highlighter = try locate(Self.highlighterName)
     pageScript = try locate(Self.pageScriptName)
     findScript = try locate(Self.findScriptName)
+    colorScript = try locate(Self.colorScriptName)
   }
 
   /// The theme inside Core's resource bundle, found in `resources`: the app's
@@ -54,6 +55,9 @@ public struct ThemeFiles: Equatable, Sendable {
   /// Viewmaster's own script for Find: looks for a pattern in the page and marks what it finds.
   public let findScript: URL
 
+  /// Colors a long file beside the page. The page's script loads it, from the folder they share.
+  public let colorScript: URL
+
   // MARK: Internal
 
   static let resourceBundleName = "Viewmaster_ViewmasterCore.bundle"
@@ -61,5 +65,6 @@ public struct ThemeFiles: Equatable, Sendable {
   static let highlighterName = "highlight.min.js"
   static let pageScriptName = "viewmaster.js"
   static let findScriptName = "find.js"
+  static let colorScriptName = "color-worker.js"
 
 }

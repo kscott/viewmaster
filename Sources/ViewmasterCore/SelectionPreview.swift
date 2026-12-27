@@ -5,9 +5,11 @@ public enum SelectionPreview {
 
   // MARK: Public
 
-  /// The window's pane: no folder open, the theme missing, or the sidebar selection's content.
+  /// The window's pane: no folder open, the theme missing, or the sidebar selection's content, as its
+  /// page or its source. Reads and renders, so it's called off the main thread.
   public static func content(
     for selection: URL?,
+    form: PageID.Form = .page,
     in tree: FolderTree?,
     reader: FolderReader,
     theme: Result<ThemeFiles, PaneProblem>,
@@ -18,30 +20,30 @@ public enum SelectionPreview {
 
     switch theme {
     case .success(let theme):
-      return selected(selection, in: tree, reader: reader, theme: theme)
+      return selected(selection, form: form, in: tree, maker: FilePage(reader: reader, theme: theme))
     case .failure(let problem):
       return .problem(problem)
     }
   }
 
+  // MARK: Internal
+
   /// `selection` nil means the opened folder itself (spec clarification 2).
-  public static func content(
+  static func content(
     for selection: FolderItem?,
+    form: PageID.Form = .page,
     in root: URL,
-    reader: FolderReader,
-    theme: ThemeFiles,
+    maker: FilePage,
   ) -> PaneContent {
     guard let selection else {
-      return folderContent(root, isRoot: true, reader: reader, theme: theme)
+      return folderContent(root, form: form, isRoot: true, maker: maker)
     }
 
     switch selection.kind {
     case .folder:
-      return folderContent(selection.url, isRoot: false, reader: reader, theme: theme)
-    case .file(.markdown):
-      return page(for: selection.url, reader: reader, theme: theme)
-    case .file:
-      return .noPreview(name: selection.name)
+      return folderContent(selection.url, form: form, isRoot: false, maker: maker)
+    case .file(let kind):
+      return maker.content(of: selection.url, kind: kind, id: PageID(item: selection.url, form: form))
     }
   }
 
@@ -51,12 +53,12 @@ public enum SelectionPreview {
   /// one that loops back is named, not followed.
   private static func selected(
     _ selection: URL?,
+    form: PageID.Form,
     in tree: FolderTree,
-    reader: FolderReader,
-    theme: ThemeFiles,
+    maker: FilePage,
   ) -> PaneContent {
     guard let selection else {
-      return content(for: nil, in: tree.root, reader: reader, theme: theme)
+      return content(for: nil, form: form, in: tree.root, maker: maker)
     }
 
     let name = selection.lastPathComponent
@@ -66,11 +68,11 @@ public enum SelectionPreview {
 
     // What the sidebar doesn't list may still be there: a link leads into folders not read yet, or to a
     // hidden note.
-    guard let item = tree.item(at: selection) ?? reader.item(at: selection) else {
+    guard let item = tree.item(at: selection) ?? maker.reader.item(at: selection) else {
       // The opened folder itself gone or unreadable says so, rather than "missing" for the item.
       switch tree.contents(of: tree.root) {
       case .unreadable:
-        return content(for: nil, in: tree.root, reader: reader, theme: theme)
+        return content(for: nil, in: tree.root, maker: maker)
       case nil:
         return .notReadYet
       default:
@@ -83,46 +85,28 @@ public enum SelectionPreview {
       }
     }
 
-    return content(for: item, in: tree.root, reader: reader, theme: theme)
+    return content(for: item, form: form, in: tree.root, maker: maker)
   }
 
   private static func folderContent(
     _ folder: URL,
+    form: PageID.Form,
     isRoot: Bool,
-    reader: FolderReader,
-    theme: ThemeFiles,
+    maker: FilePage,
   ) -> PaneContent {
     let entries: [FolderEntry]
     do {
-      entries = try reader.entries(in: folder)
+      entries = try maker.reader.entries(in: folder)
     } catch {
-      return .problem(problem(for: error, missingKind: isRoot ? .folderMissing : .missing))
+      return .problem(PaneProblem(error, missingKind: isRoot ? .folderMissing : .missing))
     }
 
     switch FolderLanding(items: FolderListing.items(from: entries), folderName: folder.lastPathComponent) {
     case .file(let landingPage):
-      return page(for: landingPage, reader: reader, theme: theme)
+      return maker.content(of: landingPage, kind: .markdown, id: PageID(item: folder, form: form))
     case .placeholder(let name, let folderCount, let fileCount):
       return .folderPlaceholder(name: name, folderCount: folderCount, fileCount: fileCount)
     }
-  }
-
-  private static func page(for file: URL, reader: FolderReader, theme: ThemeFiles) -> PaneContent {
-    let text: String
-    do {
-      text = try reader.text(of: file)
-    } catch {
-      return .problem(problem(for: error, missingKind: .missing))
-    }
-
-    let source = MarkdownSource(text: text, file: file)
-    let fragment = MarkdownRenderer.html(from: source)
-    return .page(PageBuilder.page(fragment: fragment, file: file, theme: theme))
-  }
-
-  private static func problem(for error: FolderReadError, missingKind: PaneProblem.Kind) -> PaneProblem {
-    let kind = error.cause == .missing ? missingKind : .unreadable(reason: error.reason)
-    return PaneProblem(itemName: error.itemName, kind: kind)
   }
 
 }

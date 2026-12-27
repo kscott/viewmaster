@@ -140,11 +140,16 @@ final class PageNavigator {
   }
 
   /// A page finished loading: it goes to where it starts, and then `completion` can show it.
-  func didLoadPage(_ documentID: String?, completion: @escaping @MainActor () -> Void) {
+  func didLoadPage(_ documentID: PageID?, completion: @escaping @MainActor () -> Void) {
     loadedID = documentID
 
-    guard let window, documentID == window.documentID else {
+    let finish = { @MainActor [weak window] in
       completion()
+      window?.loader.didLoadPage(documentID)
+    }
+
+    guard let window, documentID == window.documentID else {
+      finish()
       return
     }
 
@@ -152,10 +157,15 @@ final class PageNavigator {
     self.start = nil
 
     if start == .top, window.textSize.isNormal {
-      completion()
+      finish()
     } else {
-      script.start(at: start, showing: window.textSize, completion: completion)
+      script.start(at: start, showing: window.textSize, completion: finish)
     }
+  }
+
+  /// The next page to load starts at `start`, not where the window remembers.
+  func willStart(at start: PageStart?) {
+    self.start = start
   }
 
   // MARK: Private
@@ -168,7 +178,7 @@ final class PageNavigator {
   @ObservationIgnored private var start: PageStart?
 
   /// The document whose page has loaded; nil while one loads.
-  @ObservationIgnored private var loadedID: String?
+  @ObservationIgnored private var loadedID: PageID?
 
   private let reader = FolderReader()
   private let home = FileManager.default.homeDirectoryForCurrentUser
@@ -201,7 +211,11 @@ final class PageNavigator {
       return
     }
 
-    if item?.path == window.state.selection?.path, isPageLoaded {
+    let isShowing = item?.path == window.state.selection?.path
+
+    if isShowing, window.isShowingSource {
+      window.showPage(at: start)
+    } else if isShowing, isPageLoaded {
       script.start(at: start, showing: window.textSize)
     } else {
       self.start = start
@@ -210,13 +224,23 @@ final class PageNavigator {
   }
 
   /// Keeps the place he's leaving: the last one the page reported, then its answer, which comes
-  /// before the page is replaced (research). A page still loading leaves the stop's place alone.
+  /// before the page is replaced (research). A page still loading leaves the stop's place alone. Leaving
+  /// a file's source keeps the place he had on its page.
   private func leave() {
     guard let window, isPageLoaded else {
       return
     }
 
     let left = trail.current.id
+
+    if window.isShowingSource {
+      if case .place(let offset, let size) = window.pagePlace {
+        trail.leave(left, at: offset, size: size)
+      }
+
+      return
+    }
+
     let size = window.textSize
 
     if let place = window.state.place {

@@ -22,7 +22,7 @@ enum LinkTargetSpec {
     }
 
     @Test
-    func `a file that isn't a note opens in its app`() throws {
+    func `a file Viewmaster can't show opens in its app`() throws {
       let notes = try TemporaryFolder()
       try notes.file("bill.pdf")
 
@@ -30,11 +30,12 @@ enum LinkTargetSpec {
     }
 
     @Test
-    func `a script is shown in Finder`() throws {
+    func `a program is shown in Finder`() throws {
       let notes = try TemporaryFolder()
-      try notes.file("run.sh", "#!/bin/sh")
+      let tool = try notes.data("tool", Data([0xCF, 0xFA, 0xED, 0xFE, 0x00]))
+      try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: tool.path)
 
-      #expect(try target("run.sh", in: notes) == .showInFinder(listed("run.sh", in: notes)))
+      #expect(try target("tool", in: notes) == .showInFinder(listed("tool", in: notes)))
     }
 
     @Test
@@ -86,6 +87,15 @@ enum LinkTargetSpec {
       let plan = try notes.file("Projects/plan.md")
 
       #expect(try target("Projects/plan.md", in: notes) == .show(item: plan, heading: nil))
+    }
+
+    /// "bias to viewmaster capabilities" (Ken, 2026-12-26).
+    @Test(arguments: ["App.swift", "run.sh", "films.csv", "LICENSE"])
+    func `any file Viewmaster can show is shown, a script included`(name: String) throws {
+      let notes = try TemporaryFolder()
+      let file = try notes.file(name, "text")
+
+      #expect(try target(name, in: notes) == .show(item: file, heading: nil))
     }
 
     @Test

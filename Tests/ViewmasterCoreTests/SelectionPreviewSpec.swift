@@ -164,7 +164,7 @@ enum SelectionPreviewSpec {
       let notes = try TemporaryFolder()
       let gone = notes.url.appendingPathComponent("gone", isDirectory: true)
 
-      let content = SelectionPreview.content(for: nil, in: gone, reader: FolderReader(), theme: try theme())
+      let content = SelectionPreview.content(for: nil, in: gone, maker: FilePage(reader: FolderReader(), theme: try theme()))
 
       #expect(content == .problem(PaneProblem(itemName: "gone", kind: .folderMissing)))
     }
@@ -180,6 +180,17 @@ enum SelectionPreviewSpec {
       let content = try preview(projects, in: notes)
 
       #expect(page(content)?.fragment.contains("Projects") == true)
+    }
+
+    @Test
+    func `a subfolder's README is shown as the subfolder's document`() throws {
+      let notes = try TemporaryFolder()
+      let readme = try notes.file("Projects/README.md", "# Projects")
+      let projects = readme.deletingLastPathComponent()
+
+      let content = try preview(item(projects, isFolder: true), in: notes)
+
+      #expect(page(content)?.id == PageID(item: projects, form: .page))
     }
 
     @Test
@@ -203,11 +214,27 @@ enum SelectionPreviewSpec {
     }
 
     @Test
-    func `a file that isn't Markdown has no preview`() throws {
+    func `a file Viewmaster can't show has no preview`() throws {
       let notes = try TemporaryFolder()
       let pdf = try notes.file("minutes.pdf")
 
       #expect(try preview(item(pdf, isFolder: false), in: notes) == .noPreview(name: "minutes.pdf"))
+    }
+
+    @Test
+    func `a file's source is a document of its own`() throws {
+      let notes = try TemporaryFolder()
+      let plan = try notes.file("plan.md", "# The plan")
+
+      let content = SelectionPreview.content(
+        for: plan,
+        form: .source,
+        in: FolderTree(root: notes.url),
+        reader: FolderReader(),
+        theme: .success(try theme()),
+      )
+
+      #expect(page(content)?.id == PageID(item: plan, form: .source))
     }
 
     @Test
@@ -232,7 +259,7 @@ enum SelectionPreviewSpec {
   // MARK: Private
 
   private static func preview(_ selection: FolderItem?, in folder: TemporaryFolder) throws -> PaneContent {
-    SelectionPreview.content(for: selection, in: folder.url, reader: FolderReader(), theme: try theme())
+    SelectionPreview.content(for: selection, in: folder.url, maker: FilePage(reader: FolderReader(), theme: try theme()))
   }
 
   private static func sidebarPreview(_ selection: URL?, in tree: FolderTree) throws -> PaneContent {

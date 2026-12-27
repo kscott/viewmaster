@@ -1,6 +1,6 @@
 import Foundation
 
-/// How Viewmaster displays a file, decided from its extension (docs/spec.md, Requirements).
+/// How Viewmaster displays a file, decided from its name alone (docs/spec.md, Requirements).
 public enum FileKind: Equatable, Hashable, Sendable {
   /// Rendered with Apex in the Marked theme.
   case markdown
@@ -8,8 +8,17 @@ public enum FileKind: Equatable, Hashable, Sendable {
   /// Rendered as a table.
   case delimited(Delimiter)
 
-  /// Shown as highlighted source. `language` is a highlight.js language name.
-  case code(language: String)
+  /// Shown as highlighted source.
+  case source(SourceLanguage)
+
+  /// Shown as it is, long lines wrapped.
+  case plainText
+
+  /// An SVG, shown as the picture it draws.
+  case picture
+
+  /// No extension, and no name that says: its first line decides, once it's opened (spec 007, FR-005).
+  case undetermined
 
   /// Shown in the Mac's PDF viewer.
   case pdf
@@ -20,19 +29,17 @@ public enum FileKind: Equatable, Hashable, Sendable {
   // MARK: Lifecycle
 
   public init(fileName: String) {
-    let ext = (fileName as NSString).pathExtension.lowercased()
-    if Self.markdownExtensions.contains(ext) {
-      self = .markdown
-    } else if ext == "csv" {
-      self = .delimited(.comma)
-    } else if ext == "tsv" {
-      self = .delimited(.tab)
-    } else if ext == "pdf" {
-      self = .pdf
-    } else if let language = Self.codeLanguages[ext] {
-      self = .code(language: language)
+    let name = fileName.lowercased()
+    let ext = (name as NSString).pathExtension
+
+    if let language = SourceLanguage.byName[name] ?? SourceLanguage.byExtension[ext] {
+      self = .source(language)
+    } else if let kind = Self.byExtension[ext] {
+      self = kind
+    } else if Self.plainTextNames.contains(name) {
+      self = .plainText
     } else {
-      self = .other
+      self = ext.isEmpty ? .undetermined : .other
     }
   }
 
@@ -47,25 +54,46 @@ public enum FileKind: Equatable, Hashable, Sendable {
 
   static let markdownExtensions: Set = ["md", "markdown", "mdown", "mkd", "mmd"]
 
-  /// Extension → highlight.js language. Anything not listed goes to Quick Look.
-  static let codeLanguages: [String: String] = [
-    "json": "json",
-    "yaml": "yaml",
-    "yml": "yaml",
-    "toml": "ini",
-    "sh": "bash",
-    "bash": "bash",
-    "zsh": "bash",
-    "swift": "swift",
-    "py": "python",
-    "rb": "ruby",
-    "js": "javascript",
-    "ts": "typescript",
-    "css": "css",
-    "sql": "sql",
-    "c": "c",
-    "h": "c",
-    "go": "go",
-    "rs": "rust",
+  /// Whether Viewmaster draws it itself, from its text.
+  var isText: Bool {
+    switch self {
+    case .markdown,
+         .delimited,
+         .source,
+         .plainText,
+         .picture,
+         .undetermined: true
+    case .pdf,
+         .other: false
+    }
+  }
+
+  // MARK: Private
+
+  private static let byExtension: [String: FileKind] = [
+    "csv": .delimited(.comma),
+    "tsv": .delimited(.tab),
+    "pdf": .pdf,
+    "svg": .picture,
+  ]
+  .merging(markdownExtensions.map { ($0, .markdown) }) { $1 }
+  .merging(["txt", "text", "log", "lock", "rst", "srt", "vtt"].map { ($0, .plainText) }) { $1 }
+
+  private static let plainTextNames: Set = [
+    "authors",
+    "changelog",
+    "changes",
+    "codeowners",
+    "contributors",
+    "copying",
+    "copyright",
+    "install",
+    "licence",
+    "license",
+    "news",
+    "notice",
+    "readme",
+    "todo",
+    "version",
   ]
 }

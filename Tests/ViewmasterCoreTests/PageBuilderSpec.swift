@@ -84,6 +84,7 @@ enum PageBuilderSpec {
         "highlight.min.js",
         "viewmaster.js",
         "find.js",
+        "color-worker.js",
       ] {
         try folder.file("say \"hi\"/\(name)")
       }
@@ -91,8 +92,9 @@ enum PageBuilderSpec {
       let theme = try ThemeFiles(theme: .github, directory: odd)
 
       let note = odd.appendingPathComponent("plan.md")
+      let page = PageBuilder.page(fragment: "", file: note, id: PageID(item: note, form: .page), theme: theme)
 
-      #expect(!PageBuilder.page(fragment: "", file: note, theme: theme).html.contains("say \"hi\""))
+      #expect(!page.html.contains("say \"hi\""))
     }
   }
 
@@ -104,7 +106,7 @@ enum PageBuilderSpec {
   ) throws -> RenderedPage {
     let resources = Bundle.module.bundleURL.deletingLastPathComponent()
     let theme = try ThemeFiles(theme: .github, resources: resources)
-    return PageBuilder.page(fragment: fragment, file: file, theme: theme)
+    return PageBuilder.page(fragment: fragment, file: file, id: PageID(item: file, form: .page), theme: theme)
   }
 
 }

@@ -1,0 +1,146 @@
+import Foundation
+import Testing
+@testable import ViewmasterCore
+
+enum FilePageSpec {
+
+  // MARK: Internal
+
+  struct Kinds {
+    @Test(arguments: [
+      ("App.swift", "let a = 1", "lang=\"swift\""),
+      ("run", "#!/usr/bin/env python3", "lang=\"python\""),
+      ("Makefile", "all:", "lang=\"makefile\""),
+      ("LICENSE", "MIT", "<pre class=\"viewmaster-source viewmaster-wraps\"><code>MIT"),
+      ("films.csv", "Film\nHeat", "<table class=\"viewmaster-table\">"),
+      ("data.json", "[1]", "[\n  1\n]"),
+      ("plan.md", "# Plan", "<h1"),
+      ("icon.svg", FilePageSpec.svg, "<img class=\"viewmaster-picture\""),
+    ])
+    func `each kind of file is drawn its own way`(name: String, text: String, expected: String) throws {
+      #expect(try page(name, text).fragment.contains(expected))
+    }
+
+    @Test
+    func `a kind that isn't text has no preview`() throws {
+      #expect(try content("bill.pdf", "text") == .noPreview(name: "bill.pdf"))
+    }
+
+    @Test(arguments: ["tool", "movie.ts"])
+    func `a file that isn't text, whatever its name says, has no preview`(name: String) throws {
+      #expect(try content(name, "\u{0}\u{1}") == .noPreview(name: name))
+    }
+  }
+
+  struct Source {
+    @Test
+    func `a note's source is its Markdown`() throws {
+      #expect(try page("plan.md", "# Plan", form: .source).fragment.contains("<code># Plan</code>"))
+    }
+
+    @Test
+    func `a picture's source is its markup`() throws {
+      #expect(try page("icon.svg", svg, form: .source).fragment.contains("lang=\"xml\""))
+    }
+
+    @Test(arguments: ["plan.md", "icon.svg"], [PageID.Form.page, .source])
+    func `a note and a picture can switch to their source and back`(name: String, form: PageID.Form) throws {
+      #expect(try page(name, svg, form: form).hasSource)
+    }
+
+    @Test(arguments: ["App.swift", "films.csv", "todo.txt"])
+    func `nothing else has a source to switch to`(name: String) throws {
+      #expect(try !page(name, "a").hasSource)
+    }
+  }
+
+  struct Text {
+    @Test
+    func `a picture has no text to make bigger`() throws {
+      #expect(try !page("icon.svg", svg).hasText)
+    }
+
+    @Test
+    func `a picture's source does`() throws {
+      #expect(try page("icon.svg", svg, form: .source).hasText)
+    }
+  }
+
+  struct Problems {
+    @Test(arguments: ["plan.md", "films.csv", "run"])
+    func `an empty file says it's empty`(name: String) throws {
+      #expect(try content(name, "") == .problem(PaneProblem(itemName: name, kind: .empty)))
+    }
+
+    @Test
+    func `a broken picture says what's wrong`() throws {
+      let problem = PaneProblem(itemName: "icon.svg", kind: .unreadable(reason: PictureProblem.broken(line: 1).reason))
+
+      #expect(try content("icon.svg", "<svg") == .problem(problem))
+    }
+  }
+
+  struct Limits {
+    @Test
+    func `a file past the limit isn't read`() throws {
+      let limits = RenderLimits(fileBytes: 3)
+
+      #expect(try content("a.txt", "four", limits: limits) == .problem(PaneProblem(itemName: "a.txt", kind: .tooBig)))
+    }
+
+    @Test
+    func `a table with too many cells is plain text that says why`() throws {
+      let fragment = try page("a.csv", "a,b\n1,2", limits: RenderLimits(tableCells: 3)).fragment
+
+      #expect(fragment.hasPrefix(PageNote.noTable.html + "<pre class=\"viewmaster-source viewmaster-wraps\"><code>a,b"))
+    }
+
+    @Test
+    func `a note too big for Apex is its source and says why`() throws {
+      let fragment = try page("plan.md", "# Plan", limits: RenderLimits(noteBytes: 3)).fragment
+
+      #expect(fragment.hasPrefix(PageNote.noPage.html + "<pre"))
+    }
+
+    @Test
+    func `a note shown as its source for its size has no page to switch to`() throws {
+      #expect(try !page("plan.md", "# Plan", limits: RenderLimits(noteBytes: 3)).hasSource)
+    }
+  }
+
+  // MARK: Private
+
+  private static let svg = "<svg xmlns=\"http://www.w3.org/2000/svg\"/>"
+
+  private static func content(
+    _ name: String,
+    _ text: String,
+    form: PageID.Form = .page,
+    limits: RenderLimits = .standard,
+  ) throws -> PaneContent {
+    let folder = try TemporaryFolder()
+    let file = try folder.file(name, text)
+    let theme = try ThemeFiles(theme: .github, resources: Bundle.module.bundleURL.deletingLastPathComponent())
+    return FilePage(reader: FolderReader(), theme: theme, limits: limits)
+      .content(of: file, kind: FileKind(fileName: name), id: PageID(item: file, form: form))
+  }
+
+  private static func page(
+    _ name: String,
+    _ text: String,
+    form: PageID.Form = .page,
+    limits: RenderLimits = .standard,
+  ) throws -> RenderedPage {
+    let content = try content(name, text, form: form, limits: limits)
+    let page: RenderedPage? =
+      switch content {
+      case .page(let page):
+        page
+      default:
+        nil
+      }
+
+    return try #require(page)
+  }
+
+}

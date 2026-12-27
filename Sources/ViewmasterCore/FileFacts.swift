@@ -7,13 +7,14 @@ public struct FileFacts: Equatable, Sendable {
   // MARK: Lifecycle
 
   /// `target` is what `item` leads to in the end, symlinks and Finder aliases followed. `type` and
-  /// `isPackage` are the target's.
-  init(item: FolderItem, target: URL, type: UTType?, isPackage: Bool?) {
+  /// `isPackage` are the target's. `holdsText` is false for a file whose name doesn't say what it is,
+  /// and whose contents aren't text.
+  init(item: FolderItem, target: URL, type: UTType?, isPackage: Bool?, holdsText: Bool) {
     url = item.url
 
-    // A note only ever gets shown, so what it's made of doesn't matter.
-    if item.kind == .file(.markdown) {
-      kind = .note
+    // Viewmaster shows a script as text and never runs it, so what it could do doesn't matter.
+    if case .file(let fileKind) = item.kind, fileKind.isText, holdsText {
+      kind = .shown
     } else if Self.wouldRun(type, fileExtension: target.pathExtension) {
       kind = .runnable
     } else if item.isFolder, isPackage != true {
@@ -28,10 +29,10 @@ public struct FileFacts: Equatable, Sendable {
   public enum Kind: Equatable, Sendable {
     case folder
 
-    /// A file Viewmaster shows as a page.
-    case note
+    /// A file Viewmaster shows, a script included.
+    case shown
 
-    /// An app, a script or a program: opening it would run it.
+    /// An app or a program: opening it would run it.
     case runnable
 
     /// Any other file, or a document that's a folder on disk, such as an `.rtfd`.

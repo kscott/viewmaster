@@ -146,7 +146,7 @@ final class PageFinder {
 
   /// The pane shows something: another document, or no page, closes the bar (FR-010). The same
   /// one, changed on disk, doesn't.
-  func didShow(documentID: String, isPage: Bool) {
+  func didShow(documentID: PageID?, isPage: Bool) {
     if documentID != self.documentID || !isPage {
       close()
       hasSelection = false
@@ -184,7 +184,7 @@ final class PageFinder {
   private var position: FindPosition?
   private var hasFailed = false
 
-  @ObservationIgnored private var documentID: String?
+  @ObservationIgnored private var documentID: PageID?
 
   /// Tells the answer to the latest search from the answer to one it replaced.
   @ObservationIgnored private var searchID = 0

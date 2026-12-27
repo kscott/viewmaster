@@ -29,6 +29,15 @@ enum FolderItemSpec {
       #expect(FolderItem(entry: entry).isLink)
     }
 
+    @Test
+    func `a symlink to a file is the kind its target is, whatever it's called`() {
+      let link = URL(fileURLWithPath: "/notes/latest")
+      let target = URL(fileURLWithPath: "/notes/plan.md")
+      let entry = FolderEntry(url: link, isFolder: false, resolvedURL: target, isLink: true)
+
+      #expect(FolderItem(entry: entry).kind == .file(.markdown))
+    }
+
     // MARK: Private
 
     private func item(_ name: String, isFolder: Bool) -> FolderItem {

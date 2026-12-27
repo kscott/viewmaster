@@ -18,6 +18,18 @@ enum MarkdownRendererSpec {
     }
   }
 
+  struct Cancelled {
+    @Test
+    func `a note nobody's waiting for anymore isn't rendered`() async {
+      let task = Task {
+        withUnsafeCurrentTask { $0?.cancel() }
+        return MarkdownRendererSpec.rendered("# Plan")
+      }
+
+      #expect(await task.value == "")
+    }
+  }
+
   struct TaskLists {
     @Test
     func `an unchecked task item renders a checkbox`() {
