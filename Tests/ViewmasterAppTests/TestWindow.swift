@@ -56,6 +56,11 @@ final class TestWindow {
     try await waitForPage()
   }
 
+  /// Saves a file in the folder, as another app would.
+  func save(_ text: String, to name: String) throws {
+    try Data(text.utf8).write(to: folder.appending(path: name))
+  }
+
   /// Every view of one kind in the window, its toolbar and bars included.
   func views<Kind: NSView>(_ kind: Kind.Type) -> [Kind] {
     window.views(kind)
@@ -134,7 +139,7 @@ final class TestWindow {
     try await wait {
       model.navigator.isShowingPage && model.canResize(.step(.bigger))
         && finder.isPageShown && !model.loader.isPageBusy
-        && (try? isEnabled("Make text bigger")) == true
+        && ["Make text bigger", "Zoom in"].contains { segment(withTip: $0).map { $0.isEnabled(forSegment: $1) } == true }
     }
   }
 
