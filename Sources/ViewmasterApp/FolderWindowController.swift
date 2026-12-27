@@ -67,6 +67,13 @@ final class FolderWindowController: NSWindowController, NSWindowDelegate, NSTool
     restoreFrame()
   }
 
+  /// Shows `item`, asked for from outside this window, and brings the window forward.
+  func show(_ item: URL) {
+    model.navigator.didAsk(for: item)
+    window?.deminiaturize(nil)
+    window?.makeKeyAndOrderFront(nil)
+  }
+
   func windowWillClose(_: Notification) {
     onClose(self)
   }

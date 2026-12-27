@@ -112,6 +112,13 @@ final class PageNavigator {
     show(folder == window?.folder ? nil : folder, start: .top)
   }
 
+  /// `item` was asked for from outside the window. Showing already, it stays where he's reading.
+  func didAsk(for item: URL) {
+    if item.path != window?.shownItem?.path {
+      show(item, start: .top)
+    }
+  }
+
   /// The pointer is on a link, or on none. A message stays until he points at another link.
   func didPoint(at link: URL?) {
     pointedLink = link

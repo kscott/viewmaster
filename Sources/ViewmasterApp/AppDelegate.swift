@@ -26,7 +26,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     menuShortcuts.start()
 
     let plan = LaunchPlan(
-      handedIn: handedIn ?? [],
+      handedIn: (handedIn ?? []).map { OpenRequest.window(for: $0, reader: reader) },
       previouslyOpen: OpenFolders(stored: defaults.data(forKey: Self.openFoldersKey)),
       defaultFolder: defaultFolder,
       defaultFolderExists: defaultFolder.map(isFolder) ?? false,
@@ -43,8 +43,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
       return
     }
 
+    let inFront = controllers.first { $0.window?.isKeyWindow == true }
+
     for url in urls {
-      open(url)
+      open(OpenRequest.window(for: url, reader: reader), from: inFront)
     }
   }
 
@@ -105,7 +107,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
   private let reader = FolderReader()
   private var controllers = [FolderWindowController]()
 
-  /// Folders handed in while launching; nil once launch has finished.
+  /// Folders and files handed in while launching; nil once launch has finished.
   private var handedIn: [URL]? = []
 
   private var isTerminating = false
@@ -124,6 +126,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
       .flatMap { $0.isEmpty ? nil : URL(fileURLWithPath: $0, isDirectory: true) }
   }
 
+  /// The folder windows, front to back, then any that aren't on screen.
+  private var controllersInOrder: [FolderWindowController] {
+    let onScreen = NSApp.orderedWindows.compactMap { window in controllers.first { $0.window === window } }
+    return onScreen + controllers.filter { controller in !onScreen.contains { $0 === controller } }
+  }
+
   private func didChoose(_ urls: [URL], from inFront: FolderWindowController?) {
     let windows = urls.compactMap { OpenDialogChoice.window(for: $0, reader: reader) }
 
@@ -136,8 +144,22 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
   }
 
-  /// `inFront` is the window in front when the open was asked for; an empty one is filled once.
+  /// Shows a file in the window already open on its folder, if there is one (#106).
   private func open(_ window: OpenFolders.Window, from inFront: FolderWindowController?) {
+    let open = controllersInOrder.filter { !$0.isEmpty }
+
+    switch OpenRequest(window, openFolders: open.compactMap(\.model.folder)) {
+    case .show(let item, let index):
+      open[index].show(item)
+      recentFolders.note(window.folder)
+
+    case .newWindow(let new):
+      openNew(new, from: inFront)
+    }
+  }
+
+  /// `inFront` is the window in front when the open was asked for; an empty one is filled once.
+  private func openNew(_ window: OpenFolders.Window, from inFront: FolderWindowController?) {
     if let empty = inFront, empty.isEmpty, controllers.contains(where: { $0 === empty }) {
       empty.open(window)
       recentFolders.note(window.folder)
