@@ -103,7 +103,19 @@ public struct FolderReader: Sendable {
       type: values?.contentType,
       isPackage: values?.isPackage,
       holdsText: item.kind != .file(.undetermined) || holdsText(item.resolvedURL),
+      gitFolder: gitFolder(holding: item.url),
     )
+  }
+
+  /// The nearest folder above `url` that holds `.git`, which is a file in a worktree or a submodule.
+  public func gitFolder(holding url: URL) -> URL? {
+    let parent = url.deletingLastPathComponent()
+    guard parent.pathComponents.count < url.pathComponents.count else {
+      return nil
+    }
+
+    let isProject = FileManager.default.fileExists(atPath: parent.appendingPathComponent(".git").path)
+    return isProject ? parent : gitFolder(holding: parent)
   }
 
   /// What a Finder alias at `url` leads to; `url` itself when it isn't one, or it leads to nothing.

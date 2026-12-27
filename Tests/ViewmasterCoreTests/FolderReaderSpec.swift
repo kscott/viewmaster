@@ -125,6 +125,34 @@ enum FolderReaderSpec {
     }
   }
 
+  struct GitFolders {
+    @Test
+    func `the nearest git folder counts, not one further up`() throws {
+      let folder = try TemporaryFolder()
+      try folder.folder(".git")
+      try folder.folder("vendor/apex/.git")
+      let file = try folder.file("vendor/apex/src/apex.c")
+
+      #expect(FolderReader().gitFolder(holding: file)?.path == folder.url.appendingPathComponent("vendor/apex").path)
+    }
+
+    @Test
+    func `a worktree or a submodule counts, though its .git is a file`() throws {
+      let folder = try TemporaryFolder()
+      try folder.file("tree/.git", "gitdir: ../app/.git/worktrees/tree")
+      let file = try folder.file("tree/README.md")
+
+      #expect(FolderReader().gitFolder(holding: file)?.path == folder.url.appendingPathComponent("tree").path)
+    }
+
+    @Test
+    func `a file in no git project has none`() throws {
+      let folder = try TemporaryFolder()
+
+      #expect(FolderReader().gitFolder(holding: try folder.file("Notes/plan.md")) == nil)
+    }
+  }
+
   struct SymlinkedFolders {
     @Test
     func `a symlinked folder's items are listed under the link`() throws {

@@ -8,9 +8,10 @@ public struct FileFacts: Equatable, Sendable {
 
   /// `target` is what `item` leads to in the end, symlinks and Finder aliases followed. `type` and
   /// `isPackage` are the target's. `holdsText` is false for a file whose name doesn't say what it is,
-  /// and whose contents aren't text.
-  init(item: FolderItem, target: URL, type: UTType?, isPackage: Bool?, holdsText: Bool) {
+  /// and whose contents aren't text. `gitFolder` is the nearest one holding it, if any.
+  init(item: FolderItem, target: URL, type: UTType?, isPackage: Bool?, holdsText: Bool, gitFolder: URL?) {
     url = item.url
+    self.gitFolder = gitFolder
 
     // Viewmaster shows a script as text and never runs it, so what it could do doesn't matter.
     if case .file(let fileKind) = item.kind, fileKind.isText, holdsText {
@@ -44,13 +45,13 @@ public struct FileFacts: Equatable, Sendable {
 
   public let kind: Kind
 
-  /// The window that shows it: a folder's own, or for a file the one on the folder holding it, with
-  /// the file selected.
+  /// The window that shows it: a folder's own, or for a file the one on its git project, with the file
+  /// selected. A file in no git project gets the folder right around it (Ken, 2026-12-26, #113).
   public var window: OpenFolders.Window {
     if kind == .folder {
       OpenFolders.Window(folder: url, state: WindowState())
     } else {
-      OpenFolders.Window(folder: url.deletingLastPathComponent(), state: WindowState(selection: url))
+      OpenFolders.Window(folder: gitFolder ?? url.deletingLastPathComponent(), state: WindowState(selection: url))
     }
   }
 
@@ -58,6 +59,8 @@ public struct FileFacts: Equatable, Sendable {
 
   /// Files that can hold a command or lead to an app, though their type doesn't say so.
   private static let runnableExtensions: Set = ["terminal", "fileloc", "inetloc"]
+
+  private let gitFolder: URL?
 
   /// The type decides, not the "executable" permission, which plain text files can have.
   private static func wouldRun(_ type: UTType?, fileExtension: String) -> Bool {

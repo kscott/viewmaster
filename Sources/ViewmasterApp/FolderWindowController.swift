@@ -68,8 +68,8 @@ final class FolderWindowController: NSWindowController, NSWindowDelegate, NSTool
   }
 
   /// Shows `item`, asked for from outside this window, and brings the window forward.
-  func show(_ item: URL) {
-    model.navigator.didAsk(for: item)
+  func show(_ item: URL, start: PageStart) {
+    model.navigator.didAsk(for: item, start: start)
     window?.deminiaturize(nil)
     window?.makeKeyAndOrderFront(nil)
   }
