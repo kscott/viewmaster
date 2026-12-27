@@ -30,8 +30,8 @@ struct PaneView: View {
     case .folderPlaceholder(let name, let folderCount, let fileCount):
       PaneMessageView.placeholder(name: name, folderCount: folderCount, fileCount: fileCount)
 
-    case .noPreview(let name):
-      PaneMessageView.noPreview(name: name)
+    case .noPreview:
+      QuickLookTrial(file: URL(fileURLWithPath: documentID))
 
     case .problem(let problem):
       PaneMessageView.problem(problem)

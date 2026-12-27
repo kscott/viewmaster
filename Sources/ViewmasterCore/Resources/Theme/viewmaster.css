@@ -31,6 +31,25 @@
   background: transparent;
 }
 
+/* TRIAL: a text file is the page itself, not a box on it. */
+#wrapper pre.viewmaster-file {
+  background: transparent;
+  overflow: visible;
+  font-size: 0.875rem;
+  line-height: 1.55;
+}
+
+#wrapper pre.viewmaster-file > code.hljs {
+  padding: 0;
+  background: transparent;
+  font-size: inherit;
+}
+
+#wrapper pre.viewmaster-file[lang="plaintext"] > code.hljs {
+  white-space: pre-wrap;
+  color: inherit;
+}
+
 /* Task items: the checkbox stands where the bullet would, drawn the same in light and dark. */
 li:has(> input[type="checkbox"]:first-child) {
   list-style: none;

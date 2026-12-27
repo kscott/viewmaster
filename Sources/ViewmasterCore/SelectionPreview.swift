@@ -41,6 +41,9 @@ public enum SelectionPreview {
     case .file(.markdown):
       return page(for: selection.url, reader: reader, theme: theme)
     case .file:
+      if let fragment = TextFileTrial.fragment(for: selection.url, reader: reader) {
+        return .page(PageBuilder.page(fragment: fragment, file: selection.url, theme: theme))
+      }
       return .noPreview(name: selection.name)
     }
   }
