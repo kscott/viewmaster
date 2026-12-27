@@ -98,7 +98,10 @@ be proven.
 
 ## Suggestions for Ken
 
-Claude's, not settled:
+Answered the same day. HTML is its own feature (#112), and what it may do is settled there. Show Source was left
+to Claude ("do what makes sense"). Links changed too: one to any file Viewmaster can show opens in Viewmaster
+("bias to viewmaster capabilities"), so links, the sidebar and the Open dialog keep one rule after all, and
+`FileFactsSpec` and `LinkTargetSpec` do change. The suggestions as made:
 
 - **HTML is a step of its own, right after this one.** It shares almost nothing with the rest, and it's where the
   risk is.

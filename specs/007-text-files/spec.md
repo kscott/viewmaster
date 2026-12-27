@@ -17,8 +17,7 @@ CSV and TSV as tables. SVG shows as a picture.
 
 **Out:** HTML files, which show as the page they make in a feature of their own right after this one (#112)
 and say "No preview available" until then; files that aren't text, which go to Quick Look (#59); a PDF viewer of our own (#58); spreadsheets
-(#110); hidden files (#54); switching themes (#61). Links stay as spec 006 settled them: a link to a file
-that isn't a note opens in its own app, and one that would run is shown in Finder.
+(#110); hidden files (#54); switching themes (#61).
 
 ## Clarifications
 
@@ -51,6 +50,8 @@ After the survey:
 - Q: Is HTML part of this feature? → A: "html as its own step is fine." What he settled about it is on #112.
 - Q: How long does Show Source last? → A: "do what makes sense". Claude's choice: until he goes to another
   file. It isn't a stop for Back, and a relaunch shows the page again. It works on a folder's README too.
+- Q: Where does a link to a code, text or CSV file open? → A: in Viewmaster: "bias to viewmaster capabilities".
+  This replaces spec 006's rule that a link to anything but a note opens in its own app.
 
 ### To settle
 
@@ -110,6 +111,8 @@ from an editor.
    the code.
 5. **Given** File > Open… or `open -a Viewmaster`, **When** he picks or hands over a text file, **Then** it
    opens by the same rule as a note.
+6. **Given** a note links to a code file or a script, **When** he clicks the link, **Then** it shows in
+   Viewmaster, and ⌘[ takes him back to the note.
 
 ---
 
@@ -185,6 +188,9 @@ He clicks the app icon and sees the icon, not the code behind it. Now and then h
   file as they do in a note.
 - **FR-009**: File > Open…, and files handed in from Finder, the Dock or the command line, MUST take every kind
   of file this feature shows, by the rule for notes (#106).
+- **FR-017**: A link to any file Viewmaster can show MUST show it in Viewmaster, by the rule for notes: in the
+  same window inside the open folder, in a new one outside it. A script MUST be shown as text, never run. A link
+  to anything else MUST do what it does today: open in its own app, or show in Finder when it would run.
 - **FR-010**: What a code file, plain text or a table contains MUST be shown as text and never run or loaded.
 - **FR-014**: An SVG file MUST show as its picture, fitted to the window.
 - **FR-016**: View > Show Source (⌥⌘U) MUST switch an SVG file or a note to its highlighted source, looking as
