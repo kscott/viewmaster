@@ -1,3 +1,4 @@
+import Foundation
 import Testing
 
 // MARK: - OneAtATime
@@ -12,7 +13,7 @@ struct OneAtATime: SuiteTrait, TestTrait, TestScoping {
   let isRecursive = true
 
   func provideScope(
-    for _: Test,
+    for test: Test,
     testCase: Test.Case?,
     performing function: @Sendable () async throws -> Void,
   ) async throws {
@@ -23,6 +24,10 @@ struct OneAtATime: SuiteTrait, TestTrait, TestScoping {
     }
 
     await Turns.shared.take()
+
+    // Every test starts at once and then waits its turn, so this is how scripts/run-tests can name the
+    // one that's stuck.
+    FileHandle.standardError.write(Data("Turn: \(test.name)\n".utf8))
 
     do {
       try await Self.$hasTurn.withValue(true) { try await function() }

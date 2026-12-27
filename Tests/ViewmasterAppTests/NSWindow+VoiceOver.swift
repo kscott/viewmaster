@@ -26,6 +26,9 @@ extension NSWindow {
     let id = accessibilityIdentifier().isEmpty ? UUID().uuidString : accessibilityIdentifier()
     setAccessibilityIdentifier(id)
 
+    // macOS may list only the windows on the desktop he's looking at, and he can change desktops.
+    collectionBehavior.formUnion([.canJoinAllSpaces, .fullScreenAuxiliary])
+
     // An app that has only just started may not answer yet, and macOS would wait six seconds for it.
     AXUIElementSetMessagingTimeout(AXUIElementCreateSystemWide(), 0.25)
     let app = SpokenElement(element: AXUIElementCreateApplication(getpid()))

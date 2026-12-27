@@ -70,7 +70,8 @@ extension TestWindow {
       try await wait { window.spokenTexts.contains(text) }
     } catch {
       let shown = model.selectedItem?.url.lastPathComponent ?? "nothing"
-      Issue.record("With \(shown) selected, the window says \(window.spokenTexts), not “\(text)”.")
+      let desktop = window.isOnActiveSpace ? "this desktop" : "another desktop"
+      Issue.record("With \(shown) selected, the window, on \(desktop), says \(window.spokenTexts), not “\(text)”.")
     }
   }
 }

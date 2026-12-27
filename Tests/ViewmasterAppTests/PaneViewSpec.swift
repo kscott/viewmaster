@@ -11,12 +11,11 @@ struct PaneViewSpec {
     let window = try await TestWindow()
     let slow = PageID(item: window.folder.appending(path: "slow.md"), form: .page)
 
-    window.model.loader.load(slow, work: {
-      Thread.sleep(forTimeInterval: 1.5)
-      return .notReadYet
-    }) { _ in }
-
-    try await window.wait { !window.views(NSProgressIndicator.self).isEmpty }
+    // Asked for again each time: the folder's watcher may have the note shown again meanwhile.
+    try await window.wait {
+      window.model.loader.load(slow, work: { .notReadYet }) { _ in }
+      return !window.views(NSProgressIndicator.self).isEmpty
+    }
   }
 
   @Test

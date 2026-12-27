@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# test — run the suite with the Swift Testing framework path wired in.
+# test — build the tests with the Swift Testing framework path wired in, and run them.
 #
 # SwiftPM 6.x on the Command Line Tools (no Xcode) doesn't wire up the bundled
 # Testing.framework: it passes `-I` where it needs `-F` at compile time
@@ -13,9 +13,12 @@
 # 'TestingMacros' not found", and each retry got further only because finished
 # targets were cached. Passing it to every compile makes the build deterministic.
 #
-# Usage: ./scripts/test [any swift test args, e.g. --filter Foo]
+# The build always counts coverage, so this and scripts/coverage share one build.
+# scripts/run-tests.py runs what's built: how it's split up, and stopped when stuck.
+#
+# Usage: ./scripts/test [--filter <pattern>] [--quiet]
 
-set -uo pipefail
+set -euo pipefail
 cd "$(dirname "$0")/.."
 
 DEV="$(xcode-select -p)/Library/Developer"
@@ -32,49 +35,15 @@ fi
 # test binary so @rpath/Testing.framework and @rpath/lib_TestingInterop.dylib
 # resolve at run time. DYLD_* env vars are stripped from the Apple-signed
 # swiftpm-testing-helper by SIP, so rpaths are the only option.
-LOG=$(mktemp)
-
-# A run that hangs is stopped, and fails (Ken, 2026-12-27: "tests can't take this long going
-# forward"). The limit is for each package target's tests once they're running; building isn't
-# counted, since a first build takes as long as it takes.
-LIMIT=120
-
-stop_when_stuck() {
-    local running="" since=0
-    while sleep 1; do
-        local swift_test helper
-        swift_test=$(pgrep -P $$ -f "swift-test|swift test" | head -1)
-        [[ -n "$swift_test" ]] || continue
-        helper=$(pgrep -P "$swift_test" -f swiftpm-testing-helper | head -1)
-        if [[ -z "$helper" || "$helper" != "$running" ]]; then
-            running=$helper
-            since=$SECONDS
-        elif (( SECONDS - since >= LIMIT )); then
-            echo "error: the tests were still running after $LIMIT seconds, so they were stopped" >&2
-            kill "$helper"
-        fi
-    done
-}
-
-stop_when_stuck &
-WATCH=$!
-trap 'kill "$WATCH" 2>/dev/null; rm -f "$LOG"' EXIT
-
-swift test \
+swift build --build-tests --enable-code-coverage \
     -Xswiftc -F -Xswiftc "$FRAMEWORKS" \
     -Xlinker -rpath -Xlinker "$FRAMEWORKS" \
     -Xlinker -rpath -Xlinker "$INTEROP_LIB" \
-    ${PLUGIN_ARGS[@]+"${PLUGIN_ARGS[@]}"} \
-    "$@" 2>&1 | tee "$LOG"
-STATUS=${PIPESTATUS[0]}
+    ${PLUGIN_ARGS[@]+"${PLUGIN_ARGS[@]}"}
 
-# AppKit can stop the test process's main loop, and Swift then exits as if all went well, with tests
-# still to run (#128). Every run that starts has to end with its summary.
-STARTED=$(grep -c "Test run started" "$LOG")
-ENDED=$(grep -cE "Test run with .* (passed|failed) after" "$LOG")
-if [[ "$STATUS" == 0 && "$STARTED" != "$ENDED" ]]; then
-    echo "error: a test run stopped before it finished" >&2
-    exit 1
-fi
+# Each test process writes its counts here; without a place given they'd land in the project folder.
+export LLVM_PROFILE_FILE="$PWD/.build/coverage/%p.profraw"
+rm -rf .build/coverage
+mkdir -p .build/coverage
 
-exit "$STATUS"
+exec python3 scripts/run-tests.py "$(swift build --show-bin-path)" "$@"

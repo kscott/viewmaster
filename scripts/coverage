@@ -30,10 +30,19 @@ node "$TOOL/instrument.mjs" Sources/ViewmasterCore/Resources/Theme "$WORK/theme"
 
 # scripts/test wires in Swift Testing's paths for the Command Line Tools (see its header).
 VIEWMASTER_MARKED_THEME="$WORK/theme" VIEWMASTER_PAGE_COUNTS="$WORK/counts" \
-    ./scripts/test --enable-code-coverage --quiet
+    ./scripts/test --quiet
 
 node "$TOOL/report.mjs" "$WORK/theme" "$WORK/counts" > "$WORK/report.tsv"
-codecov=$(swift test --show-codecov-path)
+
+# Every test process left its own counts (scripts/test); they're added up here.
+counts=.build/coverage/all.profdata
+codecov=.build/coverage/summary.json
+xcrun llvm-profdata merge -sparse .build/coverage/*.profraw -o "$counts"
+objects=()
+for bundle in "$(swift build --show-bin-path)"/*.xctest; do
+    objects+=(-object "$bundle/Contents/MacOS/$(basename "$bundle" .xctest)")
+done
+xcrun llvm-cov export -summary-only -instr-profile "$counts" "${objects[@]}" > "$codecov"
 
 python3 - "$codecov" "$WORK/report.tsv" "$PWD/Sources/" "$THRESHOLD" <<'PY'
 import glob, json, os, sys

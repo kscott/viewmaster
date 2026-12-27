@@ -398,6 +398,13 @@ over its `Surroundings` through a task-local. An app runs once per process, so e
 
 ---
 
+**2026-12-27 — The window tests run in several processes (#128).** Tests that use a window take turns
+(`OneAtATime`), since a process has one app, one mouse and one keyboard, so a single process used one core and most
+of the time. `scripts/run-tests.py` runs the built test binary itself and splits the app's suites between processes;
+`swift test` can't. It shows results as they come, stops a run that goes quiet and names the test it was on, and
+fails a run in which any test didn't run. Every build counts coverage, so `scripts/test` and `scripts/coverage`
+share one. (Ken: "tests can't take this long going forward".)
+
 ## Improvement backlog
 
 - **Moving the Airbnb pin.** Bump the `revision:` in `Package.swift` deliberately, run
