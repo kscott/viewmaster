@@ -96,7 +96,7 @@ final class TestWindow {
   }
 
   /// The mouse's button going down or up at a place in the window.
-  func mouse(_ type: NSEvent.EventType, at place: NSPoint) throws -> NSEvent {
+  func mouse(_ type: NSEvent.EventType, at place: NSPoint, clicks: Int = 1) throws -> NSEvent {
     try #require(NSEvent.mouseEvent(
       with: type,
       location: place,
@@ -105,7 +105,7 @@ final class TestWindow {
       windowNumber: window.windowNumber,
       context: nil,
       eventNumber: 0,
-      clickCount: 1,
+      clickCount: clicks,
       pressure: 1,
     ))
   }

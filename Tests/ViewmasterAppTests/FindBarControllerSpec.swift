@@ -1,6 +1,9 @@
 import AppKit
 import Testing
+import ViewmasterCore
 @testable import ViewmasterApp
+
+// MARK: - FindBarControllerSpec
 
 @Suite(.oneAtATime)
 struct FindBarControllerSpec {
@@ -89,6 +92,46 @@ struct FindBarControllerSpec {
   }
 
   @MainActor
+  struct Menu {
+
+    // MARK: Internal
+
+    @Test
+    func `an option changes what's found`() async throws {
+      let window = try await TestWindow(files: note)
+      try await window.find("relay")
+      try choose("Ignore Case", in: window)
+      try await window.wait { window.finder.label == "1 of 2" }
+    }
+
+    @Test
+    func `a recent search is looked for again`() async throws {
+      let window = try await TestWindow(files: note)
+      try await window.searchTwice()
+      try choose("relay", in: window)
+      try await window.wait { window.finder.label == "1 of 3" }
+    }
+
+    @Test
+    func `recent searches can be cleared`() async throws {
+      let window = try await TestWindow(files: note)
+      try await window.searchTwice()
+      try choose("Clear Recent Searches", in: window)
+      #expect(window.finder.recentSearches == RecentSearches())
+    }
+
+    // MARK: Private
+
+    private func choose(_ title: String, in window: TestWindow) throws {
+      let menu = try #require(window.searchField?.searchMenuTemplate)
+      let index = menu.indexOfItem(withTitle: title)
+      try #require(index >= 0, "There's no “\(title)”.")
+      menu.performActionForItem(at: index)
+    }
+
+  }
+
+  @MainActor
   struct AnotherFile {
     @Test
     func `showing another file closes the bar`() async throws {
@@ -104,4 +147,14 @@ struct FindBarControllerSpec {
 
   private static let note: KeyValuePairs = ["note.md": "# Relay\n\nThe relay clicks. Replace the relay."]
 
+}
+
+extension TestWindow {
+  /// Looks for “relay”, which makes it a recent search, and then for something else.
+  fileprivate func searchTwice() async throws {
+    try await find("relay")
+    finder.step(.next)
+    finder.didType("clicks")
+    try await wait { finder.label == "1 of 1" && searchField?.searchMenuTemplate?.item(withTitle: "relay") != nil }
+  }
 }
