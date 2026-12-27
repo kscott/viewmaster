@@ -390,6 +390,14 @@ text is ours alone, styled once. The first test to open the app's own window fou
 
 ---
 
+**2026-12-27 — The app reaches the rest of the Mac through `Surroundings` and `OtherApps` (#128).**
+Settings, Open Recent, the shared search text, dialogs, showing windows, and opening links or Finder
+each go through one value the app is given, so a test hands over its own and never touches Ken's.
+The menus are tested in the whole app: `TestApp` runs `ViewmasterApp.main()` inside the test process,
+from the run loop, with one invisible window. SwiftUI makes the app delegate itself, so a test hands
+over its `Surroundings` through a task-local. An app runs once per process, so every test of it is in
+`ViewmasterAppSpec` or an extension of it, which is serialized.
+
 ## Improvement backlog
 
 - **Moving the Airbnb pin.** Bump the `revision:` in `Package.swift` deliberately, run

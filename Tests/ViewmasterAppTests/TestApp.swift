@@ -1,0 +1,143 @@
+import AppKit
+import Testing
+@testable import ViewmasterApp
+
+/// The whole app, running in the test process with its real menus and one invisible window on a
+/// folder of its own. An app runs once per process, so its tests share it and take turns
+/// (`ViewmasterAppSpec` is serialized).
+@MainActor
+final class TestApp {
+
+  // MARK: Lifecycle
+
+  private init() async throws {
+    NSApplication.shared.setActivationPolicy(.accessory)
+    folder = try TestFolder(files: ["note.md": "# Note\n\nA needle, and a needle.", "other.md": "# Other"])
+    mac = TestSurroundings(defaultFolder: folder.url)
+
+    // The bars' settings aren't the delegate's; these are the test process's own, not his.
+    for bar in [BottomBar.path, .status] {
+      UserDefaults.standard.removeObject(forKey: bar.visibleKey)
+    }
+
+    // From the run loop, not a task: the app's own loop never returns, and tasks go on inside it.
+    RunLoop.main.perform { [surroundings = mac.surroundings] in
+      MainActor.assumeIsolated {
+        Surroundings.$current.withValue(surroundings) { ViewmasterApp.main() }
+      }
+    }
+
+    try await wait { mac.controllers.first != nil && NSApp.mainMenu != nil }
+    try window.becomeMain()
+  }
+
+  // MARK: Internal
+
+  let mac: TestSurroundings
+  let folder: TestFolder
+
+  var model: FolderWindowModel {
+    get throws { try #require(mac.controllers.first?.model) }
+  }
+
+  var window: NSWindow {
+    get throws { try #require(mac.controllers.first?.window) }
+  }
+
+  /// The app with `note.md` showing, nothing selected or searched for.
+  static func showingNote() async throws -> TestApp {
+    let app = try await start.value
+    let finder = try app.model.finder
+    try await app.show("note.md")
+    finder.didType("")
+    finder.close()
+    _ = try await finder.script.page?.evaluateJavaScript("getSelection().removeAllRanges(); true")
+    try await app.wait { try !finder.hasSelection && app.window.views(NSSearchField.self).isEmpty }
+    return app
+  }
+
+  /// Opens the find bar, and waits until its field has the keyboard.
+  func openFind() async throws {
+    try model.finder.open()
+    try await wait { try window.firstResponder is NSTextView }
+  }
+
+  /// Selects the page's heading. The page takes the keyboard first, as it does from a click; WebKit
+  /// drops the selection of a page that's losing it.
+  func selectHeading() async throws {
+    let finder = try model.finder
+    let page = try #require(finder.script.page)
+    try window.makeFirstResponder(page)
+    _ = try await page.evaluateJavaScript("getSelection().selectAllChildren(document.querySelector('h1')); true")
+    try await wait { finder.hasSelection }
+  }
+
+  /// Shows a file and waits for its page.
+  func show(_ name: String) async throws {
+    let model = try model
+    model.navigator.didAsk(for: folder.file(name), start: .top)
+
+    try await wait {
+      model.pageFile?.lastPathComponent == name && !model.isShowingSource
+        && model.finder.isPageShown && !model.loader.isPageBusy
+    }
+  }
+
+  /// The item with this title, up to date, as it is when its menu opens; nil when there's none.
+  func item(_ title: String) throws -> NSMenuItem? {
+    let menu = try #require(NSApp.mainMenu)
+    MenuShortcuts.update(menu)
+    return items(in: menu).first { $0.title == title }
+  }
+
+  func isEnabled(_ title: String) throws -> Bool {
+    let item = try item(title)
+    return try #require(item, "There's no “\(title)”.").isEnabled
+  }
+
+  /// Chooses the item with this title from its menu, once it can be: SwiftUI's menus catch up with
+  /// the window a moment later.
+  func choose(_ title: String) async throws {
+    try await wait { try item(title)?.isEnabled == true }
+    let found = try item(title)
+    let item = try #require(found)
+    let menu = try #require(item.menu)
+    menu.performActionForItem(at: menu.index(of: item))
+  }
+
+  /// Presses a key with ⌘, in this app alone.
+  func press(_ key: String, with modifiers: NSEvent.ModifierFlags = []) throws {
+    let event = try #require(NSEvent.keyEvent(
+      with: .keyDown,
+      location: .zero,
+      modifierFlags: modifiers.union(.command),
+      timestamp: ProcessInfo.processInfo.systemUptime,
+      windowNumber: window.windowNumber,
+      context: nil,
+      characters: key,
+      charactersIgnoringModifiers: key,
+      isARepeat: false,
+      keyCode: 0,
+    ))
+
+    NSApp.postEvent(event, atStart: false)
+  }
+
+  func wait(until isDone: () throws -> Bool) async throws {
+    let start = ContinuousClock.now
+
+    while try !isDone() {
+      try #require(ContinuousClock.now - start < .seconds(20), "The app never got there.")
+      try await Task.sleep(for: .milliseconds(10))
+    }
+  }
+
+  // MARK: Private
+
+  private static let start = Task { try await TestApp() }
+
+  private func items(in menu: NSMenu) -> [NSMenuItem] {
+    menu.items.flatMap { [$0] + ($0.submenu.map(items) ?? []) }
+  }
+
+}

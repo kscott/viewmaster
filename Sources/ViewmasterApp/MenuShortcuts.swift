@@ -8,6 +8,17 @@ final class MenuShortcuts {
 
   // MARK: Internal
 
+  /// Asks each menu's delegate, as AppKit does when the menu opens. Services isn't ours, and other
+  /// apps fill it.
+  static func update(_ menu: NSMenu) {
+    guard menu !== NSApp.servicesMenu else {
+      return
+    }
+
+    menu.delegate?.menuNeedsUpdate?(menu)
+    menu.items.compactMap(\.submenu).forEach(update)
+  }
+
   func start() {
     monitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { event in
       if event.modifierFlags.contains(.command) {
@@ -21,16 +32,5 @@ final class MenuShortcuts {
   // MARK: Private
 
   private var monitor: Any?
-
-  /// Asks each menu's delegate, as AppKit does when the menu opens. Services isn't ours, and other
-  /// apps fill it.
-  private static func update(_ menu: NSMenu) {
-    guard menu !== NSApp.servicesMenu else {
-      return
-    }
-
-    menu.delegate?.menuNeedsUpdate?(menu)
-    menu.items.compactMap(\.submenu).forEach(update)
-  }
 
 }

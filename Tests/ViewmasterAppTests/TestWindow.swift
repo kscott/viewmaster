@@ -15,27 +15,17 @@ final class TestWindow {
     // Never in the Dock, and never in front of what he's doing.
     NSApplication.shared.setActivationPolicy(.accessory)
 
-    home = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString, directoryHint: .isDirectory)
-    folder = home.appending(path: folderName, directoryHint: .isDirectory)
-    try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-
-    for (name, text) in files {
-      try Data(text.utf8).write(to: folder.appending(path: name))
-    }
-
-    // Core's resources sit beside the test bundle.
-    let products = Bundle(for: FolderWindowController.self).bundleURL.deletingLastPathComponent()
-    let theme = try PageCoverage.theme.map { try ThemeFiles(theme: .github, directory: $0) }
-      ?? ThemeFiles(theme: .github, resources: products)
+    contents = try TestFolder(named: folderName, files: files)
+    folder = contents.url
 
     // His own search text, which Mac apps share, stays as it is.
     pasteboard = NSPasteboard.withUniqueName()
     finder = PageFinder(pasteboard: FindPasteboard(board: pasteboard))
 
-    model = FolderWindowModel(
+    model = try FolderWindowModel(
       folder: folder,
       state: WindowState(selection: files.first.map { [folder] in folder.appending(path: $0.key) }),
-      theme: .success(theme),
+      theme: .success(TestTheme.files()),
       finder: finder,
     )
 
@@ -52,7 +42,6 @@ final class TestWindow {
     PageCoverage.save(from: finder.script.page)
     controller.close()
     pasteboard.releaseGlobally()
-    try? FileManager.default.removeItem(at: home)
   }
 
   // MARK: Internal
@@ -69,12 +58,8 @@ final class TestWindow {
   }
 
   /// Every view of one kind in the window, its toolbar and bars included.
-  func views<Kind: NSView>(_: Kind.Type) -> [Kind] {
-    func all(in view: NSView) -> [NSView] {
-      [view] + view.subviews.flatMap(all)
-    }
-
-    return window.contentView?.superview.map(all)?.compactMap { $0 as? Kind } ?? []
+  func views<Kind: NSView>(_ kind: Kind.Type) -> [Kind] {
+    window.views(kind)
   }
 
   /// Presses and releases the mouse on the button with this title, or the segment with this tip.
@@ -130,7 +115,8 @@ final class TestWindow {
 
   // MARK: Private
 
-  private let home: URL
+  /// Removes the folder from the disk when this window goes.
+  private let contents: TestFolder
   private let pasteboard: NSPasteboard
   private let controller: FolderWindowController
 
@@ -138,7 +124,7 @@ final class TestWindow {
   private func waitForPage() async throws {
     try await wait {
       model.navigator.isShowingPage && model.canResize(.step(.bigger))
-        && finder.isPageShown && finder.script.page?.isLoading == false
+        && finder.isPageShown && !model.loader.isPageBusy
         && (try? isEnabled("Make text bigger")) == true
     }
   }
