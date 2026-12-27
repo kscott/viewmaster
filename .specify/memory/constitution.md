@@ -41,8 +41,8 @@ about layout is logic in the wrong target and moves to Core.
 Core is pure where it can be: values in, value out. Time and the file system come in as
 parameters. Side effects (disk, web view, process, file watching) stay thin, at the edge.
 
-Why: the views are checked by eye; Core is checked by tests and the coverage gate. Logic in a
-view is logic nothing tests.
+Why: a decision in Core is tested by itself, with values in and a value out. The same decision in a
+view takes a whole window to test, and is easy to miss by eye.
 
 ### IV. Native Mac behavior
 
@@ -106,9 +106,10 @@ thing.
   issue labeled `question`) settles it with Ken and writes the answer into `docs/spec.md` before
   the plan.
 - **Gates.** `./scripts/lint` passes with zero warnings and no `swiftlint:disable`. `./scripts/coverage`
-  passes with ViewmasterCore at 95% line coverage or higher. The pre-push hook and CI both enforce
-  them; nothing merges red. The coverage gate rises when it can and drops only on Ken's say-so. A
-  lint limit changes only with Ken's agreement and a comment saying why.
+  passes with 98% line coverage or higher over all the code (Core, the app, the release tool and the
+  page's scripts), and over ViewmasterCore on its own. The pre-push hook and CI both enforce them;
+  nothing merges red. The threshold rises when it can, and drops or leaves a part out only on Ken's
+  say-so. A lint limit changes only with Ken's agreement and a comment saying why.
 - **Constitution Check.** Every plan checks itself against principles I–VII. A violation is
   either redesigned away or written up in the plan's Complexity Tracking table with why the
   simpler option fails. Ken approves any recorded violation.
@@ -128,4 +129,4 @@ clarifications.
 Compliance: `/speckit-plan` runs the Constitution Check, `/speckit-analyze` flags conflicts with it,
 and `/critique` reviews the whole codebase against it once features have landed.
 
-**Version**: 2.1.0 | **Ratified**: 2026-11-29 | **Last Amended**: 2026-12-05
+**Version**: 2.2.0 | **Ratified**: 2026-11-29 | **Last Amended**: 2026-12-27

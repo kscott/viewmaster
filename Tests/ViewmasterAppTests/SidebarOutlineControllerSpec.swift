@@ -46,6 +46,24 @@ struct SidebarOutlineControllerSpec {
       try window.outline.collapseItem(window.rowItem("Inside"))
       try await window.wait { !window.rowNames.contains("deep.md") }
     }
+
+    @Test
+    func `the left arrow closes the folder showing`() async throws {
+      let window = try await TestWindow(files: ["note.md": "# Note", "Inside/deep.md": "# Deep"])
+      try await window.wait { window.rowNames.contains("Inside") }
+      try await window.clickRow("Inside")
+      try window.pressInSidebar(keyCode: 124)
+      try await window.wait { window.rowNames.contains("deep.md") }
+      try window.pressInSidebar(keyCode: 123)
+      try await window.wait { !window.rowNames.contains("deep.md") }
+    }
+
+    @Test
+    func `with its last file gone, the folder says it's empty`() async throws {
+      let window = try await TestWindow()
+      try FileManager.default.removeItem(at: window.folder.appending(path: "note.md"))
+      try await window.wait { window.rowNames.contains("Empty folder") }
+    }
   }
 
   @MainActor

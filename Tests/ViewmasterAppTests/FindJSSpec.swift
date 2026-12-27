@@ -61,6 +61,13 @@ struct FindJSSpec {
     }
 
     @Test
+    func `text the page doesn't show isn't found`() async throws {
+      let window = try await TestWindow(files: ["note.md": "Shown\n\n<div style=\"display: none\">needle</div>"])
+      try await window.find("needle")
+      #expect(window.finder.label == "Not found")
+    }
+
+    @Test
     func `a note saved again is searched again`() async throws {
       let window = try await TestWindow(files: ["note.md": "needle"])
       try await window.find("needle")

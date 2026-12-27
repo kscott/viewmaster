@@ -98,7 +98,7 @@ struct ViewmasterJSSpec {
     @Test
     func `fitted, it fills the window`() async throws {
       let window = try await TestWindow(files: ["square.svg": square(100)])
-      try await window.run("viewmaster.setZoom('fit')")
+      window.model.resize(.zoomToFit)
       try await window.waitForPage("\(Self.width) > 200", toBe: "true")
     }
 
@@ -160,6 +160,18 @@ struct ViewmasterJSSpec {
     func `bigger text keeps what's being read on the screen`() async throws {
       let window = try await TestWindow(files: ["note.md": long])
       try await window.run("window.read = document.querySelectorAll('p')[40]; window.read.scrollIntoView()")
+      try await window.run("window.before = window.read.getBoundingClientRect().top; viewmaster.setTextSize(200)")
+      try await window.waitForPage("Math.abs(window.read.getBoundingClientRect().top - window.before) < 40", toBe: "true")
+    }
+
+    /// WebKit once lost the scroll made right after a change of size (spec 005, research). It's made to
+    /// here, and since a window no one sees draws no frames, the page's next ones come from a timer.
+    @Test
+    func `a scroll lost as the text gets bigger is made again`() async throws {
+      let window = try await TestWindow(files: ["note.md": long])
+      try await window.run("window.read = document.querySelectorAll('p')[40]; window.read.scrollIntoView()")
+      try await window.run("window.requestAnimationFrame = (frame) => setTimeout(frame, 10)")
+      try await window.run("const real = window.scrollBy; window.scrollBy = () => { window.scrollBy = real }")
       try await window.run("window.before = window.read.getBoundingClientRect().top; viewmaster.setTextSize(200)")
       try await window.waitForPage("Math.abs(window.read.getBoundingClientRect().top - window.before) < 40", toBe: "true")
     }

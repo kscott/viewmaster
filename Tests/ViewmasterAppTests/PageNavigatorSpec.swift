@@ -25,6 +25,14 @@ struct PageNavigatorSpec {
     }
 
     @Test
+    func `a link to the top scrolls back up`() async throws {
+      let window = try await TestWindow(files: ["note.md": "\(longText)\n\n[Top](#)"])
+      try await window.run("window.scrollTo(0, 500)")
+      try await window.clickLink("Top")
+      try await window.waitForPage("window.scrollY", toBe: "0")
+    }
+
+    @Test
     func `a link to nothing says so in the status bar`() async throws {
       let window = try await TestWindow(files: ["note.md": "[Gone](gone.md)"])
       try await window.clickLink("Gone")
@@ -88,6 +96,7 @@ struct PageNavigatorSpec {
     func `Back returns to the place he left`() async throws {
       let window = try await TestWindow(files: ["note.md": "\(longText)\n\n[Other](other.md)", "other.md": "# Other"])
       try await window.run("window.scrollTo(0, 500)")
+      try await window.wait { window.model.place != nil }
       try await window.clickLink("Other")
       try await window.waitForPage("document.querySelector('h1')?.textContent", toBe: "Other")
       try await window.wait { (try? window.isEnabled("Back")) == true }
@@ -116,6 +125,35 @@ struct PageNavigatorSpec {
     }
 
     @Test
+    func `Back from another note finds the page where he left it for its source`() async throws {
+      let window = try await TestWindow(files: ["note.md": longText, "other.md": "# Other"])
+      try await window.run("window.scrollTo(0, 500)")
+      try await window.wait { window.model.place != nil }
+      window.model.toggleSource()
+      try await window.waitForPage("!!document.querySelector('.viewmaster-source')", toBe: "true")
+      try await window.wait { !window.model.loader.isPageBusy }
+      try await window.select("other.md")
+      window.model.navigator.go(.back)
+      try await window.waitForPage("!document.querySelector('.viewmaster-source') && window.scrollY", toBe: "500")
+    }
+
+    @Test
+    func `asking for a heading from the source goes back to the page`() async throws {
+      let window = try await TestWindow(files: ["note.md": "\(longText)\n\n# Below"])
+      window.model.toggleSource()
+      try await window.waitForPage("!!document.querySelector('.viewmaster-source')", toBe: "true")
+      window.model.navigator.didAsk(for: window.folder.appending(path: "note.md"), start: .heading(id: "below"))
+      try await window.waitForPage("window.scrollY > 0 && !!document.querySelector('h1')", toBe: "true")
+    }
+
+    @Test
+    func `with nowhere to go, Forward leaves the page as it is`() async throws {
+      let window = try await TestWindow()
+      window.model.navigator.go(.forward)
+      #expect(window.model.selectedItem?.url.lastPathComponent == "note.md")
+    }
+
+    @Test
     func `a new window has nowhere to go back to`() async throws {
       let window = try await TestWindow()
       #expect(try !window.isEnabled("Back"))
@@ -124,6 +162,13 @@ struct PageNavigatorSpec {
 
   @MainActor
   struct Path {
+    @Test
+    func `a file deep in folders that aren't read yet shows once they are`() async throws {
+      let window = try await TestWindow(files: ["note.md": "# Note", "one/two/three/four/deep.md": "# Deep"])
+      window.model.navigator.didAsk(for: window.folder.appending(path: "one/two/three/four/deep.md"), start: .top)
+      try await window.waitForPage("document.querySelector('h1')?.textContent", toBe: "Deep")
+    }
+
     @Test
     func `opening the folder in the path shows the folder`() async throws {
       let window = try await TestWindow()

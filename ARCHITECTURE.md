@@ -16,7 +16,7 @@ Swift package, built with SwiftPM and the Command Line Tools. No Xcode project.
 | `ViewmasterApp` | executable | SwiftUI, AppKit, WebKit, Sparkle, ViewmasterCore | `AppDelegate` owns folder windows, launch and `Updates` (Sparkle's updater and Check for Updates…); each `FolderWindowController` is an `NSWindow` whose content is `FolderSplitViewController` (AppKit's sidebar split: `SidebarOutlineController`, an `NSOutlineView`, beside SwiftUI's `PaneView`); `FolderWindowModel` is one window's state, over an `OpenedFolder`, which reads and watches the disk, and a `PaneLoader`, which has the pane's content made in the background; `PageView` is the web view, fed by `PageFileHandler`; each window's `PageFinder` runs its search through `FindScript` and shows it in `FindBarController`, which `FindBar` puts in the status bar, with `FindCommands` as Edit > Find and `FindPasteboard` as the search text Mac apps share; each window's `PageNavigator` follows links and keeps the trail, asking and moving the page through `PageScript`, with `TrailToolbarItem` as the arrows and `TrailItems` as the Go menu; `ZoomToolbarItem` is the toolbar's zoom buttons; `PathBar` and `StatusBar` are the bars at the bottom of the page, with `BottomBar` as their look and View menu items; `PageSizeItems` and `ShowSourceItem` are the View menu's items for the page; `RecentFolders` feeds Open Recent; `FrontFolderWindow` tells the View, Go and Find menus which window they act on. Draws what Core decides. |
 | `ViewmasterRelease` | executable (`viewmaster-release`) | Foundation, ViewmasterCore | The release script's checks and the feed: `notes`, `rises`, `appcast`, `verify-feed`. Parses arguments and prints Core's answers. |
 | `ViewmasterCoreTests` | tests | Testing, ViewmasterCore | Swift Testing, one `*Spec.swift` per Core source file. |
-| `ViewmasterAppTests` | tests | Testing, ViewmasterApp | Uses the app's own windows through `TestWindow`, invisibly. One `*Spec.swift` per app source file as #128 reaches it. |
+| `ViewmasterAppTests` | tests | Testing, ViewmasterApp | Uses the app's own windows through `TestWindow`, and its menus through `TestApp`, invisibly. The page's scripts are tested in the real page (`ViewmasterJSSpec`, `FindJSSpec`, `ColorWorkerJSSpec`). |
 | `ViewmasterReleaseTests` | tests | Testing, ViewmasterRelease | The release tool, asked as `scripts/release` asks it. |
 
 `scripts/build-app` builds release (arm64), assembles `.build/Viewmaster.app` with
@@ -68,6 +68,7 @@ owns brace placement and trailing commas, where the two tools conflict. `inclusi
 allows "viewmaster", the app's name. Coverage is gated on `ViewmasterCore` only; the SwiftUI
 views are checked by live review. Enforced by `.githooks/pre-push` and CI, both calling
 `scripts/lint` and `scripts/coverage`. Raised to 98% on 2026-12-01 (Ken), with Core at 98.9%.
+(Coverage of Core only replaced 2026-12-27, #128: all the code is held to it.)
 
 **2026-11-29 — Standards: Swift API Design Guidelines, then Airbnb, then ours.** Replaces the
 hand-written SwiftFormat/SwiftLint configs from earlier the same day. Airbnb's guide comes in
@@ -395,6 +396,12 @@ The menus are tested in the whole app: `TestApp` runs `ViewmasterApp.main()` ins
 from the run loop, with one invisible window. SwiftUI makes the app delegate itself, so a test hands
 over its `Surroundings` through a task-local. An app runs once per process, so every test of it is in
 `ViewmasterAppSpec` or an extension of it, which takes turns with the other window tests.
+
+**2026-12-27 — The coverage threshold is for all the code (#128).** 98% of the lines of Core, the app, the release
+tool and the page's scripts together, and of Core on its own. Swift can't see JavaScript, so the app's tests load a
+copy of the scripts that counts its own lines (`scripts/page-coverage`). Counted, but not yet tested: Sparkle's updater starting
+(`Updates`), which puts up its own alerts and goes to the network. (Ken: "why are we only maintaining quality on a
+subset of the code??")
 
 **2026-12-27 — The window tests run in several processes (#128).** Tests that use a window take turns
 (`OneAtATime`), since a process has one app, one mouse and one keyboard, so a single process used one core and most

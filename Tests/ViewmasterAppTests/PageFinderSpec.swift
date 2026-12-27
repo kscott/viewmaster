@@ -30,7 +30,49 @@ struct PageFinderSpec {
   }
 
   @MainActor
+  struct SharedText {
+    @Test
+    func `text searched for in another app is there on coming back`() async throws {
+      let board = NSPasteboard.withUniqueName()
+      defer { board.releaseGlobally() }
+      let pasteboard = FindPasteboard(board: board)
+      board.clearContents()
+      board.setString("from elsewhere", forType: .string)
+      NotificationCenter.default.post(name: NSApplication.didBecomeActiveNotification, object: nil)
+      try await Wait.until { pasteboard.text == "from elsewhere" }
+    }
+
+    @Test
+    func `using the selection finds it, and goes on from there`() async throws {
+      let window = try await TestWindow(files: note)
+      window.finder.open()
+      try await window.run("(text => getSelection().setBaseAndExtent(text, 4, text, 9))(document.querySelector('p').firstChild)")
+      window.finder.useSelection()
+      try await window.wait { window.finder.label == "2 of 3" }
+    }
+
+    @Test
+    func `with nothing selected, using the selection keeps the search`() async throws {
+      let window = try await TestWindow(files: note)
+      try await window.find("relay")
+      try await window.run("getSelection().removeAllRanges()")
+      window.finder.useSelection()
+      try await window.run("true")
+      #expect(window.finder.text == "relay")
+    }
+  }
+
+  @MainActor
   struct Searching {
+    @Test
+    func `a page that loads again is searched again`() async throws {
+      let window = try await TestWindow(files: note)
+      try await window.find("relay")
+      window.finder.step(.next)
+      window.finder.didLoadPage()
+      try await window.wait { window.finder.label == "1 of 3" }
+    }
+
     @Test
     func `Return pressed before the answer still goes to the next match`() async throws {
       let window = try await TestWindow(files: note)
@@ -56,6 +98,14 @@ struct PageFinderSpec {
       try await window.run("scrollTo(0, 5000)")
       window.finder.jumpToSelection()
       try await window.waitForPage("viewmasterFind.currentOnScreen() !== null", toBe: "true")
+    }
+
+    @Test
+    func `with nothing found, Jump to Selection goes to what's selected`() async throws {
+      let window = try await TestWindow(files: ["note.md": "relay" + String(repeating: "\n\nMore", count: 300)])
+      try await window.run("getSelection().selectAllChildren(document.querySelector('p')); scrollTo(0, 5000)")
+      window.finder.jumpToSelection()
+      try await window.waitForPage("scrollY < 1000", toBe: "true")
     }
   }
 
