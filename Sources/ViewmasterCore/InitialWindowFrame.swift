@@ -8,8 +8,8 @@ public enum InitialWindowFrame {
   /// The sidebar at its default width beside the ~75-character column with its margins.
   public static let preferredWidth: CGFloat = 1120
 
-  /// The window's smallest size, which nothing goes under: the narrowest sidebar beside the arrows,
-  /// the title and the find bar.
+  /// The window's smallest size, which nothing goes under: the narrowest sidebar beside the narrowest
+  /// pane, which fits the find bar and a link's address in the status bar.
   public static let minimumSize = CGSize(width: 750, height: 450)
 
   /// Space kept between the window and the screen's edges.
