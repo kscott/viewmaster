@@ -43,7 +43,7 @@ final class FolderSplitViewController: NSSplitViewController {
 
     let pane = NSSplitViewItem(viewController: Self.hosting(column))
     pane.minimumThickness = Self.minimumPaneWidth
-    pane.bottomAlignedAccessoryViewControllers = [pathBar, statusBar]
+    pane.bottomAlignedAccessoryViewControllers = [statusBar, pathBar]
 
     addSplitViewItem(sidebar)
     addSplitViewItem(pane)
