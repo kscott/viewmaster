@@ -14,13 +14,14 @@ struct StatusBar: View {
         FindBar(finder: finder)
       }
 
-      // Centered, as Finder's is; at the left it read as part of the page (Ken, 2026-12-25).
+      // Centered, as Finder's is; at the left it read as part of the page (Ken, 2026-12-25). While
+      // finding, that's the middle of the space beside the find bar (Ken, 2026-12-27).
       Text(navigator.statusLine?.text ?? "")
         .font(.callout)
         .foregroundStyle(.secondary)
         .lineLimit(1)
         .truncationMode(.middle)
-        .frame(maxWidth: .infinity, alignment: finder.isOpen ? .trailing : .center)
+        .frame(maxWidth: .infinity)
     }
     .bottomBar(isOverPage: navigator.isShowingPage, isTopmost: true, theme: theme)
   }
