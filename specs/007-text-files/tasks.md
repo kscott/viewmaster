@@ -77,9 +77,9 @@ Everything else needs these.
 - [X] T020 `ARCHITECTURE.md`: the module table, decision log and backlog. `docs/spec.md`: what this feature settled,
   and that a file opened in an existing window brings it to the front (already built).
 - [X] T021 `./scripts/lint` and `./scripts/coverage`; report any fall in coverage.
-- [ ] T022 Walk every step of [quickstart.md](quickstart.md) in the built app. Left for the live review, since they
+- [X] T022 Walk every step of [quickstart.md](quickstart.md) in the built app. Left for the live review, since they
   take over the screen: the Open dialog, a link to a program (Finder comes forward), and full screen.
-- [ ] T023 Live review with Ken (SC-005), then merge.
+- [X] T023 Live review with Ken (SC-005), then merge.
 
 ## Order
 
