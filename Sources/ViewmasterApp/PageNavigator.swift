@@ -19,6 +19,9 @@ final class PageNavigator {
   /// Told to show something in another window, and where its page starts.
   @ObservationIgnored var openWindow: ((OpenFolders.Window, PageStart) -> Void)?
 
+  /// Where links that aren't Viewmaster's go.
+  @ObservationIgnored var otherApps = OtherApps()
+
   /// The path to what's showing; empty with no folder open.
   var path: [PathPart] {
     guard let window, let root = window.folder else {
@@ -92,16 +95,24 @@ final class PageNavigator {
     switch LinkTarget(link: link, page: page, root: root, reader: reader) {
     case .heading(let id):
       jump(to: .heading(id: id))
+
     case .top:
       jump(to: .top)
+
     case .show(let item, let heading):
       show(item, start: PageStart(heading: heading))
+
     case .newWindow(let folder, let selection, let heading):
       openWindow?(.init(folder: folder, state: WindowState(selection: selection)), PageStart(heading: heading))
+
     case .openInApp(let url):
-      open(url)
+      if !otherApps.open(url) {
+        message = StatusLine.noApp(for: url)
+      }
+
     case .showInFinder(let file):
-      NSWorkspace.shared.activateFileViewerSelecting([file])
+      otherApps.showInFinder(file)
+
     case .missing(let file):
       message = StatusLine.missing(file, root: root, home: home)
     }
@@ -253,14 +264,6 @@ final class PageNavigator {
       if let offset {
         self?.trail.leave(left, at: offset, size: size, zoom: zoom)
       }
-    }
-  }
-
-  private func open(_ url: URL) {
-    let workspace = NSWorkspace.shared
-
-    if workspace.urlForApplication(toOpen: url) == nil || !workspace.open(url) {
-      message = StatusLine.noApp(for: url)
     }
   }
 

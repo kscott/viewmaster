@@ -4,15 +4,33 @@ import WebKit
 /// Saves which lines of the page's own scripts a test ran, when `scripts/coverage` asks for it by
 /// naming a marked copy of the theme and a folder for the counts. Otherwise does nothing.
 @MainActor
-enum PageCoverage {
+final class PageCoverage: NSObject, WKScriptMessageHandler {
+
+  // MARK: Lifecycle
+
+  private init(counts: URL) {
+    self.counts = counts
+  }
 
   // MARK: Internal
 
   /// The marked copy of the theme's folder.
   static let theme = folder(named: "VIEWMASTER_MARKED_THEME")
 
-  /// Reads the page's counts, which go when it does: before it shows another, and before it closes.
-  /// Runs the run loop until the page answers, so a window can wait for it on its way out.
+  /// Has each page the web view shows, from the one showing now, hand over its counts as it goes.
+  static func follow(_ page: WKWebView) async throws {
+    guard let counts = folder(named: "VIEWMASTER_PAGE_COUNTS") else {
+      return
+    }
+
+    let scripts = page.configuration.userContentController
+    scripts.add(PageCoverage(counts: counts), name: message)
+    scripts.addUserScript(WKUserScript(source: handOver, injectionTime: .atDocumentStart, forMainFrameOnly: true))
+    _ = try await page.evaluateJavaScript("\(handOver); true")
+  }
+
+  /// Saves the last page's counts before its window closes. Runs the run loop until the page answers,
+  /// since a window on its way out can't wait any other way.
   static func save(from page: WKWebView?) {
     guard let page, let counts = folder(named: "VIEWMASTER_PAGE_COUNTS") else {
       return
@@ -20,12 +38,9 @@ enum PageCoverage {
 
     var isAnswered = false
 
-    page.evaluateJavaScript("JSON.stringify(self.__coverage__ || {})") { answer, _ in
+    page.evaluateJavaScript(read) { answer, _ in
       isAnswered = true
-
-      if let text = answer as? String {
-        try? Data(text.utf8).write(to: counts.appending(path: "\(UUID().uuidString).json"))
-      }
+      save(answer, in: counts)
     }
 
     let limit = Date(timeIntervalSinceNow: 5)
@@ -35,10 +50,28 @@ enum PageCoverage {
     }
   }
 
+  func userContentController(_: WKUserContentController, didReceive message: WKScriptMessage) {
+    Self.save(message.body, in: counts)
+  }
+
   // MARK: Private
+
+  private static let message = "pageCounts"
+  private static let read = "JSON.stringify(self.__coverage__ || {})"
+  private static let handOver = """
+    window.addEventListener("pagehide", () => window.webkit.messageHandlers.\(message).postMessage(\(read)))
+    """
+
+  private let counts: URL
 
   private static func folder(named variable: String) -> URL? {
     ProcessInfo.processInfo.environment[variable].map { URL(filePath: $0, directoryHint: .isDirectory) }
+  }
+
+  private static func save(_ answer: Any?, in counts: URL) {
+    if let text = answer as? String {
+      try? Data(text.utf8).write(to: counts.appending(path: "\(UUID().uuidString).json"))
+    }
   }
 
 }

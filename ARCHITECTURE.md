@@ -17,6 +17,7 @@ Swift package, built with SwiftPM and the Command Line Tools. No Xcode project.
 | `ViewmasterRelease` | executable (`viewmaster-release`) | Foundation, ViewmasterCore | The release script's checks and the feed: `notes`, `rises`, `appcast`, `verify-feed`. Parses arguments and prints Core's answers. |
 | `ViewmasterCoreTests` | tests | Testing, ViewmasterCore | Swift Testing, one `*Spec.swift` per Core source file. |
 | `ViewmasterAppTests` | tests | Testing, ViewmasterApp | Uses the app's own windows through `TestWindow`, invisibly. One `*Spec.swift` per app source file as #128 reaches it. |
+| `ViewmasterReleaseTests` | tests | Testing, ViewmasterRelease | The release tool, asked as `scripts/release` asks it. |
 
 `scripts/build-app` builds release (arm64), assembles `.build/Viewmaster.app` with
 `Sources/ViewmasterApp/Info.plist`, copies Core's resource bundle into `Contents/Resources`

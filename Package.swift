@@ -49,5 +49,9 @@ let package = Package(
       name: "ViewmasterAppTests",
       dependencies: ["ViewmasterApp"],
     ),
+    .testTarget(
+      name: "ViewmasterReleaseTests",
+      dependencies: ["ViewmasterRelease"],
+    ),
   ],
 )

@@ -45,6 +45,7 @@ final class TestWindow {
     window.orderBack(nil)
 
     try await waitForPage()
+    try await PageCoverage.follow(#require(finder.script.page))
   }
 
   isolated deinit {
@@ -63,8 +64,7 @@ final class TestWindow {
 
   /// Shows another file and waits for its page.
   func select(_ name: String) async throws {
-    PageCoverage.save(from: finder.script.page)
-    model.select(folder.appending(path: name))
+    model.navigator.didAsk(for: folder.appending(path: name), start: .top)
     try await waitForPage()
   }
 
