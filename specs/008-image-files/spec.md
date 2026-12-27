@@ -22,8 +22,8 @@ screenshots, icons and drawings.
 ### Session 2026-12-27
 
 - Q: Does a picture with a clear background get a light backing in dark mode? → A: Yes, every one, not only the
-  mostly dark ones. "to me, light has a tint, not white. either a pale grey or cream type color". Which of the
-  two is settled by eye, in the live review.
+  mostly dark ones. "to me, light has a tint, not white. either a pale grey or cream type color". By eye, in the
+  live review: a barely warm near-white at 90%, so the dark page softens it. "let's start with the 90% option".
 - Q: "if an image is shrunk, how do I get the full size?" → A: Zoom, the way Preview does it: ⌘0 for full size,
   ⌘+ and ⌘− to step, ⌘9 to fit it to the window again.
 
