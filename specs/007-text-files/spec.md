@@ -53,14 +53,13 @@ After the survey:
 - Q: Where does a link to a code, text or CSV file open? → A: in Viewmaster: "bias to viewmaster capabilities".
   This replaces spec 006's rule that a link to anything but a note opens in its own app.
 
-### To settle
+With the plan ("sounds fine", to the limits and choices it lists):
 
-Claude's suggestions, each waiting for Ken's answer. None is a requirement until then.
-
-- **The spinner waits half a second,** so a file that shows quickly never flashes one.
-- **Colors, or the table, are given up only when they'd take more than about five seconds.** Then the file shows
-  as plain text, and the window says why. A file too big to show even as text says so. The plan measures where
-  those lines are.
+- The spinner waits half a second, so a file that shows quickly never flashes one.
+- Colors are given up when they'd take more than about 5 seconds, a table past 500,000 cells, and a note's page
+  past 2 MB. The file then shows as plain text, a note as its source, and a line at the top says why. Past 100 MB
+  the window says the file is too big. Ken judges the timings in the live review.
+- A note's source wraps. An SVG shows at its own size, smaller if the window is.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -202,7 +201,7 @@ He clicks the app icon and sees the icon, not the code behind it. Now and then h
   The rest of the window MUST keep working meanwhile: he can pick another file, and the slow one is dropped.
   This goes for notes too.
 - **FR-015**: A very large file MUST still open, falling back to plain text (`docs/spec.md`) by how long it would
-  take, not by its size. How long is under "To settle".
+  take. The limits are under Clarifications.
 
 ### Key Entities
 
