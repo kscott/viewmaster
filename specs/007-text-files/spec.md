@@ -13,7 +13,7 @@ figure out how to make md not look completely different from other text types".
 ## Scope
 
 **In:** every text file shows as a page in the notes' look: code, configuration, scripts, plain text, and
-CSV and TSV as tables.
+CSV and TSV as tables. HTML shows as the page it makes, and SVG as a picture.
 
 **Out:** files that aren't text, which go to Quick Look (#59); a PDF viewer of our own (#58); spreadsheets
 (#110); hidden files (#54); switching themes (#61). Links stay as spec 006 settled them: a link to a file
@@ -32,17 +32,24 @@ Settled by Ken while looking at a throwaway trial:
 - Q: How do CSVs look? → A: "csv (or xlsx?) files should render the same style as markdown tables".
 - Q: A file with no extension? → A: known names first, then a `#!` first line, then shell for the rest.
 
+After reading the first draft:
+
+- Q: Does plain text wrap? → A: "yes, plain text wraps." Only code scrolls sideways.
+- Q: Does HTML show its source? → A: No, the page it makes: "this is a viewer, not editor. showing html
+  source is rarely the right answer. We might need a command to switch between the two."
+- Q: SVG? → A: "svg as image, for same reason."
+
 ### To settle
 
 Claude's suggestions, each waiting for Ken's answer. None is a requirement until then.
 
-- **Plain text wraps.** `.txt`, `LICENSE` and the like are for reading, so their long lines wrap to the
-  window, as in the trial. Only code scrolls sideways.
-- **HTML shows its source,** highlighted, not the web page it makes.
-- **SVG shows as a picture,** not as its source. It waits for Quick Look (#59); until then it says "No
-  preview available", as now.
-- **Very large means over 1 MB.** Above that a file is plain text with no colors, and a CSV shows as its
-  text, not a table. Above 10 MB it isn't shown, and the window says it's too large.
+- **HTML acts as it does in a browser:** its scripts run and what it loads from the web loads, kept apart from
+  Viewmaster's own pages. Every HTML mockup in `docs/mockups/` needs its script to work.
+- **View > Show Source (⌥⌘U, as in Safari)** switches an HTML or SVG file between what it makes and its
+  highlighted source. Each file opens as what it makes.
+- **Very large is decided by the wait, not a size.** A file keeps its colors, or its table, as long as it shows
+  within about a second. Past that it shows as plain text. Only a file that would freeze the window isn't
+  shown, and the window says why. The plan measures where those lines are.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -115,6 +122,21 @@ rest.
 
 ---
 
+### User Story 4 - See an HTML page or a picture (Priority: P3)
+
+He clicks a mockup and sees the mockup, not the code behind it.
+
+**Why this priority**: this is a viewer. The source is rarely what he wants, but sometimes it is.
+
+**Independent Test**: click the mockups in `docs/mockups/` and the app icon's SVG.
+
+**Acceptance Scenarios**:
+
+1. **Given** an HTML file, **When** he clicks it, **Then** the page it makes shows.
+2. **Given** an SVG file, **When** he clicks it, **Then** the picture shows, fitted to the window.
+
+---
+
 ### Edge Cases
 
 - An empty file: the window says it's empty rather than showing a blank page.
@@ -137,7 +159,7 @@ rest.
 - **FR-003**: A line of code longer than the window MUST NOT wrap. Scrolling sideways MUST reach its end from
   anywhere in the file, without first going to the bottom.
 - **FR-004**: The language MUST come from the file's extension. The kinds found in software projects that show
-  "No preview available" today, such as `.plist` and `.html`, MUST be covered.
+  "No preview available" today, such as `.plist`, MUST be covered. Plain text MUST wrap to the window.
 - **FR-005**: A file with no extension MUST go by, in order: its name, when it's a known one (`Makefile` and
   `Brewfile` in their own languages; `LICENSE`, `README` and the like as plain text); its first line, when that
   starts with `#!`; otherwise as a shell script. The language MUST NOT be guessed from the contents.
@@ -148,7 +170,9 @@ rest.
   file as they do in a note.
 - **FR-009**: File > Open…, and files handed in from Finder, the Dock or the command line, MUST take every kind
   of file this feature shows, by the rule for notes (#106).
-- **FR-010**: What a file contains MUST be shown as text and never run or loaded.
+- **FR-010**: What a code file, plain text or a table contains MUST be shown as text and never run or loaded.
+- **FR-014**: An HTML file MUST show as the page it makes, and an SVG file as its picture. Whether HTML's
+  scripts run, and the command to see the source, are under "To settle".
 - **FR-011**: Nothing MUST be written to any file or to the folder being viewed (constitution II).
 - **FR-012**: A file that can't be shown MUST say so in the window, by name and with the reason.
 - **FR-013**: A very large file MUST still open, as plain text (`docs/spec.md`); how large is under "To settle".
