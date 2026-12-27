@@ -394,9 +394,7 @@ each go through one value the app is given, so a test hands over its own and nev
 The menus are tested in the whole app: `TestApp` runs `ViewmasterApp.main()` inside the test process,
 from the run loop, with one invisible window. SwiftUI makes the app delegate itself, so a test hands
 over its `Surroundings` through a task-local. An app runs once per process, so every test of it is in
-`ViewmasterAppSpec` or an extension of it, which is serialized.
-
----
+`ViewmasterAppSpec` or an extension of it, which takes turns with the other window tests.
 
 **2026-12-27 — The window tests run in several processes (#128).** Tests that use a window take turns
 (`OneAtATime`), since a process has one app, one mouse and one keyboard, so a single process used one core and most
@@ -404,6 +402,8 @@ of the time. `scripts/run-tests.py` runs the built test binary itself and splits
 `swift test` can't. It shows results as they come, stops a run that goes quiet and names the test it was on, and
 fails a run in which any test didn't run. Every build counts coverage, so `scripts/test` and `scripts/coverage`
 share one. (Ken: "tests can't take this long going forward".)
+
+---
 
 ## Improvement backlog
 

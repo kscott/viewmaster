@@ -77,6 +77,18 @@ final class TestWindow {
     try click(control, at: (Double(index) + 0.5) / Double(control.segmentCount))
   }
 
+  /// Presses and releases the mouse at a place in the window. Some controls wait for the button to come
+  /// up before they're done with it going down, so that's already on its way; others, and other versions
+  /// of macOS, leave it to be sent after.
+  func click(at place: NSPoint, clicks: Int = 1) throws {
+    try NSApp.postEvent(mouse(.leftMouseUp, at: place, clicks: clicks), atStart: true)
+    try window.sendEvent(mouse(.leftMouseDown, at: place, clicks: clicks))
+
+    if let up = NSApp.nextEvent(matching: .leftMouseUp, until: nil, inMode: .eventTracking, dequeue: true) {
+      window.sendEvent(up)
+    }
+  }
+
   /// Whether the segment with this tip can be clicked.
   func isEnabled(_ tip: String) throws -> Bool {
     let (control, index) = try #require(segment(withTip: tip), "There's no “\(tip)”.")
@@ -154,11 +166,7 @@ final class TestWindow {
   }
 
   private func click(_ control: NSControl, at share: Double) throws {
-    let place = control.convert(NSPoint(x: control.bounds.width * share, y: control.bounds.midY), to: nil)
-
-    for type in [NSEvent.EventType.leftMouseDown, .leftMouseUp] {
-      try window.sendEvent(mouse(type, at: place))
-    }
+    try click(at: control.convert(NSPoint(x: control.bounds.width * share, y: control.bounds.midY), to: nil))
   }
 
 }

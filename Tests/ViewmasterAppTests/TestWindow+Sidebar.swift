@@ -39,8 +39,7 @@ extension TestWindow {
     object_setClass(window, ActiveWindow.self)
     defer { object_setClass(window, own) }
 
-    try NSApp.postEvent(mouse(.leftMouseUp, at: place), atStart: true)
-    try window.sendEvent(mouse(.leftMouseDown, at: place))
+    try click(at: place)
     try await wait { model.selectedItem?.url.lastPathComponent == name }
   }
 

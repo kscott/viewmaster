@@ -33,8 +33,6 @@ extension TestWindow {
     let cell = try #require(control.cell as? NSPathCell)
     let part = try #require(cell.pathComponentCells.first { $0.title == name })
     let bounds = cell.rect(of: part, withFrame: control.bounds, in: control)
-    let place = control.convert(NSPoint(x: bounds.midX, y: bounds.midY), to: nil)
-    try NSApp.postEvent(mouse(.leftMouseUp, at: place, clicks: 2), atStart: true)
-    try window.sendEvent(mouse(.leftMouseDown, at: place, clicks: 2))
+    try click(at: control.convert(NSPoint(x: bounds.midX, y: bounds.midY), to: nil), clicks: 2)
   }
 }
