@@ -16,6 +16,7 @@ Swift package, built with SwiftPM and the Command Line Tools. No Xcode project.
 | `ViewmasterApp` | executable | SwiftUI, AppKit, WebKit, Sparkle, ViewmasterCore | `AppDelegate` owns folder windows, launch and `Updates` (Sparkle's updater and Check for Updates…); each `FolderWindowController` is an `NSWindow` whose content is `FolderSplitViewController` (AppKit's sidebar split: `SidebarOutlineController`, an `NSOutlineView`, beside SwiftUI's `PaneView`); `FolderWindowModel` is one window's state, over an `OpenedFolder`, which reads and watches the disk, and a `PaneLoader`, which has the pane's content made in the background; `PageView` is the web view, fed by `PageFileHandler`; each window's `PageFinder` runs its search through `FindScript` and shows it in `FindBarController`, which `FindBar` puts in the status bar, with `FindCommands` as Edit > Find and `FindPasteboard` as the search text Mac apps share; each window's `PageNavigator` follows links and keeps the trail, asking and moving the page through `PageScript`, with `TrailToolbarItem` as the arrows and `TrailItems` as the Go menu; `ZoomToolbarItem` is the toolbar's zoom buttons; `PathBar` and `StatusBar` are the bars at the bottom of the page, with `BottomBar` as their look and View menu items; `PageSizeItems` and `ShowSourceItem` are the View menu's items for the page; `RecentFolders` feeds Open Recent; `FrontFolderWindow` tells the View, Go and Find menus which window they act on. Draws what Core decides. |
 | `ViewmasterRelease` | executable (`viewmaster-release`) | Foundation, ViewmasterCore | The release script's checks and the feed: `notes`, `rises`, `appcast`, `verify-feed`. Parses arguments and prints Core's answers. |
 | `ViewmasterCoreTests` | tests | Testing, ViewmasterCore | Swift Testing, one `*Spec.swift` per Core source file. |
+| `ViewmasterAppTests` | tests | Testing, ViewmasterApp | Uses the app's own windows through `TestWindow`, invisibly. One `*Spec.swift` per app source file as #128 reaches it. |
 
 `scripts/build-app` builds release (arm64), assembles `.build/Viewmaster.app` with
 `Sources/ViewmasterApp/Info.plist`, copies Core's resource bundle into `Contents/Resources`
@@ -381,6 +382,10 @@ are AppKit's small size, 20 points in a bar of 24. The field keeps the Mac's foc
 **2026-12-27 — The zoom buttons run `SizeCommand` (spec 009, #120).** `ZoomToolbarItem` is built as the arrows are
 and asks its own window's model for each button's name, dimming and action, the same answers the View menu gets.
 They're always in the toolbar, dimmed with nothing to zoom: controls don't come and go with other features (Ken).
+
+**2026-12-27 — A sidebar heading has no `textField` (#130).** AppKit styles a group row's `textField` on every layout.
+Styling it back made each layout ask for another, and a name too long for the sidebar crashed the app. The heading's
+text is ours alone, styled once. The first test to open the app's own window found it.
 
 ---
 

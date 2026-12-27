@@ -44,5 +44,10 @@ let package = Package(
       name: "ViewmasterCoreTests",
       dependencies: ["ViewmasterCore"],
     ),
+    // Uses the app's own windows, invisibly.
+    .testTarget(
+      name: "ViewmasterAppTests",
+      dependencies: ["ViewmasterApp"],
+    ),
   ],
 )
