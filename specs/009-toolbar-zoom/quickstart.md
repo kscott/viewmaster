@@ -10,6 +10,6 @@ Build with `./scripts/build-app`, then open a folder holding a note, a photo, a 
 1. **The PDF:** both are dimmed.
 1. **⌘+ and the View menu:** the buttons dim along with them.
 1. **Two windows:** a click on the back window's button zooms that window's page.
-1. **Find:** ⌘F, in a wide window and in the narrowest, with the sidebar showing and hidden. The whole find bar shows and
-   can be typed in, and the arrows don't move. Done brings the buttons back.
+1. **Find:** ⌘F, in a wide window and in the narrowest, with the sidebar showing and hidden. Nothing in the toolbar
+   moves or disappears.
 1. **Full screen, light and dark:** the buttons look like the arrows.

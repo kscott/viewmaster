@@ -17,14 +17,9 @@ column went from 760 points down to 520 with the find bar open and the longest c
 
 ## Decisions
 
-- **The buttons step aside while finding.** The find bar opens where they were, and they come back when it closes. ⌘+
-  and ⌘− still work meanwhile. **This changes what was settled** (collapse into the » menu), because that hides the find
-  bar in a narrow window. It needs Ken's yes.
-  - *Rejected: a wider narrowest window*, by about 60 points. It lasts, and the find bar may move anyway (Ken,
-    2026-12-27, #41).
-  - *Rejected: a narrower find field.* It's already at 80 points, and there isn't enough to take.
-  - *Rejected: stepping aside only when it's too narrow.* The app would have to work out what the toolbar already
-    works out, and the buttons would come and go as the window is resized.
+- **Find moves to the status bar** (Ken, #126), so the toolbar has room for the buttons in every window.
+  - *Turned down by Ken: buttons that step aside while finding*, and *a wider narrowest window*.
+  - *Rejected: the » menu.* It hides the find bar in a narrow window.
 - **The same control as the arrows,** a segmented control in a toolbar item, observed the same way. AppKit's own item
   group came out about as wide and makes its own » menu, but nothing overflows now, and two neighbors built two ways
   need a reason.

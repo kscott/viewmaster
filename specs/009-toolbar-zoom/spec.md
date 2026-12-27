@@ -23,8 +23,10 @@ the View menu with ⌘0 and ⌘9; pinching on the trackpad; letting Ken rearrang
 
 - Q: Do Actual Size and Zoom to Fit get buttons too? → A: No, only zoom out and zoom in. Apple's toolbar guidelines
   advise against a button for every menu item, and Zoom to Fit would be dimmed for all text.
-- Q: What happens when the window is too narrow for the buttons? → A: They collapse into the toolbar's own » menu, as
-  Apple's guidelines describe for common controls.
+- Q: What happens when the window is too narrow for the buttons and the find bar? → A: It never is: find moves to the
+  status bar first (#126). A trial showed the toolbar's » menu taking the find bar with it. Ken turned down buttons that
+  step aside while finding ("I don't want buttons disapearing during use of another feature. that feels chaotic") and
+  a wider narrowest window.
 - Q: Will HTML pages use the same buttons? → A: Yes, once #112 is built. There they zoom the whole page, as settled in
   that issue ("html acts like a browser").
 - Q: A plain − and +, or an icon? → A: "magnifying glasses please".
@@ -69,20 +71,19 @@ He can tell from the buttons whether the page can go any larger or smaller.
 
 ---
 
-### User Story 3 - Find still fits (Priority: P2)
+### User Story 3 - The buttons stay put (Priority: P2)
 
-He presses ⌘F in a narrow window and the find bar opens in the toolbar, as it does now.
+He makes the window narrow, searches the page and closes the search, and the buttons are where they were.
 
-**Why this priority**: the find bar was made to fit the narrowest window (#95), and the buttons take some of that room.
+**Why this priority**: controls that come and go while he's using something else feel chaotic (Ken, 2026-12-27).
 
-**Independent Test**: make the window as narrow as it goes, with the sidebar showing, and press ⌘F.
+**Independent Test**: make the window as narrow as it goes, with the sidebar showing and hidden, and press ⌘F.
 
 **Acceptance Scenarios**:
 
-1. **Given** the narrowest window, **When** he presses ⌘F, **Then** the whole find bar shows and the arrows stay
-   where they are.
-2. **Given** there isn't room for the find bar and the zoom buttons, **When** the find bar opens, **Then** the zoom
-   buttons move into the toolbar's » menu, where they still work, and they come back when it closes.
+1. **Given** the narrowest window, **When** he looks at the toolbar, **Then** the arrows, the title and both buttons
+   show.
+2. **Given** any window, **When** he opens and closes find, **Then** the toolbar doesn't change.
 
 ---
 
@@ -100,19 +101,19 @@ He presses ⌘F in a narrow window and the find bar opens in the toolbar, as it 
 - **FR-001**: Every folder window's toolbar MUST have a Zoom Out and a Zoom In button, side by side in that order, as
   one control in the style of the Back and Forward arrows. They MUST show the Mac's own magnifying glass symbols, with
   a minus and a plus.
-- **FR-002**: The buttons MUST be at the right end of the toolbar. While finding, the find bar is to their right.
+- **FR-002**: The buttons MUST be at the right end of the toolbar.
 - **FR-003**: Each button MUST do exactly what its View menu item does to the page in its own window.
 - **FR-004**: Each button MUST be dimmed whenever its menu item would be for that window, and never otherwise.
 - **FR-005**: Each button MUST have a tip and a VoiceOver name that match its menu item's wording.
-- **FR-006**: In every window size allowed, opening the find bar MUST show all of it and MUST NOT move or hide the
-  arrows. When there isn't room for both, the zoom buttons MUST collapse into the toolbar's » menu and work from there.
+- **FR-006**: In every window size allowed, the arrows and both buttons MUST show, whether he's finding or not. The
+  narrowest window MUST NOT get wider.
 
 ## Success Criteria *(mandatory)*
 
 ### Measurable Outcomes
 
 - **SC-001**: For every kind of page Viewmaster shows, one click gives the same size as one press of the shortcut.
-- **SC-002**: The find bar fits in the narrowest window, sidebar showing, as it did before the buttons.
+- **SC-002**: The buttons are in the same place before, during and after a search, in the narrowest window too.
 - **SC-003**: Ken reviews it live and says it's what he wants.
 
 ## Assumptions
@@ -121,4 +122,4 @@ Claude's choices, for Ken to confirm or change:
 
 - "Supported file types" means whatever ⌘+ and ⌘− already work on, text included.
 - The buttons stay in place, dimmed, when there's nothing to zoom, as the arrows do. They don't come and go.
-- This builds on the zooming in Image files (#115) and merges after it.
+- This merges after find's move to the status bar (#126).

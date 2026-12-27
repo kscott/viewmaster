@@ -8,10 +8,7 @@
 
 A Zoom Out and Zoom In control at the right end of the toolbar, built like the Back and Forward arrows. It asks its
 window's model what each button is called, whether it's dimmed and what it does, which are the answers the View menu
-already uses. It steps aside while the find bar is open.
-
-**Waiting for Ken:** stepping aside replaces the » menu settled in the spec, because the trial showed » pushing the find
-bar out of a narrow window. FR-006 and the clarification change once he agrees.
+already uses. Find has moved to the status bar (#126), so nothing competes with the buttons for room.
 
 ## Technical Context
 
@@ -21,8 +18,8 @@ bar out of a narrow window. FR-006 and the clarification change once he agrees.
 
 **Storage**: none.
 
-**Testing**: Core doesn't change, and its tests already cover the names and the dimming. The buttons are checked in the
-built app, then by Ken.
+**Testing**: Core doesn't change, and its tests already cover the names and the dimming. The app has no tests yet. The
+buttons are checked in the app's own window by a throwaway trial, then by Ken, and get real tests in #128, next.
 
 **Target Platform**: macOS 26, Apple Silicon.
 
@@ -30,8 +27,7 @@ built app, then by Ken.
 
 **Performance Goals**: none beyond what zooming does now.
 
-**Constraints**: the find bar fits in the narrowest window as it does today, and nothing is built around its place in the
-toolbar, which may change with search (#41).
+**Constraints**: everything in the toolbar shows in the narrowest window, which stays 750 points wide.
 
 **Scale/Scope**: one control.
 
@@ -46,7 +42,7 @@ toolbar, which may change with search (#41).
 | III Core decides | Names, dimming and steps are Core's. The app only draws them. | Pass |
 | IV Native Mac | AppKit's own control and symbols; both commands are in the View menu, as Apple's guidelines ask. | Pass |
 | V No silent failures | A button with nothing to do is dimmed. | Pass |
-| VI Tests ship with the code | No new Core behavior. The app has no test target. | Pass |
+| VI Tests ship with the code | No new Core behavior. The app's code ships untested, as all of it has: #128 fixes that next. | Gap, see below |
 | VII Live review | [quickstart.md](quickstart.md). | Pass |
 | Dependencies | None added. | Pass |
 | One job per file | The new file states its job. | Pass |
@@ -72,7 +68,7 @@ In the [app](../../Sources/ViewmasterApp):
 | File | Change |
 |---|---|
 | `ZoomToolbarItem.swift` | New: the two buttons, named and dimmed as the window's page allows |
-| [FolderWindowController.swift](../../Sources/ViewmasterApp/FolderWindowController.swift) | Makes the item and puts it before the find bar |
+| [FolderWindowController.swift](../../Sources/ViewmasterApp/FolderWindowController.swift) | Makes the item and puts it at the right end |
 
 **Structure Decision**: no new target, so the survey and critique skills' Targets sections don't change.
 [ARCHITECTURE.md](../../ARCHITECTURE.md) gets the module table and a decision log entry, and
@@ -83,12 +79,12 @@ In the [app](../../Sources/ViewmasterApp):
 - **Clicking** runs the same command as the menu, on the button's own window.
 - **Names and dimming** are set again whenever the page, its size or the file changes. The names are for the tips and
   for VoiceOver.
-- **Finding** hides the control and closing the find bar brings it back, from the same state that shows and hides the
-  find bar. If the find bar moves out of the toolbar, that's one line to delete.
 
 ## Complexity Tracking
 
-No violations.
+| Violation | Why | Simpler option rejected because |
+|---|---|---|
+| The new app code has no kept tests (VI) | The app has no test target. Ken, 2026-12-27: finish this spec, then fix the coverage (#128). | Building the test target here would make this feature wait on the larger job. |
 
 ## Open items for implement
 

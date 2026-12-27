@@ -14,6 +14,7 @@ final class FolderWindowController: NSWindowController, NSWindowDelegate, NSTool
     self.model = model
     self.onClose = onClose
     arrows = TrailToolbarItem(navigator: model.navigator)
+    zoomButtons = ZoomToolbarItem(model: model)
 
     let window = NSWindow(
       contentRect: NSRect(x: 0, y: 0, width: 1000, height: 700),
@@ -78,13 +79,15 @@ final class FolderWindowController: NSWindowController, NSWindowDelegate, NSTool
 
   /// The standard Toggle Sidebar button at the sidebar's trailing edge, where macOS 26 puts it
   /// for a SwiftUI split view; the tracking separator keeps it there as the sidebar resizes. The
-  /// arrows are before the title.
+  /// arrows are before the title, and the zoom buttons at the page's end.
   func toolbarDefaultItemIdentifiers(_: NSToolbar) -> [NSToolbarItem.Identifier] {
     [
       .flexibleSpace,
       .toggleSidebar,
       .sidebarTrackingSeparator,
       arrows.item.itemIdentifier,
+      .flexibleSpace,
+      zoomButtons.item.itemIdentifier,
     ]
   }
 
@@ -98,13 +101,14 @@ final class FolderWindowController: NSWindowController, NSWindowDelegate, NSTool
     willBeInsertedIntoToolbar _: Bool,
   ) -> NSToolbarItem? {
     // The rest are AppKit's own, which it makes without the delegate.
-    identifier == arrows.item.itemIdentifier ? arrows.item : nil
+    [arrows.item, zoomButtons.item].first { $0.itemIdentifier == identifier }
   }
 
   // MARK: Private
 
   private let onClose: (FolderWindowController) -> Void
   private let arrows: TrailToolbarItem
+  private let zoomButtons: ZoomToolbarItem
 
   /// Gives the window the frame saved for its folder, and saves its frame there from now on.
   /// False when it has no place of its own: nothing saved, or another window already has that place.
