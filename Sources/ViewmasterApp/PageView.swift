@@ -294,15 +294,12 @@ final class PageCoordinator: NSObject, WKNavigationDelegate, WKScriptMessageHand
   }
 
   private func update(_ page: RenderedPage, in webView: WKWebView) {
-    guard let argument = try? String(data: JSONEncoder().encode(page.fragment), encoding: .utf8) else {
-      load(page, in: webView)
-      return
-    }
+    let script = "viewmaster.update(html); return true"
 
-    webView.evaluateJavaScript("viewmaster.update(\(argument))") { [weak self, weak webView] _, error in
+    webView.call(script, arguments: ["html": page.fragment]) { [weak self, weak webView] isUpdated in
       guard let self, let webView else { return }
 
-      if error == nil {
+      if isUpdated != nil {
         finder.didUpdatePage()
       } else {
         load(page, in: webView)

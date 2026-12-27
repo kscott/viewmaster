@@ -40,16 +40,28 @@ One run each, so rough:
 | HEIC, 24 megapixels | 199 ms | 143 ms |
 | JPEG, 1200 × 900 | 5 ms | 13 ms |
 
-The large JPEG misses SC-002 if that number holds. It may be a one-time cost, so it's measured again, several times,
-in the built app before anything is done about it. If it holds, the spinner covers it, or Core serves the page a
-version drawn by ImageIO.
+The large JPEG misses SC-002 if that number holds.
+
+Measured again with the feature built, on the page itself: it holds. The 24-megapixel JPEGs in `~/Notes` took 1.1 to
+1.2 seconds each to decode, one after another. The same photo converted by ImageIO as it's served, three runs each,
+converting included:
+
+| Served as | Drawn in |
+|---|---|
+| JPEG, as it is | 1135–1162 ms |
+| TIFF | 132–145 ms |
+| BMP | 240–251 ms |
+| HEIC | 298–324 ms |
+
+**Decision**: a JPEG on its own page is served as TIFF. Nothing is lost, and it keeps its colors and which way is up.
+An image in a note is served as it is.
 
 ## Noticing a saved change
 
 The page is updated only when its contents differ, and an address doesn't change with the file.
 
-**Decision**: the address carries the file's modification time and size after a `?`. A `?` in a file's name is
-written another way in an address, so the two can't be confused. Loading an address with a `?` worked in the trial.
+**Decision**: the address carries the file's modification time and size after `?version=`. Only that comes off again: a
+link in a note may have a file name's own `?` in it plain. Loading an address with a `?` worked in the trial.
 
 **Rejected**: putting the picture in the page, as an SVG is. A photo would be held in it twice.
 
