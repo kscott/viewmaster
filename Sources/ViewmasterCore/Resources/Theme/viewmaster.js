@@ -76,7 +76,12 @@
       var note = document.createElement("p");
       note.className = "viewmaster-page-note";
       note.textContent = source.dataset.noColors;
+      var top = source.getBoundingClientRect().top;
       source.before(note);
+      // What he's reading stays where it is, with the note above it.
+      if (window.scrollY > 0) {
+        window.scrollBy({ top: source.getBoundingClientRect().top - top, behavior: "instant" });
+      }
       completion();
       stopColoring();
     }
@@ -173,7 +178,20 @@
   }
 
   function hold(anchor) {
-    held = anchor && { anchor: anchor, top: anchor.getBoundingClientRect().top, scroll: window.scrollY };
+    var place = anchor && anchor.getBoundingClientRect();
+    held = anchor && {
+      anchor: anchor,
+      top: place.top,
+      // Code and wide tables scroll sideways too; a page at its left edge stays there.
+      left: window.scrollX > 0 ? place.left : null,
+      scroll: window.scrollY,
+    };
+  }
+
+  // How far the held place has moved on screen.
+  function drift() {
+    var place = held.anchor.getBoundingClientRect();
+    return { top: place.top - held.top, left: held.left === null ? 0 : place.left - held.left };
   }
 
   // Find's current match if it's on screen, otherwise what's at the top. The top of the page stays
@@ -188,7 +206,8 @@
   }
 
   function scrollToHeld() {
-    window.scrollBy({ top: held.anchor.getBoundingClientRect().top - held.top, behavior: "instant" });
+    var by = drift();
+    window.scrollBy({ top: by.top, left: by.left, behavior: "instant" });
     held.scroll = window.scrollY;
   }
 
@@ -199,7 +218,8 @@
       if (held !== wasHeld) {
         return;
       }
-      if (Math.abs(held.anchor.getBoundingClientRect().top - held.top) >= 2) {
+      var by = drift();
+      if (Math.abs(by.top) >= 2 || Math.abs(by.left) >= 2) {
         scrollToHeld();
       }
       if (framesLeft > 1) {
