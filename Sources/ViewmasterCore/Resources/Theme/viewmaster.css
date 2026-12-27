@@ -15,12 +15,13 @@
 /* The page fills its pane and reflows with it, as Marked's does (issue #15). Its side margins are
    fixed, so images don't shrink as text grows; a word or address wider than the page wraps.
    The window is the frame, so the theme's box around the page goes (issue #103), and the gap it
-   kept on either side; the theme marks its border !important, so this has to as well. */
+   kept on either side; above and below, half the room it needed is left (issue #117). The theme
+   marks its border !important, so this has to as well. */
 #wrapper {
   box-sizing: border-box;
-  margin: 15px 0;
+  margin: 7.5px 0;
   border: none !important;
-  padding: 2em 20px 4em;
+  padding: 1em 20px 2em;
   overflow-wrap: break-word;
 }
 
@@ -79,7 +80,7 @@
 /* An SVG at its own size, or as big as fits: the window less the page's margins. */
 .viewmaster-picture {
   display: block;
-  max-height: calc(100vh - 30px - 6em);
+  max-height: calc(100vh - 15px - 3em);
   margin: 0 auto;
 }
 
