@@ -38,6 +38,7 @@ Consider the user input before proceeding (if not empty).
 - `ViewmasterApp` (`Sources/ViewmasterApp/`): SwiftUI/AppKit views; draws what Core decides
 - `ViewmasterRelease` (`Sources/ViewmasterRelease/`): `viewmaster-release`, `scripts/release`'s way into Core's release decisions; parses arguments, decides nothing
 - `ViewmasterCoreTests` (`Tests/ViewmasterCoreTests/`): Swift Testing, one `*Spec.swift` per Core file
+- `ViewmasterAppTests` (`Tests/ViewmasterAppTests/`): Swift Testing on the app's own windows, through `TestWindow`
 
 Docs every agent reads first: `docs/spec.md`, `ARCHITECTURE.md`, `CLAUDE.md`.
 

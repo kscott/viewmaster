@@ -21,7 +21,6 @@ final class SidebarCellView: NSTableCellView {
     icon.imageAlignment = .alignCenter
     icon.imageScaling = .scaleProportionallyDown
 
-    let name = NSTextField(labelWithString: "")
     name.translatesAutoresizingMaskIntoConstraints = false
     name.lineBreakMode = .byTruncatingMiddle
     name.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
@@ -68,19 +67,6 @@ final class SidebarCellView: NSTableCellView {
     }
   }
 
-  /// The outline styles a heading's text as it draws; the heading then takes the names' size,
-  /// bold, in Mail's dim gray (Ken, 2026-12-08: the system's smaller heading looked wrong here).
-  override func viewWillDraw() {
-    super.viewWillDraw()
-
-    if isHeading, let name = textField {
-      name.attributedStringValue = NSAttributedString(string: name.stringValue, attributes: [
-        .font: NSFont.systemFont(ofSize: NSFont.systemFontSize, weight: .bold),
-        .foregroundColor: NSColor.tertiaryLabelColor,
-      ])
-    }
-  }
-
   /// The marker and badge take their size from the row, which the outline sets from the Sidebar
   /// icon size setting: the marker from the name's font, the badge from the symbol as drawn, over
   /// its lower-left corner.
@@ -105,16 +91,20 @@ final class SidebarCellView: NSTableCellView {
   /// font and Mail's dim gray; an item as itself; a note in italics.
   func show(_ row: OutlineRow, accent: NSColor) {
     self.accent = accent
-    isHeading = row.isFolderRow
+    let isHeading = row.isFolderRow
     nameAfterIcon.isActive = !isHeading
     nameAtEdge.isActive = isHeading
     badge.isHidden = row.item?.isLink != true
     showMarker(row.marker)
 
+    // The outline styles a group row's `textField` its own way on every layout. Styling it back made
+    // each layout ask for another, until AppKit stopped the app (#130), so a heading has none.
+    textField = isHeading ? nil : name
+
     switch row.content {
     case .folder(let folder):
       imageView?.image = nil
-      textField?.stringValue = folder.lastPathComponent
+      showHeading(folder.lastPathComponent)
 
     case .item(let item, _, _):
       showLabel(item.name, symbol: SidebarSymbol.name(for: item))
@@ -137,10 +127,10 @@ final class SidebarCellView: NSTableCellView {
   /// The link badge's width as a share of the symbol's height.
   private static let badgeToSymbol = 0.5
 
+  private let name = NSTextField(labelWithString: "")
   private let badge = LinkBadgeView()
   private let marker = NSImageView()
   private var accent = NSColor.controlAccentColor
-  private var isHeading = false
   private var nameAfterIcon = NSLayoutConstraint()
   private var nameAtEdge = NSLayoutConstraint()
 
@@ -185,6 +175,14 @@ final class SidebarCellView: NSTableCellView {
 
     marker.image = NSImage(systemSymbolName: markerSymbol.name, accessibilityDescription: nil)?
       .withSymbolConfiguration(.init(pointSize: fontSize * markerSymbol.scale, weight: .semibold))
+  }
+
+  /// The names' size, bold, in Mail's dim gray (Ken, 2026-12-08: the system's smaller heading
+  /// looked wrong here).
+  private func showHeading(_ title: String) {
+    name.stringValue = title
+    name.font = .systemFont(ofSize: NSFont.systemFontSize, weight: .bold)
+    name.textColor = .tertiaryLabelColor
   }
 
   private func showLabel(_ name: String, symbol: String) {
