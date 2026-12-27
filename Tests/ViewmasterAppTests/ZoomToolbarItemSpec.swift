@@ -34,7 +34,7 @@ struct ZoomToolbarItemSpec {
         window.model.resize(.step(.bigger))
       }
 
-      let biggest = try #require(window.model.textSize)
+      let biggest = window.model.textSize
       try await window.waitForPage(textSize, toBe: "\(biggest.percent)%")
       try await window.wait { (try? window.isEnabled("Make text bigger")) == false }
       #expect(try window.isEnabled("Make text smaller"))

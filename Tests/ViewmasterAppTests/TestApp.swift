@@ -101,8 +101,8 @@ final class TestApp {
   }
 
   func isEnabled(_ title: String) throws -> Bool {
-    let item = try item(title)
-    return try #require(item, "There's no “\(title)”.").isEnabled
+    let found = try item(title)
+    return try #require(found, "There's no “\(title)”.").isEnabled
   }
 
   /// Chooses the item with this title from its menu, once it can be: SwiftUI's menus catch up with
@@ -110,9 +110,9 @@ final class TestApp {
   func choose(_ title: String) async throws {
     try await wait { try item(title)?.isEnabled == true }
     let found = try item(title)
-    let item = try #require(found)
-    let menu = try #require(item.menu)
-    menu.performActionForItem(at: menu.index(of: item))
+    let chosen = try #require(found)
+    let menu = try #require(chosen.menu)
+    menu.performActionForItem(at: menu.index(of: chosen))
   }
 
   /// Presses a key with ⌘, in this app alone.

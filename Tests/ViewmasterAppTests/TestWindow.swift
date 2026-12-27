@@ -73,14 +73,14 @@ final class TestWindow {
       return
     }
 
-    let (control, segment) = try #require(segment(withTip: name), "There's no “\(name)” to click.")
-    try click(control, at: (Double(segment) + 0.5) / Double(control.segmentCount))
+    let (control, index) = try #require(segment(withTip: name), "There's no “\(name)” to click.")
+    try click(control, at: (Double(index) + 0.5) / Double(control.segmentCount))
   }
 
   /// Whether the segment with this tip can be clicked.
   func isEnabled(_ tip: String) throws -> Bool {
-    let (control, segment) = try #require(segment(withTip: tip), "There's no “\(tip)”.")
-    return control.isEnabled && control.isEnabled(forSegment: segment)
+    let (control, index) = try #require(segment(withTip: tip), "There's no “\(tip)”.")
+    return control.isEnabled && control.isEnabled(forSegment: index)
   }
 
   /// Types into whatever has the keyboard, replacing what's selected.

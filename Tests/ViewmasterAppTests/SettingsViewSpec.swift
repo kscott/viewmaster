@@ -18,13 +18,13 @@ struct SettingsViewSpec {
 
   @Test
   func `with no default folder it says None`() async throws {
-    let window = window()
+    let window = settings()
     try await Wait.until { window.spokenTexts.contains("None") }
   }
 
   @Test
   func `the folder chosen becomes the default`() async throws {
-    let window = window { _, didChoose in didChoose(URL(filePath: "/Library/Fonts")) }
+    let window = settings { _, didChoose in didChoose(URL(filePath: "/Library/Fonts")) }
     try await Wait.until { window.pressButton("Choose…") }
     try await Wait.until { defaults.string(forKey: SettingsView.defaultFolderKey) == "/Library/Fonts" }
   }
@@ -32,7 +32,7 @@ struct SettingsViewSpec {
   @Test
   func `only a folder can be chosen`() async throws {
     var panel: NSOpenPanel?
-    let window = window { asked, _ in panel = asked }
+    let window = settings { asked, _ in panel = asked }
     try await Wait.until { window.pressButton("Choose…") }
     try await Wait.until { panel != nil }
     #expect(panel.map { [$0.canChooseFiles, $0.canChooseDirectories] } == [false, true])
@@ -41,7 +41,7 @@ struct SettingsViewSpec {
   @Test
   func `Clear goes back to none`() async throws {
     defaults.set("/Library/Fonts", forKey: SettingsView.defaultFolderKey)
-    let window = window()
+    let window = settings()
     try await Wait.until { window.pressButton("Clear") }
     try await Wait.until { window.spokenTexts.contains("None") }
   }
@@ -52,7 +52,7 @@ struct SettingsViewSpec {
   private let defaults: UserDefaults
 
   /// Settings in an invisible window, with settings of its own.
-  private func window(
+  private func settings(
     ask: @escaping (NSOpenPanel, @escaping @MainActor (URL) -> Void) -> Void = { _, _ in }
   ) -> NSWindow {
     let view = SettingsView(ask: ask).defaultAppStorage(defaults)
