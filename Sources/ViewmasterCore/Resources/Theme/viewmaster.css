@@ -100,10 +100,10 @@
   }
 }
 
-/* What shows through a picture's clear parts on the dark page, so dark lines can be seen: tinted, not
-   white (Ken, 2026-12-27). */
+/* What shows through a picture's clear parts on the dark page, so dark lines can be seen: barely tinted,
+   not white, and softened by the page behind it (Ken, 2026-12-27). */
 .inverted .viewmaster-picture {
-  background-color: #f6f4ef;
+  background-color: rgba(251, 250, 247, 0.8);
 }
 
 /* Why the page isn't what he'd expect: no colors, no table. */
