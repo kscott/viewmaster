@@ -1,0 +1,10 @@
+{
+  "name": "viewmaster-page-coverage",
+  "description": "For tests only: counts which lines of the page's own scripts the app tests run. Never in the app.",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "istanbul-lib-coverage": "3.2.2",
+    "istanbul-lib-instrument": "6.0.3"
+  }
+}

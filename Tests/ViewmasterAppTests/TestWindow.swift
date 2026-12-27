@@ -25,7 +25,8 @@ final class TestWindow {
 
     // Core's resources sit beside the test bundle.
     let products = Bundle(for: FolderWindowController.self).bundleURL.deletingLastPathComponent()
-    let theme = try ThemeFiles(theme: .github, resources: products)
+    let theme = try PageCoverage.theme.map { try ThemeFiles(theme: .github, directory: $0) }
+      ?? ThemeFiles(theme: .github, resources: products)
 
     // His own search text, which Mac apps share, stays as it is.
     pasteboard = NSPasteboard.withUniqueName()
@@ -47,6 +48,7 @@ final class TestWindow {
   }
 
   isolated deinit {
+    PageCoverage.save(from: finder.script.page)
     controller.close()
     pasteboard.releaseGlobally()
     try? FileManager.default.removeItem(at: home)
@@ -61,6 +63,7 @@ final class TestWindow {
 
   /// Shows another file and waits for its page.
   func select(_ name: String) async throws {
+    PageCoverage.save(from: finder.script.page)
     model.select(folder.appending(path: name))
     try await waitForPage()
   }
@@ -101,6 +104,18 @@ final class TestWindow {
   func press(_ command: Selector) throws {
     let editor = try #require(window.firstResponder as? NSTextView, "Nothing that takes text has the keyboard.")
     editor.doCommand(by: command)
+  }
+
+  /// Waits until a line of JavaScript gives this answer in the page.
+  func waitForPage(_ script: String, toBe expected: String) async throws {
+    let page = try #require(finder.script.page)
+    let start = ContinuousClock.now
+    var answer = ""
+
+    while answer != expected {
+      try #require(ContinuousClock.now - start < .seconds(20), "The page says “\(answer)”, not “\(expected)”.")
+      answer = try await page.evaluateJavaScript("String(\(script))") as? String ?? ""
+    }
   }
 
   /// Waits for something the window does in its own time; fails after a generous limit.

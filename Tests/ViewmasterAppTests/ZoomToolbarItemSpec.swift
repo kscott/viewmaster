@@ -3,20 +3,23 @@ import ViewmasterCore
 @testable import ViewmasterApp
 
 enum ZoomToolbarItemSpec {
+
+  // MARK: Internal
+
   @MainActor
   struct Clicks {
     @Test
-    func `the plus makes a note's text bigger`() async throws {
+    func `the plus makes the page's text bigger`() async throws {
       let window = try await TestWindow()
       try window.click("Make text bigger")
-      #expect(window.model.textSize == TextSize(percent: 115))
+      try await window.waitForPage(textSize, toBe: "\(TextSize.normal.moved(.bigger).percent)%")
     }
 
     @Test
     func `the minus makes it smaller`() async throws {
       let window = try await TestWindow()
       try window.click("Make text smaller")
-      #expect(window.model.textSize == TextSize.normal.moved(.smaller))
+      try await window.waitForPage(textSize, toBe: "\(TextSize.normal.moved(.smaller).percent)%")
     }
   }
 
@@ -30,6 +33,8 @@ enum ZoomToolbarItemSpec {
         window.model.resize(.step(.bigger))
       }
 
+      let biggest = try #require(window.model.textSize)
+      try await window.waitForPage(textSize, toBe: "\(biggest.percent)%")
       try await window.wait { (try? window.isEnabled("Make text bigger")) == false }
       #expect(try window.isEnabled("Make text smaller"))
     }
@@ -46,4 +51,9 @@ enum ZoomToolbarItemSpec {
       #expect(window.toolbarPlaces == places)
     }
   }
+
+  // MARK: Private
+
+  private static let textSize = "document.documentElement.style.getPropertyValue('--viewmaster-text-size')"
+
 }
