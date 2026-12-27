@@ -13,9 +13,10 @@ figure out how to make md not look completely different from other text types".
 ## Scope
 
 **In:** every text file shows as a page in the notes' look: code, configuration, scripts, plain text, and
-CSV and TSV as tables. HTML shows as the page it makes, and SVG as a picture.
+CSV and TSV as tables. SVG shows as a picture.
 
-**Out:** files that aren't text, which go to Quick Look (#59); a PDF viewer of our own (#58); spreadsheets
+**Out:** HTML files, which show as the page they make in a feature of their own right after this one (#112)
+and say "No preview available" until then; files that aren't text, which go to Quick Look (#59); a PDF viewer of our own (#58); spreadsheets
 (#110); hidden files (#54); switching themes (#61). Links stay as spec 006 settled them: a link to a file
 that isn't a note opens in its own app, and one that would run is shown in Finder.
 
@@ -44,6 +45,12 @@ After reading the first draft:
   "markdown too".
 - Q: Do an HTML page's scripts run, as in a browser? → A: "I think yes on scripts in html". Every mockup in
   `docs/mockups/` needs its script to work.
+
+After the survey:
+
+- Q: Is HTML part of this feature? → A: "html as its own step is fine." What he settled about it is on #112.
+- Q: How long does Show Source last? → A: "do what makes sense". Claude's choice: until he goes to another
+  file. It isn't a stop for Back, and a relaunch shows the page again. It works on a folder's README too.
 
 ### To settle
 
@@ -125,20 +132,21 @@ rest.
 
 ---
 
-### User Story 4 - See an HTML page or a picture (Priority: P3)
+### User Story 4 - See the picture, or the source (Priority: P3)
 
-He clicks a mockup and sees the mockup, not the code behind it.
+He clicks the app icon and sees the icon, not the code behind it. Now and then he wants the code.
 
 **Why this priority**: this is a viewer. The source is rarely what he wants, but sometimes it is.
 
-**Independent Test**: click the mockups in `docs/mockups/` and the app icon's SVG.
+**Independent Test**: click the app icon's SVG, then a note, and choose View > Show Source on each.
 
 **Acceptance Scenarios**:
 
-1. **Given** an HTML file, **When** he clicks it, **Then** the page it makes shows.
-2. **Given** an SVG file, **When** he clicks it, **Then** the picture shows, fitted to the window.
-3. **Given** an HTML file, an SVG or a note, **When** he chooses View > Show Source, **Then** its highlighted
-   source shows, and choosing it again brings the page or picture back.
+1. **Given** an SVG file, **When** he clicks it, **Then** the picture shows, fitted to the window.
+2. **Given** an SVG or a note, **When** he chooses View > Show Source, **Then** its highlighted source shows, and
+   choosing it again brings the picture or page back.
+3. **Given** a note's source is showing, **When** he goes to another file and back, **Then** the note shows as a
+   page.
 
 ---
 
@@ -178,12 +186,10 @@ He clicks a mockup and sees the mockup, not the code behind it.
 - **FR-009**: File > Open…, and files handed in from Finder, the Dock or the command line, MUST take every kind
   of file this feature shows, by the rule for notes (#106).
 - **FR-010**: What a code file, plain text or a table contains MUST be shown as text and never run or loaded.
-- **FR-014**: An HTML file MUST show as the page it makes, and an SVG file as its picture. HTML
-  MUST act as it does in a browser: its scripts run, and what it loads from the web loads. It MUST be kept apart
-  from Viewmaster's own pages, so nothing in it can reach the app.
-- **FR-016**: View > Show Source (⌥⌘U) MUST switch an HTML file, an SVG file or a note to its highlighted
-  source, looking as any code file does, and back. It MUST be dimmed for anything else. Every file opens as
-  what it makes, not as its source.
+- **FR-014**: An SVG file MUST show as its picture, fitted to the window.
+- **FR-016**: View > Show Source (⌥⌘U) MUST switch an SVG file or a note to its highlighted source, looking as
+  any code file does, and back. It MUST be dimmed for anything else. Every file opens as what it makes, not as
+  its source, and goes back to that when he goes to another file.
 - **FR-011**: Nothing MUST be written to any file or to the folder being viewed (constitution II).
 - **FR-012**: A file that can't be shown MUST say so in the window, by name and with the reason.
 - **FR-013**: While a file takes noticeably long to load or draw, the window MUST show that it's working on it.
@@ -201,7 +207,8 @@ He clicks a mockup and sees the mockup, not the code behind it.
 
 ### Measurable Outcomes
 
-- **SC-001**: Every text file in this project's own folder shows as a page: none says "No preview available".
+- **SC-001**: Every text file in this project's own folder shows as a page, HTML aside: none says "No preview
+  available".
 - **SC-002**: Every script in `scripts/` is highlighted as its own language.
 - **SC-003**: A code file of ordinary size shows as fast as a note does when clicked.
 - **SC-004**: Ken reads this feature's plan, tasks and code in Viewmaster, without opening another app to read.
