@@ -31,7 +31,7 @@ CI does, without the hardened runtime, which won't load Sparkle under an ad hoc 
 **2026-11-29 — Render with Apex.** Marked 3.2.38 ships `Apex.framework`, Brett Terpstra's
 MIT-licensed processor (github.com/ApexMarkdown/apex). Using the same engine is the only way the
 "rendering matches Marked" requirement holds. Apex is a Swift package, so it comes in as a
-normal dependency, pinned `from: 1.1.56`. It brings two Git submodules (cmark-gfm, libyaml).
+normal dependency; `Package.resolved` holds the exact version. It brings two Git submodules (cmark-gfm, libyaml).
 
 **2026-11-29 — SwiftPM only, no Xcode.** Same toolchain as Get Clear. The app bundle is
 assembled and signed by `scripts/build-app`. Cost: no SwiftUI previews; rebuild to see layout
