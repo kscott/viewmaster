@@ -42,13 +42,13 @@ After reading the first draft:
   notification while the file is loading/rendering".
 - Q: How does he switch to the source? → A: View > Show Source (⌥⌘U, as in Safari), for HTML and SVG, and
   "markdown too".
+- Q: Do an HTML page's scripts run, as in a browser? → A: "I think yes on scripts in html". Every mockup in
+  `docs/mockups/` needs its script to work.
 
 ### To settle
 
 Claude's suggestions, each waiting for Ken's answer. None is a requirement until then.
 
-- **HTML acts as it does in a browser:** its scripts run and what it loads from the web loads, kept apart from
-  Viewmaster's own pages. Every HTML mockup in `docs/mockups/` needs its script to work.
 - **The spinner waits half a second,** so a file that shows quickly never flashes one.
 - **Colors, or the table, are given up only when they'd take more than about five seconds.** Then the file shows
   as plain text, and the window says why. A file too big to show even as text says so. The plan measures where
@@ -178,8 +178,9 @@ He clicks a mockup and sees the mockup, not the code behind it.
 - **FR-009**: File > Open…, and files handed in from Finder, the Dock or the command line, MUST take every kind
   of file this feature shows, by the rule for notes (#106).
 - **FR-010**: What a code file, plain text or a table contains MUST be shown as text and never run or loaded.
-- **FR-014**: An HTML file MUST show as the page it makes, and an SVG file as its picture. Whether HTML's
-  scripts run is under "To settle".
+- **FR-014**: An HTML file MUST show as the page it makes, and an SVG file as its picture. HTML
+  MUST act as it does in a browser: its scripts run, and what it loads from the web loads. It MUST be kept apart
+  from Viewmaster's own pages, so nothing in it can reach the app.
 - **FR-016**: View > Show Source (⌥⌘U) MUST switch an HTML file, an SVG file or a note to its highlighted
   source, looking as any code file does, and back. It MUST be dimmed for anything else. Every file opens as
   what it makes, not as its source.
