@@ -14,21 +14,21 @@ Built straight through; Ken reviews the finished feature live.
 
 Everything else needs these.
 
-- [ ] T001 [P] `HTMLText`: escaping, moved out of `PageBuilder`. `HTMLText.swift`, `HTMLTextSpec.swift`,
+- [X] T001 [P] `HTMLText`: escaping, moved out of `PageBuilder`. `HTMLText.swift`, `HTMLTextSpec.swift`,
   `PageBuilder.swift`
-- [ ] T002 [P] `SourceLanguage`: by name, and from a `#!` line. `SourceLanguage.swift`, `SourceLanguageSpec.swift`
-- [ ] T003 `FileKind`: every row of [data-model.md](data-model.md#filekind); the sidebar's icons unchanged; a symlink's
+- [X] T002 [P] `SourceLanguage`: by name, and from a `#!` line. `SourceLanguage.swift`, `SourceLanguageSpec.swift`
+- [X] T003 `FileKind`: every row of [data-model.md](data-model.md#filekind); the sidebar's icons unchanged; a symlink's
   kind is its target's. `FileKind.swift`, `SidebarSymbol.swift`, `FolderItem.swift`, and their specs
-- [ ] T004 [P] `PageID`, carried by `RenderedPage`, and used for loading, updating in place and the kept place.
+- [X] T004 [P] `PageID`, carried by `RenderedPage`, and used for loading, updating in place and the kept place.
   `PageID.swift`, `PageIDSpec.swift`, `RenderedPage.swift`, `PageBuilder.swift`, `SelectionPreview.swift`,
   `PageView.swift`, `PaneView.swift`, `FolderWindowModel.swift`, `PageNavigator.swift`
-- [ ] T005 [P] `RenderLimits`, with the numbers in [research.md](research.md). `RenderLimits.swift`,
+- [X] T005 [P] `RenderLimits`, with the numbers in [research.md](research.md). `RenderLimits.swift`,
   `RenderLimitsSpec.swift`
-- [ ] T006 Reading: the size checked first, whether a file is text, and the new problems in words.
+- [X] T006 Reading: the size checked first, whether a file is text, and the new problems in words.
   `FolderReader.swift`, `PaneContent.swift`, and their specs
-- [ ] T007 Apex renders one note at a time, and a cancelled one not at all. `MarkdownRenderer.swift`,
+- [X] T007 Apex renders one note at a time, and a cancelled one not at all. `MarkdownRenderer.swift`,
   `MarkdownRendererSpec.swift`
-- [ ] T008 The pane is read and rendered off the main thread; stale answers dropped; the spinner after half a second;
+- [X] T008 The pane is read and rendered off the main thread; stale answers dropped; the spinner after half a second;
   a new web view when he leaves a busy page; a page that died says so. `PaneLoader.swift`,
   `FolderWindowModel.swift`, `PaneView.swift`, `PageView.swift`, `SelectionPreview.swift`
 
@@ -36,13 +36,13 @@ Everything else needs these.
 
 **Check**: every code, settings and script file in this project shows colored, with no box, like the notes.
 
-- [ ] T009 [P] [US1] `JSONLayout`: one line of valid JSON spread out. `JSONLayout.swift`, `JSONLayoutSpec.swift`
-- [ ] T010 [US1] `SourceFragment`, and `SelectionPreview` choosing it for code, plain text and files with no extension;
+- [X] T009 [P] [US1] `JSONLayout`: one line of valid JSON spread out. `JSONLayout.swift`, `JSONLayoutSpec.swift`
+- [X] T010 [US1] `SourceFragment`, and `SelectionPreview` choosing it for code, plain text and files with no extension;
   a note past its limit too. `SourceFragment.swift`, `SourceFragmentSpec.swift`, `SelectionPreview.swift`,
   `SelectionPreviewSpec.swift`
-- [ ] T011 [US1] The look of source: 14 points, no box, long lines sideways with the right margin kept, plain text
+- [X] T011 [US1] The look of source: 14 points, no box, long lines sideways with the right margin kept, plain text
   wrapped. `viewmaster.css`, `ThemeFilesSpec.swift`
-- [ ] T012 [US1] Coloring per [contracts/page-script.md](contracts/page-script.md): short files as they load, long ones
+- [X] T012 [US1] Coloring per [contracts/page-script.md](contracts/page-script.md): short files as they load, long ones
   in the worker, given up past the limit, with the small spinner meanwhile. `viewmaster.js`, `color-worker.js`,
   `ThemeFiles.swift`, `PageBuilder.swift`, `PageView.swift`
 
@@ -50,34 +50,35 @@ Everything else needs these.
 
 **Check**: Find, text size, Back, live update, links and Open… all work on a code file.
 
-- [ ] T013 [P] [US2] Find brings a match into view sideways. `find.js`
-- [ ] T014 [US2] `FileFacts.shown`: links and the Open dialog take every file Viewmaster shows; programs still go to
+- [X] T013 [P] [US2] Find brings a match into view sideways. `find.js`
+- [X] T014 [US2] `FileFacts.shown`: links and the Open dialog take every file Viewmaster shows; programs still go to
   Finder. `FileFacts.swift`, `FolderReader.swift`, `LinkTarget.swift`, `OpenDialogChoice.swift`, and their specs
-- [ ] T015 [US2] Open With for text files, as an alternate and never the default. `Info.plist`
+- [X] T015 [US2] Open With for text files, as an alternate and never the default. `Info.plist`
 
 ## Read a table (US3, P3)
 
 **Check**: a CSV looks like a table in a note, and its last column can be reached.
 
-- [ ] T016 [P] [US3] `DelimitedText`. `DelimitedText.swift`, `DelimitedTextSpec.swift`
-- [ ] T017 [US3] `TableFragment`, chosen for CSV and TSV, plain text past the limit; scrolls as a whole page.
+- [X] T016 [P] [US3] `DelimitedText`. `DelimitedText.swift`, `DelimitedTextSpec.swift`
+- [X] T017 [US3] `TableFragment`, chosen for CSV and TSV, plain text past the limit; scrolls as a whole page.
   `TableFragment.swift`, `TableFragmentSpec.swift`, `SelectionPreview.swift`, `viewmaster.css`
 
 ## See the picture, or the source (US4, P3)
 
 **Check**: the app icon shows as a picture; Show Source works on it and on a note.
 
-- [ ] T018 [P] [US4] `PictureFragment`: an SVG as an image, a broken one named with its line; text size dimmed.
+- [X] T018 [P] [US4] `PictureFragment`: an SVG as an image, a broken one named with its line; text size dimmed.
   `PictureFragment.swift`, `PictureFragmentSpec.swift`, `SelectionPreview.swift`, `viewmaster.css`
-- [ ] T019 [US4] View > Show Source (⌥⌘U), until he goes to another file; back at the same place in the page.
+- [X] T019 [US4] View > Show Source (⌥⌘U), until he goes to another file; back at the same place in the page.
   `ShowSourceItem.swift`, `ViewmasterApp.swift`, `FolderWindowModel.swift`, `PageNavigator.swift`
 
 ## Finish
 
-- [ ] T020 `ARCHITECTURE.md`: the module table, decision log and backlog. `docs/spec.md`: what this feature settled,
+- [X] T020 `ARCHITECTURE.md`: the module table, decision log and backlog. `docs/spec.md`: what this feature settled,
   and that a file opened in an existing window brings it to the front (already built).
-- [ ] T021 `./scripts/lint` and `./scripts/coverage`; report any fall in coverage.
-- [ ] T022 Walk every step of [quickstart.md](quickstart.md) in the built app.
+- [X] T021 `./scripts/lint` and `./scripts/coverage`; report any fall in coverage.
+- [ ] T022 Walk every step of [quickstart.md](quickstart.md) in the built app. Left for the live review, since they
+  take over the screen: the Open dialog, a link to a program (Finder comes forward), and full screen.
 - [ ] T023 Live review with Ken (SC-005), then merge.
 
 ## Order
