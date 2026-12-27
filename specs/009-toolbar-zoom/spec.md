@@ -14,8 +14,20 @@ supported file types".
 **In:** a Zoom Out and a Zoom In button in the window's toolbar, doing what ⌘− and ⌘+ already do.
 
 **Out:** any change to what zooming does or how far it goes; buttons for Actual Size and Zoom to Fit, which stay in
-the View menu with ⌘0 and ⌘9; pinching on the trackpad; letting Ken rearrange the toolbar; PDFs (#58), which will use
-these buttons when they're built.
+the View menu with ⌘0 and ⌘9; pinching on the trackpad; letting Ken rearrange the toolbar; HTML pages (#112) and PDFs
+(#58), which will use these same buttons when they're built.
+
+## Clarifications
+
+### Session 2026-12-27
+
+- Q: Do Actual Size and Zoom to Fit get buttons too? → A: No, only zoom out and zoom in. Apple's toolbar guidelines
+  advise against a button for every menu item, and Zoom to Fit would be dimmed for all text.
+- Q: What happens when the window is too narrow for the buttons? → A: They collapse into the toolbar's own » menu, as
+  Apple's guidelines describe for common controls.
+- Q: Will HTML pages use the same buttons? → A: Yes, once #112 is built. There they zoom the whole page, as settled in
+  that issue ("html acts like a browser").
+- Q: A plain − and +, or an icon? → A: "magnifying glasses please".
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -70,7 +82,7 @@ He presses ⌘F in a narrow window and the find bar opens in the toolbar, as it 
 1. **Given** the narrowest window, **When** he presses ⌘F, **Then** the whole find bar shows and the arrows stay
    where they are.
 2. **Given** there isn't room for the find bar and the zoom buttons, **When** the find bar opens, **Then** the zoom
-   buttons give way, and they come back when it closes.
+   buttons move into the toolbar's » menu, where they still work, and they come back when it closes.
 
 ---
 
@@ -86,13 +98,14 @@ He presses ⌘F in a narrow window and the find bar opens in the toolbar, as it 
 ### Functional Requirements
 
 - **FR-001**: Every folder window's toolbar MUST have a Zoom Out and a Zoom In button, side by side in that order, as
-  one control that looks like the Back and Forward arrows.
+  one control in the style of the Back and Forward arrows. They MUST show the Mac's own magnifying glass symbols, with
+  a minus and a plus.
 - **FR-002**: The buttons MUST be at the right end of the toolbar. While finding, the find bar is to their right.
 - **FR-003**: Each button MUST do exactly what its View menu item does to the page in its own window.
 - **FR-004**: Each button MUST be dimmed whenever its menu item would be for that window, and never otherwise.
 - **FR-005**: Each button MUST have a tip and a VoiceOver name that match its menu item's wording.
 - **FR-006**: In every window size allowed, opening the find bar MUST show all of it and MUST NOT move or hide the
-  arrows. The zoom buttons give way when there isn't room for both.
+  arrows. When there isn't room for both, the zoom buttons MUST collapse into the toolbar's » menu and work from there.
 
 ## Success Criteria *(mandatory)*
 
@@ -108,5 +121,4 @@ Claude's choices, for Ken to confirm or change:
 
 - "Supported file types" means whatever ⌘+ and ⌘− already work on, text included.
 - The buttons stay in place, dimmed, when there's nothing to zoom, as the arrows do. They don't come and go.
-- They show magnifying glasses with a minus and a plus, the Mac's usual zoom symbols, for text as well as pictures.
 - This builds on the zooming in Image files (#115) and merges after it.
