@@ -38,6 +38,8 @@ After reading the first draft:
 - Q: Does HTML show its source? → A: No, the page it makes: "this is a viewer, not editor. showing html
   source is rarely the right answer. We might need a command to switch between the two."
 - Q: SVG? → A: "svg as image, for same reason."
+- Q: What counts as very large? → A: no fixed size: "go by the wait, and bias toward a spinner or other
+  notification while the file is loading/rendering".
 
 ### To settle
 
@@ -47,9 +49,10 @@ Claude's suggestions, each waiting for Ken's answer. None is a requirement until
   Viewmaster's own pages. Every HTML mockup in `docs/mockups/` needs its script to work.
 - **View > Show Source (⌥⌘U, as in Safari)** switches an HTML or SVG file between what it makes and its
   highlighted source. Each file opens as what it makes.
-- **Very large is decided by the wait, not a size.** A file keeps its colors, or its table, as long as it shows
-  within about a second. Past that it shows as plain text. Only a file that would freeze the window isn't
-  shown, and the window says why. The plan measures where those lines are.
+- **The spinner waits half a second,** so a file that shows quickly never flashes one.
+- **Colors, or the table, are given up only when they'd take more than about five seconds.** Then the file shows
+  as plain text, and the window says why. A file too big to show even as text says so. The plan measures where
+  those lines are.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -139,6 +142,8 @@ He clicks a mockup and sees the mockup, not the code behind it.
 
 ### Edge Cases
 
+- A file so big it takes seconds: a spinner shows until the page does, and clicking another file shows that one
+  right away.
 - An empty file: the window says it's empty rather than showing a blank page.
 - A file whose name says text but whose contents aren't: it's treated as not text.
 - Text that isn't UTF-8: the window says so, as it does for a note today.
@@ -175,7 +180,11 @@ He clicks a mockup and sees the mockup, not the code behind it.
   scripts run, and the command to see the source, are under "To settle".
 - **FR-011**: Nothing MUST be written to any file or to the folder being viewed (constitution II).
 - **FR-012**: A file that can't be shown MUST say so in the window, by name and with the reason.
-- **FR-013**: A very large file MUST still open, as plain text (`docs/spec.md`); how large is under "To settle".
+- **FR-013**: While a file takes noticeably long to load or draw, the window MUST show that it's working on it.
+  The rest of the window MUST keep working meanwhile: he can pick another file, and the slow one is dropped.
+  This goes for notes too.
+- **FR-015**: A very large file MUST still open, falling back to plain text (`docs/spec.md`) by how long it would
+  take, not by its size. How long is under "To settle".
 
 ### Key Entities
 
