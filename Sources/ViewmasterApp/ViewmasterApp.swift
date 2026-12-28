@@ -59,7 +59,7 @@ struct ViewmasterApp: App {
         BottomBarItem(.status)
 
         Button(appDelegate.frontWindow.isSidebarVisible == false ? "Show Sidebar" : "Hide Sidebar") {
-          NSApp.sendAction(#selector(NSSplitViewController.toggleSidebar(_:)), to: nil, from: nil)
+          appDelegate.frontWindow.model?.toggleSidebar?()
         }
         .keyboardShortcut("s", modifiers: [.control, .command])
         .disabled(appDelegate.frontWindow.model == nil)

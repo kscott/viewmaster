@@ -19,6 +19,7 @@ struct Surroundings {
   var defaults = UserDefaults.standard
   var recentFolders = RecentFolders()
   var findPasteboard = FindPasteboard()
+  var updates = Updates()
 
   /// Finds the theme: in the app's Resources, or beside the executable under `swift run` (research R4).
   var theme: () -> Result<ThemeFiles, PaneProblem> = {

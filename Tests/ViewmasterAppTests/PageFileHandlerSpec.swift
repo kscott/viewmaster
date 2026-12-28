@@ -7,6 +7,7 @@ import WebKit
 // MARK: - PageFileHandlerSpec
 
 /// Files served to a page, with a request that records what it hears in place of WebKit's.
+@Suite(.oneAtATime)
 @MainActor
 struct PageFileHandlerSpec {
 

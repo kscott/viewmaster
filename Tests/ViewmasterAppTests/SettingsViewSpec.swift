@@ -51,15 +51,14 @@ struct SettingsViewSpec {
   private let name = "SettingsViewSpec-\(UUID().uuidString)"
   private let defaults: UserDefaults
 
-  /// Settings in an invisible window, with settings of its own.
+  /// Settings in a window, with settings of its own.
   private func settings(
     ask: @escaping (NSOpenPanel, @escaping @MainActor (URL) -> Void) -> Void = { _, _ in }
   ) -> NSWindow {
     let view = SettingsView(ask: ask).defaultAppStorage(defaults)
     let window = NSWindow(contentViewController: NSHostingController(rootView: view))
     window.isReleasedWhenClosed = false
-    window.alphaValue = 0
-    window.orderBack(nil)
+    window.showForTest()
     return window
   }
 

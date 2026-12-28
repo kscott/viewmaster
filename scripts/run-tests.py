@@ -141,7 +141,8 @@ class Run:
 
 def plan(products, chosen):
     """What to run: a name, the binary, a filter and how many tests that is, for each process."""
-    processes = min(4, max(1, (os.cpu_count() or 1) // 2))
+    # Half the cores, rounded up: the window tests spend much of their time waiting. GitHub's Mac has three.
+    processes = min(4, ((os.cpu_count() or 1) + 1) // 2)
     for bundle in sorted(glob.glob(os.path.join(products, "*.xctest"))):
         binary = os.path.join(bundle, "Contents/MacOS", os.path.splitext(os.path.basename(bundle))[0])
         tests = tests_in(binary)

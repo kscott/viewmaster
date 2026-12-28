@@ -3,7 +3,7 @@ import Testing
 import ViewmasterCore
 @testable import ViewmasterApp
 
-/// The app's own folder window, invisible, on a folder made for one test and removed with it.
+/// The app's own folder window, on a folder made for one test and removed with it.
 /// Clicks and typing go to this window alone, through the controls' own event handling.
 @MainActor
 final class TestWindow {
@@ -30,8 +30,7 @@ final class TestWindow {
 
     controller = FolderWindowController(model: model, inFront: nil) { _ in }
     window = try #require(controller.window)
-    window.alphaValue = 0
-    window.orderBack(nil)
+    window.showForTest()
 
     try await waitForPage()
     try await PageCoverage.follow(#require(finder.script.page))
@@ -101,9 +100,25 @@ final class TestWindow {
     editor.insertText(text, replacementRange: editor.selectedRange())
   }
 
-  /// A key's command, such as Return's or Escape's, sent to whatever has the keyboard.
-  func press(_ command: Selector) throws {
+  /// A key's command, such as Return's or Escape's, sent to whatever has the keyboard, with these keys
+  /// held down as the app's current event says.
+  func press(_ command: Selector, holding modifiers: NSEvent.ModifierFlags = []) throws {
     let editor = try #require(window.firstResponder as? NSTextView, "Nothing that takes text has the keyboard.")
+
+    try NSApp.postEvent(#require(NSEvent.keyEvent(
+      with: .keyDown,
+      location: .zero,
+      modifierFlags: modifiers,
+      timestamp: ProcessInfo.processInfo.systemUptime,
+      windowNumber: window.windowNumber,
+      context: nil,
+      characters: "",
+      charactersIgnoringModifiers: "",
+      isARepeat: false,
+      keyCode: 0,
+    )), atStart: true)
+
+    _ = NSApp.nextEvent(matching: .keyDown, until: nil, inMode: .default, dequeue: true)
     editor.doCommand(by: command)
   }
 
@@ -122,16 +137,22 @@ final class TestWindow {
     ))
   }
 
-  /// Waits until a line of JavaScript gives this answer in the page.
+  /// Waits until a line of JavaScript gives this answer in the page. That's whichever page is showing
+  /// each time: leaving one that's still loading gives the next a web view of its own.
   func waitForPage(_ script: String, toBe expected: String) async throws {
-    let page = try #require(finder.script.page)
     let start = ContinuousClock.now
     var answer = ""
 
     while answer != expected {
       try #require(ContinuousClock.now - start < Wait.limit, "The page says “\(answer)”, not “\(expected)”.")
-      answer = try await page.evaluateJavaScript("String(\(script))") as? String ?? ""
+      answer = try await finder.script.page?.evaluateJavaScript("String(\(script))") as? String ?? ""
     }
+  }
+
+  /// The page's next frames come from a timer, since a window that another one covers draws none. The page uses them
+  /// to make a scroll again that WebKit lost right after a change of size (spec 005, research).
+  func drawFrames() async throws {
+    try await run("window.requestAnimationFrame = (frame) => setTimeout(frame, 10)")
   }
 
   /// Waits for something the window does in its own time; fails after a generous limit.

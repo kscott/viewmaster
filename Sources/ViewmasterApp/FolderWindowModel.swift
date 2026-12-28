@@ -44,6 +44,9 @@ final class FolderWindowModel {
   /// Told whenever the folder or what the window remembers changes, so the open windows can be stored.
   @ObservationIgnored var didChange: (() -> Void)?
 
+  /// Slides the sidebar in or out; the window's split sets it, and reports back when it has.
+  @ObservationIgnored var toggleSidebar: (() -> Void)?
+
   private(set) var rows = [OutlineRow]()
 
   /// What the pane shows; behind the selection until the next thing is ready.

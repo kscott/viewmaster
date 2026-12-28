@@ -16,7 +16,7 @@ Swift package, built with SwiftPM and the Command Line Tools. No Xcode project.
 | `ViewmasterApp` | executable | SwiftUI, AppKit, WebKit, Sparkle, ViewmasterCore | `AppDelegate` owns folder windows, launch and `Updates` (Sparkle's updater and Check for Updates…); each `FolderWindowController` is an `NSWindow` whose content is `FolderSplitViewController` (AppKit's sidebar split: `SidebarOutlineController`, an `NSOutlineView`, beside SwiftUI's `PaneView`); `FolderWindowModel` is one window's state, over an `OpenedFolder`, which reads and watches the disk, and a `PaneLoader`, which has the pane's content made in the background; `PageView` is the web view, fed by `PageFileHandler`; each window's `PageFinder` runs its search through `FindScript` and shows it in `FindBarController`, which `FindBar` puts in the status bar, with `FindCommands` as Edit > Find and `FindPasteboard` as the search text Mac apps share; each window's `PageNavigator` follows links and keeps the trail, asking and moving the page through `PageScript`, with `TrailToolbarItem` as the arrows and `TrailItems` as the Go menu; `ZoomToolbarItem` is the toolbar's zoom buttons; `PathBar` and `StatusBar` are the bars at the bottom of the page, with `BottomBar` as their look and View menu items; `PageSizeItems` and `ShowSourceItem` are the View menu's items for the page; `RecentFolders` feeds Open Recent; `FrontFolderWindow` tells the View, Go and Find menus which window they act on. Draws what Core decides. |
 | `ViewmasterRelease` | executable (`viewmaster-release`) | Foundation, ViewmasterCore | The release script's checks and the feed: `notes`, `rises`, `appcast`, `verify-feed`. Parses arguments and prints Core's answers. |
 | `ViewmasterCoreTests` | tests | Testing, ViewmasterCore | Swift Testing, one `*Spec.swift` per Core source file. |
-| `ViewmasterAppTests` | tests | Testing, ViewmasterApp | Uses the app's own windows through `TestWindow`, and its menus through `TestApp`, invisibly. The page's scripts are tested in the real page (`ViewmasterJSSpec`, `FindJSSpec`, `ColorWorkerJSSpec`). |
+| `ViewmasterAppTests` | tests | Testing, ViewmasterApp | Uses the app's own windows through `TestWindow`, and its menus through `TestApp`, on the screen. The page's scripts are tested in the real page (`ViewmasterJSSpec`, `FindJSSpec`, `ColorWorkerJSSpec`). |
 | `ViewmasterReleaseTests` | tests | Testing, ViewmasterRelease | The release tool, asked as `scripts/release` asks it. |
 
 `scripts/build-app` builds release (arm64), assembles `.build/Viewmaster.app` with
@@ -393,14 +393,14 @@ text is ours alone, styled once. The first test to open the app's own window fou
 Settings, Open Recent, the shared search text, dialogs, showing windows, and opening links or Finder
 each go through one value the app is given, so a test hands over its own and never touches Ken's.
 The menus are tested in the whole app: `TestApp` runs `ViewmasterApp.main()` inside the test process,
-from the run loop, with one invisible window. SwiftUI makes the app delegate itself, so a test hands
+from the run loop, with one window. SwiftUI makes the app delegate itself, so a test hands
 over its `Surroundings` through a task-local. An app runs once per process, so every test of it is in
 `ViewmasterAppSpec` or an extension of it, which takes turns with the other window tests.
 
 **2026-12-27 — The coverage threshold is for all the code (#128).** 98% of the lines of Core, the app, the release
 tool and the page's scripts together, and of Core on its own. Swift can't see JavaScript, so the app's tests load a
-copy of the scripts that counts its own lines (`scripts/page-coverage`). Counted, but not yet tested: Sparkle's updater starting
-(`Updates`), which puts up its own alerts and goes to the network. (Ken: "why are we only maintaining quality on a
+copy of the scripts that counts its own lines (`scripts/page-coverage`). Sparkle's updater is
+one that's never started (`TestUpdater`), so no test shows its alerts or goes to the network. (Ken: "why are we only maintaining quality on a
 subset of the code??")
 
 **2026-12-27 — The window tests run in several processes (#128).** Tests that use a window take turns

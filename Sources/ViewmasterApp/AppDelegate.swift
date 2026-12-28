@@ -23,7 +23,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
   // MARK: Internal
 
   let frontWindow = FrontFolderWindow()
-  let updates = Updates()
+
+  var updates: Updates {
+    surroundings.updates
+  }
 
   var recentFolders: RecentFolders {
     surroundings.recentFolders

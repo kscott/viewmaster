@@ -35,6 +35,22 @@ struct FindBarControllerSpec {
     }
 
     @Test
+    func `Shift-Return goes to the match before`() async throws {
+      let window = try await TestWindow(files: note)
+      try await window.find("relay")
+      try window.press(#selector(NSResponder.insertNewline(_:)), holding: .shift)
+      #expect(window.finder.label == "3 of 3")
+    }
+
+    @Test
+    func `another key's command is left to the field`() async throws {
+      let window = try await TestWindow(files: note)
+      try await window.find("relay")
+      try window.press(#selector(NSResponder.deleteBackward(_:)))
+      try await window.wait { window.finder.text == "rela" }
+    }
+
+    @Test
     func `Escape closes the bar`() async throws {
       let window = try await TestWindow(files: note)
       try await window.find("relay")

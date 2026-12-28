@@ -49,6 +49,8 @@ final class FolderSplitViewController: NSSplitViewController {
     addSplitViewItem(pane)
     sidebarItem = sidebar
 
+    model.toggleSidebar = { [weak self] in self?.toggleSidebar(nil) }
+
     collapseObservation = sidebar.observe(\.isCollapsed) { [weak self] item, _ in
       let isVisible = !item.isCollapsed
       MainActor.assumeIsolated { self?.model.didSetSidebarVisible(isVisible) }

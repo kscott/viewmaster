@@ -44,10 +44,10 @@ let package = Package(
       name: "ViewmasterCoreTests",
       dependencies: ["ViewmasterCore"],
     ),
-    // Uses the app's own windows, invisibly.
+    // Uses the app's own windows, on the screen.
     .testTarget(
       name: "ViewmasterAppTests",
-      dependencies: ["ViewmasterApp"],
+      dependencies: ["ViewmasterApp", .product(name: "Sparkle", package: "Sparkle")],
     ),
     .testTarget(
       name: "ViewmasterReleaseTests",

@@ -2,7 +2,7 @@ import AppKit
 import Testing
 @testable import ViewmasterApp
 
-/// The whole app, running in the test process with its real menus and one invisible window on a
+/// The whole app, running in the test process with its real menus and one window on a
 /// folder of its own. An app runs once per process, so its tests share it and take turns
 /// (`OneAtATime`).
 @MainActor

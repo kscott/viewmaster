@@ -1,6 +1,7 @@
 import AppKit
 import Testing
 import ViewmasterCore
+import WebKit
 @testable import ViewmasterApp
 
 /// `viewmaster.js`, in the page it's written for.
@@ -105,8 +106,9 @@ struct ViewmasterJSSpec {
     @Test
     func `a big one keeps the middle of the screen in the middle`() async throws {
       let window = try await TestWindow(files: ["square.svg": square(4000)])
+      try await window.drawFrames()
       try await window.run("viewmaster.setZoom(100); scrollTo(1000, 1000); viewmaster.setZoom(200)")
-      try await window.waitForPage("scrollX > 2000 && scrollY > 2000", toBe: "true")
+      try await window.waitForPage("scrollX > 2000 && scrollY > 2000 || `${scrollX}, ${scrollY}`", toBe: "true")
     }
 
     @Test
@@ -115,6 +117,28 @@ struct ViewmasterJSSpec {
       try await window.run("window.before = \(Self.width)")
       window.window.setContentSize(NSSize(width: 700, height: 400))
       try await window.waitForPage("\(Self.width) < window.before", toBe: "true")
+    }
+
+    /// A test can't move a window to another screen, so the page is told it has moved.
+    @Test
+    func `a bitmap is drawn at its own pixels on another screen`() async throws {
+      let window = try await TestWindow(files: ["note.md": "# Note", "square.svg": square(100)])
+      let scripts = try #require(window.finder.script.page).configuration.userContentController
+
+      scripts.addUserScript(WKUserScript(
+        source: """
+          const real = window.matchMedia.bind(window);
+          window.matchMedia = (query) => query.includes("resolution")
+            ? { addEventListener: (_, didLeave) => { window.leaveScreen = didLeave } } : real(query);
+          """,
+        injectionTime: .atDocumentStart,
+        forMainFrameOnly: true,
+      ))
+
+      try await window.select("square.svg")
+      try await window.run("document.querySelector('.viewmaster-picture').setAttribute('data-pixels', '')")
+      try await window.run("Object.defineProperty(window, 'devicePixelRatio', { value: 4 }); window.leaveScreen()")
+      try await window.waitForPage(Self.width, toBe: "25")
     }
 
     @Test
@@ -159,18 +183,18 @@ struct ViewmasterJSSpec {
     @Test
     func `bigger text keeps what's being read on the screen`() async throws {
       let window = try await TestWindow(files: ["note.md": long])
+      try await window.drawFrames()
       try await window.run("window.read = document.querySelectorAll('p')[40]; window.read.scrollIntoView()")
       try await window.run("window.before = window.read.getBoundingClientRect().top; viewmaster.setTextSize(200)")
       try await window.waitForPage("Math.abs(window.read.getBoundingClientRect().top - window.before) < 40", toBe: "true")
     }
 
-    /// WebKit once lost the scroll made right after a change of size (spec 005, research). It's made to
-    /// here, and since a window no one sees draws no frames, the page's next ones come from a timer.
+    /// WebKit once lost the scroll made right after a change of size (spec 005, research). It's made to here.
     @Test
     func `a scroll lost as the text gets bigger is made again`() async throws {
       let window = try await TestWindow(files: ["note.md": long])
       try await window.run("window.read = document.querySelectorAll('p')[40]; window.read.scrollIntoView()")
-      try await window.run("window.requestAnimationFrame = (frame) => setTimeout(frame, 10)")
+      try await window.drawFrames()
       try await window.run("const real = window.scrollBy; window.scrollBy = () => { window.scrollBy = real }")
       try await window.run("window.before = window.read.getBoundingClientRect().top; viewmaster.setTextSize(200)")
       try await window.waitForPage("Math.abs(window.read.getBoundingClientRect().top - window.before) < 40", toBe: "true")
@@ -179,6 +203,7 @@ struct ViewmasterJSSpec {
     @Test
     func `bigger text keeps the match found on the screen`() async throws {
       let window = try await TestWindow(files: ["note.md": long + "\n\nneedle\n\n" + long])
+      try await window.drawFrames()
       try await window.find("needle")
       try await window.run("viewmaster.setTextSize(200)")
       try await window.waitForPage("viewmasterFind.currentOnScreen() !== null", toBe: "true")
@@ -193,6 +218,7 @@ struct ViewmasterJSSpec {
         """)
 
       try await window.waitForPage("document.querySelector('img')?.complete", toBe: "true")
+      try await window.drawFrames()
       try await window.run("scrollTo(0, 2000); window.before = document.querySelector('img').getBoundingClientRect().top")
       try await window.run("viewmaster.setTextSize(300)")
 

@@ -15,6 +15,16 @@ struct ViewmasterAppSpec {
       let app = try await TestApp.showingNote()
       #expect(try !app.isEnabled("Check for Updates…"))
     }
+
+    @Test
+    func `Check for Updates… checks`() async throws {
+      let app = try await TestApp.showingNote()
+      defer { app.mac.updater.canCheck = false }
+      app.mac.updates.start(info: ["SUFeedURL": "https://example.com/appcast.xml", "SUPublicEDKey": "key"])
+      app.mac.updater.canCheck = true
+      try await app.choose("Check for Updates…")
+      try await app.wait { app.mac.updater.checks.last == .asked }
+    }
   }
 
   @MainActor
@@ -63,6 +73,15 @@ struct ViewmasterAppSpec {
       try await app.wait { try app.item("Show Sidebar") != nil }
       try app.model.didSetSidebarVisible(true)
       try await app.wait { try app.item("Hide Sidebar") != nil }
+    }
+
+    @Test
+    func `Hide Sidebar hides it, and Show Sidebar brings it back`() async throws {
+      let app = try await TestApp.showingNote()
+      try await app.choose("Hide Sidebar")
+      try await app.wait { try !app.model.state.isSidebarVisible }
+      try await app.choose("Show Sidebar")
+      try await app.wait { try app.model.state.isSidebarVisible }
     }
   }
 

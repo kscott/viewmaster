@@ -33,6 +33,25 @@ struct PageViewSpec {
   @MainActor
   struct Failing {
     @Test
+    func `a page that can't be written says so where it would be`() async throws {
+      let folder = try TestFolder()
+      let page = WKWebView()
+      let finder = PageFinder(pasteboard: FindPasteboard(board: NSPasteboard.withUniqueName()))
+      let coordinator = PageCoordinator(finder: finder, navigator: PageNavigator(), caches: folder.file("note.md"))
+      page.navigationDelegate = coordinator
+
+      coordinator.show(
+        RenderedPage(id: PageID(item: folder.url, form: .page), html: "", fragment: "", file: folder.url),
+        in: page,
+      )
+
+      try await Wait.until {
+        let text = try await page.evaluateJavaScript("document.body?.textContent ?? ''") as? String
+        return text?.hasPrefix("Viewmaster couldn’t prepare the page") == true
+      }
+    }
+
+    @Test
     func `a page that fails to load isn't waited for`() async throws {
       let window = try await TestWindow()
       let page = try #require(window.finder.script.page)

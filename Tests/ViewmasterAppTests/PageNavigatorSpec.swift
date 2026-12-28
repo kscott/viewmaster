@@ -116,6 +116,19 @@ struct PageNavigatorSpec {
     }
 
     @Test
+    func `Forward from a page that's still busy shows the next in a view of its own`() async throws {
+      let window = try await TestWindow(files: ["note.md": "# Note", "other.md": "# Other"])
+      try await window.select("other.md")
+      window.model.navigator.go(.back)
+      try await window.waitForPage("document.querySelector('h1')?.textContent", toBe: "Note")
+      let left = window.finder.script.page
+      window.model.loader.didChangeColoring(isBusy: true)
+      window.model.navigator.go(.forward)
+      try await window.waitForPage("document.querySelector('h1')?.textContent", toBe: "Other")
+      #expect(window.finder.script.page !== left)
+    }
+
+    @Test
     func `a file that's gone is said, and forgotten`() async throws {
       let window = try await TestWindow(files: ["note.md": "# Note", "other.md": "# Other"])
       try await window.select("other.md")

@@ -5,7 +5,7 @@ import ViewmasterCore
 // MARK: - TestSurroundings
 
 /// Stands in for the rest of the Mac around one app delegate: settings and recent folders of its own,
-/// windows shown invisibly, and dialogs kept instead of shown.
+/// windows shown without taking the keyboard, and dialogs kept instead of shown.
 @MainActor
 final class TestSurroundings {
 
@@ -43,6 +43,9 @@ final class TestSurroundings {
   lazy var defaults = UserDefaults(suiteName: name) ?? UserDefaults()
   lazy var recentFolders = RecentFolders(documents: TestDocuments())
 
+  let updater = TestUpdater()
+  private(set) lazy var updates = Updates { [updater] in TestUpdaterController(updater) }
+
   /// What's in each window, in the order they were shown.
   var shownItems: [URL?] {
     controllers.map(\.model.shownItem)
@@ -58,6 +61,7 @@ final class TestSurroundings {
       defaults: defaults,
       recentFolders: recentFolders,
       findPasteboard: FindPasteboard(board: pasteboard),
+      updates: updates,
       theme: { Result { () throws(PaneProblem) in try TestTheme.files() } },
       ask: { [weak self] in self?.dialogs.append(($0, $1)) },
       warn: { [weak self] in self?.alerts.append($0) },
@@ -83,8 +87,7 @@ final class TestSurroundings {
   private let pasteboard = NSPasteboard.withUniqueName()
 
   private func show(_ controller: NSWindowController) {
-    controller.window?.alphaValue = 0
-    controller.window?.orderBack(nil)
+    controller.window?.showForTest()
 
     if let controller = controller as? FolderWindowController {
       controllers.append(controller)
