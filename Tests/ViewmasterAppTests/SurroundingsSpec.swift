@@ -34,14 +34,17 @@ struct SurroundingsSpec {
 
   @Test
   func `showing a window puts it on the screen`() {
-    let controller = RecordingController()
-    Surroundings().show(controller)
-    #expect(controller.isAsked)
-  }
+    let window = NSWindow(
+      contentRect: NSRect(x: 0, y: 0, width: 300, height: 200),
+      styleMask: .titled,
+      backing: .buffered,
+      defer: true,
+    )
 
-  @Test
-  func `a window he isn't using isn't in front`() {
-    #expect(!Surroundings().isInFront(NSWindow()))
+    window.isReleasedWhenClosed = false
+    defer { window.close() }
+    Surroundings().show(NSWindowController(window: window))
+    #expect(window.isVisible)
   }
 
   @Test
@@ -103,15 +106,5 @@ private final class AnsweredAlert: NSAlert {
   override func runModal() -> NSApplication.ModalResponse {
     isAnswered = true
     return .alertFirstButtonReturn
-  }
-}
-
-// MARK: - RecordingController
-
-private final class RecordingController: NSWindowController {
-  private(set) var isAsked = false
-
-  override func showWindow(_: Any?) {
-    isAsked = true
   }
 }

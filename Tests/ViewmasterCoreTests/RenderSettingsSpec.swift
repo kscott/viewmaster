@@ -41,6 +41,11 @@ enum RenderSettingsSpec {
     func `tilde and caret don't mark subscript or superscript`() {
       #expect(!option(\.enable_sup_sub))
     }
+
+    @Test
+    func `nor do they in release notes`() {
+      #expect(!RenderSettings.releaseNotes.withOptions(folder: notes) { $0.enable_sup_sub })
+    }
   }
 
   struct StaysLocal {

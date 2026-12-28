@@ -9,6 +9,17 @@ import WebKit
 struct PageViewSpec {
 
   @MainActor
+  struct Showing {
+    @Test
+    func `the page that follows a busy one is there to see`() async throws {
+      let window = try await TestWindow(files: ["note.md": "# Note", "other.md": "# Other"])
+      window.model.loader.didChangeColoring(isBusy: true)
+      try await window.select("other.md")
+      #expect(window.isPageInSight)
+    }
+  }
+
+  @MainActor
   struct ProcessEnding {
     @Test
     func `an idle page whose process ended loads again`() async throws {

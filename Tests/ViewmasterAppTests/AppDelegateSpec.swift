@@ -51,6 +51,14 @@ struct AppDelegateSpec {
     }
 
     @Test
+    func `a default folder that's a file now counts as gone`() throws {
+      let folder = try TestFolder()
+      let mac = TestSurroundings(defaultFolder: folder.file("note.md"))
+      _ = mac.launch()
+      #expect(mac.alerts.map(\.messageText) == ["The default folder “note.md” is missing."])
+    }
+
+    @Test
     func `after that alert, Settings opens`() {
       let mac = TestSurroundings(defaultFolder: URL(filePath: "/nowhere/Gone"))
       _ = mac.launch()
@@ -60,6 +68,14 @@ struct AppDelegateSpec {
 
   @MainActor
   struct OpenDialog {
+    @Test
+    func `folders and files can be chosen, several at once`() throws {
+      let mac = TestSurroundings()
+      _ = mac.launch()
+      let panel = try #require(mac.dialogs.first).panel
+      #expect([panel.canChooseDirectories, panel.canChooseFiles, panel.allowsMultipleSelection] == [true, true, true])
+    }
+
     @Test
     func `each folder chosen gets a window`() throws {
       let folder = try TestFolder()

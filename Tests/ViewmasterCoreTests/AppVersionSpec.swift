@@ -37,9 +37,9 @@ enum AppVersionSpec {
       #expect(AppVersion("-1.0.0") == nil)
     }
 
-    @Test
-    func `an empty part isn't a version`() {
-      #expect(AppVersion("1..0") == nil)
+    @Test(arguments: ["1..0", "1..2.3", "1.2.3."])
+    func `an empty part isn't a version`(text: String) {
+      #expect(AppVersion(text) == nil)
     }
 
     @Test

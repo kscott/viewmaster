@@ -49,6 +49,13 @@ final class TestWindow {
   let finder: PageFinder
   let model: FolderWindowModel
 
+  /// Whether the page can be seen: in the window, with room, and neither hidden nor under a spinner.
+  var isPageInSight: Bool {
+    finder.script.page.map { page in
+      page.window === window && !page.isHiddenOrHasHiddenAncestor && page.visibleRect.width > 300 && !model.loader.isWaiting
+    } ?? false
+  }
+
   /// Shows another file and waits for its page.
   func select(_ name: String) async throws {
     model.navigator.didAsk(for: folder.appending(path: name), start: .top)
@@ -167,10 +174,10 @@ final class TestWindow {
   private let pasteboard: NSPasteboard
   private let controller: FolderWindowController
 
-  /// The file he chose is the page showing, loaded, with the toolbar caught up.
+  /// The file he chose is the page showing, loaded and there to see, with the toolbar caught up.
   private func waitForPage() async throws {
     try await wait {
-      model.navigator.isShowingPage && model.canResize(.step(.bigger))
+      model.navigator.isShowingPage && model.canResize(.step(.bigger)) && isPageInSight
         && finder.isPageShown && !model.loader.isPageBusy
         && ["Make text bigger", "Zoom in"].contains { segment(withTip: $0).map { $0.isEnabled(forSegment: $1) } == true }
     }

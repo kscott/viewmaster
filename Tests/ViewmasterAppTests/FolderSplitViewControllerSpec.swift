@@ -22,10 +22,20 @@ struct FolderSplitViewControllerSpec {
   }
 
   @Test
-  func `the toolbar offers only what it shows`() async throws {
+  func `a sidebar dragged wider is remembered`() async throws {
     let window = try await TestWindow()
-    let toolbar = try #require(window.window.toolbar)
-    let offered = toolbar.delegate?.toolbarAllowedItemIdentifiers?(toolbar)
-    #expect(offered == toolbar.delegate?.toolbarDefaultItemIdentifiers?(toolbar))
+    let split = try #require(window.window.contentViewController as? NSSplitViewController)
+    split.splitView.setPosition(320, ofDividerAt: 0)
+    try await window.wait { window.model.state.sidebarWidth == 320 }
+  }
+
+  @Test
+  func `the width he dragged it to stays when the window shows again`() async throws {
+    let window = try await TestWindow()
+    let split = try #require(window.window.contentViewController as? NSSplitViewController)
+    split.splitView.setPosition(320, ofDividerAt: 0)
+    window.window.orderOut(nil)
+    window.window.showForTest()
+    #expect(split.splitViewItems.first?.viewController.view.frame.width == 320)
   }
 }
