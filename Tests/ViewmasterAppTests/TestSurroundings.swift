@@ -83,7 +83,7 @@ final class TestSurroundings {
 
   // MARK: Private
 
-  private let name = "ViewmasterAppTests-\(UUID().uuidString)"
+  private let name = UserDefaults.nameForTest()
   private let pasteboard = NSPasteboard.withUniqueName()
 
   private func show(_ controller: NSWindowController) {

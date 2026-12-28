@@ -10,7 +10,7 @@ struct SettingsViewSpec {
   // MARK: Lifecycle
 
   init() async throws {
-    defaults = try #require(UserDefaults(suiteName: name))
+    defaults = try #require(UserDefaults(suiteName: UserDefaults.nameForTest()))
     try await TestApp.run()
   }
 
@@ -48,7 +48,6 @@ struct SettingsViewSpec {
 
   // MARK: Private
 
-  private let name = "SettingsViewSpec-\(UUID().uuidString)"
   private let defaults: UserDefaults
 
   /// Settings in a window, with settings of its own.
