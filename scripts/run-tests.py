@@ -86,7 +86,7 @@ class Run:
 
     def __init__(self, name, binary, chosen, expected):
         self.name, self.expected = name, expected
-        self.output, self.turn, self.problem = "", None, None
+        self.output, self.turns, self.problem = "", [], None
         self.started = self.heard = time.time()
         self.terminal, other = pty.openpty()
         self.process = subprocess.Popen(
@@ -107,7 +107,7 @@ class Run:
         lines = self.output.split("\n")[before:-1]
         for line in lines:
             if line.startswith("Turn: "):
-                self.turn = line[len("Turn: "):]
+                self.turns.append((line[len("Turn: "):], self.heard))
         return [line for line in lines if not line.startswith("Turn: ")]
 
     @staticmethod
@@ -120,6 +120,12 @@ class Run:
             self.problem = f"stopped after {now - self.started:.0f} seconds"
             self.process.send_signal(signal.SIGKILL)
 
+    def slowest(self):
+        """The window tests that took longest, each from its turn to the next one's."""
+        ends = [start for _, start in self.turns[1:]] + [time.time()]
+        took = [(end - start, name) for (name, start), end in zip(self.turns, ends)]
+        return ", ".join(f"{name} {seconds:.1f} s" for seconds, name in sorted(took, reverse=True)[:5])
+
     def finish(self):
         code = self.process.wait()
         os.close(self.terminal)
@@ -129,10 +135,12 @@ class Run:
             self.problem = "failed" if summary else f"ended early, with code {code}"
         if not self.problem and ran != self.expected:
             self.problem = f"ran {ran} of its {self.expected} tests"
-        if self.problem and not summary and self.turn:
-            self.problem += f", during {self.turn}"
+        if self.problem and not summary and self.turns:
+            self.problem += f", during {self.turns[-1][0]}"
         print(f"{'✘' if self.problem else '✔'} {self.name}: {self.problem or f'{ran} tests'}"
               f" in {time.time() - self.started:.1f} seconds", flush=True)
+        if self.turns:
+            print(f"  Slowest: {self.slowest()}", flush=True)
 
 
 def plan(products, chosen):

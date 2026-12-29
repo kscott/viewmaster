@@ -110,7 +110,16 @@ struct ViewmasterJSSpec {
 
       // Each step waits for the one before to be drawn, as it is for him.
       try await window.run("viewmaster.setZoom(100)")
-      try await window.waitForPage("(scrollTo(1000, 1500), `${scrollX}, ${scrollY}`)", toBe: "1000, 1500")
+
+      try await window.waitForPage(
+        """
+        (scrollTo(1000, 1500), scrollX === 1000 && scrollY === 1500 ? "there" : `at ${scrollX}, ${scrollY}; \
+        picture ${\(Self.width)}; page ${document.scrollingElement.scrollWidth} by \
+        ${document.scrollingElement.scrollHeight}; window ${innerWidth} by ${innerHeight}; ${document.visibilityState}`)
+        """,
+        toBe: "there",
+      )
+
       try await window.run("window.before = \(Self.middle); viewmaster.setZoom(200)")
 
       try await window.waitForPage(
