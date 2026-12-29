@@ -108,23 +108,18 @@ struct ViewmasterJSSpec {
       let window = try await TestWindow(files: ["square.svg": square(4000)])
       try await window.drawFrames()
 
-      // Each step waits for the one before to be drawn, as it is for him.
-      try await window.run("viewmaster.setZoom(100)")
+      // Past the window's size, so there's somewhere to scroll.
+      while try await zoomIn(window) < 50 { }
+      try await window.waitForPage("(scrollTo(300, 500), `${scrollX}, ${scrollY}`)", toBe: "300, 500")
+      try await window.run("window.before = \(Self.middle)")
+      _ = try await zoomIn(window)
 
       try await window.waitForPage(
         """
-        (scrollTo(1000, 1500), scrollX === 1000 && scrollY === 1500 ? "there" : `at ${scrollX}, ${scrollY}; \
-        picture ${\(Self.width)}; page ${document.scrollingElement.scrollWidth} by \
-        ${document.scrollingElement.scrollHeight}; window ${innerWidth} by ${innerHeight}; ${document.visibilityState}`)
+        !window.before ? "loaded again" : \(Self.middle).every((share, at) => Math.abs(share - window.before[at]) < 0.001) \
+        ? "kept" : `moved from ${window.before} to ${\(Self.middle)}`
         """,
-        toBe: "there",
-      )
-
-      try await window.run("window.before = \(Self.middle); viewmaster.setZoom(200)")
-
-      try await window.waitForPage(
-        "\(Self.width) === 8000 && \(Self.middle).every((share, at) => Math.abs(share - window.before[at]) < 0.001)",
-        toBe: "true",
+        toBe: "kept",
       )
     }
 
@@ -174,6 +169,21 @@ struct ViewmasterJSSpec {
       (({ left, top, width, height }) => [(innerWidth / 2 - left) / width, (innerHeight / 2 - top) / height])\
       (document.querySelector('.viewmaster-picture').getBoundingClientRect())
       """
+
+    /// Zooms the 4000-point square in a step, and gives back the percentage once it's drawn at it.
+    private func zoomIn(_ window: TestWindow) async throws -> Double {
+      let before = window.model.zoom
+
+      // The next step goes from the size the page last said it drew, which can take a moment to come.
+      try await window.wait {
+        window.model.resize(.step(.bigger))
+        return window.model.zoom != before
+      }
+
+      let percent = try #require(window.model.zoom.argument as? Double)
+      try await window.waitForPage("Math.abs(\(Self.width) - \(percent * 40)) < 0.1", toBe: "true")
+      return percent
+    }
 
     private func square(_ side: Int) -> String {
       """
