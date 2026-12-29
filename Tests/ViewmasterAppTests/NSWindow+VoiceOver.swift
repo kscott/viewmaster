@@ -8,7 +8,13 @@ extension NSWindow {
 
   /// Every piece of text VoiceOver would read in the window.
   var spokenTexts: [String] {
-    spokenElements.flatMap { [$0.text("AXTitle"), $0.text("AXDescription"), $0.text("AXValue")].compactMap(\.self) }
+    spokenElements.flatMap(\.texts)
+  }
+
+  /// The text VoiceOver would read in one part of the window.
+  func spokenTexts(in view: NSView) -> [String] {
+    let place = convertToScreen(view.convert(view.bounds, to: nil))
+    return spokenElements.filter { $0.middle.map(place.contains) == true }.flatMap(\.texts)
   }
 
   /// Presses the button with this label; false when there's none.
@@ -52,6 +58,28 @@ private struct SpokenElement {
     [self] + elements("AXChildren").flatMap(\.withDescendants)
   }
 
+  var texts: [String] {
+    [text("AXTitle"), text("AXDescription"), text("AXValue")].compactMap(\.self)
+  }
+
+  /// Its middle on the screen, measured from the bottom left as AppKit does; VoiceOver measures from the top.
+  var middle: NSPoint? {
+    var position = CGPoint.zero
+    var size = CGSize.zero
+
+    guard
+      let top = NSScreen.screens.first?.frame.maxY,
+      let positionValue = measure("AXPosition"),
+      AXValueGetValue(positionValue, .cgPoint, &position),
+      let sizeValue = measure("AXSize"),
+      AXValueGetValue(sizeValue, .cgSize, &size)
+    else {
+      return nil
+    }
+
+    return NSPoint(x: position.x + size.width / 2, y: top - position.y - size.height / 2)
+  }
+
   func text(_ attribute: String) -> String? {
     (value(attribute) as? String).flatMap { $0.isEmpty ? nil : $0 }
   }
@@ -65,6 +93,11 @@ private struct SpokenElement {
   }
 
   // MARK: Private
+
+  /// A position or a size.
+  private func measure(_ attribute: String) -> AXValue? {
+    value(attribute).flatMap { ([$0] as [AnyObject] as? [AXValue])?.first }
+  }
 
   private func value(_ attribute: String) -> CFTypeRef? {
     var value: CFTypeRef?

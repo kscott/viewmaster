@@ -20,10 +20,10 @@ struct PageFileHandlerSpec {
   // MARK: Internal
 
   @Test
-  func `a file is sent whole`() async throws {
+  func `a file is sent whole, with its type`() async throws {
     let request = try RecordingTask(for: note())
     PageFileHandler().webView(WKWebView(), start: request)
-    try await Wait.until { request.heard == ["response", "4 bytes", "finished"] }
+    try await Wait.until { request.heard == ["text/plain", "“text”", "finished"] }
   }
 
   @Test
@@ -72,12 +72,12 @@ private final class RecordingTask: NSObject, WKURLSchemeTask {
   let request: URLRequest
   private(set) var heard = [String]()
 
-  func didReceive(_: URLResponse) {
-    heard.append("response")
+  func didReceive(_ response: URLResponse) {
+    heard.append(response.mimeType ?? "no type")
   }
 
   func didReceive(_ data: Data) {
-    heard.append("\(data.count) bytes")
+    heard.append("“\(String(decoding: data, as: UTF8.self))”")
   }
 
   func didFinish() {

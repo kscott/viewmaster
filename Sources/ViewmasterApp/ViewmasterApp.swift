@@ -55,8 +55,8 @@ struct ViewmasterApp: App {
 
         Divider()
 
-        BottomBarItem(.path)
-        BottomBarItem(.status)
+        BottomBarItem(.path, defaults: appDelegate.defaults)
+        BottomBarItem(.status, defaults: appDelegate.defaults)
 
         Button(appDelegate.frontWindow.isSidebarVisible == false ? "Show Sidebar" : "Hide Sidebar") {
           appDelegate.frontWindow.model?.toggleSidebar?()

@@ -28,9 +28,6 @@ APP = "ViewmasterAppTests."
 QUIET_LIMIT = 30
 LIMIT = 120
 
-# The menus' tests hide and show the bars, which is one setting for every process.
-TOGETHER = {"PathBarSpec": "ViewmasterAppSpec"}
-
 
 def developer(path):
     root = subprocess.run(["xcode-select", "-p"], capture_output=True, text=True, check=True).stdout.strip()
@@ -64,8 +61,7 @@ def tests_in(binary):
 
 
 def suite(test):
-    name = re.split(r"[./]", test)[1]
-    return TOGETHER.get(name, name)
+    return re.split(r"[./]", test)[1]
 
 
 def split(tests, count):

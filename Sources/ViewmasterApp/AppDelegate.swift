@@ -24,6 +24,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
   let frontWindow = FrontFolderWindow()
 
+  var defaults: UserDefaults {
+    surroundings.defaults
+  }
+
   var updates: Updates {
     surroundings.updates
   }
@@ -132,10 +136,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
   /// Found once.
   private lazy var theme = surroundings.theme()
-
-  private var defaults: UserDefaults {
-    surroundings.defaults
-  }
 
   /// The default folder from Settings; Settings stores an empty path for none.
   private var defaultFolder: URL? {
@@ -246,7 +246,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     let inFront = NSApp.orderedWindows.first { window in controllers.contains { $0.window === window } }
 
-    let controller = FolderWindowController(model: model, inFront: inFront) { [weak self] closed in
+    let controller = FolderWindowController(model: model, defaults: defaults, inFront: inFront) { [weak self] closed in
       self?.controllers.removeAll { $0 === closed }
 
       if self?.frontWindow.model === closed.model {

@@ -85,13 +85,24 @@ struct SidebarOutlineControllerSpec {
 
   @MainActor
   struct Colors {
+
+    // MARK: Internal
+
     @Test
-    func `a new accent color redraws the rows`() async throws {
+    func `a new accent color colors the icons again`() async throws {
       let window = try await TestWindow()
-      let before = try window.outline.view(atColumn: 0, row: 1, makeIfNecessary: true)
+      try icon(in: window).contentTintColor = .black
       NotificationCenter.default.post(name: NSColor.systemColorsDidChangeNotification, object: nil)
-      #expect(try window.outline.view(atColumn: 0, row: 1, makeIfNecessary: true) !== before)
+      #expect(try icon(in: window).contentTintColor?.shown == NSColor.sidebarAccent(.github).shown)
     }
+
+    // MARK: Private
+
+    private func icon(in window: TestWindow) throws -> NSImageView {
+      let cell = try window.outline.view(atColumn: 0, row: 1, makeIfNecessary: true) as? NSTableCellView
+      return try #require(cell?.imageView)
+    }
+
   }
 
 }

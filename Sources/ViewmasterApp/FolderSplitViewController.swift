@@ -11,8 +11,10 @@ final class FolderSplitViewController: NSSplitViewController {
 
   // MARK: Lifecycle
 
-  init(model: FolderWindowModel) {
+  /// `defaults` is where the app keeps its settings, which bars show among them.
+  init(model: FolderWindowModel, defaults: UserDefaults) {
     self.model = model
+    self.defaults = defaults
     super.init(nibName: nil, bundle: nil)
   }
 
@@ -31,7 +33,10 @@ final class FolderSplitViewController: NSSplitViewController {
     sidebar.canCollapse = true
     sidebar.isCollapsed = !model.state.isSidebarVisible
 
-    let pathBar = Self.accessory(PathBar(navigator: model.navigator, finder: model.finder, theme: .github))
+    let pathBar = Self.accessory(
+      PathBar(navigator: model.navigator, finder: model.finder, theme: .github).defaultAppStorage(defaults)
+    )
+
     let statusBar = Self.accessory(StatusBar(navigator: model.navigator, finder: model.finder, theme: .github))
 
     let column = PaneColumn(model: model) { [weak pathBar, weak statusBar] bar, isVisible in
@@ -41,7 +46,7 @@ final class FolderSplitViewController: NSSplitViewController {
       }
     }
 
-    let pane = NSSplitViewItem(viewController: Self.hosting(column))
+    let pane = NSSplitViewItem(viewController: Self.hosting(column.defaultAppStorage(defaults)))
     pane.minimumThickness = Self.minimumPaneWidth
     pane.bottomAlignedAccessoryViewControllers = [statusBar, pathBar]
 
@@ -96,6 +101,7 @@ final class FolderSplitViewController: NSSplitViewController {
   private static let minimumPaneWidth = 560.0
 
   private let model: FolderWindowModel
+  private let defaults: UserDefaults
   private var sidebarItem: NSSplitViewItem?
   private var collapseObservation: NSKeyValueObservation?
   private var hasSetWidth = false

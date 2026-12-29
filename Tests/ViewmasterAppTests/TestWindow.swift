@@ -28,7 +28,7 @@ final class TestWindow {
       finder: finder,
     )
 
-    controller = FolderWindowController(model: model, inFront: nil) { _ in }
+    controller = FolderWindowController(model: model, defaults: .standard, inFront: nil) { _ in }
     window = try #require(controller.window)
     window.showForTest()
 

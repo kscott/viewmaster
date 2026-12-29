@@ -11,9 +11,14 @@ struct ViewmasterAppSpec {
   @MainActor
   struct AppMenu {
     @Test
-    func `updates can't be checked for in a copy that isn't set up for them`() async throws {
+    func `Check for Updates… is dimmed while a check is running`() async throws {
       let app = try await TestApp.showingNote()
-      #expect(try !app.isEnabled("Check for Updates…"))
+      defer { app.mac.updater.canCheck = false }
+      app.mac.updates.start(info: ["SUFeedURL": "https://example.com/appcast.xml", "SUPublicEDKey": "key"])
+      app.mac.updater.canCheck = true
+      try await app.wait { try app.isEnabled("Check for Updates…") }
+      app.mac.updater.canCheck = false
+      try await app.wait { try !app.isEnabled("Check for Updates…") }
     }
 
     @Test
@@ -66,23 +71,28 @@ struct ViewmasterAppSpec {
 
   @MainActor
   struct Sidebar {
-    @Test
-    func `the item says what it would do`() async throws {
-      let app = try await TestApp.showingNote()
-      try app.model.didSetSidebarVisible(false)
-      try await app.wait { try app.item("Show Sidebar") != nil }
-      try app.model.didSetSidebarVisible(true)
-      try await app.wait { try app.item("Hide Sidebar") != nil }
-    }
+
+    // MARK: Internal
 
     @Test
     func `Hide Sidebar hides it, and Show Sidebar brings it back`() async throws {
       let app = try await TestApp.showingNote()
+      let width = try sidebarWidth(in: app)
+      try #require(width > 100)
       try await app.choose("Hide Sidebar")
-      try await app.wait { try !app.model.state.isSidebarVisible }
+      try await app.wait { try sidebarWidth(in: app) == 0 }
       try await app.choose("Show Sidebar")
-      try await app.wait { try app.model.state.isSidebarVisible }
+      try await app.wait { try sidebarWidth(in: app) == width }
     }
+
+    // MARK: Private
+
+    /// How much of the sidebar can be seen, once it has stopped sliding.
+    private func sidebarWidth(in app: TestApp) throws -> Double {
+      let outline = try app.window.views(SidebarOutlineView.self).first
+      return outline.map { $0.isHiddenOrHasHiddenAncestor ? 0 : $0.visibleRect.width } ?? 0
+    }
+
   }
 
 }

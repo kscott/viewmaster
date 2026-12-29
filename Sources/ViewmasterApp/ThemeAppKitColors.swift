@@ -24,8 +24,11 @@ extension NSColor {
 
   /// The system's accent, or Viewmaster's own under Multicolor, where an app shows its own
   /// (FR-017). Multicolor is the one choice that leaves the global `AppleAccentColor` unset.
-  static func sidebarAccent(_ theme: Theme) -> NSColor {
-    UserDefaults.standard.object(forKey: "AppleAccentColor") == nil ? NSColor(theme.accent) : .controlAccentColor
+  static func sidebarAccent(
+    _ theme: Theme,
+    isMulticolor: Bool = UserDefaults.standard.object(forKey: "AppleAccentColor") == nil,
+  ) -> NSColor {
+    isMulticolor ? NSColor(theme.accent) : .controlAccentColor
   }
 
 }

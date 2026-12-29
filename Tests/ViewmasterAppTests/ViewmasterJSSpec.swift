@@ -107,8 +107,16 @@ struct ViewmasterJSSpec {
     func `a big one keeps the middle of the screen in the middle`() async throws {
       let window = try await TestWindow(files: ["square.svg": square(4000)])
       try await window.drawFrames()
-      try await window.run("viewmaster.setZoom(100); scrollTo(1000, 1000); viewmaster.setZoom(200)")
-      try await window.waitForPage("scrollX > 2000 && scrollY > 2000 || `${scrollX}, ${scrollY}`", toBe: "true")
+
+      // Each step waits for the one before to be drawn, as it is for him.
+      try await window.run("viewmaster.setZoom(100)")
+      try await window.waitForPage("(scrollTo(1000, 1500), `${scrollX}, ${scrollY}`)", toBe: "1000, 1500")
+      try await window.run("window.before = \(Self.middle); viewmaster.setZoom(200)")
+
+      try await window.waitForPage(
+        "\(Self.width) === 8000 && \(Self.middle).every((share, at) => Math.abs(share - window.before[at]) < 0.001)",
+        toBe: "true",
+      )
     }
 
     @Test
@@ -151,6 +159,12 @@ struct ViewmasterJSSpec {
     // MARK: Private
 
     private static let width = "document.querySelector('.viewmaster-picture').getBoundingClientRect().width"
+
+    /// The point of the picture in the middle of the screen, as shares of its width and height.
+    private static let middle = """
+      (({ left, top, width, height }) => [(innerWidth / 2 - left) / width, (innerHeight / 2 - top) / height])\
+      (document.querySelector('.viewmaster-picture').getBoundingClientRect())
+      """
 
     private func square(_ side: Int) -> String {
       """
@@ -247,16 +261,16 @@ struct ViewmasterJSSpec {
     func `one to a file on this Mac is followed`() async throws {
       let window = try await TestWindow(files: ["note.md": "[Gone](file:///nowhere/gone.md)"])
       try await window.clickLink("Gone")
-      try await window.wait { window.model.navigator.statusLine?.text == "Can’t find “/nowhere/gone.md”" }
+      try await window.waitForStatus("Can’t find “/nowhere/gone.md”")
     }
 
     @Test
     func `the pointer leaving the page leaves its link`() async throws {
       let window = try await TestWindow(files: ["note.md": "[Other](other.md)", "other.md": "# Other"])
       try await window.pointAtLink("Other")
-      try await window.wait { window.model.navigator.statusLine?.text == "other.md" }
+      try await window.waitForStatus("other.md")
       try await window.run("document.documentElement.dispatchEvent(new MouseEvent('mouseleave'))")
-      try await window.wait { window.model.navigator.statusLine?.text != "other.md" }
+      try await window.wait { !window.window.statusBarTexts.contains("other.md") }
     }
   }
 

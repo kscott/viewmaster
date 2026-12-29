@@ -16,11 +16,6 @@ final class TestApp {
     folder = try TestFolder(files: ["note.md": "# Note\n\nA needle, and a needle.", "other.md": "# Other"])
     mac = TestSurroundings(defaultFolder: folder.url)
 
-    // The bars' settings aren't the delegate's; these are the test process's own, not his.
-    for bar in [BottomBar.path, .status] {
-      UserDefaults.standard.removeObject(forKey: bar.visibleKey)
-    }
-
     // From the run loop, not a task: the app's own loop never returns, and tasks go on inside it.
     RunLoop.main.perform { [surroundings = mac.surroundings] in
       MainActor.assumeIsolated {
@@ -108,7 +103,14 @@ final class TestApp {
   /// Chooses the item with this title from its menu, once it can be: SwiftUI's menus catch up with
   /// the window a moment later.
   func choose(_ title: String) async throws {
-    try await wait { try item(title)?.isEnabled == true }
+    do {
+      try await wait { try item(title)?.isEnabled == true }
+    } catch {
+      let shown = try items(in: #require(NSApp.mainMenu)).map { $0.isEnabled ? $0.title : "\($0.title) (dimmed)" }
+      Issue.record("“\(title)” can't be chosen from \(shown).")
+      throw error
+    }
+
     let found = try item(title)
     let chosen = try #require(found)
     let menu = try #require(chosen.menu)

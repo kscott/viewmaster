@@ -40,13 +40,23 @@ struct SidebarCellsSpec {
   @MainActor
   struct Badges {
     @Test
-    func `a link's icon has a badge, drawn another way on the selected row`() async throws {
+    func `a link's icon has a badge, and a note's has none`() async throws {
       let window = try await TestWindow()
       try window.link("alias.md", to: window.folder.appending(path: "note.md"))
       try await window.wait { window.badge(inRow: "alias.md")?.isHidden == false }
+      #expect(window.badge(inRow: "note.md")?.isHidden == true)
+    }
+
+    /// AppKit gives a row this background when it's selected in the window in use.
+    @Test
+    func `the badge is drawn another way when its row is selected`() async throws {
+      let window = try await TestWindow()
+      try window.link("alias.md", to: window.folder.appending(path: "note.md"))
+      try await window.wait { window.badge(inRow: "alias.md") != nil }
       let badge = try #require(window.badge(inRow: "alias.md"))
+      let cell = try #require(badge.superview as? NSTableCellView)
       let plain = try badge.drawing
-      badge.isOnSelection.toggle()
+      cell.backgroundStyle = .emphasized
       #expect(try badge.drawing != plain)
     }
   }

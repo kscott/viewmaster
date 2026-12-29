@@ -25,7 +25,7 @@ struct PageFinderSpec {
       try await window.find("lamp")
       window.finder.close()
       window.finder.step(.next)
-      try await window.wait { window.finder.isOpen && window.finder.label == "Not found" }
+      try await window.waitForCount("Not found")
     }
   }
 
@@ -48,7 +48,7 @@ struct PageFinderSpec {
       window.finder.open()
       try await window.run("(text => getSelection().setBaseAndExtent(text, 4, text, 9))(document.querySelector('p').firstChild)")
       window.finder.useSelection()
-      try await window.wait { window.finder.label == "2 of 3" }
+      try await window.waitForCount("2 of 3")
     }
 
     @Test
@@ -69,8 +69,12 @@ struct PageFinderSpec {
       let window = try await TestWindow(files: note)
       try await window.find("relay")
       window.finder.step(.next)
-      window.finder.didLoadPage()
-      try await window.wait { window.finder.label == "1 of 3" }
+      try await window.waitForCount("2 of 3")
+
+      // As WebKit does when the Mac ends an idle page's process: the page really loads again.
+      let page = try #require(window.finder.script.page)
+      page.navigationDelegate?.webViewWebContentProcessDidTerminate?(page)
+      try await window.waitForCount("1 of 3")
     }
 
     @Test
@@ -79,7 +83,7 @@ struct PageFinderSpec {
       window.finder.open()
       window.finder.didType("relay")
       window.finder.step(.next)
-      try await window.wait { window.finder.label == "2 of 3" }
+      try await window.waitForCount("2 of 3")
     }
 
     @Test
@@ -88,7 +92,7 @@ struct PageFinderSpec {
       try await window.run("viewmasterFind.search = () => { throw new Error('broken') }")
       window.finder.open()
       window.finder.didType("relay")
-      try await window.wait { window.finder.label == "Can’t search" }
+      try await window.waitForCount("Can’t search")
     }
 
     @Test

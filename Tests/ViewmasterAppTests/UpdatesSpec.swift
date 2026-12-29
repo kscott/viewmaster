@@ -27,6 +27,13 @@ struct UpdatesSpec {
   }
 
   @Test
+  func `without them none can be asked for, whatever Sparkle says`() {
+    updater.canCheck = true
+    updates.start(info: [:])
+    #expect(!updates.canCheckForUpdates)
+  }
+
+  @Test
   func `a check can be asked for once Sparkle says so`() {
     updates.start(info: Self.info)
     updater.canCheck = true

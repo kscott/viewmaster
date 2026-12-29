@@ -37,7 +37,7 @@ struct PaneMessageViewSpec {
   func `a folder with no README says what's in it`() async throws {
     let window = try await TestWindow()
     window.model.navigator.didOpen(window.folder)
-    try await window.waitToSay("Notes")
+    try await window.waitToSay("0 folders, 1 file")
   }
 
   @Test

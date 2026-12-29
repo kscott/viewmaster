@@ -36,7 +36,7 @@ struct PageNavigatorSpec {
     func `a link to nothing says so in the status bar`() async throws {
       let window = try await TestWindow(files: ["note.md": "[Gone](gone.md)"])
       try await window.clickLink("Gone")
-      try await window.wait { window.model.navigator.statusLine?.text == "Can’t find “gone.md”" }
+      try await window.waitForStatus("Can’t find “gone.md”")
     }
 
     @Test
@@ -56,7 +56,7 @@ struct PageNavigatorSpec {
       let window = try await TestWindow(files: ["note.md": "[Odd](odd-scheme:thing)"])
       window.model.navigator.otherApps.open = { _ in false }
       try await window.clickLink("Odd")
-      try await window.wait { window.model.navigator.statusLine?.text == "No app opens “odd-scheme:thing”" }
+      try await window.waitForStatus("No app opens “odd-scheme:thing”")
     }
 
     @Test
@@ -86,7 +86,7 @@ struct PageNavigatorSpec {
     func `the status bar says where the link pointed at goes`() async throws {
       let window = try await TestWindow(files: ["note.md": "[Other](other.md)", "other.md": "# Other"])
       try await window.pointAtLink("Other")
-      try await window.wait { window.model.navigator.statusLine?.text == "other.md" }
+      try await window.waitForStatus("other.md")
     }
   }
 
@@ -134,7 +134,7 @@ struct PageNavigatorSpec {
       try await window.select("other.md")
       try FileManager.default.removeItem(at: window.folder.appending(path: "note.md"))
       window.model.navigator.go(.back)
-      #expect(window.model.navigator.statusLine?.text == "Can’t find “note.md”")
+      try await window.waitForStatus("Can’t find “note.md”")
     }
 
     @Test

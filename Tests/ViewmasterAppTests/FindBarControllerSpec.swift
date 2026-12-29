@@ -16,14 +16,14 @@ struct FindBarControllerSpec {
     func `typing finds the first match`() async throws {
       let window = try await TestWindow(files: note)
       try await window.find("relay")
-      #expect(window.finder.label == "1 of 3")
+      try await window.waitForCount("1 of 3")
     }
 
     @Test
     func `text that isn't there says so`() async throws {
       let window = try await TestWindow(files: note)
       try await window.find("lamp")
-      #expect(window.finder.label == "Not found")
+      try await window.waitForCount("Not found")
     }
 
     @Test
@@ -31,7 +31,7 @@ struct FindBarControllerSpec {
       let window = try await TestWindow(files: note)
       try await window.find("relay")
       try window.press(#selector(NSResponder.insertNewline(_:)))
-      #expect(window.finder.label == "2 of 3")
+      try await window.waitForCount("2 of 3")
     }
 
     @Test
@@ -39,7 +39,7 @@ struct FindBarControllerSpec {
       let window = try await TestWindow(files: note)
       try await window.find("relay")
       try window.press(#selector(NSResponder.insertNewline(_:)), holding: .shift)
-      #expect(window.finder.label == "3 of 3")
+      try await window.waitForCount("3 of 3")
     }
 
     @Test
@@ -55,7 +55,7 @@ struct FindBarControllerSpec {
       let window = try await TestWindow(files: note)
       try await window.find("relay")
       try window.press(#selector(NSResponder.cancelOperation(_:)))
-      #expect(!window.finder.isOpen)
+      try await window.wait { window.searchField == nil }
     }
   }
 
@@ -67,7 +67,7 @@ struct FindBarControllerSpec {
       try await window.find("relay")
       try await window.wait { (try? window.isEnabled("Find next")) == true }
       try window.click("Find next")
-      #expect(window.finder.label == "2 of 3")
+      try await window.waitForCount("2 of 3")
     }
 
     @Test
@@ -76,7 +76,7 @@ struct FindBarControllerSpec {
       try await window.find("relay")
       try await window.wait { (try? window.isEnabled("Find previous")) == true }
       try window.click("Find previous")
-      #expect(window.finder.label == "3 of 3")
+      try await window.waitForCount("3 of 3")
     }
 
     @Test
@@ -117,7 +117,7 @@ struct FindBarControllerSpec {
       let window = try await TestWindow(files: note)
       try await window.find("relay")
       try choose("Ignore Case", in: window)
-      try await window.wait { window.finder.label == "1 of 2" }
+      try await window.waitForCount("1 of 2")
     }
 
     @Test
@@ -125,7 +125,7 @@ struct FindBarControllerSpec {
       let window = try await TestWindow(files: note)
       try await window.searchTwice()
       try choose("relay", in: window)
-      try await window.wait { window.finder.label == "1 of 3" }
+      try await window.waitForCount("1 of 3")
     }
 
     @Test
@@ -133,7 +133,7 @@ struct FindBarControllerSpec {
       let window = try await TestWindow(files: note)
       try await window.searchTwice()
       try choose("Clear Recent Searches", in: window)
-      #expect(window.finder.recentSearches == RecentSearches())
+      try await window.wait { window.searchField?.searchMenuTemplate?.item(withTitle: "relay") == nil }
     }
 
     // MARK: Private
@@ -155,7 +155,6 @@ struct FindBarControllerSpec {
       try await window.find("relay")
       try await window.select("other.md")
       try await window.wait { window.searchField == nil }
-      #expect(!window.finder.isOpen)
     }
   }
 

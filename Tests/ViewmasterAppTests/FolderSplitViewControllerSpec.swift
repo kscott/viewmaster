@@ -1,5 +1,6 @@
 import AppKit
 import Testing
+import ViewmasterCore
 @testable import ViewmasterApp
 
 @Suite(.oneAtATime)
@@ -33,9 +34,21 @@ struct FolderSplitViewControllerSpec {
   func `the width he dragged it to stays when the window shows again`() async throws {
     let window = try await TestWindow()
     let split = try #require(window.window.contentViewController as? NSSplitViewController)
+    let sidebar = try #require(split.splitViewItems.first?.viewController.view)
     split.splitView.setPosition(320, ofDividerAt: 0)
+    let dragged = sidebar.frame.width
     window.window.orderOut(nil)
     window.window.showForTest()
-    #expect(split.splitViewItems.first?.viewController.view.frame.width == 320)
+    #expect(sidebar.frame.width == dragged)
+  }
+
+  @Test
+  func `a window opened with a remembered width has it, and still remembers the same one`() throws {
+    let folder = try TestFolder()
+    let mac = TestSurroundings()
+    let window = OpenFolders.Window(folder: folder.url, state: WindowState(sidebarWidth: 320))
+    mac.defaults.set(OpenFolders(windows: [window]).stored, forKey: "openFolders")
+    let app = mac.launch()
+    #expect(mac.controllers.map(\.model.state.sidebarWidth) == [320], "\(app)")
   }
 }
