@@ -168,7 +168,7 @@ of one item and nothing else in the file.
      several processes. A slow or stuck test is fixed, never skipped.
    - The hook lives in `.githooks/`. Enable it once per clone: `git config core.hooksPath .githooks`.
    - **Temporary, until #90 closes** (Ken, 2026-12-23): GitHub is short of Macs. If a PR's CI job
-     still has no runner after 5 minutes, run every step of `.github/workflows/ci.yml` locally
+     still has no runner after 15 minutes (Ken, 2026-12-28, was 5), run every step of `.github/workflows/ci.yml` locally
      and merge if they all pass. The clean machine still gets its say: after a merge like that,
      CI on `main` must go green before the next merge. A CI job that ran and failed is red, never
      an exception.
