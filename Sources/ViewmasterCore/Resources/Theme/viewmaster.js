@@ -300,6 +300,18 @@
     return image && image.naturalWidth > 0 && image.naturalHeight > 0 ? image : null;
   }
 
+  // The picture last drawn, with the size it gives itself.
+  var measured = { image: null, width: 0, height: 0 };
+
+  // Read once, before the picture is first drawn: after that, macOS 26 gives the size an SVG was last
+  // drawn at instead (#128).
+  function ownSize(image) {
+    if (measured.image !== image) {
+      measured = { image: image, width: image.naturalWidth, height: image.naturalHeight };
+    }
+    return measured;
+  }
+
   // The window less the page's margins. Above and below, the body's and the wrapper's overlap.
   function roomForPicture() {
     var body = getComputedStyle(document.body);
@@ -324,8 +336,9 @@
       return;
     }
     var pixel = image.hasAttribute("data-pixels") ? 1 / window.devicePixelRatio : 1;
-    var width = image.naturalWidth * pixel;
-    var height = image.naturalHeight * pixel;
+    var own = ownSize(image);
+    var width = own.width * pixel;
+    var height = own.height * pixel;
     var room = roomForPicture();
     var fit = Math.max(Math.min(room.width / width, room.height / height), 0.001);
     var scale = zoom === "fit" ? fit : zoom === "automatic" ? Math.min(fit, 1) : zoom / 100;

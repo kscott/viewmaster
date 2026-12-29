@@ -425,6 +425,10 @@ view's own width is 8 points less on macOS 26, so remembering that would shrink 
 **2026-12-28 — The status bar's text goes only when the page does (#128).** A folder's own page is made again
 whenever anything in the folder changes, usually just as it was; the status bar went blank each time.
 
+**2026-12-29 — A picture's own size is read once (#128).** Once an SVG has been drawn, macOS 26 gives the size it was
+drawn at as its `naturalWidth`, so each zoom started from the last one and zooming in shrank it. `viewmaster.js`
+remembers the size from before the first drawing. macOS 27 doesn't do this, so a test makes the page do it.
+
 ---
 
 ## Improvement backlog
