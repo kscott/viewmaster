@@ -6,8 +6,8 @@ public struct RenderSettings: Equatable, Sendable {
 
   // MARK: Public
 
-  /// What Marked 3 does: unified mode with header IDs, raw HTML, includes from the note's
-  /// folder, and front matter left out of the page. One deliberate difference: `~` and `^`
+  /// What Marked 3 does: unified mode, which leaves front matter out of the page, with header IDs, raw
+  /// HTML, and includes from the note's folder. One deliberate difference: `~` and `^`
   /// stay literal, because Apex's sub/superscript turns `~600` and `^J` into markup and its
   /// escape is broken (ApexMarkdown/apex#35).
   public static let marked = RenderSettings(
@@ -15,7 +15,6 @@ public struct RenderSettings: Equatable, Sendable {
     generatesHeaderIDs: true,
     allowsRawHTML: true,
     includesFiles: true,
-    stripsFrontMatter: true,
     marksSuperscriptAndSubscript: false,
   )
 
@@ -27,7 +26,6 @@ public struct RenderSettings: Equatable, Sendable {
     generatesHeaderIDs: true,
     allowsRawHTML: true,
     includesFiles: false,
-    stripsFrontMatter: false,
     marksSuperscriptAndSubscript: false,
   )
 
@@ -36,7 +34,6 @@ public struct RenderSettings: Equatable, Sendable {
   public let generatesHeaderIDs: Bool
   public let allowsRawHTML: Bool
   public let includesFiles: Bool
-  public let stripsFrontMatter: Bool
   public let marksSuperscriptAndSubscript: Bool
 
   // MARK: Internal
@@ -49,7 +46,6 @@ public struct RenderSettings: Equatable, Sendable {
       options.generate_header_ids = generatesHeaderIDs
       options.unsafe = allowsRawHTML
       options.enable_file_includes = includesFiles
-      options.strip_metadata = stripsFrontMatter
       options.enable_sup_sub = marksSuperscriptAndSubscript
       options.base_directory = folderPath
       Self.keepLocal(&options)

@@ -14,20 +14,14 @@ extension TestWindow {
       .stringValue
   }
 
-  func waitForCount(_ count: String) async throws {
-    do {
-      try await wait { countShown == count }
-    } catch {
-      Issue.record("The find bar says “\(countShown ?? "nothing: it's closed")”, not “\(count)”.")
-    }
+  func waitForCount(_ count: String, sourceLocation: SourceLocation = #_sourceLocation) async throws {
+    let problem = { "The find bar says “\(self.countShown ?? "nothing: it's closed")”, not “\(count)”." }
+    try await Wait.until(sourceLocation: sourceLocation, problem: problem) { countShown == count }
   }
 
-  func waitForStatus(_ text: String) async throws {
-    do {
-      try await wait { window.statusBarTexts.contains(text) }
-    } catch {
-      Issue.record("The status bar says \(window.statusBarTexts), not “\(text)”.")
-    }
+  func waitForStatus(_ text: String, sourceLocation: SourceLocation = #_sourceLocation) async throws {
+    let problem = { "The status bar says \(self.window.statusBarTexts), not “\(text)”." }
+    try await Wait.until(sourceLocation: sourceLocation, problem: problem) { window.statusBarTexts.contains(text) }
   }
 
 }

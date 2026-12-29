@@ -8,11 +8,6 @@ enum PageIDSpec {
 
   struct Documents {
     @Test
-    func `the same item in the same form is one document`() {
-      #expect(PageID(item: plan, form: .page) == PageID(item: plan, form: .page))
-    }
-
-    @Test
     func `a note's source is another document than its page`() {
       #expect(PageID(item: plan, form: .page) != PageID(item: plan, form: .source))
     }

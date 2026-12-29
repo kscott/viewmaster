@@ -7,12 +7,17 @@ enum Wait {
   /// times slower. Only a test that fails waits this long.
   static let limit = Duration.seconds(15)
 
-  /// Returns once `isDone`; fails at the limit.
-  static func until(_ isDone: () async throws -> Bool) async throws {
+  /// Returns once `isDone`; fails at the limit, at the line that was waiting, saying what `problem` does.
+  static func until(
+    sourceLocation: SourceLocation = #_sourceLocation,
+    problem: () -> String = { "It never got there." },
+    _ isDone: () async throws -> Bool,
+  ) async throws {
     let start = ContinuousClock.now
 
     while try await !isDone() {
-      try #require(ContinuousClock.now - start < limit, "It never got there.")
+      let isInTime = ContinuousClock.now - start < limit
+      try #require(isInTime, "\(isInTime ? "" : problem())", sourceLocation: sourceLocation)
       try await Task.sleep(for: .milliseconds(10))
     }
   }

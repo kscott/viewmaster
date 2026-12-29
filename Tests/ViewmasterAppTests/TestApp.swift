@@ -46,11 +46,15 @@ final class TestApp {
   static func showingNote() async throws -> TestApp {
     let app = try await start.value
     let finder = try app.model.finder
-    try await app.show("note.md")
     finder.didType("")
     finder.close()
-    _ = try await finder.script.page?.evaluateJavaScript("getSelection().removeAllRanges(); true")
-    try await app.wait { try !finder.hasSelection && app.window.views(NSSearchField.self).isEmpty }
+    try await app.wait { try app.window.views(NSSearchField.self).isEmpty }
+
+    // Loaded afresh, so it has no selection. Taking the last test's away wasn't enough: WebKit puts it
+    // back as the page gets the keyboard back from the find bar, sometimes only a moment later.
+    try await app.show("other.md")
+    try await app.show("note.md")
+    try await app.wait { !finder.hasSelection }
     return app
   }
 
@@ -102,15 +106,13 @@ final class TestApp {
 
   /// Chooses the item with this title from its menu, once it can be: SwiftUI's menus catch up with
   /// the window a moment later.
-  func choose(_ title: String) async throws {
-    do {
-      try await wait { try item(title)?.isEnabled == true }
-    } catch {
-      let shown = try items(in: #require(NSApp.mainMenu)).map { $0.isEnabled ? $0.title : "\($0.title) (dimmed)" }
-      Issue.record("“\(title)” can't be chosen from \(shown).")
-      throw error
+  func choose(_ title: String, sourceLocation: SourceLocation = #_sourceLocation) async throws {
+    let problem = {
+      let shown = (NSApp.mainMenu.map(self.items) ?? []).map { $0.isEnabled ? $0.title : "\($0.title) (dimmed)" }
+      return "“\(title)” can't be chosen from \(shown)."
     }
 
+    try await Wait.until(sourceLocation: sourceLocation, problem: problem) { try item(title)?.isEnabled == true }
     let found = try item(title)
     let chosen = try #require(found)
     let menu = try #require(chosen.menu)
@@ -135,8 +137,11 @@ final class TestApp {
     NSApp.postEvent(event, atStart: false)
   }
 
-  func wait(until isDone: () async throws -> Bool) async throws {
-    try await Wait.until(isDone)
+  func wait(
+    sourceLocation: SourceLocation = #_sourceLocation,
+    until isDone: () async throws -> Bool,
+  ) async throws {
+    try await Wait.until(sourceLocation: sourceLocation, isDone)
   }
 
   // MARK: Private

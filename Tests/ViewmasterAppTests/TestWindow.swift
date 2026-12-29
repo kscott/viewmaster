@@ -163,8 +163,11 @@ final class TestWindow {
   }
 
   /// Waits for something the window does in its own time; fails after a generous limit.
-  func wait(until isDone: () async throws -> Bool) async throws {
-    try await Wait.until(isDone)
+  func wait(
+    sourceLocation: SourceLocation = #_sourceLocation,
+    until isDone: () async throws -> Bool,
+  ) async throws {
+    try await Wait.until(sourceLocation: sourceLocation, isDone)
   }
 
   // MARK: Private

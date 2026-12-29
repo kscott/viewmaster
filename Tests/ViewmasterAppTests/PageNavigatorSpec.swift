@@ -90,6 +90,41 @@ struct PageNavigatorSpec {
     }
   }
 
+  /// "A message in the status bar stays until he points at another link or the page changes" (spec 006).
+  @MainActor
+  struct Messages {
+    /// On a folder's own page every change in the folder has the page made again, though it's the same.
+    @Test
+    func `a message stays when another file in the folder changes`() async throws {
+      let window = try await TestWindow(files: ["note.md": "# Note", "README.md": "[Gone](gone.md)"])
+      window.model.navigator.didOpen(window.folder)
+      try await window.waitForPage("document.links[0]?.textContent", toBe: "Gone")
+      try await window.clickLink("Gone")
+      try await window.waitForStatus("Can’t find “gone.md”")
+      try window.save("# New", to: "new.md")
+      try await window.wait { window.model.rows.contains { $0.item?.name == "new.md" } }
+      try await window.waitForStatus("Can’t find “gone.md”")
+    }
+
+    @Test
+    func `a message goes when the note changes`() async throws {
+      let window = try await TestWindow(files: ["note.md": "[Gone](gone.md)"])
+      try await window.clickLink("Gone")
+      try await window.waitForStatus("Can’t find “gone.md”")
+      try window.save("# Changed", to: "note.md")
+      try await window.wait { !window.window.statusBarTexts.contains("Can’t find “gone.md”") }
+    }
+
+    @Test
+    func `a message goes when another note shows`() async throws {
+      let window = try await TestWindow(files: ["note.md": "[Gone](gone.md)", "other.md": "# Other"])
+      try await window.clickLink("Gone")
+      try await window.waitForStatus("Can’t find “gone.md”")
+      try await window.select("other.md")
+      try await window.wait { !window.window.statusBarTexts.contains("Can’t find “gone.md”") }
+    }
+  }
+
   @MainActor
   struct BackAndForward {
     @Test

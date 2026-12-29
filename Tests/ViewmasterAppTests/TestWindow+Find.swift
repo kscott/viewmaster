@@ -1,4 +1,5 @@
 import AppKit
+import Testing
 @testable import ViewmasterApp
 
 /// What the find tests look at in a `TestWindow`.

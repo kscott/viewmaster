@@ -37,13 +37,14 @@ extension ViewmasterAppSpec {
 
     private static let both = ["Status Bar", "Path Bar"]
 
-    private func waitForBars(_ bars: [String], in app: TestApp) async throws {
-      do {
-        try await app.wait { try app.window.barsInSight == bars }
-      } catch {
-        try Issue.record("The window shows \(app.window.barsInSight), not \(bars).")
-        throw error
-      }
+    private func waitForBars(
+      _ bars: [String],
+      in app: TestApp,
+      sourceLocation: SourceLocation = #_sourceLocation,
+    ) async throws {
+      let window = try app.window
+      let problem = { "The window shows \(window.barsInSight), not \(bars)." }
+      try await Wait.until(sourceLocation: sourceLocation, problem: problem) { window.barsInSight == bars }
     }
 
     /// The app's tests share it, so one that fails halfway can't leave a bar hidden for the next.

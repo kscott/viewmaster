@@ -140,7 +140,8 @@ final class PageNavigator {
     }
   }
 
-  /// The pane shows something else, or the same thing changed.
+  /// The pane shows something else, or what it shows changed: what the status bar said was about the page
+  /// before (spec 006).
   func didShow() {
     pointedLink = nil
     message = nil

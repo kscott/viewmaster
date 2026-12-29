@@ -184,6 +184,9 @@ final class FolderWindowModel {
   /// The pane's item changed on disk; it's shown again once the changed folders are read.
   private var isPaneStale = false
 
+  /// The document `content` was made for; behind `documentID` until the next is ready.
+  private var contentID: PageID?
+
   /// How large the page last said its picture is drawn, and which document's page that was.
   private var drawn: (id: PageID, percent: Double)?
 
@@ -257,7 +260,9 @@ final class FolderWindowModel {
 
   /// Has the selection's content made in the background; what's showing stays until it's ready.
   private func showSelection() {
-    navigator.didShow()
+    if documentID != contentID {
+      navigator.didShow()
+    }
 
     let work = { @Sendable [selection = state.selection, form, tree, reader, theme] in
       SelectionPreview.content(for: selection, form: form, in: tree, reader: reader, theme: theme)
@@ -271,7 +276,13 @@ final class FolderWindowModel {
   /// A selection whose folders weren't read yet is shown again once the reads land, or now if they did
   /// meanwhile.
   private func didMake(_ content: PaneContent, afterReads reads: Int?) {
+    // Made again because something near it changed, it's usually just as it was.
+    if documentID == contentID, content != self.content {
+      navigator.didShow()
+    }
+
     self.content = content
+    contentID = documentID
     finder.didShow(documentID: documentID, isPage: content.showsPage)
 
     if content == .notReadYet {
