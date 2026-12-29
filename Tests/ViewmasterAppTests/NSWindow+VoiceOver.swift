@@ -54,8 +54,10 @@ private struct SpokenElement {
 
   let element: AXUIElement
 
+  /// This and all that's in it, but not what's in a page: tests ask the page itself, and a long one is slow to go
+  /// through.
   var withDescendants: [SpokenElement] {
-    [self] + elements("AXChildren").flatMap(\.withDescendants)
+    text("AXRole") == "AXWebArea" ? [self] : [self] + elements("AXChildren").flatMap(\.withDescendants)
   }
 
   var texts: [String] {

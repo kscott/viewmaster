@@ -150,9 +150,17 @@ final class TestWindow {
     let start = ContinuousClock.now
     var answer: String?
 
-    while answer != expected {
-      try #require(ContinuousClock.now - start < Wait.limit, "The page says “\(answer ?? "nothing")”, not “\(expected)”.")
+    while true {
       answer = try await finder.script.page?.evaluateJavaScript("String(\(script))") as? String
+
+      guard answer != expected else {
+        return
+      }
+
+      try #require(ContinuousClock.now - start < Wait.limit, "The page says “\(answer ?? "nothing")”, not “\(expected)”.")
+
+      // The page needs the processor more than the question does.
+      try await Task.sleep(for: .milliseconds(10))
     }
   }
 
