@@ -24,9 +24,10 @@ import time
 
 APP = "ViewmasterAppTests."
 
-# Seconds without a result, and in all, after which a process is stopped.
+# Seconds without a result, and in all, after which a process is stopped. GitHub's Mac takes several times as
+# long over each window test, so it gets longer in all (Ken, 2026-12-28); a stuck test is still stopped as soon.
 QUIET_LIMIT = 30
-LIMIT = 120
+LIMIT = 240 if os.environ.get("GITHUB_ACTIONS") == "true" else 120
 
 
 def developer(path):
