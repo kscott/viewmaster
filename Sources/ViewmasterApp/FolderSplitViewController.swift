@@ -78,17 +78,17 @@ final class FolderSplitViewController: NSSplitViewController {
     }
   }
 
-  /// Ken's drags, recorded as the sidebar's own width: the measure `setPosition` sets.
+  /// Ken's drags, recorded as the divider's place: the measure `setPosition` sets. The sidebar's own view
+  /// can be narrower (by 8 points on macOS 26), so its width would shrink with each launch.
   /// Narrower than the minimum is the sidebar sliding in, not a width he chose.
   override func splitViewDidResizeSubviews(_ notification: Notification) {
     super.splitViewDidResizeSubviews(notification)
 
-    guard hasSetWidth, let sidebarItem, !sidebarItem.isCollapsed else {
+    guard hasSetWidth, sidebarItem?.isCollapsed == false else {
       return
     }
 
-    let width = sidebarItem.viewController.view.frame.width
-    if width >= Self.minimumSidebarWidth {
+    if let width = splitView.arrangedSubviews.first?.frame.maxX, width >= Self.minimumSidebarWidth {
       model.didResizeSidebar(to: width)
     }
   }

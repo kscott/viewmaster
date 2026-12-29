@@ -6,6 +6,9 @@ import ViewmasterCore
 @Suite(.oneAtATime)
 @MainActor
 struct FolderSplitViewControllerSpec {
+
+  // MARK: Internal
+
   @Test
   func `hiding the sidebar is remembered`() async throws {
     let window = try await TestWindow()
@@ -43,12 +46,34 @@ struct FolderSplitViewControllerSpec {
   }
 
   @Test
-  func `a window opened with a remembered width has it, and still remembers the same one`() throws {
+  func `a window opens with its sidebar as wide as remembered`() throws {
+    #expect(try sidebar(remembered: 400).drawn - sidebar(remembered: 300).drawn == 100)
+  }
+
+  @Test
+  func `opening a window doesn't change the width it remembers`() throws {
+    #expect(try sidebar(remembered: 320).remembered == 320)
+  }
+
+  // MARK: Private
+
+  /// The sidebar's width in a window that remembered this one from the last quit, and what the window
+  /// remembers once it has laid itself out again.
+  private func sidebar(remembered width: Double) throws -> (drawn: Double, remembered: Double) {
     let folder = try TestFolder()
     let mac = TestSurroundings()
-    let window = OpenFolders.Window(folder: folder.url, state: WindowState(sidebarWidth: 320))
-    mac.defaults.set(OpenFolders(windows: [window]).stored, forKey: "openFolders")
-    let app = mac.launch()
-    #expect(mac.controllers.map(\.model.state.sidebarWidth) == [320], "\(app)")
+    let stored = OpenFolders.Window(folder: folder.url, state: WindowState(sidebarWidth: width))
+    mac.defaults.set(OpenFolders(windows: [stored]).stored, forKey: "openFolders")
+
+    return try withExtendedLifetime(mac.launch()) {
+      let controller = try #require(mac.controllers.first)
+      let window = try #require(controller.window)
+      let split = try #require(window.contentViewController as? NSSplitViewController)
+      window.setContentSize(NSSize(width: 1100, height: 600))
+      window.layoutIfNeeded()
+      let drawn = try #require(split.splitViewItems.first?.viewController.view.frame.width)
+      return (drawn, controller.model.state.sidebarWidth)
+    }
   }
+
 }

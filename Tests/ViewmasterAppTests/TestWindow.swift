@@ -148,11 +148,11 @@ final class TestWindow {
   /// each time: leaving one that's still loading gives the next a web view of its own.
   func waitForPage(_ script: String, toBe expected: String) async throws {
     let start = ContinuousClock.now
-    var answer = ""
+    var answer: String?
 
     while answer != expected {
-      try #require(ContinuousClock.now - start < Wait.limit, "The page says “\(answer)”, not “\(expected)”.")
-      answer = try await finder.script.page?.evaluateJavaScript("String(\(script))") as? String ?? ""
+      try #require(ContinuousClock.now - start < Wait.limit, "The page says “\(answer ?? "nothing")”, not “\(expected)”.")
+      answer = try await finder.script.page?.evaluateJavaScript("String(\(script))") as? String
     }
   }
 
