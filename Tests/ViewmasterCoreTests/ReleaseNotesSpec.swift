@@ -23,8 +23,8 @@ enum ReleaseNotesSpec {
     }
 
     @Test
-    func `the notes know their version`() throws {
-      #expect(try notes(markdown).version == version)
+    func `a tilde and a caret stay as typed`() throws {
+      #expect(try notes("- About ~600 notes, and J^J too.").html.contains("About ~600 notes, and J^J too."))
     }
   }
 

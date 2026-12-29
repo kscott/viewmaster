@@ -39,6 +39,7 @@ Consider the user input before proceeding (if not empty).
 - `ViewmasterRelease` (`Sources/ViewmasterRelease/`): `viewmaster-release`, `scripts/release`'s way into Core's release decisions; parses arguments, decides nothing
 - `ViewmasterCoreTests` (`Tests/ViewmasterCoreTests/`): Swift Testing, one `*Spec.swift` per Core file
 - `ViewmasterAppTests` (`Tests/ViewmasterAppTests/`): Swift Testing on the app's own windows, through `TestWindow`
+- `ViewmasterReleaseTests` (`Tests/ViewmasterReleaseTests/`): Swift Testing on the release tool
 
 Docs every agent reads first: `docs/spec.md`, `ARCHITECTURE.md`, `CLAUDE.md`.
 
@@ -48,7 +49,7 @@ Run the mechanical checks before launching any agent, and report the results at 
 the critique:
 
 1. `./scripts/lint` — must be clean. Any warning or error is a finding.
-2. `./scripts/coverage` — Core must be at or above the gate (98%). Report per-file coverage;
+2. `./scripts/coverage` — all the code, and Core on its own, must be at or above 98%. Report per-file coverage;
    any file under 100% gets its uncovered lines named, as a design signal.
 3. `grep -rn "swiftlint:disable" Sources Tests` — must be empty.
 4. Every file in `Sources/ViewmasterCore/` has a matching `Tests/ViewmasterCoreTests/*Spec.swift`.

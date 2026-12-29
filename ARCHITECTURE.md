@@ -16,7 +16,8 @@ Swift package, built with SwiftPM and the Command Line Tools. No Xcode project.
 | `ViewmasterApp` | executable | SwiftUI, AppKit, WebKit, Sparkle, ViewmasterCore | `AppDelegate` owns folder windows, launch and `Updates` (Sparkle's updater and Check for Updates…); each `FolderWindowController` is an `NSWindow` whose content is `FolderSplitViewController` (AppKit's sidebar split: `SidebarOutlineController`, an `NSOutlineView`, beside SwiftUI's `PaneView`); `FolderWindowModel` is one window's state, over an `OpenedFolder`, which reads and watches the disk, and a `PaneLoader`, which has the pane's content made in the background; `PageView` is the web view, fed by `PageFileHandler`; each window's `PageFinder` runs its search through `FindScript` and shows it in `FindBarController`, which `FindBar` puts in the status bar, with `FindCommands` as Edit > Find and `FindPasteboard` as the search text Mac apps share; each window's `PageNavigator` follows links and keeps the trail, asking and moving the page through `PageScript`, with `TrailToolbarItem` as the arrows and `TrailItems` as the Go menu; `ZoomToolbarItem` is the toolbar's zoom buttons; `PathBar` and `StatusBar` are the bars at the bottom of the page, with `BottomBar` as their look and View menu items; `PageSizeItems` and `ShowSourceItem` are the View menu's items for the page; `RecentFolders` feeds Open Recent; `FrontFolderWindow` tells the View, Go and Find menus which window they act on. Draws what Core decides. |
 | `ViewmasterRelease` | executable (`viewmaster-release`) | Foundation, ViewmasterCore | The release script's checks and the feed: `notes`, `rises`, `appcast`, `verify-feed`. Parses arguments and prints Core's answers. |
 | `ViewmasterCoreTests` | tests | Testing, ViewmasterCore | Swift Testing, one `*Spec.swift` per Core source file. |
-| `ViewmasterAppTests` | tests | Testing, ViewmasterApp | Uses the app's own windows through `TestWindow`, invisibly. One `*Spec.swift` per app source file as #128 reaches it. |
+| `ViewmasterAppTests` | tests | Testing, ViewmasterApp | Uses the app's own windows through `TestWindow`, and its menus through `TestApp`, on the screen. The page's scripts are tested in the real page (`ViewmasterJSSpec`, `FindJSSpec`, `ColorWorkerJSSpec`). |
+| `ViewmasterReleaseTests` | tests | Testing, ViewmasterRelease | The release tool, asked as `scripts/release` asks it. |
 
 `scripts/build-app` builds release (arm64), assembles `.build/Viewmaster.app` with
 `Sources/ViewmasterApp/Info.plist`, copies Core's resource bundle into `Contents/Resources`
@@ -67,6 +68,7 @@ owns brace placement and trailing commas, where the two tools conflict. `inclusi
 allows "viewmaster", the app's name. Coverage is gated on `ViewmasterCore` only; the SwiftUI
 views are checked by live review. Enforced by `.githooks/pre-push` and CI, both calling
 `scripts/lint` and `scripts/coverage`. Raised to 98% on 2026-12-01 (Ken), with Core at 98.9%.
+(Coverage of Core only replaced 2026-12-27, #128: all the code is held to it.)
 
 **2026-11-29 — Standards: Swift API Design Guidelines, then Airbnb, then ours.** Replaces the
 hand-written SwiftFormat/SwiftLint configs from earlier the same day. Airbnb's guide comes in
@@ -94,8 +96,9 @@ Viewmaster's own look later (#35), away from Marked's basic styles.
 **2026-11-29 — Apex through its C API, with Marked's settings in `RenderSettings`.** The
 Swift `ApexOptions` can't set `base_directory`, so includes and images couldn't resolve from
 the note's folder. Core builds a C `apex_options` from unified mode, sets header IDs, raw
-HTML, includes and front-matter stripping, and switches plugins, external plugin detection
-and external highlighters off for every render (constitution VI). Each setting has a test.
+HTML and includes, and switches plugins, external plugin detection
+and external highlighters off for every render (constitution VI). Each setting has a test, of what it does to the
+page where that shows. Unified mode always leaves front matter out: Apex never reads its `strip_metadata`.
 Replaces the backlog item "Match Marked's Apex options"; differences found in live review
 become `RenderSettings` changes. (Spec 001, research R1–R2.)
 
@@ -386,6 +389,45 @@ They're always in the toolbar, dimmed with nothing to zoom: controls don't come 
 **2026-12-27 — A sidebar heading has no `textField` (#130).** AppKit styles a group row's `textField` on every layout.
 Styling it back made each layout ask for another, and a name too long for the sidebar crashed the app. The heading's
 text is ours alone, styled once. The first test to open the app's own window found it.
+
+**2026-12-27 — The app reaches the rest of the Mac through `Surroundings` and `OtherApps` (#128).**
+Settings, Open Recent, the shared search text, dialogs, showing windows, and opening links or Finder
+each go through one value the app is given, so a test hands over its own and never touches Ken's.
+The menus are tested in the whole app: `TestApp` runs `ViewmasterApp.main()` inside the test process,
+from the run loop, with one window. SwiftUI makes the app delegate itself, so a test hands
+over its `Surroundings` through a task-local. An app runs once per process, so every test of it is in
+`ViewmasterAppSpec` or an extension of it, which takes turns with the other window tests.
+
+**2026-12-27 — The coverage threshold is for all the code (#128).** 98% of the lines of Core, the app, the release
+tool and the page's scripts together, and of Core on its own. Swift can't see JavaScript, so the app's tests load a
+copy of the scripts that counts its own lines (`scripts/page-coverage`). Sparkle's updater is
+one that's never started (`TestUpdater`), so no test shows its alerts or goes to the network. (Ken: "why are we only maintaining quality on a
+subset of the code??")
+
+**2026-12-27 — The window tests run in several processes (#128).** Tests that use a window take turns
+(`OneAtATime`), since a process has one app, one mouse and one keyboard, so a single process used one core and most
+of the time. `scripts/run-tests.py` runs the built test binary itself and splits the app's suites between processes;
+`swift test` can't. It shows results as they come, stops a run that goes quiet and names the test it was on, and
+fails a run in which any test didn't run. Every build counts coverage, so `scripts/test` and `scripts/coverage`
+share one. (Ken: "tests can't take this long going forward".)
+
+**2026-12-28 — App tests read the window, not the model (#128).** A test of something he'd see reads it off the
+window: the find bar's count, the status bar's text (`TestWindow+Bars`), which bars are in sight (`NSWindow+Bars`),
+the sidebar's width. The same tests against the model passed with the bar blank or the bar never hidden. A new or
+rewritten test is run once against its behavior deliberately broken, in a separate worktree, and has to fail.
+
+**2026-12-28 — Which bars show is a setting the app is handed (#128).** The menu items and the window's views take
+`Surroundings.defaults` instead of reading the shared settings, so test processes no longer hide each other's bars.
+
+**2026-12-28 — The sidebar's width is the divider's place (#128).** `setPosition` sets the divider; the sidebar
+view's own width is 8 points less on macOS 26, so remembering that would shrink the sidebar with each launch.
+
+**2026-12-28 — The status bar's text goes only when the page does (#128).** A folder's own page is made again
+whenever anything in the folder changes, usually just as it was; the status bar went blank each time.
+
+**2026-12-29 — A picture's own size is read once (#128).** Once an SVG has been drawn, macOS 26 gives the size it was
+drawn at as its `naturalWidth`, so each zoom started from the last one and zooming in shrank it. `viewmaster.js`
+remembers the size from before the first drawing. macOS 27 doesn't do this, so a test makes the page do it.
 
 ---
 

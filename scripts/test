@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# test — run the suite with the Swift Testing framework path wired in.
+# test — build the tests with the Swift Testing framework path wired in, and run them.
 #
 # SwiftPM 6.x on the Command Line Tools (no Xcode) doesn't wire up the bundled
 # Testing.framework: it passes `-I` where it needs `-F` at compile time
@@ -13,9 +13,12 @@
 # 'TestingMacros' not found", and each retry got further only because finished
 # targets were cached. Passing it to every compile makes the build deterministic.
 #
-# Usage: ./scripts/test [any swift test args, e.g. --filter Foo]
+# The build always counts coverage, so this and scripts/coverage share one build.
+# scripts/run-tests.py runs what's built: how it's split up, and stopped when stuck.
+#
+# Usage: ./scripts/test [--filter <pattern>] [--quiet]
 
-set -uo pipefail
+set -euo pipefail
 cd "$(dirname "$0")/.."
 
 DEV="$(xcode-select -p)/Library/Developer"
@@ -32,9 +35,15 @@ fi
 # test binary so @rpath/Testing.framework and @rpath/lib_TestingInterop.dylib
 # resolve at run time. DYLD_* env vars are stripped from the Apple-signed
 # swiftpm-testing-helper by SIP, so rpaths are the only option.
-exec swift test \
+swift build --build-tests --enable-code-coverage \
     -Xswiftc -F -Xswiftc "$FRAMEWORKS" \
     -Xlinker -rpath -Xlinker "$FRAMEWORKS" \
     -Xlinker -rpath -Xlinker "$INTEROP_LIB" \
-    ${PLUGIN_ARGS[@]+"${PLUGIN_ARGS[@]}"} \
-    "$@"
+    ${PLUGIN_ARGS[@]+"${PLUGIN_ARGS[@]}"}
+
+# Each test process writes its counts here; without a place given they'd land in the project folder.
+export LLVM_PROFILE_FILE="$PWD/.build/coverage/%p.profraw"
+rm -rf .build/coverage
+mkdir -p .build/coverage
+
+exec python3 scripts/run-tests.py "$(swift build --show-bin-path)" "$@"

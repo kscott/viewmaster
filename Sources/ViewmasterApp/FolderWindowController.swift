@@ -9,8 +9,14 @@ final class FolderWindowController: NSWindowController, NSWindowDelegate, NSTool
 
   // MARK: Lifecycle
 
-  /// `inFront` is the folder window now in front, if any: a new window opens offset from it.
-  init(model: FolderWindowModel, inFront: NSWindow?, onClose: @escaping (FolderWindowController) -> Void) {
+  /// `defaults` is where the app keeps its settings. `inFront` is the folder window now in front, if any:
+  /// a new window opens offset from it.
+  init(
+    model: FolderWindowModel,
+    defaults: UserDefaults,
+    inFront: NSWindow?,
+    onClose: @escaping (FolderWindowController) -> Void,
+  ) {
     self.model = model
     self.onClose = onClose
     arrows = TrailToolbarItem(navigator: model.navigator)
@@ -23,7 +29,7 @@ final class FolderWindowController: NSWindowController, NSWindowDelegate, NSTool
       defer: false,
     )
 
-    window.contentViewController = FolderSplitViewController(model: model)
+    window.contentViewController = FolderSplitViewController(model: model, defaults: defaults)
     window.contentMinSize = InitialWindowFrame.minimumSize
     window.toolbarStyle = .unified
 

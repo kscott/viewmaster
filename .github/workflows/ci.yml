@@ -21,7 +21,7 @@ jobs:
       - name: Build
         run: swift build
 
-      - name: Test with coverage gate (Core ≥ 98%)
+      - name: Test, with 98% of all the code covered
         run: ./scripts/coverage
 
       - name: App bundle, signed ad hoc, with Sparkle embedded

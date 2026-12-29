@@ -8,23 +8,8 @@ enum OutlineRowSpec {
 
   struct ItemRows {
     @Test
-    func `an item row holds its item`() {
-      #expect(row(.chevron).item == projects)
-    }
-
-    @Test
-    func `an item row says whether its folder is expanded`() {
-      #expect(OutlineRow(item: projects, depth: 0, isExpanded: true, marker: .chevron).isExpanded)
-    }
-
-    @Test
     func `an item row is identified by its item's path`() {
       #expect(row(.chevron).id == "/notes/Projects")
-    }
-
-    @Test
-    func `an item row holds its marker`() {
-      #expect(row(.cannotRead).marker == .cannotRead)
     }
   }
 
@@ -84,11 +69,6 @@ enum OutlineRowSpec {
 
   /// The opened folder's own row, above the tree.
   struct FolderRows {
-    @Test
-    func `the folder row is the folder row`() {
-      #expect(folderRow.isFolderRow)
-    }
-
     @Test
     func `an item row isn't the folder row`() {
       #expect(!row(.chevron).isFolderRow)

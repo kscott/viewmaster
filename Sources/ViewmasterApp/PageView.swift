@@ -111,9 +111,17 @@ final class PageCoordinator: NSObject, WKNavigationDelegate, WKScriptMessageHand
 
   // MARK: Lifecycle
 
-  init(finder: PageFinder, navigator: PageNavigator) {
+  init(
+    finder: PageFinder,
+    navigator: PageNavigator,
+    caches: URL = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0],
+  ) {
     self.finder = finder
     self.navigator = navigator
+
+    pageFile = caches
+      .appendingPathComponent(Bundle.main.bundleIdentifier ?? "com.kenscott.viewmaster", isDirectory: true)
+      .appendingPathComponent("page-\(UUID().uuidString).html")
   }
 
   // MARK: Internal
@@ -266,9 +274,7 @@ final class PageCoordinator: NSObject, WKNavigationDelegate, WKScriptMessageHand
   private var textSize = TextSize.normal
   private var zoom = PictureZoom.automatic
 
-  private let pageFile = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0]
-    .appendingPathComponent(Bundle.main.bundleIdentifier ?? "com.kenscott.viewmaster", isDirectory: true)
-    .appendingPathComponent("page-\(UUID().uuidString).html")
+  private let pageFile: URL
 
   private static func failurePage(_ error: any Error) -> String {
     "<p>Viewmaster couldn’t prepare the page: \(error.localizedDescription)</p>"

@@ -176,9 +176,9 @@ enum WindowStateSpec {
         "sidebarWidth":310,"isSidebarVisible":false}
         """.utf8)
 
-      let expected = try WindowState(
-        selection: #require(URL(string: "file:///notes/plan.md")),
-        expanded: [#require(URL(string: "file:///notes/projects/"))],
+      let expected = WindowState(
+        selection: URL(filePath: "/notes/plan.md"),
+        expanded: [URL(filePath: "/notes/projects/", directoryHint: .isDirectory)],
         sidebarWidth: 310,
         isSidebarVisible: false,
       )

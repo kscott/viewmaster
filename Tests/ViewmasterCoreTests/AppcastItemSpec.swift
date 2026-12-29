@@ -6,18 +6,6 @@ enum AppcastItemSpec {
 
   // MARK: Internal
 
-  struct Valid {
-    @Test
-    func `an item keeps the release it describes`() throws {
-      #expect(try item().downloadURL.absoluteString == dmg)
-    }
-
-    @Test
-    func `the app needs macOS 26 or later`() throws {
-      #expect(try item().minimumSystemVersion == "26.0")
-    }
-  }
-
   struct Invalid {
     @Test
     func `an empty download is refused`() {

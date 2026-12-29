@@ -22,9 +22,10 @@ struct BottomBarItem: View {
 
   // MARK: Lifecycle
 
-  init(_ bar: BottomBar) {
+  /// `defaults` is where the app keeps its settings.
+  init(_ bar: BottomBar, defaults: UserDefaults) {
     self.bar = bar
-    _isVisible = AppStorage(wrappedValue: true, bar.visibleKey)
+    _isVisible = AppStorage(wrappedValue: true, bar.visibleKey, store: defaults)
   }
 
   // MARK: Internal

@@ -8,11 +8,33 @@ import ViewmasterCore
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate {
 
+  // MARK: Lifecycle
+
+  init(surroundings: Surroundings) {
+    self.surroundings = surroundings
+    super.init()
+  }
+
+  /// How SwiftUI makes it.
+  override convenience init() {
+    self.init(surroundings: HandedOver.surroundings ?? Surroundings())
+  }
+
   // MARK: Internal
 
-  let recentFolders = RecentFolders()
   let frontWindow = FrontFolderWindow()
-  let updates = Updates()
+
+  var defaults: UserDefaults {
+    surroundings.defaults
+  }
+
+  var updates: Updates {
+    surroundings.updates
+  }
+
+  var recentFolders: RecentFolders {
+    surroundings.recentFolders
+  }
 
   /// One folder per window, never tabs (#36): this takes AppKit's tab items out of the menus. Set
   /// before the first window, which would otherwise already allow them.
@@ -43,7 +65,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
       return
     }
 
-    let inFront = controllers.first { $0.window?.isKeyWindow == true }
+    let inFront = controllerInFront
 
     for url in urls {
       open(OpenRequest.window(for: url, reader: reader), from: inFront)
@@ -66,7 +88,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
   /// leaves the empty window. Launch passes a `message`, since there the dialog is all that shows and
   /// nothing else names the app (#85).
   func showOpenDialog(message: String = "") {
-    let inFront = controllers.first { $0.window?.isKeyWindow == true }
+    let inFront = controllerInFront
     let panel = NSOpenPanel()
     panel.canChooseDirectories = true
     panel.canChooseFiles = true
@@ -83,26 +105,23 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     openDialogCount += 1
 
-    panel.begin { [weak self] response in
-      MainActor.assumeIsolated {
-        self?.didChoose(response == .OK ? panel.urls : [], from: inFront)
-        self?.openDialogCount -= 1
-      }
+    surroundings.ask(panel) { [weak self] urls in
+      self?.didChoose(urls, from: inFront)
+      self?.openDialogCount -= 1
     }
   }
 
   /// Fills the empty window if it's in front; otherwise opens a new one.
   func open(_ folder: URL) {
     let window = OpenFolders.Window(folder: folder, state: WindowState())
-    open(window, from: controllers.first { $0.window?.isKeyWindow == true })
+    open(window, from: controllerInFront)
   }
 
   // MARK: Private
 
   private static let openFoldersKey = "openFolders"
 
-  private let defaults = UserDefaults.standard
-  private let findPasteboard = FindPasteboard()
+  private let surroundings: Surroundings
   private let menuShortcuts = MenuShortcuts()
   private let reader = FolderReader()
   private var controllers = [FolderWindowController]()
@@ -115,15 +134,18 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
   /// Open dialogs still waiting for an answer.
   private var openDialogCount = 0
 
-  /// Found once: in the app's Resources, or beside the executable under `swift run` (research R4).
-  private lazy var theme = Result { () throws(PaneProblem) in
-    try ThemeFiles(theme: .github, resources: Bundle.main.resourceURL ?? Bundle.main.bundleURL)
-  }
+  /// Found once.
+  private lazy var theme = surroundings.theme()
 
   /// The default folder from Settings; Settings stores an empty path for none.
   private var defaultFolder: URL? {
     defaults.string(forKey: SettingsView.defaultFolderKey)
       .flatMap { $0.isEmpty ? nil : URL(fileURLWithPath: $0, isDirectory: true) }
+  }
+
+  /// The folder window he's using, if it's one of those.
+  private var controllerInFront: FolderWindowController? {
+    controllers.first { $0.window.map(surroundings.isInFront) == true }
   }
 
   /// The folder windows, front to back, then any that aren't on screen.
@@ -192,22 +214,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     // HIG Alerts: the button names its result; the text stays short (Ken, 2026-12-05).
     alert.informativeText = "Choose another."
     alert.addButton(withTitle: "Open Settings")
-    alert.runModal()
-    openSettings()
-  }
-
-  /// Runs the app menu's own Settings… item (⌘,): SwiftUI's Settings window doesn't answer
-  /// AppKit's `showSettingsWindow:` on current macOS.
-  private func openSettings() {
-    guard
-      let appMenu = NSApp.mainMenu?.items.first?.submenu,
-      let index = appMenu.items.firstIndex(where: { $0.keyEquivalent == "," && $0.keyEquivalentModifierMask == .command })
-    else {
-      return
-    }
-
-    NSApp.activate()
-    appMenu.performActionForItem(at: index)
+    surroundings.warn(alert)
+    surroundings.openSettings()
   }
 
   /// Keeps `frontWindow` on the folder window that's main, so the View menu acts on and titles
@@ -231,14 +239,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
   /// `start` is where the page starts, when a link in another window opened this one.
   private func show(folder: URL?, state: WindowState = WindowState(), start: PageStart? = nil) {
-    let finder = PageFinder(pasteboard: findPasteboard)
+    let finder = PageFinder(pasteboard: surroundings.findPasteboard)
     let model = FolderWindowModel(folder: folder, state: state, start: start, theme: theme, finder: finder)
     model.didChange = { [weak self] in self?.storeOpenFolders() }
     model.navigator.openWindow = { [weak self] in self?.open($0, start: $1, from: nil) }
 
     let inFront = NSApp.orderedWindows.first { window in controllers.contains { $0.window === window } }
 
-    let controller = FolderWindowController(model: model, inFront: inFront) { [weak self] closed in
+    let controller = FolderWindowController(model: model, defaults: defaults, inFront: inFront) { [weak self] closed in
       self?.controllers.removeAll { $0 === closed }
 
       if self?.frontWindow.model === closed.model {
@@ -249,7 +257,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     controllers.append(controller)
-    controller.showWindow(nil)
+    surroundings.show(controller)
     folder.map(recentFolders.note)
     storeOpenFolders()
   }

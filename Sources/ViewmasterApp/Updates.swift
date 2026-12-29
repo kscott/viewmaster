@@ -9,6 +9,16 @@ import ViewmasterCore
 @Observable
 final class Updates {
 
+  // MARK: Lifecycle
+
+  /// `makeController` starts Sparkle, which can show alerts and goes to the network; a test gives one
+  /// that does neither.
+  init(makeController: @escaping () -> SPUStandardUpdaterController = {
+    SPUStandardUpdaterController(startingUpdater: true, updaterDelegate: nil, userDriverDelegate: nil)
+  }) {
+    self.makeController = makeController
+  }
+
   // MARK: Internal
 
   /// False until the updater starts, and while a check is already running.
@@ -21,7 +31,7 @@ final class Updates {
       return
     }
 
-    let controller = SPUStandardUpdaterController(startingUpdater: true, updaterDelegate: nil, userDriverDelegate: nil)
+    let controller = makeController()
     self.controller = controller
 
     // Sparkle changes this on the main thread; its updater is main-actor in Swift.
@@ -41,6 +51,7 @@ final class Updates {
 
   // MARK: Private
 
+  @ObservationIgnored private let makeController: () -> SPUStandardUpdaterController
   @ObservationIgnored private var controller: SPUStandardUpdaterController?
   @ObservationIgnored private var canCheckObservation: NSKeyValueObservation?
 

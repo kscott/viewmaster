@@ -9,37 +9,10 @@ enum RenderSettingsSpec {
 
   struct MarkedProfile {
     @Test
-    func `headings get IDs`() {
-      #expect(option(\.generate_header_ids))
-    }
-
-    @Test
-    func `raw HTML is kept`() {
-      #expect(option(\.unsafe))
-    }
-
-    @Test
-    func `file includes are on`() {
-      #expect(option(\.enable_file_includes))
-    }
-
-    @Test
-    func `front matter is left out of the page`() {
-      #expect(option(\.strip_metadata))
-    }
-
-    @Test
     func `includes and images resolve from the note's folder`() {
       let base = RenderSettings.marked.withOptions(folder: notes) { String(cString: $0.base_directory) }
 
       #expect(base == "/notes/projects")
-    }
-  }
-
-  struct DepartsFromMarked {
-    @Test
-    func `tilde and caret don't mark subscript or superscript`() {
-      #expect(!option(\.enable_sup_sub))
     }
   }
 

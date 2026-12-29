@@ -1,9 +1,12 @@
 #!/usr/bin/env bash
-# coverage — run the tests with coverage and fail if ViewmasterCore is under the threshold.
+# coverage — run the tests with coverage, report every part of the code, and fail under the threshold.
 #
-# Gate: line coverage of Sources/ViewmasterCore/ >= THRESHOLD (98). Measured over Core only:
-# ViewmasterApp is SwiftUI views, verified by live review, not unit tests. The threshold goes
-# up when it can; it comes down only with Ken's say-so.
+# Ken's threshold (98) is for all the code: Core, the app, the release tool and the page's own
+# scripts (Ken, 2026-12-27, #128). Core is held to it on its own as well, as it was before, so the rest
+# can't make up for it. It goes up when it can; it comes down, or leaves a part out, only with Ken's say-so.
+#
+# Swift can't see JavaScript, so the app tests load a copy of the page's scripts that counts its own
+# lines (scripts/page-coverage, for tests only).
 #
 # Usage: ./scripts/coverage            (prints per-file coverage, exits 1 below the gate)
 
@@ -11,28 +14,88 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 THRESHOLD=98
+TOOL=scripts/page-coverage
+WORK="$PWD/.build/page-coverage"
+
+if [[ ! -d "$TOOL/node_modules" ]]; then
+    npm ci --prefix "$TOOL" --ignore-scripts --no-fund --no-audit --silent
+fi
+
+mkdir -p "$WORK"
+rm -rf "$WORK/counts"
+mkdir "$WORK/counts"
+node "$TOOL/instrument.mjs" Sources/ViewmasterCore/Resources/Theme "$WORK/theme"
 
 # scripts/test wires in Swift Testing's paths for the Command Line Tools (see its header).
-./scripts/test --enable-code-coverage --quiet
-codecov=$(swift test --show-codecov-path)
+VIEWMASTER_MARKED_THEME="$WORK/theme" VIEWMASTER_PAGE_COUNTS="$WORK/counts" \
+    ./scripts/test --quiet
 
-python3 - "$codecov" "$PWD/Sources/ViewmasterCore/" "$THRESHOLD" <<'PY'
-import json, sys
+node "$TOOL/report.mjs" "$WORK/theme" "$WORK/counts" > "$WORK/report.tsv"
 
-path, prefix, threshold = sys.argv[1], sys.argv[2], float(sys.argv[3])
-files = [f for f in json.load(open(path))["data"][0]["files"] if f["filename"].startswith(prefix)]
-if not files:
-    sys.exit(f"No coverage data for {prefix}")
+# Every test process left its own counts (scripts/test); they're added up here.
+counts=.build/coverage/all.profdata
+codecov=.build/coverage/summary.json
+xcrun llvm-profdata merge -sparse .build/coverage/*.profraw -o "$counts"
+built=$(swift build --show-bin-path)
+# The release tool also runs as itself in the tests, which is the only way its main.swift can.
+objects=(-object "$built/viewmaster-release")
+for bundle in "$built"/*.xctest; do
+    objects+=(-object "$bundle/Contents/MacOS/$(basename "$bundle" .xctest)")
+done
+xcrun llvm-cov export -summary-only -instr-profile "$counts" "${objects[@]}" > "$codecov"
 
-count = covered = 0
-for f in sorted(files, key=lambda f: f["filename"]):
-    lines = f["summary"]["lines"]
-    count += lines["count"]
-    covered += lines["covered"]
-    print(f'{lines["percent"]:6.1f}%  {f["filename"][len(prefix):]}')
+python3 - "$codecov" "$WORK/report.tsv" "$PWD/Sources/" "$THRESHOLD" <<'PY'
+import glob, json, os, sys
 
-total = 100.0 * covered / count if count else 100.0
-print(f"{total:6.1f}%  ViewmasterCore (gate {threshold:.0f}%)")
-if total < threshold:
-    sys.exit(f"Coverage {total:.1f}% is below the {threshold:.0f}% gate.")
+codecov, page_report, sources, threshold = sys.argv[1], sys.argv[2], sys.argv[3], float(sys.argv[4])
+
+# Every Swift file starts at nothing covered, so one no test builds still counts against us.
+swift = {path: None for path in glob.glob(sources + "**/*.swift", recursive=True)}
+for file in json.load(open(codecov))["data"][0]["files"]:
+    if file["filename"] in swift:
+        lines = file["summary"]["lines"]
+        swift[file["filename"]] = (lines["covered"], lines["count"])
+
+def part_of(path):
+    return os.path.relpath(path, sources).split("/")[0]
+
+
+built = {part_of(path) for path, lines in swift.items() if lines}
+parts = {}
+for path, lines in swift.items():
+    if lines is None and part_of(path) in built:
+        # Swift counts nothing in a file that only declares things.
+        lines = (0, 0)
+    elif lines is None:
+        # No test builds this part, so all its code is uncovered, by a plain count.
+        code = [line for line in open(path) if line.strip() and not line.strip().startswith("//")]
+        lines = (0, len(code))
+    parts.setdefault(part_of(path), []).append((path, *lines))
+
+for row in open(page_report):
+    path, covered, count, _ = row.rstrip("\n").split("\t")
+    parts.setdefault("Page scripts", []).append((path, int(covered), int(count)))
+
+
+def percent(covered, count):
+    return 100.0 * covered / count if count else 100.0
+
+
+totals = {}
+for part, files in sorted(parts.items()):
+    print(part)
+    for path, covered, count in sorted(files):
+        print(f"{percent(covered, count):6.1f}%  {os.path.basename(path)}")
+    totals[part] = (sum(f[1] for f in files), sum(f[2] for f in files))
+
+print("\nCoverage")
+for part, (covered, count) in totals.items():
+    print(f"{percent(covered, count):6.1f}%  {part}")
+everything = percent(sum(c for c, _ in totals.values()), sum(n for _, n in totals.values()))
+print(f"{everything:6.1f}%  All the code (the threshold is {threshold:.0f}%)")
+
+held = {"All the code's": everything, "ViewmasterCore's": percent(*totals["ViewmasterCore"])}
+low = [f"{whose} coverage, {share:.2f}%, is below the threshold, {threshold:.0f}%." for whose, share in held.items() if share < threshold]
+if low:
+    sys.exit("\n".join(low))
 PY

@@ -10,7 +10,8 @@ final class FindPasteboard {
   // MARK: Lifecycle
 
   /// Another app can change the text only while it's the active one, so it's read again on the way back.
-  init() {
+  init(board: NSPasteboard = NSPasteboard(name: .find)) {
+    self.board = board
     refresh()
 
     NotificationCenter.default.addObserver(
@@ -39,7 +40,7 @@ final class FindPasteboard {
 
   // MARK: Private
 
-  private let board = NSPasteboard(name: .find)
+  private let board: NSPasteboard
 
   private func refresh() {
     text = board.string(forType: .string) ?? ""

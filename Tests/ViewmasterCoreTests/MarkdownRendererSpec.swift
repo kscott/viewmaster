@@ -76,6 +76,13 @@ enum MarkdownRendererSpec {
     }
   }
 
+  struct RawHTML {
+    @Test
+    func `HTML in a note goes into the page as written`() {
+      #expect(rendered("<details><summary>More</summary>Reel 7</details>").contains("<details><summary>More</summary>"))
+    }
+  }
+
   struct FrontMatter {
     @Test
     func `YAML front matter doesn't appear in the page`() {

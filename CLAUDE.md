@@ -138,8 +138,8 @@ of one item and nothing else in the file.
 
 1. **Tests ship with the code.** New source file and its test file land in the same commit. Edge
    cases and bad input are first-class tests, not follow-ups.
-2. **Framework is Swift Testing** (`import Testing`), run with `swift test`. Toolchain-bundled; no
-   Xcode, no XCTest.
+2. **Framework is Swift Testing** (`import Testing`), run with `./scripts/test`. Toolchain-bundled;
+   no Xcode, no XCTest.
 3. **One test file per source file**, named `<Source>Spec.swift`, mirroring the source layout.
 4. **Structure:** a top-level `enum <Source>Spec` namespace for the type under test, nested
    `struct`s for scenarios (UpperCamelCase, e.g. `DelimitedFiles`), one `@Test` per behavior,
@@ -157,12 +157,18 @@ of one item and nothing else in the file.
      `swiftlint:disable` comments (the script fails on any), and no loosening a config to make
      a violation go away. A limit that's genuinely wrong for the project changes in
      `.swiftlint-metrics.yml` with a comment saying why, and Ken agrees first.
-   - `./scripts/coverage`: all tests, plus a **98% line-coverage gate on ViewmasterCore**.
-     The gate rises when it can and comes down only on Ken's say-so. Uncovered lines are a
-     design signal: code that resists coverage usually wants a different interface or layer.
+   - `./scripts/coverage`: all tests, plus **98% line coverage over all the code**: Core, the app,
+     the release tool and the page's own scripts (Ken, 2026-12-27: "why are we only maintaining
+     quality on a subset of the code??"). Core is held to it on its own too. The threshold rises
+     when it can; it comes down, or leaves a part out, only on Ken's say-so. "Hard to test" is no
+     reason to leave code out. Uncovered lines are a design signal: code that resists coverage
+     usually wants a different interface or layer.
+   - **The whole run stays fast** (Ken, 2026-12-27: "tests can't take this long going forward").
+     Suites that use a window are `@Suite(.oneAtATime)`, and `scripts/run-tests.py` spreads them over
+     several processes. A slow or stuck test is fixed, never skipped.
    - The hook lives in `.githooks/`. Enable it once per clone: `git config core.hooksPath .githooks`.
    - **Temporary, until #90 closes** (Ken, 2026-12-23): GitHub is short of Macs. If a PR's CI job
-     still has no runner after 5 minutes, run every step of `.github/workflows/ci.yml` locally
+     still has no runner after 15 minutes (Ken, 2026-12-28, was 5), run every step of `.github/workflows/ci.yml` locally
      and merge if they all pass. The clean machine still gets its say: after a merge like that,
      CI on `main` must go green before the next merge. A CI job that ran and failed is red, never
      an exception.
@@ -192,7 +198,7 @@ One issue, one branch, one PR. Squash merges only: never a merge commit or a reb
 ```bash
 ./scripts/format                  # apply Airbnb style
 ./scripts/lint                    # Airbnb style + Viewmaster limits; zero warnings
-./scripts/coverage                # all tests + 98% Core coverage gate
+./scripts/coverage                # all tests + 98% of all the code covered
 ./scripts/test                    # tests only (wires Swift Testing for the CLT; use over `swift test`)
 ```
 
