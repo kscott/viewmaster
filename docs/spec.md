@@ -83,6 +83,6 @@ above.
 Captured from the 2026-11-28 discussion so they aren't lost. Not decisions yet.
 
 - Marked 3.2.38 renders with Apex (`Apex.framework` in the app bundle), Brett Terpstra's MIT-licensed C library (github.com/ApexMarkdown/apex). Marked's themes are plain CSS in the bundle. Using both would make the output match Marked.
-- Buildable with Swift Package Manager and the Command Line Tools. Xcode isn't required.
+- Built with Swift Package Manager, from the command line. Xcode may be required, for its tools (Ken, 2026-12-28, #134, replacing "Xcode isn't required"); there's no Xcode project. Viewmaster's scripts choose Xcode themselves, so Ken's other projects keep the tools they have.
 - Developer ID certificate and `notarytool` are both on primo, so the app can be signed and notarized.
 - Embedded terminal: SwiftTerm (github.com/migueldeicaza/SwiftTerm). Actively maintained (builds against Swift 6.4, Oct 2026); its `LocalProcessTerminalView` runs a shell in a pseudo-terminal inside an AppKit view. The app can't be sandboxed or the shell can't reach files, which is fine for Developer ID distribution. Check Claude Code's TUI rendering in it on the first prototype.
