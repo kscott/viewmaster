@@ -181,7 +181,16 @@ struct ViewmasterJSSpec {
       }
 
       let percent = try #require(window.model.zoom.argument as? Double)
-      try await window.waitForPage("Math.abs(\(Self.width) - \(percent * 40)) < 0.1", toBe: "true")
+      try await window.waitForPage(
+        """
+        ((picture) => Math.abs(\(Self.width) - \(percent * 40)) < 0.1 ? "drawn" : `\(percent)% is \(percent * 40) wide; \
+        drawn ${\(Self.width)}, asked for ${picture.style.cssText}, styled ${getComputedStyle(picture).width}, \
+        its own size ${picture.naturalWidth}, loaded ${picture.complete}, class ${picture.className}`)\
+        (document.querySelector('.viewmaster-picture'))
+        """,
+        toBe: "drawn",
+      )
+
       return percent
     }
 
