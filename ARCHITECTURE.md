@@ -96,8 +96,9 @@ Viewmaster's own look later (#35), away from Marked's basic styles.
 **2026-11-29 — Apex through its C API, with Marked's settings in `RenderSettings`.** The
 Swift `ApexOptions` can't set `base_directory`, so includes and images couldn't resolve from
 the note's folder. Core builds a C `apex_options` from unified mode, sets header IDs, raw
-HTML, includes and front-matter stripping, and switches plugins, external plugin detection
-and external highlighters off for every render (constitution VI). Each setting has a test.
+HTML and includes, and switches plugins, external plugin detection
+and external highlighters off for every render (constitution VI). Each setting has a test, of what it does to the
+page where that shows. Unified mode always leaves front matter out: Apex never reads its `strip_metadata`.
 Replaces the backlog item "Match Marked's Apex options"; differences found in live review
 become `RenderSettings` changes. (Spec 001, research R1–R2.)
 
@@ -409,6 +410,20 @@ of the time. `scripts/run-tests.py` runs the built test binary itself and splits
 `swift test` can't. It shows results as they come, stops a run that goes quiet and names the test it was on, and
 fails a run in which any test didn't run. Every build counts coverage, so `scripts/test` and `scripts/coverage`
 share one. (Ken: "tests can't take this long going forward".)
+
+**2026-12-28 — App tests read the window, not the model (#128).** A test of something he'd see reads it off the
+window: the find bar's count, the status bar's text (`TestWindow+Bars`), which bars are in sight (`NSWindow+Bars`),
+the sidebar's width. The same tests against the model passed with the bar blank or the bar never hidden. A new or
+rewritten test is run once against its behavior deliberately broken, in a separate worktree, and has to fail.
+
+**2026-12-28 — Which bars show is a setting the app is handed (#128).** The menu items and the window's views take
+`Surroundings.defaults` instead of reading the shared settings, so test processes no longer hide each other's bars.
+
+**2026-12-28 — The sidebar's width is the divider's place (#128).** `setPosition` sets the divider; the sidebar
+view's own width is 8 points less on macOS 26, so remembering that would shrink the sidebar with each launch.
+
+**2026-12-28 — The status bar's text goes only when the page does (#128).** A folder's own page is made again
+whenever anything in the folder changes, usually just as it was; the status bar went blank each time.
 
 ---
 
