@@ -116,26 +116,32 @@
   font-size: 0.875rem;
 }
 
-/* Task items: the checkbox stands where the bullet would, drawn the same in light and dark. */
+/* Task items: the Mac's own checkbox (Ken, 2026-12-29) stands where the bullet would. */
 li:has(> input[type="checkbox"]:first-child) {
   list-style: none;
 }
 
+/* Out of the line, so the text starts where a bullet's does. Its middle is the bullet's, and the middle of
+   the text's first line, whatever size the Mac draws it. */
 li > input[type="checkbox"]:first-child {
-  appearance: none;
-  width: 0.9em;
-  height: 0.9em;
-  margin: 0 0.4em 0 -1.3em;
-  vertical-align: -0.1em;
-  border: 1px solid #8c959f;
-  border-radius: 3px;
-  background: #fff;
-  opacity: 1;
+  position: absolute;
+  translate: calc(-0.9rem - 50%) calc(0.8rem - 50%);
+  /* Not drawn pressed under the mouse: it can't be checked off yet (#43). */
+  pointer-events: none;
 }
 
-li > input[type="checkbox"]:first-child:checked {
-  border-color: #0969da;
-  background: #0969da center / 80% no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 8.5l3 3 6-7'/%3E%3C/svg%3E");
+.inverted li > input[type="checkbox"]:first-child {
+  color-scheme: dark;
+}
+
+/* A blank line anywhere in a list gives each item's text a paragraph of its own, below the checkbox. It
+   goes on the checkbox's line instead, and the item takes over the space above it (#107). */
+li:has(> input[type="checkbox"]:first-child + p) {
+  margin-top: 1em;
+}
+
+li > input[type="checkbox"]:first-child + p {
+  display: inline;
 }
 
 /* A footnote reference reads [1], as Marked's MultiMarkdown shows it (Ken's preference). */
