@@ -77,16 +77,20 @@
   max-width: 40rem;
 }
 
-/* A picture file. Until its size is known, and in print, it's at its own size or as big as fits: the
-   window less the page's margins. */
+/* A picture file. In print it's at its own size or as big as fits: the window less the page's margins. */
 .viewmaster-picture {
   display: block;
   max-height: calc(100vh - 15px - 3em);
   margin: 0 auto;
 }
 
-/* Then viewmaster.js draws it at the zoom (spec 008), and one larger than the window scrolls the page. */
+/* On screen viewmaster.js draws it at the zoom (spec 008), and one larger than the window scrolls the page.
+   Until then it has no place on the page: macOS 26 takes the size an SVG is laid out at for its own (#135). */
 @media screen {
+  #wrapper > .viewmaster-picture:not(.viewmaster-drawn) {
+    display: none;
+  }
+
   #wrapper > .viewmaster-drawn {
     width: var(--viewmaster-picture-width);
     height: var(--viewmaster-picture-height);

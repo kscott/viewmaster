@@ -123,7 +123,7 @@ struct ViewmasterJSSpec {
       )
     }
 
-    /// macOS 26 does this with an SVG; later ones don't, so the page is made to.
+    /// macOS 26 does this with an SVG as soon as it's laid out; later ones don't, so the page is made to.
     @Test
     func `one that takes the size it's drawn at for its own still zooms to the size asked for`() async throws {
       let window = try await TestWindow(files: ["note.md": "# Note", "square.svg": square(4000)])
@@ -134,7 +134,7 @@ struct ViewmasterJSSpec {
           for (const [own, side] of [["naturalWidth", "width"], ["naturalHeight", "height"]]) {
             const real = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, own).get;
             Object.defineProperty(HTMLImageElement.prototype, own, { get() {
-              return this.classList.contains("viewmaster-drawn") ? Math.floor(this.getBoundingClientRect()[side]) : real.call(this);
+              return real.call(this) && (Math.floor(this.getBoundingClientRect()[side]) || real.call(this));
             } });
           }
           """,

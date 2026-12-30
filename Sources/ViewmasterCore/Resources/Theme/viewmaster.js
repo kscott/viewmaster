@@ -303,8 +303,8 @@
   // The picture last drawn, with the size it gives itself.
   var measured = { image: null, width: 0, height: 0 };
 
-  // Read once, before the picture is first drawn: after that, macOS 26 gives the size an SVG was last
-  // drawn at instead (#128).
+  // Read once, before the picture is first laid out, which the stylesheet puts off until it's drawn:
+  // after that, macOS 26 gives the size an SVG was last laid out at instead (#128, #135).
   function ownSize(image) {
     if (measured.image !== image) {
       measured = { image: image, width: image.naturalWidth, height: image.naturalHeight };
