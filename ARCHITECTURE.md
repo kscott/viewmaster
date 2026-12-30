@@ -433,7 +433,8 @@ makes the page do it.
 
 **2026-12-29 — Task items have the Mac's own checkbox (#107).** It replaces one drawn by `viewmaster.css` to look like
 Marked's (Ken: "turn them back on"). It stands where the bullet would, out of the line, so the text lines up with a
-bullet's. It's dimmed, as the Mac dims any control that does nothing when clicked, until checking one off works (#43).
+bullet's. The Mac would dim it, since it does nothing when clicked until checking one off works (#43), but a dimmed
+check is hard to see at a glance. So `viewmaster.js` turns it on and ignores the click (Ken: "full strength checkboxes").
 
 ---
 

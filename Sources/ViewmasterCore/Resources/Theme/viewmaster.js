@@ -1,6 +1,7 @@
 /*
  * Viewmaster's page script. Display only: it never changes what Apex produced, beyond
- * highlighting code and standing in for images that didn't load (constitution I, as Ken read it).
+ * highlighting code, showing task checkboxes at full strength, and standing in for images that didn't
+ * load (constitution I, as Ken read it).
  *
  * - Light or dark: sets Marked's body.inverted from the system appearance, live (FR-012).
  * - Code: highlights fenced blocks Apex marked with <pre lang="…">, and a whole file shown as source: a
@@ -130,8 +131,22 @@
     });
   }
 
+  // Apex turns a task's checkbox off, and the Mac dims one that's off. It's shown at full strength, to be
+  // read at a glance (Ken, 2026-12-29), though it can't be checked off yet (#43).
+  function showTasks(root) {
+    root.querySelectorAll('li > input[type="checkbox"]:disabled').forEach(function (checkbox) {
+      checkbox.disabled = false;
+      checkbox.tabIndex = -1;
+      checkbox.ariaDisabled = "true";
+      checkbox.addEventListener("click", function (event) {
+        event.preventDefault();
+      });
+    });
+  }
+
   function prepare(root) {
     highlightCode(root);
+    showTasks(root);
     watchImages(root);
     preparePicture();
   }

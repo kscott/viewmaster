@@ -79,6 +79,42 @@ struct ViewmasterJSSpec {
   }
 
   @MainActor
+  struct TaskItems {
+
+    // MARK: Internal
+
+    @Test
+    func `a checkbox is drawn at full strength`() async throws {
+      let window = try await TestWindow(files: ["note.md": "- [ ] Buy film"])
+      try await window.waitForPage("\(Self.checkbox).matches(':enabled')", toBe: "true")
+    }
+
+    @Test
+    func `checking one off is not yet supported`() async throws {
+      let window = try await TestWindow(files: ["note.md": "- [ ] Buy film"])
+      try await window.run("\(Self.checkbox).click()")
+      try await window.waitForPage("\(Self.checkbox).checked", toBe: "false")
+    }
+
+    @Test
+    func `Tab passes a checkbox by`() async throws {
+      let window = try await TestWindow(files: ["note.md": "- [ ] Buy film"])
+      try await window.waitForPage("\(Self.checkbox).tabIndex", toBe: "-1")
+    }
+
+    @Test
+    func `VoiceOver says a checkbox is dimmed`() async throws {
+      let window = try await TestWindow(files: ["note.md": "- [ ] Buy film"])
+      try await window.waitForPage("\(Self.checkbox).ariaDisabled", toBe: "true")
+    }
+
+    // MARK: Private
+
+    private static let checkbox = "document.querySelector('li input')"
+
+  }
+
+  @MainActor
   struct Pictures {
 
     // MARK: Internal

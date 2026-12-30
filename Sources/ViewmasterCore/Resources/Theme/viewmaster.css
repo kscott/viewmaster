@@ -126,6 +126,8 @@ li:has(> input[type="checkbox"]:first-child) {
 li > input[type="checkbox"]:first-child {
   position: absolute;
   translate: calc(-0.9rem - 50%) calc(0.8rem - 50%);
+  /* Not drawn pressed under the mouse: it can't be checked off yet (#43). */
+  pointer-events: none;
 }
 
 .inverted li > input[type="checkbox"]:first-child {
