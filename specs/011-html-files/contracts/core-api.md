@@ -3,7 +3,7 @@
 ```swift
 public enum PageContents: Equatable, Sendable {
   case built(html: String, fragment: String)
-  case file(version: String)
+  case file(version: String, script: String)
 
   /// What it takes to go from the page showing to the next.
   public enum Change: Equatable, Sendable { case none, update(fragment: String), load }
@@ -17,8 +17,15 @@ extension RenderedPage {
 /// Where a page wants to go, and whether it may.
 public struct PageMove: Equatable, Sendable {
   public init(to address: URL, from page: URL, isInFrame: Bool, isHis: Bool)
-  public enum Answer: Equatable, Sendable { case goAhead, follow, refuse }
+  public enum Answer: Equatable, Sendable { case goAhead, jump, follow, refuse }
   public var answer: Answer { get }
+}
+
+/// The last thing he did in a page, and whether a move the page makes is his doing.
+public struct PageAction: Equatable, Sendable {
+  public init(at time: Date, menuOn link: URL?, from place: PageOffset?)
+  public let place: PageOffset?
+  public func led(to address: URL, at now: Date) -> Bool
 }
 
 extension FileKind { case webPage }

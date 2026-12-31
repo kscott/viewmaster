@@ -61,6 +61,8 @@ What each looked like to the app:
 **Decision**: a move counts as his only just after a real click or key press, which the browser marks as trusted and
 our script reports. Everything else that would leave the page is refused quietly. Moves within the page go ahead.
 
+WebKit never asks about a link to a file that isn't there, so our script passes that click on itself.
+
 ## A stuck page
 
 A page with an endless script had its own process: the next page loaded in 58 ms meanwhile, and the stuck process was
@@ -81,7 +83,8 @@ the window.
 
 **Decision**: the tint goes in only in dark mode, when neither the page nor its body has a background and the page
 isn't already dark. A page's computed `color-scheme` said "normal" even when it had a dark one, so that can't be the
-test; the color of an empty page can.
+test; the color of an empty page can. In dark mode the CSS color `Canvas` came out white for a page with no dark look,
+and rgb(30, 30, 30) for one with, however it said so.
 
 ## Plain `http:`
 

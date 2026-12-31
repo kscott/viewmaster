@@ -68,9 +68,11 @@ New in [Core](../../Sources/ViewmasterCore):
 | File | Job |
 |---|---|
 | `PageContents.swift` | What a page is made of, and what it takes to go from one to the next |
-| `PageMove.swift` | Whether a page may go where it's going |
-| `Resources/Theme/page.js` | What Viewmaster needs from any page: the place, links, selection, the tint |
-| `Resources/Theme/find.css` | Find's highlight colors |
+| `PageMove.swift`, `PageAction.swift` | Whether a page may go where it's going, and whether that's his doing |
+| `AddedScript.swift` | The script Viewmaster adds beside an HTML file |
+| `MarkupText.swift` | An HTML file's source, in older text encodings too |
+| `Resources/Theme/page.js` | What Viewmaster needs from any page: the place, links, clicks, the tint |
+| `Resources/Theme/find.css`, `tint.css` | Find's highlight colors; the tint |
 
 Changed in Core:
 
@@ -78,11 +80,10 @@ Changed in Core:
 |---|---|
 | [FileKind.swift](../../Sources/ViewmasterCore/FileKind.swift), [SidebarSymbol.swift](../../Sources/ViewmasterCore/SidebarSymbol.swift) | Web pages; the icon for `.htm` and `.xhtml` |
 | [FilePage.swift](../../Sources/ViewmasterCore/FilePage.swift), [RenderedPage.swift](../../Sources/ViewmasterCore/RenderedPage.swift), [PageBuilder.swift](../../Sources/ViewmasterCore/PageBuilder.swift) | A page that is a file |
-| [FolderReader.swift](../../Sources/ViewmasterCore/FolderReader.swift) | Older text encodings, for an HTML file's source |
 | [FolderLanding.swift](../../Sources/ViewmasterCore/FolderLanding.swift), [SelectionPreview.swift](../../Sources/ViewmasterCore/SelectionPreview.swift) | `index.html` as a folder's page, with its kind |
 | [SizeCommand.swift](../../Sources/ViewmasterCore/SizeCommand.swift), [WindowState.swift](../../Sources/ViewmasterCore/WindowState.swift), [Trail.swift](../../Sources/ViewmasterCore/Trail.swift) | Whole-page zoom |
-| [LinkTarget.swift](../../Sources/ViewmasterCore/LinkTarget.swift), [StatusLine.swift](../../Sources/ViewmasterCore/StatusLine.swift) | `#heading` links on a page at its own address |
-| [Theme.swift](../../Sources/ViewmasterCore/Theme.swift) | The picture tint as a color |
+| [StatusLine.swift](../../Sources/ViewmasterCore/StatusLine.swift) | `#heading` links on a page at its own address |
+| [ThemeFiles.swift](../../Sources/ViewmasterCore/ThemeFiles.swift) | The new theme files |
 | [viewmaster.js](../../Sources/ViewmasterCore/Resources/Theme/viewmaster.js), [find.js](../../Sources/ViewmasterCore/Resources/Theme/find.js) | Split; find notices a page changing itself |
 
 New in the [app](../../Sources/ViewmasterApp):
@@ -90,6 +91,7 @@ New in the [app](../../Sources/ViewmasterApp):
 | File | Job |
 |---|---|
 | `WebViewSetup.swift` | The web view each kind of page gets |
+| `PageCoordinator.swift`, `PageMessage.swift` | Moved out of `PageView.swift`: loading pages, and what they report |
 | `PageDialogs.swift` | A page's message boxes, and refusing the camera, microphone and new windows |
 
 Changed in the app:

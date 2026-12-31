@@ -27,6 +27,14 @@ enum PageCoordinatorSpec {
     }
 
     @Test
+    func `a picture the web never sends doesn't hold the page up`() async throws {
+      let web = try await SilentServer()
+      let pane = try await QuietPane(files: ["page.html": "<img src=\"\(web.address(of: "slow.png"))\"><p>Page"])
+      try await pane.wait { web.wasAsked }
+      #expect(try await pane.ask("document.readyState") == "interactive")
+    }
+
+    @Test
     func `the page is left as it was made`() async throws {
       let pane = try await QuietPane(files: ["page.html": "<!doctype html><html><head></head><body><p>Page</p></body></html>"])
       #expect(try await pane.ask("document.documentElement.outerHTML") == "<html><head></head><body><p>Page</p></body></html>")

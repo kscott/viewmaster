@@ -87,11 +87,11 @@ enum HostilePageSpec {
 
     @Test
     func `a form that sends something goes nowhere, though he clicked`() async throws {
-      let form = "<form method=post action=other.html><button>Send</button></form>"
-      let pane = try await QuietPane(files: ["page.html": form, "other.html": "<p>Other"])
+      let form = "<form method=post action=\"https://example.com/\"><button>Send</button></form>"
+      let pane = try await QuietPane(files: ["page.html": form])
       try await pane.page.click("Send")
       try await pane.settle()
-      #expect(pane.shownName == "page.html")
+      #expect(pane.shownName == "page.html" && pane.opened.isEmpty)
     }
   }
 

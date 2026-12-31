@@ -90,7 +90,7 @@ public enum FileKind: Equatable, Hashable, Sendable {
     "svg": .picture(.svg),
     "html": .webPage,
     "htm": .webPage,
-    "xhtml": .webPage, // Kept strict by WebKit, which goes by the extension.
+    "xhtml": .webPage,
   ]
   .merging(
     markdownExtensions.map { ($0, .markdown) }
