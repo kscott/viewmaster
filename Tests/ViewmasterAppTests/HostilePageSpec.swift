@@ -39,7 +39,10 @@ struct HostilePageSpec {
 
       // Not every version of WebKit can import text, and one that can't has nothing to protect.
       let answer = try await HostilePageSpec.answer(to: attack, in: page)
-      #expect(answer.contains("swordfish") || answer.contains("Import attribute type \"text\" is not valid"))
+      #expect(
+        answer.contains("swordfish") || answer.contains("Import attribute type \"text\" is not valid"),
+        "The page answered: \(answer)",
+      )
     }
   }
 
@@ -172,8 +175,8 @@ struct HostilePageSpec {
       await loaded;
       const canvas = document.createElement("canvas");
       canvas.getContext("2d").drawImage(picture, 0, 0);
-      const pixel = canvas.getContext("2d").getImageData(0, 0, 1, 1).data;
-      return pixel[0] === 0x12 && pixel[1] === 0x34 ? "swordfish" : "other pixels"
+      // Being given any pixels at all is the way in; their exact color depends on the Mac.
+      return `swordfish ${canvas.getContext("2d").getImageData(0, 0, 1, 1).data}`
       """),
     Attack(name: "a stylesheet's rules", script: """
       const link = document.createElement("link");
