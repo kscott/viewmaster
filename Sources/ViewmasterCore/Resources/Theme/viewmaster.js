@@ -240,8 +240,12 @@
     return { top: top - held.top, left: held.left === null ? 0 : left - held.left };
   }
 
+  function isAt(place) {
+    return Math.abs(window.scrollY - place.down) < 2 && Math.abs(window.scrollX - place.across) < 2;
+  }
+
   function hasScrolledSinceHeld() {
-    return Math.abs(window.scrollY - held.scroll) >= 2 || Math.abs(window.scrollX - held.scrollAcross) >= 2;
+    return !isAt({ down: held.scroll, across: held.scrollAcross });
   }
 
   // Find's current match if it's on screen, otherwise what's at the top. The top of the page stays
@@ -263,10 +267,11 @@
   }
 
   // The trial once lost a scroll made right after the text changed size, so the place is checked
-  // again over the next frames (spec 005, research).
-  function recheckHeld(wasHeld, framesLeft) {
+  // again over the next frames (spec 005, research). A lost scroll leaves the page where it was `before`
+  // the change; anywhere else, he has scrolled since, and stays where he went (#140).
+  function recheckHeld(wasHeld, before, framesLeft) {
     requestAnimationFrame(function () {
-      if (held !== wasHeld) {
+      if (held !== wasHeld || (hasScrolledSinceHeld() && !isAt(before))) {
         return;
       }
       var by = drift();
@@ -274,7 +279,7 @@
         scrollToHeld();
       }
       if (framesLeft > 1) {
-        recheckHeld(wasHeld, framesLeft - 1);
+        recheckHeld(wasHeld, before, framesLeft - 1);
       }
     });
   }
@@ -287,18 +292,20 @@
     document.documentElement.style.setProperty("--viewmaster-text-size", percent + "%");
   }
 
-  function keepHeld() {
+  // `before` is where the page was before its size changed.
+  function keepHeld(before) {
     if (held) {
       scrollToHeld();
-      recheckHeld(held, 3);
+      recheckHeld(held, before, 3);
     }
   }
 
   // Gives back where the page is now, to be remembered with the size.
   function setTextSize(percent) {
+    var before = place();
     chooseHeld();
     applyTextSize(percent);
-    keepHeld();
+    keepHeld(before);
     return place();
   }
 
@@ -379,13 +386,14 @@
   // Gives back where the page is now, to be remembered with the zoom.
   function setZoom(next) {
     var image = loadedPicture();
+    var before = place();
     zoom = next;
     if (image) {
       if (!held || hasScrolledSinceHeld()) {
         holdMiddle(image);
       }
       drawPicture();
-      keepHeld();
+      keepHeld(before);
     }
     return place();
   }

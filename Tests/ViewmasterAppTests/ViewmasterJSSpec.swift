@@ -159,6 +159,15 @@ struct ViewmasterJSSpec {
       )
     }
 
+    /// The page checks its place over the frames after a zoom, and once took his scroll for a lost one (#140).
+    @Test
+    func `a scroll right after zooming stays where it went`() async throws {
+      let window = try await TestWindow(files: ["square.svg": square(4000)])
+      try await window.drawFrames()
+      try await window.run("viewmaster.setZoom(60); scrollTo(300, 500); setTimeout(() => { window.settled = true }, 200)")
+      try await window.waitForPage("window.settled && `${scrollX}, ${scrollY}`", toBe: "300, 500")
+    }
+
     /// macOS 26 does this with an SVG as soon as it's laid out; later ones don't, so the page is made to.
     @Test
     func `one that takes the size it's drawn at for its own still zooms to the size asked for`() async throws {
