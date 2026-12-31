@@ -27,7 +27,8 @@ PDFs (#58); web archives and other saved-page formats.
   or reach the app.
 - "html acts like a browser": what it loads from the web loads, and ⌘+ zooms the whole page, pictures included.
 - View > Show Source (⌥⌘U) switches it to its highlighted source, as for an SVG or a note.
-- Pinching zooms the whole page, the same zoom as ⌘+ and the toolbar buttons (#125, #120).
+- Pinching zooms the whole page, the same zoom as ⌘+ and the toolbar buttons (#125, #120). It's built in #125,
+  for every kind of page at once, after this milestone.
 
 ### Session 2026-12-30
 
@@ -81,14 +82,14 @@ He searches a long HTML report, makes it bigger, follows a link in it and comes 
 
 **Why this priority**: an HTML file is one more thing the window shows, so the window should act the same.
 
-**Independent Test**: with an HTML report showing, use ⌘F, ⌘+, a pinch, ⌥⌘U, a link and ⌘[, then save the file from
+**Independent Test**: with an HTML report showing, use ⌘F, ⌘+, ⌥⌘U, a link and ⌘[, then save the file from
 an editor.
 
 **Acceptance Scenarios**:
 
 1. **Given** a page is showing, **When** he presses ⌘F and types, **Then** matches are found, counted and
    highlighted as in a note.
-2. **Given** a page is showing, **When** he presses ⌘+ or pinches, **Then** all of it zooms, pictures included, and
+2. **Given** a page is showing, **When** he presses ⌘+, **Then** all of it zooms, pictures included, and
    ⌘0 puts it back.
 3. **Given** a page is showing, **When** he chooses Show Source, **Then** its highlighted source shows, and
    choosing it again brings the page back.
@@ -132,7 +133,7 @@ an editor.
   status bar.
 - **FR-008**: The status bar MUST show where a link he points at goes, as in a note.
 - **FR-009**: Find MUST work as it does in a note, with the same bar, options and highlights.
-- **FR-010**: ⌘+, ⌘−, ⌘0, the toolbar buttons and pinching MUST zoom the whole page, pictures included. The zoom
+- **FR-010**: ⌘+, ⌘−, ⌘0 and the toolbar buttons MUST zoom the whole page, pictures included. The zoom
   belongs to that file in that window, as text size does to a note.
 - **FR-011**: View > Show Source MUST switch between the page and its highlighted source.
 - **FR-012**: Live update, Back and Forward, File > Open…, and files handed in from Finder, the Dock or the command
