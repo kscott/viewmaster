@@ -32,6 +32,8 @@ with; anything that reads a project's history or changes, which is the Inspector
   to match the sidebar. No other page changes.
 - Q: What about ways into `.git` other than the sidebar and links? → A: `.git` and everything in it is dimmed in the Open
   dialog. Reached any other way, the page says Viewmaster doesn't show what's inside `.git`.
+- Q: (Live review) Does `.git` have a folder icon? → A: No, a line with a branch coming off it: a folder
+  looks like something to click.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -128,9 +130,9 @@ With hidden items showing, he sees that a folder is a git project, and never end
   when the page is a hidden item's. The one exception is a folder's page of counts (FR-009).
 - **FR-007**: Each window MUST keep its own choice, through quitting and opening Viewmaster again. A window with no
   choice remembered starts with hidden items hidden.
-- **FR-008**: With hidden items showing, `.git` MUST be in the sidebar, dimmed and with no chevron, and MUST NOT be
-  selectable by mouse or keyboard. No other hidden item is dimmed. Viewmaster MUST NOT list or show anything inside
-  `.git`.
+- **FR-008**: With hidden items showing, `.git` MUST be in the sidebar, dimmed, with a line and a branch for its icon and
+  no chevron, and MUST NOT be selectable by mouse or keyboard. No other hidden item is dimmed. Viewmaster MUST NOT list
+  or show anything inside `.git`.
 - **FR-009**: A folder's page that counts what's in the folder MUST count what the sidebar lists, and update when hidden
   items are shown or hidden.
 - **FR-010**: Nothing MUST be written to the folder being viewed.

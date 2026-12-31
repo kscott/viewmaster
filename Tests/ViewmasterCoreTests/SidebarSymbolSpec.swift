@@ -24,6 +24,16 @@ enum SidebarSymbolSpec {
     }
   }
 
+  struct GitsOwn {
+    @Test(arguments: [true, false])
+    func `git's own shows a line with a branch, whether it's a folder or a worktree's file`(isFolder: Bool) {
+      let url = URL(fileURLWithPath: "/notes/.git", isDirectory: isFolder)
+      let item = FolderItem(entry: FolderEntry(url: url, isFolder: isFolder, resolvedURL: url))
+
+      #expect(SidebarSymbol.name(for: item) == "arrow.triangle.pull")
+    }
+  }
+
   struct Kinds {
     @Test
     func `a Markdown note shows a page of text`() {

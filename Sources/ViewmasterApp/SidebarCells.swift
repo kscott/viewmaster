@@ -204,7 +204,8 @@ final class SidebarCellView: NSTableCellView {
   /// The accent on a plain row; white on the selection, like the text beside it; gray when dimmed.
   private func drawTint() {
     if isDimmed {
-      imageView?.contentTintColor = .tertiaryLabelColor
+      // A shade stronger than the name: its thin lines look fainter (Ken, 2026-12-30: "barely shows up").
+      imageView?.contentTintColor = .secondaryLabelColor
     } else {
       imageView?.contentTintColor = backgroundStyle == .emphasized ? nil : accent
     }

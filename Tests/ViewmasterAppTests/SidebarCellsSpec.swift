@@ -44,7 +44,7 @@ struct SidebarCellsSpec {
       let window = try await TestWindow(files: ["note.md": "# Note", ".git/config": "[core]", ".drafts/idea.md": ""])
       window.model.toggleHiddenItems()
       try await window.wait { window.rowNames.contains(".git") }
-      #expect(window.colors(inRow: ".git") == [.tertiaryLabelColor, .tertiaryLabelColor])
+      #expect(window.colors(inRow: ".git") == [.secondaryLabelColor, .tertiaryLabelColor])
     }
 
     /// In the sidebar AppKit draws a disabled name in white, whatever its color, though not when a test
