@@ -76,7 +76,7 @@ final class PageNavigator {
 
     leave()
     trail.go(direction)
-    move(to: stop.item, start: stop.start, zoom: stop.zoom)
+    move(to: stop.item, start: stop.start, asLeftAt: stop)
   }
 
   /// The sidebar is about to show something else.
@@ -150,6 +150,13 @@ final class PageNavigator {
     message = nil
   }
 
+  /// The page goes to another place in itself. An HTML page goes there by itself at his click, and by the time
+  /// it could be asked it has gone, so `place` is where it was then.
+  func willJump(from place: PageOffset? = nil) {
+    leave(from: place)
+    trail.jump()
+  }
+
   /// A page starts loading; until it has, there's nothing to ask or move.
   func willLoadPage() {
     loadedID = nil
@@ -216,13 +223,13 @@ final class PageNavigator {
 
   /// Somewhere else in the page showing.
   private func jump(to start: PageStart) {
-    leave()
-    trail.jump()
+    willJump()
     move(to: window?.state.selection, start: start)
   }
 
-  /// Shows `item` from `start`, a picture at `zoom`; within the page showing that's a scroll, not a reload.
-  private func move(to item: URL?, start: PageStart, zoom: PictureZoom? = nil) {
+  /// Shows `item` from `start`, zoomed as it was at `stop`; within the page showing that's a scroll, not a
+  /// reload.
+  private func move(to item: URL?, start: PageStart, asLeftAt stop: Trail.Stop? = nil) {
     guard let window else {
       return
     }
@@ -235,24 +242,25 @@ final class PageNavigator {
       script.start(at: start, showing: window.textSize, zoom: window.zoom)
     } else {
       self.start = start
-      window.select(item, zoom: zoom)
+      window.select(item, asLeftAt: stop)
     }
   }
 
   /// Keeps the place he's leaving: the last one the page reported, then its answer, which comes
   /// before the page is replaced (research). A page still loading leaves the stop's place alone. Leaving
-  /// a file's source keeps the place he had on its page.
-  private func leave() {
+  /// a file's source keeps the place he had on its page. A `known` place needs no asking.
+  private func leave(from known: PageOffset? = nil) {
     guard let window, isPageLoaded else {
       return
     }
 
     let left = trail.current.id
     let zoom = window.zoom
+    let pageZoom = window.pageZoom
 
     if window.isShowingSource {
       if case .place(let offset, let size) = window.pagePlace {
-        trail.leave(left, at: offset, size: size, zoom: zoom)
+        trail.leave(left, at: offset, size: size, zoom: zoom, pageZoom: pageZoom)
       }
 
       return
@@ -260,13 +268,17 @@ final class PageNavigator {
 
     let size = window.textSize
 
-    if let place = window.state.place {
-      trail.leave(left, at: place.offset, size: size, zoom: zoom)
+    if let offset = known ?? window.state.place?.offset {
+      trail.leave(left, at: offset, size: size, zoom: zoom, pageZoom: pageZoom)
+    }
+
+    guard known == nil else {
+      return
     }
 
     script.place { [weak self] offset in
       if let offset {
-        self?.trail.leave(left, at: offset, size: size, zoom: zoom)
+        self?.trail.leave(left, at: offset, size: size, zoom: zoom, pageZoom: pageZoom)
       }
     }
   }

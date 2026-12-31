@@ -5,4 +5,7 @@ public enum PageSizing: Equatable, Sendable {
 
   /// How large the picture is drawn.
   case picture(PictureFormat)
+
+  /// All of an HTML page, pictures included, as in a browser (spec 011, FR-010).
+  case page
 }

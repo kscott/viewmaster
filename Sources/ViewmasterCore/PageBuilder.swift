@@ -30,17 +30,19 @@ public enum PageBuilder {
       \(stylesheet(theme.lightSyntax, media: "(prefers-color-scheme: light)"))
       \(stylesheet(theme.darkSyntax, media: "(prefers-color-scheme: dark)"))
       \(stylesheet(theme.pageStylesheet))
+      \(stylesheet(theme.findStylesheet))
       </head>
       <body class="normal">
       <div id="wrapper">\(fragment)</div>
       \(script(theme.highlighter))
       \(script(theme.pageScript))
+      \(script(theme.builtPageScript))
       \(script(theme.findScript))
       </body>
       </html>
       """
 
-    return RenderedPage(id: id, html: html, fragment: fragment, file: file)
+    return RenderedPage(id: id, contents: .built(html: html, fragment: fragment), file: file)
   }
 
   // MARK: Private

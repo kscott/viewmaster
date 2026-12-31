@@ -52,7 +52,7 @@ enum PageBuilderSpec {
   }
 
   struct Scripts {
-    @Test(arguments: ["highlight.min.js", "viewmaster.js", "find.js"])
+    @Test(arguments: ["highlight.min.js", "page.js", "viewmaster.js", "find.js"])
     func `each of the page's scripts is loaded`(name: String) throws {
       #expect(try page().html.contains("/\(name)\"></script>"))
     }
@@ -81,7 +81,10 @@ enum PageBuilderSpec {
         "syntax-github.css",
         "syntax-github-dark.css",
         "viewmaster.css",
+        "find.css",
+        "tint.css",
         "highlight.min.js",
+        "page.js",
         "viewmaster.js",
         "find.js",
         "color-worker.js",

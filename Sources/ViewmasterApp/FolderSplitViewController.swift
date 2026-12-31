@@ -144,6 +144,7 @@ private struct PaneColumn: View {
       documentID: model.documentID,
       textSize: model.textSize,
       zoom: model.zoom,
+      pageZoom: model.pageZoom,
       didScroll: model.didScroll,
       loader: model.loader,
       finder: model.finder,

@@ -260,6 +260,17 @@ enum SelectionPreviewSpec {
     }
 
     @Test
+    func `a subfolder with only an index page shows it, as the subfolder's document`() throws {
+      let notes = try TemporaryFolder()
+      let index = try notes.file("Site/index.html", "<p>Hi")
+      let site = index.deletingLastPathComponent()
+
+      let content = try page(preview(item(site, isFolder: true), in: notes))
+
+      #expect(content?.isFile == true && content?.id == PageID(item: site, form: .page))
+    }
+
+    @Test
     func `a selected subfolder that's gone says it's no longer there`() throws {
       let notes = try TemporaryFolder()
       let gone = item(notes.url.appendingPathComponent("Gone"), isFolder: true)

@@ -22,8 +22,8 @@ enum SizeCommandSpec {
       (.step(.smaller), "Zoom Out"),
       (.zoomToFit, "Zoom to Fit"),
     ])
-    func `on a picture they zoom`(command: SizeCommand, title: String) {
-      #expect(command.title(for: .picture(.bitmap)) == title)
+    func `on a picture and an HTML page they zoom`(command: SizeCommand, title: String) {
+      #expect([.picture(.bitmap), .page].map(command.title) == [title, title])
     }
   }
 
@@ -54,6 +54,23 @@ enum SizeCommandSpec {
     @Test(arguments: [SizeCommand.actualSize, .zoomToFit])
     func `text at its normal size has nothing to go back to, and never anything to fit`(command: SizeCommand) {
       #expect(applied(command, to: WindowState(), .text) == nil)
+    }
+  }
+
+  struct OnAnHTMLPage {
+    @Test
+    func `zooming in goes by the text's steps, and leaves the source's text alone`() {
+      #expect(applied(.step(.bigger), to: WindowState(), .page) == WindowState(pageZoom: TextSize(percent: 115)))
+    }
+
+    @Test
+    func `actual size puts a zoomed page back`() {
+      #expect(applied(.actualSize, to: WindowState(pageZoom: TextSize(percent: 150)), .page)?.pageZoom == .normal)
+    }
+
+    @Test(arguments: [SizeCommand.actualSize, .zoomToFit])
+    func `a page that isn't zoomed has nothing to go back to, and never anything to fit`(command: SizeCommand) {
+      #expect(applied(command, to: WindowState(textSize: TextSize(percent: 150)), .page) == nil)
     }
   }
 

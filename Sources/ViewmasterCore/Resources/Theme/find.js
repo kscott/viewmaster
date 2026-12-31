@@ -24,6 +24,13 @@
   // The current match's range, while one is marked.
   var current = null;
 
+  // Whether matches are marked, so a page that changes itself has to be searched again.
+  var isMarking = false;
+
+  // How often a page that keeps changing itself is searched again, in milliseconds.
+  var changePause = 500;
+  var changeTimer = null;
+
   // MARK: Reading the page
 
   function buildIndex() {
@@ -215,7 +222,14 @@
     }
   }
 
-  // MARK: Reporting the selection
+  // MARK: Telling the app
+
+  function tell(name, body) {
+    var handlers = window.webkit && window.webkit.messageHandlers;
+    if (handlers && handlers[name]) {
+      handlers[name].postMessage(body);
+    }
+  }
 
   function reportSelection() {
     var isSelectedNow = !getSelection().isCollapsed;
@@ -223,14 +237,36 @@
       return;
     }
     isSelected = isSelectedNow;
-    var handlers = window.webkit && window.webkit.messageHandlers;
-    if (handlers && handlers.viewmasterSelection) {
-      handlers.viewmasterSelection.postMessage({ isSelected: isSelected });
+    tell("viewmasterSelection", { isSelected: isSelected });
+  }
+
+  // The text read earlier is out of date. While matches are marked the app looks again, but not for every
+  // step of something that moves.
+  function didChangeItself() {
+    if (!isMarking) {
+      index = null;
+    } else if (changeTimer === null) {
+      changeTimer = setTimeout(function () {
+        changeTimer = null;
+        tell("viewmasterChange", {});
+      }, changePause);
     }
   }
 
   window.viewmasterFind = {
+    // An HTML file's own script can change its text, or show and hide parts of it.
+    watch: function () {
+      new MutationObserver(didChangeItself).observe(document, {
+        childList: true,
+        characterData: true,
+        subtree: true,
+        attributes: true,
+        attributeFilter: ["class", "style", "hidden", "open"],
+      });
+    },
+
     search: function (source, flags, marks) {
+      isMarking = marks;
       unmark();
       matches = findMatches(new RegExp(source, flags));
       if (marks && matches.length) {
@@ -261,6 +297,7 @@
     },
 
     clear: function () {
+      isMarking = false;
       unmark();
       matches = [];
     },

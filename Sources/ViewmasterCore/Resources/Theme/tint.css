@@ -1,0 +1,6 @@
+/* Behind an HTML file with no background of its own, in dark mode (spec 011, FR-013): the backing pictures have
+   (viewmaster.css), as it comes out on the dark page. `page.js` turns it on only when nothing else is there, so
+   it has to win over a page's `background: transparent`, which many start with. */
+:root:root {
+  background-color: #e6e5e3;
+}

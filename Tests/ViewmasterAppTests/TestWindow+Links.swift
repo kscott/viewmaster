@@ -6,9 +6,9 @@ extension TestWindow {
 
   // MARK: Internal
 
-  /// Clicks the link with this text.
+  /// Clicks the link with this text, as he does: a script's click leads nowhere (spec 011, FR-006).
   func clickLink(_ text: String) async throws {
-    try await run("\(link(text)).click()")
+    try await #require(finder.script.page).click(text)
   }
 
   /// Moves the pointer onto the link with this text, as the page sees it.

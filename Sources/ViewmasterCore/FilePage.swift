@@ -21,6 +21,10 @@ struct FilePage {
         return .problem(PaneProblem(itemName: name, kind: .tooBig))
       }
 
+      guard kind != .webPage else {
+        return try webPage(file, id: id)
+      }
+
       guard kind.isText else {
         return try bitmap(file, id: id)
       }
@@ -83,6 +87,7 @@ struct FilePage {
       fragment = source(text, SourceLanguage(firstLineOf: text))
 
     case .plainText,
+         .webPage,
          .pdf,
          .other:
       fragment = source(text, nil)
@@ -114,6 +119,29 @@ struct FilePage {
 
     var page = PageBuilder.page(fragment: fragment, file: file, id: id, theme: theme)
     page.sizing = .picture(.bitmap)
+    return .page(page)
+  }
+
+  /// An HTML file is its own page, which WebKit reads; only its source is made here. A link's page is loaded
+  /// as its target when only the target's name says what it is.
+  private func webPage(_ file: URL, id: PageID) throws(FolderReadError) -> PaneContent {
+    guard try reader.size(of: file) > 0 else {
+      return .problem(PaneProblem(itemName: file.lastPathComponent, kind: .empty))
+    }
+
+    var page: RenderedPage
+    if id.form == .source {
+      let fragment = try source(MarkupText.text(from: reader.data(of: file)), .html)
+      page = PageBuilder.page(fragment: fragment, file: file, id: id, theme: theme)
+    } else {
+      let version = try reader.version(of: file)
+      let script = try AddedScript.source(theme: theme, reader: reader)
+      let shown = FileKind(fileName: file.lastPathComponent) == .webPage ? file : reader.resolvedURL(of: file)
+      page = RenderedPage(id: id, contents: .file(version: version, script: script), file: shown)
+      page.sizing = .page
+    }
+
+    page.hasSource = true
     return .page(page)
   }
 

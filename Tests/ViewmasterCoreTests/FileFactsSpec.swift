@@ -61,12 +61,12 @@ enum FileFactsSpec {
       #expect(try kind(ofFile: name) == .runnable)
     }
 
-    @Test
-    func `an image is shown`() throws {
-      #expect(try kind(ofFile: "photo.png") == .shown)
+    @Test(arguments: ["photo.png", "page.html"])
+    func `an image and an HTML page are shown`(name: String) throws {
+      #expect(try kind(ofFile: name) == .shown)
     }
 
-    @Test(arguments: ["bill.pdf", "page.html", "photo.dng", "budget.xlsx"])
+    @Test(arguments: ["bill.pdf", "photo.dng", "budget.xlsx"])
     func `any other file is just a file`(name: String) throws {
       #expect(try kind(ofFile: name) == .other)
     }

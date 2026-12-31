@@ -90,13 +90,14 @@ final class FolderWindowModel {
   }
 
   /// Shows `item`, as a link or the trail asks; nil is the opened folder. The sidebar opens down to it.
-  /// `zoom` is how a picture was left; nil leaves it as it opens.
-  func select(_ item: URL?, zoom: PictureZoom? = nil) {
+  /// `stop` says how it was zoomed when he left it; nil leaves it as it opens.
+  func select(_ item: URL?, asLeftAt stop: Trail.Stop? = nil) {
     var next = state
     next.selection = item.map { tree?.item(at: $0)?.url ?? $0 }
 
-    if let zoom {
-      next.zoom = zoom
+    if let stop {
+      next.zoom = stop.zoom
+      next.pageZoom = stop.pageZoom
     }
 
     apply(next)
@@ -302,10 +303,10 @@ extension FolderWindowModel {
     showSelection()
   }
 
-  /// The page's process died while it was busy.
-  func didStopPage(_ page: RenderedPage) {
+  /// The page never came, or its process died while it was busy.
+  func didLosePage(_ page: RenderedPage, because kind: PaneProblem.Kind) {
     loader.didStopPage()
-    content = .problem(PaneProblem(itemName: page.file.lastPathComponent, kind: .pageStopped))
+    content = .problem(PaneProblem(itemName: page.file.lastPathComponent, kind: kind))
     finder.didShow(documentID: documentID, isPage: false)
   }
 
@@ -325,6 +326,11 @@ extension FolderWindowModel {
   /// How large the picture is drawn.
   var zoom: PictureZoom {
     state.zoom ?? .automatic
+  }
+
+  /// How far the HTML page is zoomed.
+  var pageZoom: TextSize {
+    state.pageZoom ?? .normal
   }
 
   /// What the size items change on the page showing; nil without one.
