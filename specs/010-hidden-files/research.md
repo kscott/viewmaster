@@ -67,9 +67,14 @@ A second one gave a menu the key ⌘⇧. as the keyboard sends it, with no windo
   itself going away, the next one that stays takes its place.
 - It applies to every redraw, so files added on disk no longer push the sidebar along either.
 
-## Not settled by reading
+### The menu item needs nothing special for the Open dialog
 
-- **⌘⇧. with the Open dialog in front.** The dialog has its own ⌘⇧., and the menu item acts on the window behind it.
-  AppKit offers a key to the window in front before the menus, but the dialog runs in another process. It has to be
-  tried with a real dialog on the screen, as the first task. If the menu takes the key, the item does nothing while a
-  dialog is in front and the event goes to the dialog.
+Tried on the screen, 2026-12-30: a throwaway app with ⌘⇧. in its menu, a window, and a dialog opened as Viewmaster opens
+its own. The key was pressed as the keyboard presses it.
+
+| In front | The menu item | The dialog |
+|---|---|---|
+| The app's window | Ran once | |
+| The dialog | Didn't run | Showed its hidden files |
+
+The dialog gets the key before the menus do.

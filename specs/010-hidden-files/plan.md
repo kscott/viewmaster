@@ -40,7 +40,7 @@ by the current version still opens every window.
 | I Marked's engine, Viewmaster's look | Rendering doesn't change. | Pass |
 | II Viewer, not editor | The choice is in the app's settings, nothing in the folder. | Pass |
 | III Core decides | What's listed, what's git's, what can be selected and when rows are ready are Core's. The app draws, and keeps the sidebar's place. | Pass |
-| IV Native Mac | Finder's shortcut, and a menu item for it. The Open dialog keeps its own ⌘⇧. | Pass, once tried |
+| IV Native Mac | Finder's shortcut, and a menu item for it. The Open dialog keeps its own ⌘⇧. | Pass |
 | V No silent failures | A link into `.git` and a page asked for there both say so. Clicking the dimmed row does nothing, as Ken chose. | Pass |
 | VI Tests ship with the code | Listed in [contracts/core-api.md](contracts/core-api.md). | Pass |
 | VII Live review | [quickstart.md](quickstart.md). | Pass |
@@ -108,8 +108,7 @@ Nothing to justify.
 
 ## Open items for implement
 
-- **⌘⇧. with the Open dialog in front** comes first, in a throwaway build, since it could change how the menu item
-  works. It needs the screen for a minute.
+- **⌘⇧. with the Open dialog in front**: tried, and the dialog keeps it ([research.md](research.md)). Nothing to build.
 - **Images and includes inside `.git`** that a note names still load. Nobody writes one, and blocking them would put a
   check in how every page is served.
 - **#81** isn't settled here: a deleted hidden note says what a deleted note says today.
