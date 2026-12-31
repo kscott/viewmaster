@@ -91,6 +91,18 @@ struct PageCoordinatorSpec {
     }
 
     @Test
+    func `an HTML file that can't be closed off isn't loaded, and the window says so`() async throws {
+      let pane = try await QuietPane(files: ["page.html": "<p>Page"])
+      let coordinator = try #require(pane.page.navigationDelegate as? PageCoordinator)
+      let problem = CocoaError(.featureUnsupported)
+      coordinator.scriptBlock = { throw problem }
+      coordinator.webViewWebContentProcessDidTerminate(try pane.page)
+
+      let said = PaneProblem(itemName: "page.html", kind: .unreadable(reason: problem.localizedDescription))
+      try await pane.wait { pane.model.content == .problem(said) }
+    }
+
+    @Test
     func `a page whose process ended loads again, once`() async throws {
       let pane = try await QuietPane(files: ["page.html": "<p>Page"])
       try await pane.run("window.isOld = true")

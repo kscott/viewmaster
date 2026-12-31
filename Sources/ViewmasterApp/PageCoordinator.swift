@@ -2,6 +2,8 @@ import Foundation
 import ViewmasterCore
 import WebKit
 
+// MARK: - PageCoordinator
+
 /// Loads pages, written ones from the app's Caches folder (never the viewed folder) and HTML files from their
 /// own address; has Core say where a page may go; and tells the navigator and Find when one has loaded.
 @MainActor
@@ -36,6 +38,9 @@ final class PageCoordinator: NSObject, WKNavigationDelegate {
 
   /// Shows an HTML page's message boxes.
   let dialogs = PageDialogs()
+
+  /// Makes the block an HTML file is loaded behind.
+  var scriptBlock = ScriptBlock.rules
 
   var didScroll: ((_ offset: PageOffset, _ documentID: PageID) -> Void)?
 
@@ -229,7 +234,7 @@ final class PageCoordinator: NSObject, WKNavigationDelegate {
     switch page.contents {
     case .file:
       address = page.file
-      loading = webView.loadFileURL(page.file, allowingReadAccessTo: URL(filePath: "/", directoryHint: .isDirectory))
+      loadFile(page, in: webView)
 
     case .built(let html, _):
       load(html, in: webView)
@@ -280,4 +285,28 @@ final class PageCoordinator: NSObject, WKNavigationDelegate {
     }
   }
 
+}
+
+// MARK: - Loading an HTML file
+
+extension PageCoordinator {
+  /// Loads the file once the block on what it can load is in place, unless he's gone on to another page.
+  private func loadFile(_ page: RenderedPage, in webView: WKWebView) {
+    Task { [weak self, weak webView, scriptBlock] in
+      do {
+        let rules = try await scriptBlock()
+
+        guard let self, let webView, shown == page else {
+          return
+        }
+
+        webView.configuration.userContentController.add(rules)
+        loading = webView.loadFileURL(page.file, allowingReadAccessTo: URL(filePath: "/", directoryHint: .isDirectory))
+      } catch {
+        if let self, shown == page {
+          navigator.window?.didLosePage(page, because: .unreadable(reason: error.localizedDescription))
+        }
+      }
+    }
+  }
 }

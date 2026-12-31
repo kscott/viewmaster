@@ -142,6 +142,14 @@ struct HostilePageSpec {
       name: "a module",
       script: "return (await import(new URL('secret.json', location), { with: { type: 'json' } })).default.word",
     ),
+    Attack(
+      name: "a module of text",
+      script: "return (await import(new URL('secret.txt', location), { with: { type: 'text' } })).default",
+    ),
+    Attack(
+      name: "a script's text",
+      script: "return (await import(new URL('secret.js', location), { with: { type: 'text' } })).default",
+    ),
     Attack(name: "a frame", script: """
       const frame = document.createElement("iframe");
       frame.src = "secret.html";
@@ -152,8 +160,9 @@ struct HostilePageSpec {
       """),
     Attack(name: "a picture's pixels", script: """
       const picture = new Image();
+      const loaded = new Promise((done) => { picture.onload = done; });
       picture.src = "secret.svg";
-      await picture.decode();
+      await loaded;
       const canvas = document.createElement("canvas");
       canvas.getContext("2d").drawImage(picture, 0, 0);
       const pixel = canvas.getContext("2d").getImageData(0, 0, 1, 1).data;

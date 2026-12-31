@@ -28,6 +28,11 @@ What a page tried, and what it got. The control is the same page with WebKit's p
 What loaded: a picture, a stylesheet, a font and a script from `../`; a picture, a stylesheet and a script over plain
 `http:`. What a page saves for itself worked.
 
+**Later, on macOS 27.0.1** (GitHub's machine, 2026-12-31): the JSON file imported as a module was read, so WebKit's own
+rules aren't enough on every version. A content rule that loads only `.js` and `.mjs` from disk as scripts stopped it
+with WebKit's protection off, and the page's ordinary scripts still ran. The app loads every HTML file behind it. A
+script with another extension doesn't run.
+
 **Known limits, as in Safari**: a script module stored in its own file doesn't load from disk. A page can tell that a
 picture is there and its dimensions.
 
