@@ -115,6 +115,9 @@ final class PageNavigator {
 
     case .missing(let file):
       message = StatusLine.missing(file, root: root, home: home)
+
+    case .gitFile:
+      message = GitFiles.explanation
     }
   }
 

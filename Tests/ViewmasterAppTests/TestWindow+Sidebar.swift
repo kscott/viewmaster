@@ -25,8 +25,14 @@ extension TestWindow {
     try outline.item(atRow: #require(rowNames.firstIndex(of: name), "There's no “\(name)” in the sidebar."))
   }
 
-  /// Clicks the row with this name, with the mouse.
+  /// Clicks the row with this name, with the mouse, and waits until it's what's selected.
   func clickRow(_ name: String) async throws {
+    try await pressRow(name)
+    try await wait { model.selectedItem?.url.lastPathComponent == name }
+  }
+
+  /// Clicks the row with this name, with the mouse, whatever comes of it.
+  func pressRow(_ name: String) async throws {
     try await wait { rowNames.contains(name) }
     let outline = try outline
     let row = try #require(rowNames.firstIndex(of: name))
@@ -40,7 +46,6 @@ extension TestWindow {
     defer { object_setClass(window, own) }
 
     try click(at: place)
-    try await wait { model.selectedItem?.url.lastPathComponent == name }
   }
 
   /// Presses a key with the keyboard in the sidebar.

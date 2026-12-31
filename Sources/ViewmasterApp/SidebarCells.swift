@@ -96,6 +96,10 @@ final class SidebarCellView: NSTableCellView {
     nameAtEdge.isActive = isHeading
     badge.isHidden = row.item?.isLink != true
     showMarker(row.marker)
+    isDimmed = row.marker == .closed
+
+    // VoiceOver says it's dimmed. The field stays enabled, since AppKit draws a disabled one's name in white.
+    name.setAccessibilityEnabled(!isDimmed)
 
     // The outline styles a group row's `textField` its own way on every layout. Styling it back made
     // each layout ask for another, until AppKit stopped the app (#130), so a heading has none.
@@ -140,15 +144,19 @@ final class SidebarCellView: NSTableCellView {
   /// The font size the marker was last drawn for.
   private var markerFontSize = 0.0
 
+  /// Whether the item can't be opened, which makes its icon and name gray.
+  private var isDimmed = false
+
   /// A gray padlock for a folder that can't be read; a larger U-turn, naming where it leads, for
   /// one that links back to a folder holding it (`docs/spec.md`). The chevron is the outline's own.
   private func showMarker(_ kind: OutlineRow.Marker) {
-    marker.isHidden = kind == .none || kind == .chevron
+    marker.isHidden = [.none, .chevron, .closed].contains(kind)
     markerFontSize = 0
 
     switch kind {
     case .none,
-         .chevron:
+         .chevron,
+         .closed:
       markerSymbol = nil
       marker.toolTip = nil
 
@@ -190,12 +198,17 @@ final class SidebarCellView: NSTableCellView {
       ?? NSImage(systemSymbolName: "doc", accessibilityDescription: nil)
 
     textField?.stringValue = name
-    textField?.textColor = .labelColor
+    textField?.textColor = isDimmed ? .tertiaryLabelColor : .labelColor
   }
 
-  /// The accent on a plain row; white on the selection, like the text beside it.
+  /// The accent on a plain row; white on the selection, like the text beside it; gray when dimmed.
   private func drawTint() {
-    imageView?.contentTintColor = backgroundStyle == .emphasized ? nil : accent
+    if isDimmed {
+      // A shade stronger than the name: its thin lines look fainter (Ken, 2026-12-30: "barely shows up").
+      imageView?.contentTintColor = .secondaryLabelColor
+    } else {
+      imageView?.contentTintColor = backgroundStyle == .emphasized ? nil : accent
+    }
   }
 
 }

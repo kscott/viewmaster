@@ -40,6 +40,13 @@ struct PageNavigatorSpec {
     }
 
     @Test
+    func `a link into git's folder says it isn't shown`() async throws {
+      let window = try await TestWindow(files: ["note.md": "[Config](.git/config)", ".git/config": "[core]"])
+      try await window.clickLink("Config")
+      try await window.waitForStatus("Viewmaster doesn’t show what’s inside “.git”")
+    }
+
+    @Test
     func `a web link goes to its own app`() async throws {
       let window = try await TestWindow(files: ["note.md": "[Web](https://example.com/page)"])
       var opened: URL?

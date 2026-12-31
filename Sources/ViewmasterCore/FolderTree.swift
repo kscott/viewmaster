@@ -1,6 +1,7 @@
 import Foundation
 
-/// The part of one opened folder read so far: each loaded folder's contents, keyed by path.
+/// The part of one opened folder read so far: each loaded folder's contents, keyed by path. It holds
+/// hidden items too, so one that's only hidden is never taken for gone; `Outline` leaves them out.
 public struct FolderTree: Equatable, Sendable {
 
   // MARK: Lifecycle
@@ -95,6 +96,10 @@ public struct FolderTree: Equatable, Sendable {
   private var contentsByPath: [String: FolderContents]
 
   private static func read(_ folder: URL, under root: URL, with reader: FolderReader) -> FolderContents {
+    if [folder, reader.resolvedURL(of: folder)].contains(where: GitFiles.contains) {
+      return .closed
+    }
+
     if let ancestor = loopAncestor(of: folder, under: root, with: reader) {
       return .loop(ancestorName: ancestor.lastPathComponent)
     }

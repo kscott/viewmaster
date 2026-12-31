@@ -23,6 +23,23 @@ enum FileFactsSpec {
     }
   }
 
+  struct GitsOwn {
+    @Test
+    func `git's folder isn't a folder to open`() throws {
+      #expect(try kind(ofFolder: ".git") == .gitFile)
+    }
+
+    @Test(arguments: [".git/config", ".git/hooks/pre-push.sh", ".git"])
+    func `a file of git's isn't shown, run or handed to an app`(name: String) throws {
+      #expect(try kind(ofFile: name) == .gitFile)
+    }
+
+    @Test(arguments: [".gitignore", ".github/ci.yml", ".zshrc"])
+    func `any other hidden text file is shown`(name: String) throws {
+      #expect(try kind(ofFile: name) == .shown)
+    }
+  }
+
   struct Files {
     @Test(arguments: ["plan.md", "notes.txt", "data.json", "App.swift", "budget.csv", "icon.svg", "LICENSE"])
     func `a text file is shown`(name: String) throws {

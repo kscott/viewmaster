@@ -104,6 +104,18 @@ enum SelectionPreviewSpec {
     }
 
     @Test
+    func `a hidden note deleted from a folder the sidebar doesn't list says it was removed`() throws {
+      let notes = try TemporaryFolder()
+      let drafts = try notes.folder(".drafts")
+      let reader = FolderReader()
+      let tree = FolderTree(root: notes.url).loading(notes.url, with: reader).loading(drafts, with: reader)
+
+      let content = try sidebarPreview(drafts.appendingPathComponent("plan.md"), in: tree)
+
+      #expect(content == .problem(PaneProblem(itemName: "plan.md", kind: .missing)))
+    }
+
+    @Test
     func `a note whose folder was deleted names the folder`() throws {
       let notes = try TemporaryFolder()
       let tree = FolderTree(root: notes.url).loading(notes.url, with: FolderReader())
@@ -134,6 +146,60 @@ enum SelectionPreviewSpec {
 
       let reason = "It loops back to “\(notes.url.lastPathComponent)”."
       #expect(content == .problem(PaneProblem(itemName: "again", kind: .unreadable(reason: reason))))
+    }
+  }
+
+  struct HiddenItems {
+    @Test(arguments: [(false, 0, 1), (true, 1, 2)])
+    func `a folder's counts take in hidden items when they show`(isShowing: Bool, folders: Int, files: Int) throws {
+      let notes = try TemporaryFolder()
+      try notes.file("plan.md")
+      try notes.file(".env")
+      try notes.folder(".drafts")
+
+      let content = SelectionPreview.content(
+        for: nil,
+        showingHidden: isShowing,
+        in: FolderTree(root: notes.url),
+        reader: FolderReader(),
+        theme: .success(try theme()),
+      )
+
+      let name = notes.url.lastPathComponent
+      #expect(content == .folderPlaceholder(name: name, folderCount: folders, fileCount: files))
+    }
+  }
+
+  struct GitsOwn {
+    @Test(arguments: [".git", ".git/README.md"])
+    func `git's own isn't shown`(path: String) throws {
+      let notes = try TemporaryFolder()
+      try notes.file(".git/README.md", "# Secret")
+      let item = notes.url.appendingPathComponent(path)
+
+      let content = try sidebarPreview(item, in: FolderTree(root: notes.url))
+
+      #expect(content == .problem(PaneProblem(itemName: item.lastPathComponent, kind: .gitFile)))
+    }
+
+    @Test
+    func `a link by another name to git's own isn't shown`() throws {
+      let notes = try TemporaryFolder()
+      let link = try notes.symlink("history.md", to: notes.file(".git/README.md", "# Secret"))
+
+      let content = try sidebarPreview(link, in: FolderTree(root: notes.url))
+
+      #expect(content == .problem(PaneProblem(itemName: "history.md", kind: .gitFile)))
+    }
+
+    @Test
+    func `a window opened on git's folder doesn't show it`() throws {
+      let notes = try TemporaryFolder()
+      let git = try notes.file(".git/README.md", "# Secret").deletingLastPathComponent()
+
+      let content = try sidebarPreview(nil, in: FolderTree(root: git))
+
+      #expect(content == .problem(PaneProblem(itemName: ".git", kind: .gitFile)))
     }
   }
 

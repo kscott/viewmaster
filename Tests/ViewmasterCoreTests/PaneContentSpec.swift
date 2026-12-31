@@ -27,6 +27,21 @@ enum PaneContentSpec {
     }
   }
 
+  struct CountsItems {
+    @Test
+    func `a folder's placeholder counts its items`() {
+      #expect(PaneContent.folderPlaceholder(name: "Projects", folderCount: 1, fileCount: 2).countsItems)
+    }
+
+    @Test
+    func `a page doesn't`() {
+      let file = URL(fileURLWithPath: "/Notes/plan.md")
+      let page = RenderedPage(id: PageID(item: file, form: .page), html: "", fragment: "", file: file)
+
+      #expect(!PaneContent.page(page).countsItems)
+    }
+  }
+
   struct ContentsSummary {
     @Test
     func `counts read as plurals`() {
@@ -68,6 +83,13 @@ enum PaneContentSpec {
     @Test
     func `a page whose process died says it stopped`() {
       #expect(pageStopped.headline == "The page for “data.json” stopped working")
+    }
+
+    @Test
+    func `git's own says it isn't shown`() {
+      let problem = PaneProblem(itemName: "config", kind: .gitFile)
+
+      #expect(problem.headline == "Viewmaster doesn’t show what’s inside “.git”")
     }
 
     @Test

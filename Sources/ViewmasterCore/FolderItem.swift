@@ -10,6 +10,7 @@ public struct FolderItem: Equatable, Hashable, Sendable {
     name = entry.name
     resolvedURL = entry.resolvedURL
     isLink = entry.isLink
+    isGitFile = GitFiles.contains(entry.url) || GitFiles.contains(entry.resolvedURL)
 
     // A symlink's kind is its target's, whatever the link is called.
     kind = entry.isFolder ? .folder : .file(FileKind(fileName: entry.resolvedURL.lastPathComponent))
@@ -32,8 +33,16 @@ public struct FolderItem: Equatable, Hashable, Sendable {
   /// A symlink: the sidebar badges its icon, as Finder does.
   public let isLink: Bool
 
+  /// Git's own, or a link that leads there: listed, but never opened.
+  public let isGitFile: Bool
+
   public var isFolder: Bool {
     kind == .folder
+  }
+
+  /// By its name alone, as the product spec has it; Finder also hides items marked hidden.
+  public var isHidden: Bool {
+    name.hasPrefix(".")
   }
 
 }

@@ -480,6 +480,179 @@ enum OutlineSpec {
     }
   }
 
+  /// `/notes` holds `.drafts/` (with `idea.md`), `.git/`, `Dots/` (with only `.keep`), `.env` and `plan.md`.
+  struct HiddenItems {
+
+    // MARK: Internal
+
+    @Test
+    func `hidden items are left out`() {
+      #expect(names(showingHidden: false) == ["Dots", "plan.md"])
+    }
+
+    @Test
+    func `hidden items show when the window shows them`() {
+      #expect(names(showingHidden: true) == [".drafts", ".git", "Dots", ".env", "plan.md"])
+    }
+
+    @Test
+    func `a folder open inside the hidden ones is open again when they show`() {
+      #expect(names(expanded: [drafts], showingHidden: true).prefix(2) == [".drafts", "idea.md"])
+    }
+
+    @Test
+    func `a folder holding only hidden items has no chevron while they're hidden`() {
+      #expect(marker(of: dots, showingHidden: false) == OutlineRow.Marker.none)
+    }
+
+    @Test
+    func `a folder holding only hidden items has a chevron when they show`() {
+      #expect(marker(of: dots, showingHidden: true) == .chevron)
+    }
+
+    @Test
+    func `an opened folder holding only hidden items says it's empty while they're hidden`() {
+      let tree = FolderTree(root: notes).replacingContents(of: notes, with: .items([file(env)]))
+
+      #expect(Outline.rows(tree: tree, expanded: []).last == OutlineRow(note: "Empty folder", in: notes, depth: 1))
+    }
+
+    @Test
+    func `a hidden folder not yet read holds nothing up while it's hidden`() {
+      #expect(names(in: draftsUnread, showingHidden: false) == ["Dots", "plan.md"])
+    }
+
+    @Test
+    func `a hidden folder not yet read isn't read while it's hidden`() {
+      #expect(Outline.foldersToLoad(state: WindowState(), tree: draftsUnread).isEmpty)
+    }
+
+    @Test
+    func `the other rows stay until the hidden folders have been read`() {
+      #expect(names(in: draftsUnread, showingHidden: true) == ["Dots", "plan.md"])
+    }
+
+    @Test
+    func `hidden folders are read once they're to show`() {
+      #expect(Outline.foldersToLoad(state: WindowState(showsHiddenItems: true), tree: draftsUnread) == [drafts])
+    }
+
+    @Test
+    func `an open folder never says it's empty while its hidden folders are read`() {
+      let deep = dots.appendingPathComponent(".deep", isDirectory: true)
+      let unread = tree.replacingContents(of: dots, with: .items([folder(deep)]))
+
+      #expect(names(in: unread, expanded: [dots], showingHidden: true) == [".drafts", ".git", "Dots", ".env", "plan.md"])
+    }
+
+    /// Or the page of a hidden note deleted from the disk would stay blank.
+    @Test
+    func `the folders above the selection are read though they're hidden`() {
+      let state = WindowState(selection: drafts.appendingPathComponent("idea.md"))
+
+      #expect(Outline.foldersToLoad(state: state, tree: draftsUnread) == [drafts])
+    }
+
+    @Test
+    func `a folder above the selection that's to be read anyway is read once`() {
+      let state = WindowState(selection: drafts.appendingPathComponent("idea.md"), showsHiddenItems: true)
+
+      #expect(Outline.foldersToLoad(state: state, tree: draftsUnread) == [drafts])
+    }
+
+    // MARK: Private
+
+    private let drafts = notes.appendingPathComponent(".drafts", isDirectory: true)
+    private let dots = notes.appendingPathComponent("Dots", isDirectory: true)
+    private let git = notes.appendingPathComponent(".git", isDirectory: true)
+    private let env = notes.appendingPathComponent(".env")
+
+    private var draftsUnread: FolderTree {
+      FolderTree(root: notes)
+        .replacingContents(of: notes, with: .items([folder(drafts), folder(git), folder(dots), file(env), file(plan)]))
+        .replacingContents(of: git, with: .closed)
+        .replacingContents(of: dots, with: .items([file(dots.appendingPathComponent(".keep"))]))
+    }
+
+    private var tree: FolderTree {
+      draftsUnread.replacingContents(of: drafts, with: .items([file(drafts.appendingPathComponent("idea.md"))]))
+    }
+
+    private func marker(of folder: URL, showingHidden: Bool) -> OutlineRow.Marker? {
+      Outline.rows(tree: tree, expanded: [], showingHidden: showingHidden).first { $0.item?.url == folder }?.marker
+    }
+
+    private func names(in tree: FolderTree? = nil, expanded: Set<URL> = [], showingHidden: Bool) -> [String] {
+      Outline.rows(tree: tree ?? self.tree, expanded: expanded, showingHidden: showingHidden).compactMap(\.item?.name)
+    }
+
+  }
+
+  /// `/notes` holds `.git/` between `.a/` and `plan.md`.
+  struct GitsOwn {
+
+    // MARK: Internal
+
+    @Test
+    func `git's folder is marked closed`() {
+      #expect(rows.first { $0.item?.url == git }?.marker == .closed)
+    }
+
+    @Test
+    func `git's file, as in a worktree, is marked closed`() {
+      let tree = FolderTree(root: notes).replacingContents(of: notes, with: .items([file(git)]))
+
+      #expect(Outline.rows(tree: tree, expanded: [], showingHidden: true).last?.marker == .closed)
+    }
+
+    @Test(arguments: [false, true])
+    func `clicking git's folder changes nothing`(holdingCommand: Bool) throws {
+      let row = try #require(rows.first { $0.item?.url == git })
+      let state = WindowState(selection: plan)
+
+      #expect(Outline.clicked(row, state: state, holdingCommand: holdingCommand) == state)
+    }
+
+    @Test
+    func `down passes over git's folder`() {
+      #expect(Outline.key(.down, state: WindowState(selection: first), rows: rows).selection == plan)
+    }
+
+    @Test
+    func `up passes over git's folder`() {
+      #expect(Outline.key(.up, state: WindowState(selection: plan), rows: rows).selection == first)
+    }
+
+    @Test
+    func `down stays on the last item before git's when nothing comes after`() {
+      let rows = Array(rows.dropLast())
+
+      #expect(Outline.key(.down, state: WindowState(selection: first), rows: rows).selection == first)
+    }
+
+    @Test
+    func `a window opened on git's folder lists nothing`() {
+      let tree = FolderTree(root: git).replacingContents(of: git, with: .closed)
+
+      #expect(Outline.rows(tree: tree, expanded: [], showingHidden: true).isEmpty)
+    }
+
+    // MARK: Private
+
+    private let first = notes.appendingPathComponent(".a", isDirectory: true)
+    private let git = notes.appendingPathComponent(".git", isDirectory: true)
+
+    private var rows: [OutlineRow] {
+      let tree = FolderTree(root: notes)
+        .replacingContents(of: notes, with: .items([folder(first), folder(git), file(plan)]))
+        .replacingContents(of: first, with: .items([]))
+        .replacingContents(of: git, with: .closed)
+
+      return Outline.rows(tree: tree, expanded: [], showingHidden: true)
+    }
+
+  }
+
   // MARK: Private
 
   private static let notes = URL(fileURLWithPath: "/notes", isDirectory: true)

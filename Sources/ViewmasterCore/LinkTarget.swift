@@ -22,6 +22,9 @@ public enum LinkTarget: Equatable, Sendable {
 
   case missing(URL)
 
+  /// It leads to git's own files, which Viewmaster doesn't show: say so.
+  case gitFile
+
   // MARK: Lifecycle
 
   /// `link` is the address the page gave, `page` the file it shows and `root` the opened folder.
@@ -50,6 +53,8 @@ public enum LinkTarget: Equatable, Sendable {
       self = .showInFinder(facts.url)
     case .other:
       self = .openInApp(facts.url)
+    case .gitFile:
+      self = .gitFile
     case .shown,
          .folder:
       self = Self.shown(facts, heading: heading, page: page, root: root, reader: reader)

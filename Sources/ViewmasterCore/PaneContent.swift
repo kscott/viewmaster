@@ -37,6 +37,18 @@ public enum PaneContent: Equatable, Sendable {
     }
   }
 
+  /// Whether it says how many items a folder has, which changes with the items the sidebar lists.
+  public var countsItems: Bool {
+    switch self {
+    case .folderPlaceholder: true
+    case .page,
+         .noPreview,
+         .problem,
+         .noFolderOpen,
+         .notReadYet: false
+    }
+  }
+
   /// What a placeholder folder holds, in words: "2 folders, 1 file".
   public static func contentsSummary(folderCount: Int, fileCount: Int) -> String {
     "\(counted(folderCount, "folder")), \(counted(fileCount, "file"))"
@@ -79,6 +91,9 @@ public struct PaneProblem: Error, Equatable, Sendable {
 
     /// WebKit's process for the page died, as it can on a huge one.
     case pageStopped
+
+    /// Git's own, which Viewmaster never shows.
+    case gitFile
   }
 
   public let itemName: String
@@ -94,6 +109,7 @@ public struct PaneProblem: Error, Equatable, Sendable {
     case .tooBig: "“\(itemName)” is too big to show"
     case .themeMissing: "Viewmaster’s theme file “\(itemName)” is missing"
     case .pageStopped: "The page for “\(itemName)” stopped working"
+    case .gitFile: GitFiles.explanation
     }
   }
 
@@ -106,7 +122,8 @@ public struct PaneProblem: Error, Equatable, Sendable {
     case .missing,
          .folderMissing,
          .empty,
-         .tooBig: nil
+         .tooBig,
+         .gitFile: nil
     }
   }
 

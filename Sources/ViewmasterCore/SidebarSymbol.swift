@@ -9,8 +9,13 @@ public enum SidebarSymbol {
 
   // MARK: Public
 
-  /// A system symbol name; `doc`, a plain page, for a kind not on the list.
+  /// A system symbol name; `doc`, a plain page, for a kind not on the list. Git's own gets a line
+  /// with a branch, since a folder looks like something to click (Ken, 2026-12-30).
   public static func name(for item: FolderItem) -> String {
+    guard !item.isGitFile else {
+      return "arrow.triangle.pull"
+    }
+
     guard !item.isFolder else {
       return "folder"
     }

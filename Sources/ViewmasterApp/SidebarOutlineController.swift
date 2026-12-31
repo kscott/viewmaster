@@ -141,6 +141,11 @@ final class SidebarOutlineController: NSViewController, NSOutlineViewDataSource,
   private var shownSelection: URL?
   private var hasFocused = false
 
+  /// How far down the sidebar he's scrolled, to just under the toolbar.
+  private var topInView: Double {
+    outline.enclosingScrollView.map { $0.contentView.bounds.minY + $0.contentInsets.top } ?? 0
+  }
+
   @objc
   private func didClickRow() {
     let clicked = outline.clickedRow
@@ -163,12 +168,50 @@ final class SidebarOutlineController: NSViewController, NSOutlineViewDataSource,
       isShowingModel = true
       defer { isShowingModel = false }
 
+      let places = placesInView()
       outline.reloadData()
       matchExpansion()
+      restore(places)
       matchSelection()
     } onChange: { [weak self] in
       Task { @MainActor in self?.showModel() }
     }
+  }
+
+  /// The rows from the top of what he can see down, each with how far below that top it is. The top is
+  /// under the toolbar, which the sidebar scrolls behind.
+  private func placesInView() -> [(entry: Entry, distance: Double)] {
+    let top = topInView
+    return (0..<outline.numberOfRows).compactMap { row in
+      let bounds = outline.rect(ofRow: row)
+      guard bounds.maxY > top, let entry = outline.item(atRow: row) as? Entry else {
+        return nil
+      }
+
+      return (entry, bounds.minY - top)
+    }
+  }
+
+  /// Scrolls so that the first of `places` still listed is where it was, though rows above it came or
+  /// went (spec 010, FR-006).
+  private func restore(_ places: [(entry: Entry, distance: Double)]) {
+    guard
+      let clip = outline.enclosingScrollView?.contentView,
+      let place = places.first(where: { outline.row(forItem: $0.entry) >= 0 })
+    else {
+      return
+    }
+
+    let distance = outline.rect(ofRow: outline.row(forItem: place.entry)).minY - topInView
+    guard distance != place.distance else {
+      return
+    }
+
+    outline.tile()
+    var bounds = clip.bounds
+    bounds.origin.y += distance - place.distance
+    clip.scroll(to: clip.constrainBoundsRect(bounds).origin)
+    outline.enclosingScrollView?.reflectScrolledClipView(clip)
   }
 
   /// Rows come depth-first, so the heading opens before the folders under it.
@@ -184,10 +227,10 @@ final class SidebarOutlineController: NSViewController, NSOutlineViewDataSource,
   }
 
   /// The selection's row, scrolled to when it changes; with nothing selected, no row, the heading
-  /// included, as in Mail.
+  /// included, as in Mail. Git's own is never highlighted, though a file handed in can lead there.
   private func matchSelection() {
     let selection = model.state.selection
-    let selected = model.rows.first { selection != nil && $0.item?.url == selection }
+    let selected = model.rows.first { selection != nil && $0.item?.url == selection && $0.canSelect }
     let index = selected.map { outline.row(forItem: entry(for: $0)) } ?? -1
 
     guard index >= 0 else {

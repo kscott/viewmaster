@@ -47,6 +47,16 @@ enum LinkTargetSpec {
     }
   }
 
+  struct GitsOwn {
+    @Test(arguments: [".git", ".git/config"])
+    func `a link to git's own goes nowhere`(address: String) throws {
+      let notes = try TemporaryFolder()
+      try notes.file(".git/config")
+
+      #expect(try target(address, in: notes) == .gitFile)
+    }
+  }
+
   struct InThePage {
     @Test
     func `a footnote link goes to the footnote`() throws {
