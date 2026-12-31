@@ -64,7 +64,7 @@ A second one gave a menu the key ⌘⇧. as the keyboard sends it, with no windo
 ### The row at the top of the sidebar stays at the top
 
 - "The same place" (User Story 1) can't mean the same distance down when rows come and go above. If the top row is
-  itself going away, the next one that stays takes its place.
+  itself going away, the next one that stays keeps its own place on the screen.
 - It applies to every redraw, so files added on disk no longer push the sidebar along either.
 
 ### The menu item needs nothing special for the Open dialog

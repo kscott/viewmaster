@@ -102,6 +102,7 @@ struct SidebarOutlineControllerSpec {
       let window = try await showingIdea()
       window.model.toggleHiddenItems()
       try await window.wait { window.selectedRow == nil && !window.rowNames.contains(".drafts") }
+      #expect(window.model.shownItem?.lastPathComponent == "idea.md")
       try await window.waitForPage("document.querySelector('h1')?.textContent", toBe: "Idea")
     }
 

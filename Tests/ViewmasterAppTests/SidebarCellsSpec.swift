@@ -44,7 +44,17 @@ struct SidebarCellsSpec {
       let window = try await TestWindow(files: ["note.md": "# Note", ".git/config": "[core]", ".drafts/idea.md": ""])
       window.model.toggleHiddenItems()
       try await window.wait { window.rowNames.contains(".git") }
-      #expect(window.colors(inRow: ".git") == [.disabledControlTextColor, .disabledControlTextColor])
+      #expect(window.colors(inRow: ".git") == [.tertiaryLabelColor, .tertiaryLabelColor])
+    }
+
+    /// In the sidebar AppKit draws a disabled name in white, whatever its color, though not when a test
+    /// has it draw itself.
+    @Test
+    func `git's folder keeps its name's field enabled, so the gray is drawn`() async throws {
+      let window = try await TestWindow(files: ["note.md": "# Note", ".git/config": "[core]"])
+      window.model.toggleHiddenItems()
+      try await window.wait { window.rowNames.contains(".git") }
+      #expect(window.textField(inRow: ".git")?.isEnabled == true)
     }
 
     @Test

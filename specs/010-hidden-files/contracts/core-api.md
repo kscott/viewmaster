@@ -5,6 +5,8 @@ Shapes, not final code. Rules are in [data-model.md](../data-model.md).
 ```swift
 /// Whether a path is git's own: `.git`, or anything inside it.
 public enum GitFiles {
+  /// The words below.
+  static let explanation: String
   static func contains(_ url: URL) -> Bool
 }
 
@@ -45,9 +47,8 @@ extension PaneContent {
 }
 
 extension FileFacts { enum Kind { case gitFile } }
-public enum LinkTarget { case gitFile(URL) }
+public enum LinkTarget { case gitFile }
 extension PaneProblem { enum Kind { case gitFile } }
-extension StatusLine { static var gitFile: String }
 ```
 
 **The words**, in the status bar and on the page alike: "Viewmaster doesn’t show what’s inside “.git”".
@@ -67,5 +68,5 @@ extension StatusLine { static var gitFile: String }
 - **`WindowState`**: stored and read back; state stored before this; nothing else changes with it.
 - **`SelectionPreview`**: counts both ways; a hidden note deleted from a folder the sidebar never listed; `.git`, a file
   inside it, and a link to it.
-- **`FileFacts`, `LinkTarget`, `OpenDialogChoice`, `OpenRequest`, `StatusLine`**: `.git` and a file inside it; other hidden
+- **`FileFacts`, `LinkTarget`, `OpenDialogChoice`, `OpenRequest`**: `.git` and a file inside it; other hidden
   files as before.
