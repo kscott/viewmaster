@@ -66,6 +66,41 @@ struct PageDialogsSpec {
 
   @MainActor
   struct Refusals {
+    /// WebKit doesn't offer the test's page a camera, so the app is asked here as WebKit would ask it.
+    @Test(arguments: [WKMediaCaptureType.camera, .microphone, .cameraAndMicrophone])
+    func `the app refuses the camera and the microphone when it's asked`(type: WKMediaCaptureType) async throws {
+      let (pane, _) = try await PageDialogsSpec.pane()
+      let frame = try await PageDialogsSpec.frame(of: pane)
+      var decision: WKPermissionDecision?
+
+      try pane.page.uiDelegate?.webView?(
+        pane.page,
+        requestMediaCapturePermissionFor: frame.securityOrigin,
+        initiatedByFrame: frame,
+        type: type,
+        decisionHandler: { decision = $0 },
+      )
+
+      #expect(decision == .deny)
+    }
+
+    @Test
+    @available(macOS 27, *)
+    func `the app refuses his location when it's asked`() async throws {
+      let (pane, _) = try await PageDialogsSpec.pane()
+      let frame = try await PageDialogsSpec.frame(of: pane)
+      var decision: WKPermissionDecision?
+
+      try pane.page.uiDelegate?.webView?(
+        pane.page,
+        requestGeolocationPermissionFor: frame.securityOrigin,
+        initiatedByFrame: frame,
+        decisionHandler: { decision = $0 },
+      )
+
+      #expect(decision == .deny)
+    }
+
     @Test
     func `a page gets neither the camera nor the microphone`() async throws {
       let (pane, _) = try await PageDialogsSpec.pane()
@@ -88,6 +123,24 @@ struct PageDialogsSpec {
 
     /// Whether he checks the box that stops messages, where there is one.
     var stops = false
+  }
+
+  /// Keeps the frame a message came from, which only WebKit can make.
+  private final class FrameCatcher: NSObject, WKScriptMessageHandler {
+    private(set) var frame: WKFrameInfo?
+
+    func userContentController(_: WKUserContentController, didReceive message: WKScriptMessage) {
+      frame = message.frameInfo
+    }
+  }
+
+  @MainActor
+  private static func frame(of pane: QuietPane) async throws -> WKFrameInfo {
+    let catcher = FrameCatcher()
+    try pane.page.configuration.userContentController.add(catcher, name: "frameCatcher")
+    try await pane.run("window.webkit.messageHandlers.frameCatcher.postMessage(1)")
+    try await pane.wait { catcher.frame != nil }
+    return try #require(catcher.frame)
   }
 
   @MainActor

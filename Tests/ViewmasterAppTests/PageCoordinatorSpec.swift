@@ -66,12 +66,30 @@ struct PageCoordinatorSpec {
       pane.model.resize(.step(.bigger))
       try await pane.select("other.html")
       pane.model.navigator.go(.back)
-      try await pane.wait { try pane.shownName == "page.html" && pane.page.pageZoom == 1.15 }
+      try await pane.waitToShow("page.html")
+      #expect(try pane.page.pageZoom == 1.15)
     }
   }
 
   @MainActor
   struct Trouble {
+    @Test
+    func `an HTML file that's gone by the time it's loaded says so`() async throws {
+      let pane = try await QuietPane(files: ["page.html": "<p>Page"])
+      let gone = pane.folder.file("gone.html")
+      let page = RenderedPage(id: PageID(item: gone, form: .page), contents: .file(version: "", script: ""), file: gone)
+      try #require(pane.page.navigationDelegate as? PageCoordinator).show(page, in: pane.page)
+
+      try await pane.wait {
+        switch pane.model.content {
+        case .problem(let problem):
+          problem.itemName == "gone.html"
+        default:
+          false
+        }
+      }
+    }
+
     @Test
     func `a page whose process ended loads again, once`() async throws {
       let pane = try await QuietPane(files: ["page.html": "<p>Page"])

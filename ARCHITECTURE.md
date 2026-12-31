@@ -399,7 +399,8 @@ over its `Surroundings` through a task-local. An app runs once per process, so e
 `ViewmasterAppSpec` or an extension of it, which takes turns with the other window tests.
 
 **2026-12-27 — The coverage threshold is for all the code (#128).** 98% of the lines of Core, the app, the release
-tool and the page's scripts together, and of Core on its own. Swift can't see JavaScript, so the app's tests load a
+tool and the page's scripts together, and since 2026-12-30 of each on its own: the total had hidden page scripts at
+97.2%. Swift can't see JavaScript, so the app's tests load a
 copy of the scripts that counts its own lines (`scripts/page-coverage`). Sparkle's updater is
 one that's never started (`TestUpdater`), so no test shows its alerts or goes to the network. (Ken: "why are we only maintaining quality on a
 subset of the code??")

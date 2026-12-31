@@ -83,7 +83,7 @@ struct HostilePageSpec {
       ])
 
       try await pane.page.click("Go")
-      try await pane.wait { pane.model.selectedItem?.name == "other.html" }
+      try await pane.waitToShow("other.html")
     }
 
     @Test

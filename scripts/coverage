@@ -2,8 +2,8 @@
 # coverage — run the tests with coverage, report every part of the code, and fail under the threshold.
 #
 # Ken's threshold (98) is for all the code: Core, the app, the release tool and the page's own
-# scripts (Ken, 2026-12-27, #128). Core is held to it on its own as well, as it was before, so the rest
-# can't make up for it. It goes up when it can; it comes down, or leaves a part out, only with Ken's say-so.
+# scripts (Ken, 2026-12-27, #128). Each is held to it on its own, so the rest can't make up for it (Ken,
+# 2026-12-30). It goes up when it can; it comes down, or leaves a part out, only with Ken's say-so.
 #
 # Swift can't see JavaScript, so the app tests load a copy of the page's scripts that counts its own
 # lines (scripts/page-coverage, for tests only).
@@ -94,8 +94,8 @@ for part, (covered, count) in totals.items():
 everything = percent(sum(c for c, _ in totals.values()), sum(n for _, n in totals.values()))
 print(f"{everything:6.1f}%  All the code (the threshold is {threshold:.0f}%)")
 
-held = {"All the code's": everything, "ViewmasterCore's": percent(*totals["ViewmasterCore"])}
-low = [f"{whose} coverage, {share:.2f}%, is below the threshold, {threshold:.0f}%." for whose, share in held.items() if share < threshold]
+held = {part: percent(*lines) for part, lines in totals.items()} | {"All the code": everything}
+low = [f"{part}: {share:.2f}% is below the threshold, {threshold:.0f}%." for part, share in held.items() if share < threshold]
 if low:
     sys.exit("\n".join(low))
 PY

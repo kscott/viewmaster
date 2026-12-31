@@ -1,8 +1,8 @@
-import Foundation
+import AppKit
 import Testing
-import ViewmasterCore
 import WebKit
 @testable import ViewmasterApp
+@testable import ViewmasterCore
 
 /// What `page.js` does beside an HTML file (spec 011, contracts/page-script.md).
 @Suite(.oneAtATime)
@@ -49,6 +49,17 @@ struct PageJSSpec {
       try await pane.waitForPage(background, toBe: tint)
     }
 
+    /// Found out only when the fade ends: nothing on the page's own elements changes. A window that never
+    /// appears draws no frames to fade in, so the test says when it's over.
+    @Test
+    func `it goes once a background has faded in`() async throws {
+      let pane = try await QuietPane(files: ["page.html": "<style>p { margin: 0 }</style><p>Fades"], isDark: true)
+      try await pane.waitForPage(background, toBe: tint)
+      try await pane.run("document.styleSheets[0].insertRule('body { background-color: white }')")
+      try await pane.run("document.body.dispatchEvent(new TransitionEvent('transitionend', { bubbles: true }))")
+      try await pane.waitForPage(background, toBe: "rgba(0, 0, 0, 0)")
+    }
+
     @Test
     func `it follows the Mac to dark mode`() async throws {
       let pane = try await QuietPane(files: ["page.html": "<p>Plain"], isDark: false)
@@ -63,7 +74,7 @@ struct PageJSSpec {
     func `a link to another page is followed`() async throws {
       let pane = try await QuietPane(files: ["page.html": "<a href=\"other.html\">Other</a>", "other.html": "<p>Other"])
       try await pane.page.click("Other")
-      try await pane.wait { pane.shownName == "other.html" }
+      try await pane.waitToShow("other.html")
     }
 
     @Test
@@ -101,6 +112,26 @@ struct PageJSSpec {
       try await pane.waitForPage("window.scrollY", toBe: "0")
     }
 
+    /// The page cancels the menu, so none shows, and goes there itself as Open Link would.
+    @Test
+    func `the link he opened a menu on is followed, however long he takes to pick it`() async throws {
+      let html = "<body oncontextmenu=\"event.preventDefault(); document.title = 'Menu'\"><a href=\"other.html\">Other</a>"
+      let pane = try await QuietPane(files: ["page.html": html, "other.html": "<p>Other"])
+      try await pane.page.rightClick("Other")
+      try await pane.waitForPage("document.title", toBe: "Menu")
+      try await Task.sleep(for: .seconds(PageAction.leadsFor + 0.1))
+      try await pane.run("location = 'other.html'")
+      try await pane.waitToShow("other.html")
+    }
+
+    @Test
+    func `his click in a frame can take the whole page somewhere`() async throws {
+      let button = "<button style='width: 100%; height: 100px' onclick='top.location = &quot;other.html&quot;'>Go</button>"
+      let pane = try await QuietPane(files: ["page.html": "<iframe srcdoc=\"\(button)\"></iframe>", "other.html": "<p>Other"])
+      try await pane.page.clickFrame()
+      try await pane.waitToShow("other.html")
+    }
+
     @Test
     func `the link pointed at is told, in a drawing too`() async throws {
       let drawing = "<svg xmlns:xlink=\"http://www.w3.org/1999/xlink\"><a xlink:href=\"other.html\"><text>Other</text></a></svg>"
@@ -119,7 +150,20 @@ struct PageJSSpec {
       try await pane.wait { pane.model.place != nil }
       try await pane.select("other.html")
       pane.model.navigator.go(.back)
-      try await pane.wait { pane.shownName == "page.html" }
+      try await pane.waitToShow("page.html")
+      try await pane.waitForPage("window.scrollY", toBe: "700")
+    }
+
+    @Test
+    func `a page too short to go to the place goes there once its pictures are in`() async throws {
+      let web = try await SilentServer()
+      let html = "<img src=\"\(try web.address(of: "slow.svg"))\">"
+      let pane = try await QuietPane(files: ["other.html": "<p>Other", "page.html": html])
+      let place = PageStart.place(offset: PageOffset(down: 700), size: .normal)
+      pane.model.navigator.didAsk(for: pane.folder.file("page.html"), start: place)
+      try await pane.waitToShow("page.html")
+      try await pane.wait { web.wasAsked }
+      web.answer(withDrawing: "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"10\" height=\"3000\"/>")
       try await pane.waitForPage("window.scrollY", toBe: "700")
     }
 

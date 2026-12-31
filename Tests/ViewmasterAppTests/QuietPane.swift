@@ -77,6 +77,12 @@ final class QuietPane {
     try await waitForPage()
   }
 
+  /// Waits until this file's page has been gone to, and has loaded.
+  func waitToShow(_ name: String, sourceLocation: SourceLocation = #_sourceLocation) async throws {
+    try await wait(sourceLocation: sourceLocation) { model.selectedItem?.name == name && shownName == name }
+    try await waitForPage()
+  }
+
   func waitForPage() async throws {
     try await wait {
       model.page?.id == model.documentID && !model.loader.isPageBusy && finder.script.page?.isHidden == false
