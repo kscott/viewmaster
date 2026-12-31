@@ -7,7 +7,8 @@ import WebKit
 /// An HTML file someone else made, whose script tries to get at other files, at the app, and somewhere else
 /// (spec 011, FR-004 to FR-006). Each way of reading a file is also tried with WebKit's protection off, where
 /// it has to work, or the test would prove nothing.
-enum HostilePageSpec {
+@Suite(.oneAtATime)
+struct HostilePageSpec {
 
   // MARK: Internal
 

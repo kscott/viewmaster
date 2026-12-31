@@ -4,7 +4,8 @@ import WebKit
 @testable import ViewmasterApp
 
 /// The messages are answered by the test and never shown.
-enum PageDialogsSpec {
+@Suite(.oneAtATime)
+struct PageDialogsSpec {
 
   // MARK: Internal
 

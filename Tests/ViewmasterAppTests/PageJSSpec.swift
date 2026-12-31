@@ -5,7 +5,8 @@ import WebKit
 @testable import ViewmasterApp
 
 /// What `page.js` does beside an HTML file (spec 011, contracts/page-script.md).
-enum PageJSSpec {
+@Suite(.oneAtATime)
+struct PageJSSpec {
 
   // MARK: Internal
 

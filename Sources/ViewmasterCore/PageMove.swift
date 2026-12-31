@@ -10,7 +10,9 @@ public struct PageMove: Equatable, Sendable {
   /// `isHis` that he did something just now that led there (`PageAction`).
   public init(to address: URL, from page: URL, isInFrame: Bool, isHis: Bool) {
     // What follows the path is the page's own business: a heading, or something for its script.
-    let isWithinPage = address.scheme == page.scheme && address.path == page.path
+    // `about:blank` has a path or none, depending on whose URL it is.
+    let isSamePath = address.scheme == page.scheme && address.path == page.path
+    let isWithinPage = isSamePath || address.absoluteString == page.absoluteString
 
     if isInFrame {
       answer = .goAhead

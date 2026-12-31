@@ -6,7 +6,8 @@ import WebKit
 
 /// How an HTML file loads, zooms, and comes back from trouble (spec 011). `PageViewSpec` has the pages
 /// Viewmaster writes.
-enum PageCoordinatorSpec {
+@Suite(.oneAtATime)
+struct PageCoordinatorSpec {
   @MainActor
   struct Loading {
     @Test

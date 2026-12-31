@@ -3,7 +3,8 @@ import ViewmasterCore
 import WebKit
 @testable import ViewmasterApp
 
-enum WebViewSetupSpec {
+@Suite(.oneAtATime)
+struct WebViewSetupSpec {
   @MainActor
   struct SavedByPages {
     @Test

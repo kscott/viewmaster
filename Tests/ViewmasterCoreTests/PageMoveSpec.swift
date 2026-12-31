@@ -18,6 +18,17 @@ enum PageMoveSpec {
     }
   }
 
+  struct Blank {
+    /// WebKit's `about:blank` has no path, and Swift's has one.
+    @Test
+    func `a page with no address of its own loads`() throws {
+      let blank = try #require(URL(string: "about:blank"))
+      let webKits = try #require(NSURL(string: "about:blank")) as URL
+
+      #expect(PageMove(to: webKits, from: blank, isInFrame: false, isHis: false).answer == .goAhead)
+    }
+  }
+
   struct AtHisClick {
     @Test(arguments: ["file:///site/other.html", "https://example.com/"])
     func `anywhere else is a link he followed`(address: String) throws {
