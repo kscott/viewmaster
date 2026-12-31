@@ -17,6 +17,9 @@ public enum FileKind: Equatable, Hashable, Sendable {
   /// Shown as a picture.
   case picture(PictureFormat)
 
+  /// An HTML file, shown as the page it makes (spec 011).
+  case webPage
+
   /// No extension, and no name that says: its first line decides, once it's opened (spec 007, FR-005).
   case undetermined
 
@@ -56,7 +59,7 @@ public enum FileKind: Equatable, Hashable, Sendable {
 
   /// Whether Viewmaster shows it itself, on a page.
   var isShown: Bool {
-    isText || self == .picture(.bitmap)
+    isText || self == .picture(.bitmap) || self == .webPage
   }
 
   /// Whether its page is made from its text.
@@ -69,6 +72,7 @@ public enum FileKind: Equatable, Hashable, Sendable {
          .picture(.svg),
          .undetermined: true
     case .picture(.bitmap),
+         .webPage,
          .pdf,
          .other: false
     }
@@ -84,6 +88,9 @@ public enum FileKind: Equatable, Hashable, Sendable {
     "tsv": .delimited(.tab),
     "pdf": .pdf,
     "svg": .picture(.svg),
+    "html": .webPage,
+    "htm": .webPage,
+    "xhtml": .webPage,
   ]
   .merging(
     markdownExtensions.map { ($0, .markdown) }

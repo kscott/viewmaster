@@ -115,8 +115,8 @@ public enum SelectionPreview {
 
     let items = FolderListing.listed(FolderListing.items(from: entries), showingHidden: showingHidden)
     switch FolderLanding(items: items, folderName: folder.lastPathComponent) {
-    case .file(let landingPage):
-      return maker.content(of: landingPage, kind: .markdown, id: PageID(item: folder, form: form))
+    case .file(let landingPage, let kind):
+      return maker.content(of: landingPage, kind: kind, id: PageID(item: folder, form: form))
     case .placeholder(let name, let folderCount, let fileCount):
       return .folderPlaceholder(name: name, folderCount: folderCount, fileCount: fileCount)
     }

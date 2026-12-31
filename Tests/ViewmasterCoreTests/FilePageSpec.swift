@@ -114,8 +114,48 @@ enum FilePageSpec {
     }
   }
 
+  struct WebPages {
+    @Test
+    func `an HTML file is its own page`() throws {
+      #expect(try page("mockup.html", "<p>Hi").isFile)
+    }
+
+    @Test
+    func `its page zooms, and has a source to switch to`() throws {
+      let page = try page("mockup.html", "<p>Hi")
+
+      #expect(page.sizing == .page && page.hasSource)
+    }
+
+    @Test
+    func `its source is its markup, in the encoding it names`() throws {
+      let folder = try TemporaryFolder()
+      let markup = try #require("<meta charset=\"shift_jis\">日本".data(using: .shiftJIS))
+      let file = try folder.data("old.html", markup)
+
+      #expect(try page(of: file, kind: .webPage, form: .source).fragment.contains("日本"))
+    }
+
+    @Test
+    func `an HTML file saved again is loaded again`() throws {
+      let folder = try TemporaryFolder()
+      let before = try page(of: folder.file("mockup.html", "<p>Hi"), kind: .webPage)
+      let after = try page(of: folder.file("mockup.html", "<p>Hello"), kind: .webPage)
+
+      #expect(after.change(from: before) == .load)
+    }
+
+    @Test
+    func `a link by another name is loaded as its target, whose name says what it is`() throws {
+      let folder = try TemporaryFolder()
+      let link = try folder.symlink("latest", to: folder.file("mockup.html", "<p>Hi"))
+
+      #expect(try page(of: link, kind: .webPage).file.lastPathComponent == "mockup.html")
+    }
+  }
+
   struct Problems {
-    @Test(arguments: ["plan.md", "films.csv", "run", "photo.png"])
+    @Test(arguments: ["plan.md", "films.csv", "run", "photo.png", "mockup.html"])
     func `an empty file says it's empty`(name: String) throws {
       #expect(try content(name, "") == .problem(PaneProblem(itemName: name, kind: .empty)))
     }
@@ -182,11 +222,15 @@ enum FilePageSpec {
     try page(in: content(name, text, form: form, limits: limits))
   }
 
-  /// The page of an image at `file`, or a link to one.
-  private static func page(of file: URL) throws -> RenderedPage {
+  /// The page of an image at `file`, or another kind, or a link to one.
+  private static func page(
+    of file: URL,
+    kind: FileKind = .picture(.bitmap),
+    form: PageID.Form = .page,
+  ) throws -> RenderedPage {
     let theme = try ThemeFiles(theme: .github, resources: Bundle.module.bundleURL.deletingLastPathComponent())
     let maker = FilePage(reader: FolderReader(), theme: theme)
-    return try page(in: maker.content(of: file, kind: .picture(.bitmap), id: PageID(item: file, form: .page)))
+    return try page(in: maker.content(of: file, kind: kind, id: PageID(item: file, form: form)))
   }
 
   private static func page(in content: PaneContent) throws -> RenderedPage {

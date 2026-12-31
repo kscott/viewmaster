@@ -42,7 +42,12 @@ public struct StatusLine: Equatable, Sendable {
 
     let heading = LinkTarget.heading(in: file).map { "#\($0)" } ?? ""
 
-    if file.fragment != nil, let page, FolderTree.key(file) == FolderTree.key(page.deletingLastPathComponent()) {
+    // In a note `#id` comes as a link to its folder, in an HTML file as one to the file itself.
+    if
+      file.fragment != nil,
+      let page,
+      [page, page.deletingLastPathComponent()].map(FolderTree.key).contains(FolderTree.key(file))
+    {
       return page.lastPathComponent + heading
     }
 

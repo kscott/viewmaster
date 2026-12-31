@@ -52,7 +52,11 @@ struct PageViewSpec {
       page.navigationDelegate = coordinator
 
       coordinator.show(
-        RenderedPage(id: PageID(item: folder.url, form: .page), html: "", fragment: "", file: folder.url),
+        RenderedPage(
+          id: PageID(item: folder.url, form: .page),
+          contents: .built(html: "", fragment: ""),
+          file: folder.url,
+        ),
         in: page,
       )
 

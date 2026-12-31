@@ -114,6 +114,15 @@ enum TrailSpec {
     }
 
     @Test
+    func `going back to an HTML page finds it zoomed as he left it`() {
+      var trail = Trail(item: a)
+      trail.leave(trail.current.id, at: .start, size: .normal, pageZoom: TextSize(percent: 150))
+      trail.visit(b, by: .click, at: start)
+
+      #expect(trail.next(.back)?.pageZoom == TextSize(percent: 150))
+    }
+
+    @Test
     func `each visit to an item keeps its own place`() {
       var trail = Trail(item: a)
       trail.leave(trail.current.id, at: PageOffset(down: 100), size: .normal)

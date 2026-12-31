@@ -136,7 +136,9 @@ struct PageNavigatorSpec {
   struct BackAndForward {
     @Test
     func `Back returns to the place he left`() async throws {
-      let window = try await TestWindow(files: ["note.md": "\(longText)\n\n[Other](other.md)", "other.md": "# Other"])
+      // The link is on the screen where he leaves the page, so the click doesn't move it.
+      let link = "<div style=\"position: absolute; top: 700px\"><a href=\"other.md\">Other</a></div>"
+      let window = try await TestWindow(files: ["note.md": "\(link)\n\n\(longText)", "other.md": "# Other"])
       try await window.run("window.scrollTo(0, 500)")
       try await window.wait { window.model.place != nil }
       try await window.clickLink("Other")

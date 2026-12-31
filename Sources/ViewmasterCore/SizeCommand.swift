@@ -12,10 +12,12 @@ public enum SizeCommand: Equatable, Hashable, Sendable {
     switch (self, sizing) {
     case (.actualSize, _): "Actual Size"
     case (.zoomToFit, _): "Zoom to Fit"
-    case (.step(.bigger), .picture): "Zoom In"
-    case (.step(.smaller), .picture): "Zoom Out"
-    case (.step(.bigger), _): "Make Text Bigger"
-    case (.step(.smaller), _): "Make Text Smaller"
+    case (.step(.bigger), .text),
+         (.step(.bigger), nil): "Make Text Bigger"
+    case (.step(.smaller), .text),
+         (.step(.smaller), nil): "Make Text Smaller"
+    case (.step(.bigger), _): "Zoom In"
+    case (.step(.smaller), _): "Zoom Out"
     }
   }
 
@@ -33,11 +35,18 @@ public enum SizeCommand: Equatable, Hashable, Sendable {
 
     switch sizing {
     case .text:
-      guard let size = textSize(from: state.textSize ?? .normal) else {
+      guard let size = size(from: state.textSize ?? .normal) else {
         return nil
       }
 
       next.textSize = size
+
+    case .page:
+      guard let size = size(from: state.pageZoom ?? .normal) else {
+        return nil
+      }
+
+      next.pageZoom = size
 
     case .picture(let format):
       guard let zoom = zoom(from: state.zoom ?? .automatic, format: format, drawnPercent: drawnPercent) else {
@@ -52,7 +61,8 @@ public enum SizeCommand: Equatable, Hashable, Sendable {
 
   // MARK: Private
 
-  private func textSize(from size: TextSize) -> TextSize? {
+  /// Of the text, or of an HTML page, which goes by the same steps.
+  private func size(from size: TextSize) -> TextSize? {
     switch self {
     case .actualSize: size.isNormal ? nil : .normal
     case .step(let step): size.canMove(step) ? size.moved(step) : nil

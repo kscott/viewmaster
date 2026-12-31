@@ -28,6 +28,14 @@ enum StatusLineSpec {
     }
 
     @Test
+    func `a link to a heading in an HTML file names the file, wherever it is`() throws {
+      let page = URL(fileURLWithPath: "/Users/ken/Notes/site/page.html")
+      let link = try #require(URL(string: "#ports", relativeTo: page)?.absoluteURL)
+
+      #expect(StatusLine(root: root, page: page, pointingAt: link, message: nil, home: home)?.text == "page.html#ports")
+    }
+
+    @Test
     func `a link to the opened folder names it`() throws {
       #expect(try pointing(at: "viewmaster-file:///Users/ken/Notes/") == "Notes")
     }

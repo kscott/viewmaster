@@ -80,6 +80,11 @@ enum SidebarSymbolSpec {
       #expect(symbol("main.swift") == "curlybraces")
     }
 
+    @Test(arguments: ["mockup.html", "old.htm", "strict.xhtml"])
+    func `an HTML page shows braces, whichever extension it has`(name: String) {
+      #expect(symbol(name) == "curlybraces")
+    }
+
     @Test
     func `an SVG shows a photo, though its text is code`() {
       #expect(symbol("AppIcon.svg") == "photo")

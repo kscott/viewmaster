@@ -1,0 +1,11 @@
+/* What Find found, and the match he's on: black on yellow and on orange, in light and dark, on any page.
+   WebKit takes only background-color here, not the background shorthand. */
+::highlight(viewmaster-match) {
+  background-color: #ffe58a;
+  color: #000;
+}
+
+::highlight(viewmaster-current-match) {
+  background-color: #ff9f0a;
+  color: #000;
+}

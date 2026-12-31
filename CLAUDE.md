@@ -159,8 +159,8 @@ of one item and nothing else in the file.
      `.swiftlint-metrics.yml` with a comment saying why, and Ken agrees first.
    - `./scripts/coverage`: all tests, plus **98% line coverage over all the code**: Core, the app,
      the release tool and the page's own scripts (Ken, 2026-12-27: "why are we only maintaining
-     quality on a subset of the code??"). Core is held to it on its own too. The threshold rises
-     when it can; it comes down, or leaves a part out, only on Ken's say-so. "Hard to test" is no
+     quality on a subset of the code??"). Each of those is held to it on its own, so one can't
+     make up for another (Ken, 2026-12-30). The threshold rises when it can; it comes down, or leaves a part out, only on Ken's say-so. "Hard to test" is no
      reason to leave code out. Uncovered lines are a design signal: code that resists coverage
      usually wants a different interface or layer.
    - **The whole run stays fast** (Ken, 2026-12-27: "tests can't take this long going forward").

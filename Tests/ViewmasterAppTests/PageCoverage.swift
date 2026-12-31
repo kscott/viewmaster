@@ -1,5 +1,6 @@
 import Foundation
 import WebKit
+@testable import ViewmasterApp
 
 /// Saves which lines of the page's own scripts a test ran, when `scripts/coverage` asks for it by
 /// naming a marked copy of the theme and a folder for the counts. Otherwise does nothing.
@@ -23,10 +24,16 @@ final class PageCoverage: NSObject, WKScriptMessageHandler {
       return
     }
 
+    // Beside an HTML file the scripts are in a world of their own, and so are their counts.
+    let world = page.scriptWorld
     let scripts = page.configuration.userContentController
-    scripts.add(PageCoverage(counts: counts), name: message)
-    scripts.addUserScript(WKUserScript(source: handOver, injectionTime: .atDocumentStart, forMainFrameOnly: true))
-    _ = try await page.evaluateJavaScript("\(handOver); true")
+    scripts.add(PageCoverage(counts: counts), contentWorld: world, name: message)
+
+    scripts.addUserScript(
+      WKUserScript(source: handOver, injectionTime: .atDocumentStart, forMainFrameOnly: true, in: world)
+    )
+
+    _ = try await page.callAsyncJavaScript(handOver, contentWorld: world)
   }
 
   /// Saves the last page's counts before its window closes. Runs the run loop until the page answers,
@@ -38,7 +45,7 @@ final class PageCoverage: NSObject, WKScriptMessageHandler {
 
     var isAnswered = false
 
-    page.evaluateJavaScript(read) { answer, _ in
+    page.call("return \(read)") { answer in
       isAnswered = true
       save(answer, in: counts)
     }

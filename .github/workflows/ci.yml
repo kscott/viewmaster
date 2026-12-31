@@ -7,7 +7,8 @@ on:
 
 jobs:
   check:
-    runs-on: macos-latest
+    # macOS 27, the oldest Viewmaster runs on; macos-latest is still 26.
+    runs-on: xcode-27
 
     steps:
       - uses: actions/checkout@v5
@@ -23,6 +24,14 @@ jobs:
 
       - name: Test, with 98% of all the code covered
         run: ./scripts/coverage
+
+      - name: Crash reports, if the tests crashed
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: crash-reports
+          path: ~/Library/Logs/DiagnosticReports/*.ips
+          if-no-files-found: ignore
 
       - name: App bundle, signed ad hoc, with Sparkle embedded
         env:

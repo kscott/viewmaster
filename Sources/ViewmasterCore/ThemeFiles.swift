@@ -20,8 +20,11 @@ public struct ThemeFiles: Equatable, Sendable {
     lightSyntax = try locate(theme.lightSyntax)
     darkSyntax = try locate(theme.darkSyntax)
     pageStylesheet = try locate(Self.pageStylesheetName)
+    findStylesheet = try locate(Self.findStylesheetName)
+    tintStylesheet = try locate(Self.tintStylesheetName)
     highlighter = try locate(Self.highlighterName)
     pageScript = try locate(Self.pageScriptName)
+    builtPageScript = try locate(Self.builtPageScriptName)
     findScript = try locate(Self.findScriptName)
     colorScript = try locate(Self.colorScriptName)
   }
@@ -46,11 +49,21 @@ public struct ThemeFiles: Equatable, Sendable {
   /// Viewmaster's own layer: page padding and the broken-image icon.
   public let pageStylesheet: URL
 
+  /// The colors of what Find found, on any page.
+  public let findStylesheet: URL
+
+  /// What's behind an HTML file with no background of its own, in dark mode.
+  public let tintStylesheet: URL
+
   /// Highlight.js.
   public let highlighter: URL
 
-  /// Viewmaster's own script: appearance, highlighting, broken images, in-place updates.
+  /// Viewmaster's own script for any page, an HTML file too: the place, the links, what he clicks.
   public let pageScript: URL
+
+  /// The rest of it, for the pages Viewmaster writes: appearance, highlighting, broken images, in-place
+  /// updates.
+  public let builtPageScript: URL
 
   /// Viewmaster's own script for Find: looks for a pattern in the page and marks what it finds.
   public let findScript: URL
@@ -62,8 +75,11 @@ public struct ThemeFiles: Equatable, Sendable {
 
   static let resourceBundleName = "Viewmaster_ViewmasterCore.bundle"
   static let pageStylesheetName = "viewmaster.css"
+  static let findStylesheetName = "find.css"
+  static let tintStylesheetName = "tint.css"
   static let highlighterName = "highlight.min.js"
-  static let pageScriptName = "viewmaster.js"
+  static let pageScriptName = "page.js"
+  static let builtPageScriptName = "viewmaster.js"
   static let findScriptName = "find.js"
   static let colorScriptName = "color-worker.js"
 

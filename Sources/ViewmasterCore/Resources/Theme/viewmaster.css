@@ -105,7 +105,7 @@
 }
 
 /* What shows through a picture's clear parts on the dark page, so dark lines can be seen: barely tinted,
-   not white, and softened by the page behind it (Ken, 2026-12-27). */
+   not white, and softened by the page behind it (Ken, 2026-12-27). tint.css has the same color for HTML files. */
 .inverted .viewmaster-picture {
   background-color: rgba(251, 250, 247, 0.9);
 }
@@ -177,18 +177,6 @@ section.footnotes li > p {
 /* A header cell with no alignment of its own reads from the left, like its column. */
 th:not([align]) {
   text-align: left;
-}
-
-/* What Find found, and the match he's on: black on yellow and on orange, in light and dark.
-   WebKit takes only background-color here, not the background shorthand. */
-::highlight(viewmaster-match) {
-  background-color: #ffe58a;
-  color: #000;
-}
-
-::highlight(viewmaster-current-match) {
-  background-color: #ff9f0a;
-  color: #000;
 }
 
 /* An image that didn't load (missing, or unreachable on the web): an icon in its place; the hover says what it was. */

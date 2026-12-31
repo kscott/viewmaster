@@ -67,10 +67,10 @@ enum WindowStateSpec {
 
     @Test
     func `another selection isn't zoomed`() {
-      var state = WindowState(selection: plan, zoom: .fit)
+      var state = WindowState(selection: plan, zoom: .fit, pageZoom: TextSize(percent: 150))
       state.selection = todo
 
-      #expect(state.zoom == nil)
+      #expect(state == WindowState(selection: todo))
     }
 
     @Test
@@ -201,6 +201,7 @@ enum WindowStateSpec {
         place: PagePlace(file: notes.appendingPathComponent("plan.md"), offset: PageOffset(down: 412.5)),
         textSize: TextSize(percent: 150),
         zoom: .percent(40),
+        pageZoom: TextSize(percent: 175),
         showsHiddenItems: true,
       )
 

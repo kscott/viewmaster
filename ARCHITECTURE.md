@@ -12,11 +12,11 @@ Swift package, built with SwiftPM and the Command Line Tools. No Xcode project.
 
 | Target | Kind | Imports | Job |
 |---|---|---|---|
-| `ViewmasterCore` | library | Foundation, Apex | Every decision: file classification (`FileKind`, `SourceLanguage`), the sidebar's rows, symbols and accent (`Outline`, `SidebarSymbol`, `ThemeColor`), reading folders (`FolderReader`, `FolderListing`, `GitFiles`), Marked's render settings and the themed page (`RenderSettings`, `MarkdownRenderer`, `PageBuilder`, `PageAddress`, `PageID`), every kind of text file as a page (`FilePage` picks among `SourceFragment`, `TableFragment` and `PictureFragment`; `DelimitedText`, `JSONLayout`, `HTMLText`, and `RenderLimits` and `PageNote` for files too big for one), image files as pages (`PictureFormat`, `Bitmap`) and what the page is served (`PageFile`), what the pane shows (`SelectionPreview`, `FolderLanding`, `PaneContent`), finding in the page (`FindOptions`, `FindPattern`, `FindPosition`, `RecentSearches`), the size of the page's text or picture (`SizeCommand`, `SizeStep`, `PageSizing`, `TextSize`, `PictureZoom`), links and the way back (`FileFacts`, `LinkTarget`, `PageStart`, `PageOffset`, `Trail`), the path bar and status bar (`PathPart`, `StatusLine`), launch and windows (`WindowTitle`, `WindowState`, `PagePlace`, `LaunchPlan`, `OpenFolders`, `InitialWindowFrame`, `OpenDialogStart`, `OpenDialogChoice`, `OpenRequest`), updates and releases (`UpdaterSetup`, `AppVersion`, `ReleaseNotes`, `AppcastItem`, `Appcast`, `FeedCheck`, `ReleaseProblem`). Resources: the bundled theme (`Resources/Theme/`). |
-| `ViewmasterApp` | executable | SwiftUI, AppKit, WebKit, Sparkle, ViewmasterCore | `AppDelegate` owns folder windows, launch and `Updates` (Sparkle's updater and Check for Updates…); each `FolderWindowController` is an `NSWindow` whose content is `FolderSplitViewController` (AppKit's sidebar split: `SidebarOutlineController`, an `NSOutlineView`, beside SwiftUI's `PaneView`); `FolderWindowModel` is one window's state, over an `OpenedFolder`, which reads and watches the disk, and a `PaneLoader`, which has the pane's content made in the background; `PageView` is the web view, fed by `PageFileHandler`; each window's `PageFinder` runs its search through `FindScript` and shows it in `FindBarController`, which `FindBar` puts in the status bar, with `FindCommands` as Edit > Find and `FindPasteboard` as the search text Mac apps share; each window's `PageNavigator` follows links and keeps the trail, asking and moving the page through `PageScript`, with `TrailToolbarItem` as the arrows and `TrailItems` as the Go menu; `ZoomToolbarItem` is the toolbar's zoom buttons; `PathBar` and `StatusBar` are the bars at the bottom of the page, with `BottomBar` as their look and View menu items; `PageSizeItems` and `ShowSourceItem` are the View menu's items for the page, and `HiddenItemsItem` its one for the sidebar; `RecentFolders` feeds Open Recent; `FrontFolderWindow` tells the View, Go and Find menus which window they act on. Draws what Core decides. |
+| `ViewmasterCore` | library | Foundation, Apex | Every decision: file classification (`FileKind`, `SourceLanguage`), the sidebar's rows, symbols and accent (`Outline`, `SidebarSymbol`, `ThemeColor`), reading folders (`FolderReader`, `FolderListing`, `GitFiles`), Marked's render settings and the themed page (`RenderSettings`, `MarkdownRenderer`, `PageBuilder`, `PageAddress`, `PageID`), what a page is made of and when it's loaded again (`RenderedPage`, `PageContents`), every kind of text file as a page (`FilePage` picks among `SourceFragment`, `TableFragment` and `PictureFragment`; `DelimitedText`, `JSONLayout`, `HTMLText`, and `RenderLimits` and `PageNote` for files too big for one), image files as pages (`PictureFormat`, `Bitmap`) and what the page is served (`PageFile`), HTML files as pages (`AddedScript`, `MarkupText`) and where one may go (`PageMove`, `PageAction`), what the pane shows (`SelectionPreview`, `FolderLanding`, `PaneContent`), finding in the page (`FindOptions`, `FindPattern`, `FindPosition`, `RecentSearches`), the size of the page's text or picture (`SizeCommand`, `SizeStep`, `PageSizing`, `TextSize`, `PictureZoom`), links and the way back (`FileFacts`, `LinkTarget`, `PageStart`, `PageOffset`, `Trail`), the path bar and status bar (`PathPart`, `StatusLine`), launch and windows (`WindowTitle`, `WindowState`, `PagePlace`, `LaunchPlan`, `OpenFolders`, `InitialWindowFrame`, `OpenDialogStart`, `OpenDialogChoice`, `OpenRequest`), updates and releases (`UpdaterSetup`, `AppVersion`, `ReleaseNotes`, `AppcastItem`, `Appcast`, `FeedCheck`, `ReleaseProblem`). Resources: the bundled theme (`Resources/Theme/`). |
+| `ViewmasterApp` | executable | SwiftUI, AppKit, WebKit, Sparkle, ViewmasterCore | `AppDelegate` owns folder windows, launch and `Updates` (Sparkle's updater and Check for Updates…); each `FolderWindowController` is an `NSWindow` whose content is `FolderSplitViewController` (AppKit's sidebar split: `SidebarOutlineController`, an `NSOutlineView`, beside SwiftUI's `PaneView`); `FolderWindowModel` is one window's state, over an `OpenedFolder`, which reads and watches the disk, and a `PaneLoader`, which has the pane's content made in the background; `PageView` is the web view, which `WebViewSetup` makes for each kind of page; its `PageCoordinator` loads pages, asks Core where they may go and hears what they report (`PageMessage`), with `PageFileHandler` feeding the pages Viewmaster writes, `ScriptBlock` limiting what an HTML page loads as a script, and `PageDialogs` showing its message boxes; each window's `PageFinder` runs its search through `FindScript` and shows it in `FindBarController`, which `FindBar` puts in the status bar, with `FindCommands` as Edit > Find and `FindPasteboard` as the search text Mac apps share; each window's `PageNavigator` follows links and keeps the trail, asking and moving the page through `PageScript`, with `TrailToolbarItem` as the arrows and `TrailItems` as the Go menu; `ZoomToolbarItem` is the toolbar's zoom buttons; `PathBar` and `StatusBar` are the bars at the bottom of the page, with `BottomBar` as their look and View menu items; `PageSizeItems` and `ShowSourceItem` are the View menu's items for the page, and `HiddenItemsItem` its one for the sidebar; `RecentFolders` feeds Open Recent; `FrontFolderWindow` tells the View, Go and Find menus which window they act on. Draws what Core decides. |
 | `ViewmasterRelease` | executable (`viewmaster-release`) | Foundation, ViewmasterCore | The release script's checks and the feed: `notes`, `rises`, `appcast`, `verify-feed`. Parses arguments and prints Core's answers. |
 | `ViewmasterCoreTests` | tests | Testing, ViewmasterCore | Swift Testing, one `*Spec.swift` per Core source file. |
-| `ViewmasterAppTests` | tests | Testing, ViewmasterApp | Uses the app's own windows through `TestWindow`, and its menus through `TestApp`, on the screen. The page's scripts are tested in the real page (`ViewmasterJSSpec`, `FindJSSpec`, `ColorWorkerJSSpec`). |
+| `ViewmasterAppTests` | tests | Testing, ViewmasterApp | Uses the app's own windows through `TestWindow`, and its menus through `TestApp`, on the screen. The page's scripts are tested in the real page (`ViewmasterJSSpec`, `FindJSSpec`, `ColorWorkerJSSpec`, `PageJSSpec`). What needs only the page goes through `QuietPane`, whose window never appears. |
 | `ViewmasterReleaseTests` | tests | Testing, ViewmasterRelease | The release tool, asked as `scripts/release` asks it. |
 
 `scripts/build-app` builds release (arm64), assembles `.build/Viewmaster.app` with
@@ -39,8 +39,10 @@ normal dependency; `Package.resolved` holds the exact version. It brings two Git
 assembled and signed by `scripts/build-app`. Cost: no SwiftUI previews; rebuild to see layout
 changes.
 
-**2026-11-29 — macOS 26 minimum.** Ken runs macOS 26 on every Mac that matters. Gets current
-SwiftUI (inspector, split views, full screen) without availability checks.
+**2026-12-30 — macOS 27 minimum (#112).** Replaces the macOS 26 minimum of 2026-11-29. It was raised because an HTML
+file's script can read a JSON file on macOS 26 by importing it as a module, and WebKit on 27.3 refuses. 27.0.1 doesn't,
+so the version was never the answer; `ScriptBlock` is (2026-12-31, below). Ken's work Mac isn't on 27 yet, and he uses
+the app on his others until it is. CI runs on GitHub's macOS 27 machine (`xcode-27`), since `macos-latest` is still 26.
 
 **2026-11-29 — Not sandboxed; Developer ID distribution.** The embedded terminal (SwiftTerm's
 `LocalProcessTerminalView`) runs a real shell that has to reach Ken's files, and the sandbox
@@ -399,7 +401,8 @@ over its `Surroundings` through a task-local. An app runs once per process, so e
 `ViewmasterAppSpec` or an extension of it, which takes turns with the other window tests.
 
 **2026-12-27 — The coverage threshold is for all the code (#128).** 98% of the lines of Core, the app, the release
-tool and the page's scripts together, and of Core on its own. Swift can't see JavaScript, so the app's tests load a
+tool and the page's scripts together, and since 2026-12-30 of each on its own: the total had hidden page scripts at
+97.2%. Swift can't see JavaScript, so the app's tests load a
 copy of the scripts that counts its own lines (`scripts/page-coverage`). Sparkle's updater is
 one that's never started (`TestUpdater`), so no test shows its alerts or goes to the network. (Ken: "why are we only maintaining quality on a
 subset of the code??")
@@ -446,6 +449,33 @@ files added on disk, no longer push the rest along.
 
 **2026-12-30 — A dimmed name's text field stays enabled (#54).** In the sidebar AppKit draws a disabled field's text in
 white, whatever color it has. VoiceOver is told separately that the row is dimmed.
+
+**2026-12-30 — An HTML file loads at its own address (#112).** WebKit gives every local file an origin of its own, so a
+page shows what's beside it, above it and on the web, but its script can read none of it. Viewmaster's file scheme, made
+for the pages it writes, isn't there for it. `HostilePageSpec` tries each way of reading a file twice: in the app, and
+with WebKit's protection off, where it has to work.
+
+**2026-12-31 — Viewmaster blocks an HTML file's imports itself (#112).** WebKit on macOS 27.0.1 let a page's script
+import the JSON file beside it as a module and read it, though 27.3 doesn't. `ScriptBlock` is a WebKit content rule
+that loads nothing from disk as a script but `.js` and `.mjs`, and the page isn't loaded until it's in place. Cost: a
+page whose script has another extension runs without it. `ScriptBlockSpec` tries it with WebKit's protection off, so
+the block has to do the work alone.
+
+**2026-12-30 — Viewmaster's scripts run where an HTML page can't see them (#112).** `page.js` is what suits any page,
+split from `viewmaster.js`; with `find.js` it runs in a script world of its own, and so do the messages to the app.
+Styles go in as adopted style sheets, so the page's own elements stay as they were.
+
+**2026-12-30 — A page goes somewhere only at his click (#112).** `page.js` reports real clicks and key presses, and
+`PageMove` follows a link only within a second of one; a page that moves by itself stays where it is. The click says
+where the page was, for Back: by the time the page could be asked, WebKit has jumped.
+
+**2026-12-30 — An HTML page has its own web view and its own zoom (#112).** Going to or from one takes a new web view,
+so a stuck page can't hold up the next file. Its zoom is WebKit's, for the whole page, and kept apart from the text
+size, which its source has.
+
+**2026-12-30 — The tint asks what an empty page looks like (#112).** A page's computed `color-scheme` says "normal"
+even when it has a dark look, so `page.js` reads the color an empty page would have (`Canvas`) instead. The tint goes
+in only when that's white and neither the page nor its body has a background.
 
 ---
 

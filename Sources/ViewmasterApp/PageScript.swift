@@ -3,7 +3,7 @@ import WebKit
 
 // MARK: - PageScript
 
-/// Calls `viewmaster.js` in the page for the navigator: where the page is, and where it starts
+/// Calls `page.js` and `viewmaster.js` in the page for the navigator: where the page is, and where it starts
 /// (specs/006-note-links/contracts/page-script.md).
 @MainActor
 final class PageScript {
@@ -81,7 +81,7 @@ extension WKWebView {
     arguments: [String: Any] = [:],
     completion: @escaping @MainActor (Any?) -> Void = { _ in },
   ) {
-    callAsyncJavaScript(script, arguments: arguments, in: nil, in: .page) { result in
+    callAsyncJavaScript(script, arguments: arguments, in: nil, in: scriptWorld) { result in
       completion(try? result.get())
     }
   }

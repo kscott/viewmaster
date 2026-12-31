@@ -14,6 +14,7 @@ public struct WindowState: Codable, Equatable, Sendable {
     place: PagePlace? = nil,
     textSize: TextSize? = nil,
     zoom: PictureZoom? = nil,
+    pageZoom: TextSize? = nil,
     showsHiddenItems: Bool = false,
   ) {
     self.selection = selection
@@ -23,6 +24,7 @@ public struct WindowState: Codable, Equatable, Sendable {
     self.place = place
     self.textSize = textSize
     self.zoom = zoom
+    self.pageZoom = pageZoom
     self.showsHiddenItems = showsHiddenItems
   }
 
@@ -46,13 +48,17 @@ public struct WindowState: Codable, Equatable, Sendable {
   /// zoom doesn't change its source's text. Optional so that state stored before zooms still reads.
   public var zoom: PictureZoom?
 
+  /// How far the HTML page showing is zoomed; nil is not at all. Apart from the text size, which its
+  /// source has. Optional so that state stored before HTML pages showed still reads.
+  public var pageZoom: TextSize?
+
   /// Whether the sidebar lists items whose names start with a dot (spec 010).
   public var showsHiddenItems: Bool {
     get { hiddenItemsShown == true }
     set { hiddenItemsShown = newValue ? true : nil }
   }
 
-  /// Nil shows the top folder (spec clarification 2). The place, the text size and the zoom belong to
+  /// Nil shows the top folder (spec clarification 2). The place, the text size and the zooms belong to
   /// the page being left, so the next one starts at its top, at the normal size (spec 005, FR-005).
   public var selection: URL? {
     didSet {
@@ -60,6 +66,7 @@ public struct WindowState: Codable, Equatable, Sendable {
         place = nil
         textSize = nil
         zoom = nil
+        pageZoom = nil
       }
     }
   }

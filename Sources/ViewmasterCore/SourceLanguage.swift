@@ -39,6 +39,7 @@ public struct SourceLanguage: Equatable, Hashable, Sendable {
   static let markdown = SourceLanguage("markdown")
   static let shell = SourceLanguage("bash")
   static let svg = SourceLanguage("xml")
+  static let html = SourceLanguage("xml")
 
   static let byExtension = languages([
     "applescript": ["applescript"],

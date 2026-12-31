@@ -16,7 +16,8 @@ final class PaneLoader {
   private(set) var isColoringSlowly = false
 
   /// Which web view the pane uses. One left while its page is still busy would hold up the next page,
-  /// so that page gets a new one (research).
+  /// so that page gets a new one (research). An HTML file always has one of its own, set up another way, and
+  /// its script may be stuck without anyone knowing (spec 011, FR-016).
   private(set) var webViewID = 0
 
   /// The page is still loading, or being colored.
@@ -94,6 +95,9 @@ final class PaneLoader {
   /// The document whose page the web view has, or is loading; nil when the pane isn't a page.
   @ObservationIgnored private var shownID: PageID?
 
+  /// Whether that page is an HTML file.
+  @ObservationIgnored private var isFileShown = false
+
   @ObservationIgnored private var isLoadingPage = false
   @ObservationIgnored private var isColoring = false
 
@@ -104,17 +108,18 @@ final class PaneLoader {
 
   private func willShow(_ content: PaneContent) {
     switch content {
-    case .page(let page) where page.id == shownID:
+    case .page(let page) where page.id == shownID && page.isFile == isFileShown:
       if !isLoadingPage {
         stopWaiting()
       }
 
     case .page(let page):
-      if isPageBusy {
+      if isPageBusy || page.isFile || isFileShown {
         webViewID += 1
       }
 
       shownID = page.id
+      isFileShown = page.isFile
       isLoadingPage = true
       didChangeColoring(isBusy: false)
 

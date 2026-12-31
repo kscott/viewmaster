@@ -9,19 +9,20 @@ enum PageBuilderSpec {
   struct ContentPolicy {
     @Test
     func `the page carries its content policy`() throws {
-      let html = try page().html
+      let pass = ScriptPass.pass(for: "<p>Seven</p>", of: URL(fileURLWithPath: "/notes/plan.md"))
+      let html = try page(fragment: "<p>Seven</p>", file: URL(fileURLWithPath: "/notes/plan.md")).html
 
-      #expect(html.contains("content=\"\(PageBuilder.contentSecurityPolicy)\""))
+      #expect(html.contains("content=\"\(PageBuilder.contentSecurityPolicy(pass: pass))\""))
     }
 
     @Test
     func `images load from the web as well as from disk`() {
-      #expect(PageBuilder.contentSecurityPolicy.contains("img-src viewmaster-file: data: https: http:"))
+      #expect(PageBuilder.contentSecurityPolicy(pass: "secret").contains("img-src viewmaster-file: data: https: http:"))
     }
 
     @Test
-    func `scripts load only from the theme's own files`() {
-      #expect(PageBuilder.contentSecurityPolicy.contains("script-src viewmaster-file: 'unsafe-inline';"))
+    func `only scripts with the page's pass run`() {
+      #expect(PageBuilder.contentSecurityPolicy(pass: "secret").contains("script-src 'nonce-secret';"))
     }
   }
 
@@ -52,7 +53,7 @@ enum PageBuilderSpec {
   }
 
   struct Scripts {
-    @Test(arguments: ["highlight.min.js", "viewmaster.js", "find.js"])
+    @Test(arguments: ["highlight.min.js", "page.js", "viewmaster.js", "find.js"])
     func `each of the page's scripts is loaded`(name: String) throws {
       #expect(try page().html.contains("/\(name)\"></script>"))
     }
@@ -81,7 +82,10 @@ enum PageBuilderSpec {
         "syntax-github.css",
         "syntax-github-dark.css",
         "viewmaster.css",
+        "find.css",
+        "tint.css",
         "highlight.min.js",
+        "page.js",
         "viewmaster.js",
         "find.js",
         "color-worker.js",

@@ -94,6 +94,13 @@ enum FileKindSpec {
     }
   }
 
+  struct WebPages {
+    @Test(arguments: ["mockup.html", "OLD.HTM", "strict.xhtml"])
+    func `an HTML file is a page of its own`(name: String) {
+      #expect(FileKind(fileName: name) == .webPage)
+    }
+  }
+
   struct PDFs {
     @Test
     func `a .pdf file goes to the PDF viewer`() {
@@ -108,19 +115,14 @@ enum FileKindSpec {
     }
 
     @Test
-    func `an HTML file's page is not yet supported`() {
-      #expect(FileKind(fileName: "mockup.html") == .other)
-    }
-
-    @Test
     func `an extension that isn't on the list goes to Quick Look`() {
       #expect(FileKind(fileName: "design.sketch") == .other)
     }
   }
 
   struct Showing {
-    @Test(arguments: ["plan.md", "films.csv", "App.swift", "LICENSE", "run", "icon.svg", "photo.jpg"])
-    func `Viewmaster shows text and pictures itself`(name: String) {
+    @Test(arguments: ["plan.md", "films.csv", "App.swift", "LICENSE", "run", "icon.svg", "photo.jpg", "mockup.html"])
+    func `Viewmaster shows text, pictures and HTML pages itself`(name: String) {
       #expect(FileKind(fileName: name).isShown)
     }
 
@@ -129,9 +131,9 @@ enum FileKindSpec {
       #expect(!FileKind(fileName: name).isShown)
     }
 
-    @Test
-    func `an image's page isn't made from text`() {
-      #expect(!FileKind(fileName: "photo.jpg").isText)
+    @Test(arguments: ["photo.jpg", "mockup.html"])
+    func `neither an image's page nor an HTML file's is made from its text`(name: String) {
+      #expect(!FileKind(fileName: name).isText)
     }
   }
 }

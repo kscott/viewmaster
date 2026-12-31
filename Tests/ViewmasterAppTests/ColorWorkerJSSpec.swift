@@ -8,7 +8,7 @@ struct ColorWorkerJSSpec {
   @Test
   func `a long file of code is colored to its end`() async throws {
     let code = String(repeating: "let answer = 42\n", count: 7000)
-    let window = try await TestWindow(files: ["long.swift": code])
-    try await window.waitForPage("document.querySelectorAll('.viewmaster-source .hljs-keyword').length", toBe: "7000")
+    let pane = try await QuietPane(files: ["long.swift": code])
+    try await pane.waitForPage("document.querySelectorAll('.viewmaster-source .hljs-keyword').length", toBe: "7000")
   }
 }

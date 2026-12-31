@@ -1,7 +1,7 @@
 /*
- * Viewmaster's page script. Display only: it never changes what Apex produced, beyond
- * highlighting code, showing task checkboxes at full strength, and standing in for images that didn't
- * load (constitution I, as Ken read it).
+ * Viewmaster's script for the pages it writes, on top of page.js, which suits any page. Display only: it
+ * never changes what Apex produced, beyond highlighting code, showing task checkboxes at full strength, and
+ * standing in for images that didn't load (constitution I, as Ken read it).
  *
  * - Light or dark: sets Marked's body.inverted from the system appearance, live (FR-012).
  * - Code: highlights fenced blocks Apex marked with <pre lang="…">, and a whole file shown as source: a
@@ -9,20 +9,20 @@
  * - Images: one that fails to load (missing, or unreachable on the web) becomes an icon whose hover gives its
  *   alt text and source (FR-020, FR-021).
  * - viewmaster.update(html): replaces the page body in place, keeping the scroll position (FR-018).
- * - Scrolling: once it has stopped, tells the app how far down and across the page is, so a relaunch
- *   can go back there (spec 003, FR-011).
  * - viewmaster.setTextSize(percent): makes the text bigger or smaller, keeping what's being read on
  *   screen (spec 005). Core decides the sizes.
  * - viewmaster.setZoom(zoom): draws a picture file fitted, or at a percentage of its full size, keeping
  *   the middle of what's on screen there; and tells the app the size it's drawn at (spec 008). Core
  *   decides the zoom.
- * - viewmaster.place(), viewmaster.start(…): say how far down and across the page is, and move it to a
- *   place or a heading (spec 006).
- * - Links: tells the app which one the pointer is on, and about clicks WebKit drops (spec 006). Core
- *   decides where they lead.
+ * - viewmaster.start(…): goes to a place or a heading at the size it was read at (spec 006).
  */
 (function () {
   "use strict";
+
+  var page = window.viewmaster;
+  var tell = page.tell;
+  var place = page.place;
+  var isAt = page.isAt;
 
   var darkMode = window.matchMedia("(prefers-color-scheme: dark)");
 
@@ -151,30 +151,6 @@
     preparePicture();
   }
 
-  // How long scrolling has to have stopped before it's reported, in milliseconds.
-  var scrollPause = 250;
-  var scrollTimer;
-
-  function tell(name, body) {
-    var handlers = window.webkit && window.webkit.messageHandlers;
-    if (handlers && handlers[name]) {
-      handlers[name].postMessage(body);
-    }
-  }
-
-  function place() {
-    return { down: window.scrollY, across: window.scrollX };
-  }
-
-  function reportScroll() {
-    tell("viewmasterScroll", place());
-  }
-
-  function didScroll() {
-    clearTimeout(scrollTimer);
-    scrollTimer = setTimeout(reportScroll, scrollPause);
-  }
-
   // A point just inside the page's text, near the top left of the screen.
   var insideText = 60;
   var nearTop = 8;
@@ -238,10 +214,6 @@
     var top = place.top + held.point.down * place.height;
     var left = place.left + held.point.across * place.width;
     return { top: top - held.top, left: held.left === null ? 0 : left - held.left };
-  }
-
-  function isAt(place) {
-    return Math.abs(window.scrollY - place.down) < 2 && Math.abs(window.scrollX - place.across) < 2;
   }
 
   function hasScrolledSinceHeld() {
@@ -407,35 +379,6 @@
     }, { once: true });
   }
 
-  // Apex puts IDs on headings and footnotes; a note's own HTML may name a place the older way.
-  function target(id) {
-    return document.getElementById(id) || document.getElementsByName(id)[0] || null;
-  }
-
-  // The link the pointer is on, as last told; null for none.
-  var pointedAt = null;
-
-  function linkAt(node) {
-    return node && node.closest ? node.closest("a[href]") : null;
-  }
-
-  function point(link) {
-    var href = link ? link.href : null;
-    if (href !== pointedAt) {
-      pointedAt = href;
-      tell("viewmasterLink", { href: href });
-    }
-  }
-
-  // WebKit never asks the app about a link to file:, so this does.
-  function didClick(event) {
-    var link = linkAt(event.target);
-    if (link && link.protocol === "file:") {
-      event.preventDefault();
-      tell("viewmasterFileLink", { href: link.href });
-    }
-  }
-
   function replaceBody(fresh) {
     var wrapper = document.getElementById("wrapper");
     var parts = document.createDocumentFragment();
@@ -444,14 +387,14 @@
     }
     wrapper.replaceChildren(parts);
     letGo();
-    point(null);
+    page.point(null);
     prepare(wrapper);
   }
 
   // The latest update, so a picture that's slow to load doesn't replace a later one.
   var latest = null;
 
-  window.viewmaster = {
+  Object.assign(page, {
     // A long file's old text stays until the new one is colored, rather than lose its colors on every
     // save; and an old picture until the new one can be drawn, rather than lose its place.
     update: function (html) {
@@ -483,43 +426,29 @@
 
     setTextSize: setTextSize,
     setZoom: setZoom,
-    place: place,
 
     // `start` has the size the text ends up at (`showing`), a picture's zoom, and either a heading's ID or
     // how far down and across to go, with the size it was read at. A place is found at its own size and
     // then held as the text changes to the other: the same offset is somewhere else at another size.
     start: function (start) {
-      var heading = start.heading ? target(start.heading) : null;
       letGo();
       applyTextSize(start.size || start.showing);
       zoom = start.zoom;
       drawPicture();
-      if (heading) {
-        heading.scrollIntoView({ behavior: "instant" });
-      } else {
-        window.scrollTo({ top: start.down || 0, left: start.across || 0, behavior: "instant" });
-      }
+      page.go(start);
       if (start.size && start.size !== start.showing) {
         setTextSize(start.showing);
       }
     },
-  };
+  });
 
   applyAppearance();
   darkMode.addEventListener("change", applyAppearance);
-  window.addEventListener("scroll", didScroll, { passive: true });
   window.addEventListener("resize", function () {
     letGo();
     drawPicture();
   });
   watchScreen();
-  document.addEventListener("click", didClick);
-  document.addEventListener("mouseover", function (event) {
-    point(linkAt(event.target));
-  });
-  document.documentElement.addEventListener("mouseleave", function () {
-    point(null);
-  });
   colorSource(document.getElementById("wrapper"), function () { });
   prepare(document.getElementById("wrapper"));
 })();

@@ -9,10 +9,7 @@ enum PaneContentSpec {
   struct ShowsPage {
     @Test
     func `a rendered file is a page`() {
-      let file = URL(fileURLWithPath: "/Notes/plan.md")
-      let page = RenderedPage(id: PageID(item: file, form: .page), html: "<p>Plan</p>", fragment: "<p>Plan</p>", file: file)
-
-      #expect(PaneContent.page(page).showsPage)
+      #expect(PaneContent.page(plan).showsPage)
     }
 
     @Test(arguments: [
@@ -35,10 +32,7 @@ enum PaneContentSpec {
 
     @Test
     func `a page doesn't`() {
-      let file = URL(fileURLWithPath: "/Notes/plan.md")
-      let page = RenderedPage(id: PageID(item: file, form: .page), html: "", fragment: "", file: file)
-
-      #expect(!PaneContent.page(page).countsItems)
+      #expect(!PaneContent.page(plan).countsItems)
     }
   }
 
@@ -125,5 +119,11 @@ enum PaneContentSpec {
   private static let unreadable = PaneProblem(itemName: "plan.md", kind: .unreadable(reason: "Permission denied."))
   private static let pageStopped = PaneProblem(itemName: "data.json", kind: .pageStopped)
   private static let themeMissing = PaneProblem(itemName: "github.css", kind: .themeMissing)
+
+  private static let plan = RenderedPage(
+    id: PageID(item: URL(fileURLWithPath: "/Notes/plan.md"), form: .page),
+    contents: .built(html: "<p>Plan</p>", fragment: "<p>Plan</p>"),
+    file: URL(fileURLWithPath: "/Notes/plan.md"),
+  )
 
 }

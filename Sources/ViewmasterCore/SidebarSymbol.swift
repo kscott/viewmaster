@@ -39,7 +39,7 @@ public enum SidebarSymbol {
     "tablecells": ["csv", "tsv", "xlsx", "xls", "numbers"],
     "photo": ["png", "jpg", "jpeg", "gif", "heic", "tif", "tiff", "webp", "bmp", "icns", "svg"],
     "doc.richtext": ["pdf", "doc", "docx", "rtf", "pages", "odt"],
-    "curlybraces": ["html", "xml"],
+    "curlybraces": ["html", "htm", "xhtml", "xml"],
     "doc.zipper": ["zip", "gz", "tgz", "tar", "bz2", "7z", "rar"],
     "play.rectangle": ["mov", "mp4", "m4v", "avi", "mkv"],
     "waveform": ["mp3", "m4a", "wav", "aiff", "aac", "flac"],
