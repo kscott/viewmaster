@@ -63,6 +63,8 @@ struct ViewmasterApp: App {
         }
         .keyboardShortcut("s", modifiers: [.control, .command])
         .disabled(appDelegate.frontWindow.model == nil)
+
+        HiddenItemsItem(frontWindow: appDelegate.frontWindow)
       }
 
       CommandMenu("Go") {

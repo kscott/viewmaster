@@ -6,10 +6,12 @@ public enum SelectionPreview {
   // MARK: Public
 
   /// The window's pane: no folder open, the theme missing, or the sidebar selection's content, as its
-  /// page or its source. Reads and renders, so it's called off the main thread.
+  /// page or its source. A folder's counts take in hidden items only when the sidebar lists them. Reads
+  /// and renders, so it's called off the main thread.
   public static func content(
     for selection: URL?,
     form: PageID.Form = .page,
+    showingHidden: Bool = false,
     in tree: FolderTree?,
     reader: FolderReader,
     theme: Result<ThemeFiles, PaneProblem>,
@@ -20,7 +22,9 @@ public enum SelectionPreview {
 
     switch theme {
     case .success(let theme):
-      return selected(selection, form: form, in: tree, maker: FilePage(reader: reader, theme: theme))
+      let maker = FilePage(reader: reader, theme: theme)
+      return selected(selection, form: form, showingHidden: showingHidden, in: tree, maker: maker)
+
     case .failure(let problem):
       return .problem(problem)
     }
@@ -32,16 +36,17 @@ public enum SelectionPreview {
   static func content(
     for selection: FolderItem?,
     form: PageID.Form = .page,
+    showingHidden: Bool = false,
     in root: URL,
     maker: FilePage,
   ) -> PaneContent {
     guard let selection else {
-      return folderContent(root, form: form, isRoot: true, maker: maker)
+      return folderContent(root, form: form, showingHidden: showingHidden, isRoot: true, maker: maker)
     }
 
     switch selection.kind {
     case .folder:
-      return folderContent(selection.url, form: form, isRoot: false, maker: maker)
+      return folderContent(selection.url, form: form, showingHidden: showingHidden, isRoot: false, maker: maker)
     case .file(let kind):
       return maker.content(of: selection.url, kind: kind, id: PageID(item: selection.url, form: form))
     }
@@ -50,15 +55,21 @@ public enum SelectionPreview {
   // MARK: Private
 
   /// A selection the tree knows is gone says so; one it hasn't read far enough to find waits;
-  /// one that loops back is named, not followed.
+  /// one that loops back is named, not followed. Git's own is refused first, whatever led to it.
   private static func selected(
     _ selection: URL?,
     form: PageID.Form,
+    showingHidden: Bool,
     in tree: FolderTree,
     maker: FilePage,
   ) -> PaneContent {
+    let shown = selection ?? tree.root
+    if [shown, maker.reader.resolvedURL(of: shown)].contains(where: GitFiles.contains) {
+      return .problem(PaneProblem(itemName: shown.lastPathComponent, kind: .gitFile))
+    }
+
     guard let selection else {
-      return content(for: nil, form: form, in: tree.root, maker: maker)
+      return content(for: nil, form: form, showingHidden: showingHidden, in: tree.root, maker: maker)
     }
 
     let name = selection.lastPathComponent
@@ -85,12 +96,13 @@ public enum SelectionPreview {
       }
     }
 
-    return content(for: item, form: form, in: tree.root, maker: maker)
+    return content(for: item, form: form, showingHidden: showingHidden, in: tree.root, maker: maker)
   }
 
   private static func folderContent(
     _ folder: URL,
     form: PageID.Form,
+    showingHidden: Bool,
     isRoot: Bool,
     maker: FilePage,
   ) -> PaneContent {
@@ -101,7 +113,8 @@ public enum SelectionPreview {
       return .problem(PaneProblem(error, missingKind: isRoot ? .folderMissing : .missing))
     }
 
-    switch FolderLanding(items: FolderListing.items(from: entries), folderName: folder.lastPathComponent) {
+    let items = FolderListing.listed(FolderListing.items(from: entries), showingHidden: showingHidden)
+    switch FolderLanding(items: items, folderName: folder.lastPathComponent) {
     case .file(let landingPage):
       return maker.content(of: landingPage, kind: .markdown, id: PageID(item: folder, form: form))
     case .placeholder(let name, let folderCount, let fileCount):

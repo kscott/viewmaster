@@ -56,7 +56,8 @@ extension PaneMessageView {
     switch kind {
     case .empty,
          .tooBig,
-         .pageStopped: "doc"
+         .pageStopped,
+         .gitFile: "doc"
 
     case .unreadable,
          .missing,

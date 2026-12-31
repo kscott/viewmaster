@@ -45,6 +45,33 @@ enum OutlineRowSpec {
     }
   }
 
+  struct Selecting {
+    @Test(arguments: [OutlineRow.Marker.none, .chevron, .cannotRead, .loop(targetName: "notes")])
+    func `an item can be selected, though it may not open`(marker: OutlineRow.Marker) {
+      #expect(row(marker).canSelect)
+    }
+
+    @Test
+    func `git's own can't be selected`() {
+      #expect(!row(.closed).canSelect)
+    }
+
+    @Test
+    func `git's own doesn't open`() {
+      #expect(!row(.closed).canExpand)
+    }
+
+    @Test
+    func `the folder row can be selected`() {
+      #expect(folderRow.canSelect)
+    }
+
+    @Test
+    func `a note can't be selected`() {
+      #expect(!note.canSelect)
+    }
+  }
+
   struct NoteRows {
     @Test
     func `a note row holds no item`() {

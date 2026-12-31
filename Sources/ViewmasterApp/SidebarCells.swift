@@ -108,6 +108,7 @@ final class SidebarCellView: NSTableCellView {
 
     case .item(let item, _, _):
       showLabel(item.name, symbol: SidebarSymbol.name(for: item))
+      isDimmed = !row.canSelect
 
     case .note(let note, _):
       imageView?.image = nil
@@ -140,15 +141,24 @@ final class SidebarCellView: NSTableCellView {
   /// The font size the marker was last drawn for.
   private var markerFontSize = 0.0
 
+  /// Whether the item can't be opened: gray, icon and name, and VoiceOver says it's dimmed.
+  private var isDimmed = false {
+    didSet {
+      name.isEnabled = !isDimmed
+      name.textColor = isDimmed ? .disabledControlTextColor : .labelColor
+    }
+  }
+
   /// A gray padlock for a folder that can't be read; a larger U-turn, naming where it leads, for
   /// one that links back to a folder holding it (`docs/spec.md`). The chevron is the outline's own.
   private func showMarker(_ kind: OutlineRow.Marker) {
-    marker.isHidden = kind == .none || kind == .chevron
+    marker.isHidden = [.none, .chevron, .closed].contains(kind)
     markerFontSize = 0
 
     switch kind {
     case .none,
-         .chevron:
+         .chevron,
+         .closed:
       markerSymbol = nil
       marker.toolTip = nil
 
@@ -193,9 +203,13 @@ final class SidebarCellView: NSTableCellView {
     textField?.textColor = .labelColor
   }
 
-  /// The accent on a plain row; white on the selection, like the text beside it.
+  /// The accent on a plain row; white on the selection, like the text beside it; gray when dimmed.
   private func drawTint() {
-    imageView?.contentTintColor = backgroundStyle == .emphasized ? nil : accent
+    if isDimmed {
+      imageView?.contentTintColor = .disabledControlTextColor
+    } else {
+      imageView?.contentTintColor = backgroundStyle == .emphasized ? nil : accent
+    }
   }
 
 }

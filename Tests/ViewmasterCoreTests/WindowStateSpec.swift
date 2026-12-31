@@ -35,6 +35,11 @@ enum WindowStateSpec {
     }
 
     @Test
+    func `a new window leaves hidden items out`() {
+      #expect(!WindowState().showsHiddenItems)
+    }
+
+    @Test
     func `a new window's sidebar has the default width`() {
       #expect(WindowState().sidebarWidth == WindowState.defaultSidebarWidth)
     }
@@ -96,6 +101,40 @@ enum WindowStateSpec {
         textSize: TextSize(percent: 150),
       )
     }
+
+  }
+
+  struct HiddenItems {
+
+    // MARK: Internal
+
+    @Test
+    func `showing hidden items changes nothing else`() {
+      var state = WindowState(selection: plan, textSize: TextSize(percent: 150))
+      state.showsHiddenItems = true
+
+      #expect(state == WindowState(selection: plan, textSize: TextSize(percent: 150), showsHiddenItems: true))
+    }
+
+    @Test
+    func `hidden again, the state is as it was before they showed`() {
+      var state = WindowState(selection: plan, showsHiddenItems: true)
+      state.showsHiddenItems = false
+
+      #expect(state == WindowState(selection: plan))
+    }
+
+    @Test
+    func `another selection still shows them`() {
+      var state = WindowState(selection: plan, showsHiddenItems: true)
+      state.selection = nil
+
+      #expect(state.showsHiddenItems)
+    }
+
+    // MARK: Private
+
+    private let plan = URL(fileURLWithPath: "/notes/.drafts/plan.md")
 
   }
 
@@ -162,6 +201,7 @@ enum WindowStateSpec {
         place: PagePlace(file: notes.appendingPathComponent("plan.md"), offset: PageOffset(down: 412.5)),
         textSize: TextSize(percent: 150),
         zoom: .percent(40),
+        showsHiddenItems: true,
       )
 
       let stored = try JSONEncoder().encode(state)

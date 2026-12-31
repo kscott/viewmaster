@@ -80,7 +80,7 @@ enum FolderTreeSpec {
 
   struct Loading {
     @Test
-    func `loading a folder lists it as the sidebar shows it`() throws {
+    func `loading a folder holds everything in it, hidden items too, in the sidebar's order`() throws {
       let folder = try TemporaryFolder()
       try folder.file("b.md")
       try folder.file(".hidden")
@@ -88,7 +88,27 @@ enum FolderTreeSpec {
 
       let tree = FolderTree(root: folder.url).loading(folder.url, with: FolderReader())
 
-      #expect(tree.contents(of: folder.url)?.items.map(\.name) == ["A", "b.md"])
+      #expect(tree.contents(of: folder.url)?.items.map(\.name) == ["A", ".hidden", "b.md"])
+    }
+
+    @Test
+    func `git's folder is closed, whatever is in it`() throws {
+      let folder = try TemporaryFolder()
+      let git = try folder.file(".git/config").deletingLastPathComponent()
+
+      let tree = FolderTree(root: folder.url).loading(git, with: FolderReader())
+
+      #expect(tree.contents(of: git) == .closed)
+    }
+
+    @Test
+    func `a link by another name to git's folder is closed`() throws {
+      let folder = try TemporaryFolder()
+      let link = try folder.symlink("history", to: folder.folder(".git"))
+
+      let tree = FolderTree(root: folder.url).loading(link, with: FolderReader())
+
+      #expect(tree.contents(of: link) == .closed)
     }
 
     @Test

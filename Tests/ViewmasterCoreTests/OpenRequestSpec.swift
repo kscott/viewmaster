@@ -96,6 +96,20 @@ enum OpenRequestSpec {
       #expect(OpenRequest.window(for: docs, reader: FolderReader()).folder.path == docs.standardizedFileURL.path)
     }
 
+    @Test(arguments: [".git", ".git/hooks", ".git/config"])
+    func `git's own is selected in its project, whose page says it isn't shown`(path: String) throws {
+      let folder = try TemporaryFolder()
+      try folder.folder(".git/hooks")
+      try folder.file(".git/config")
+
+      let window = OpenRequest.window(for: folder.url.appendingPathComponent(path), reader: FolderReader())
+
+      #expect([window.folder.path, window.state.selection?.path] == [
+        folder.url.standardizedFileURL.path,
+        folder.url.standardizedFileURL.appendingPathComponent(path).path,
+      ])
+    }
+
     @Test
     func `a folder handed in opens with nothing selected`() throws {
       let folder = try TemporaryFolder()

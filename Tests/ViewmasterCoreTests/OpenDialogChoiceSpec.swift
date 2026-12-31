@@ -72,6 +72,15 @@ enum OpenDialogChoiceSpec {
       #expect(OpenDialogChoice.window(for: app, reader: FolderReader()) == nil)
     }
 
+    @Test(arguments: [".git", ".git/hooks", ".git/config"])
+    func `git's own can't be chosen`(path: String) throws {
+      let folder = try TemporaryFolder()
+      try folder.folder(".git/hooks")
+      try folder.file(".git/config")
+
+      #expect(OpenDialogChoice.window(for: folder.url.appendingPathComponent(path), reader: FolderReader()) == nil)
+    }
+
     @Test
     func `something that's gone can't be chosen`() throws {
       let folder = try TemporaryFolder()

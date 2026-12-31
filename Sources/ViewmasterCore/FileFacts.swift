@@ -14,7 +14,9 @@ public struct FileFacts: Equatable, Sendable {
     self.gitFolder = gitFolder
 
     // Viewmaster shows a script as text and never runs it, so what it could do doesn't matter.
-    if case .file(let fileKind) = item.kind, fileKind.isShown, holdsText {
+    if item.isGitFile || GitFiles.contains(target) {
+      kind = .gitFile
+    } else if case .file(let fileKind) = item.kind, fileKind.isShown, holdsText {
       kind = .shown
     } else if Self.wouldRun(type, fileExtension: target.pathExtension) {
       kind = .runnable
@@ -38,6 +40,9 @@ public struct FileFacts: Equatable, Sendable {
 
     /// Any other file, or a document that's a folder on disk, such as an `.rtfd`.
     case other
+
+    /// `.git`, or a file or folder inside it: never shown, or handed to another app.
+    case gitFile
   }
 
   /// Spelled as the folders holding it list it, whatever the link's capitals.
@@ -46,7 +51,8 @@ public struct FileFacts: Equatable, Sendable {
   public let kind: Kind
 
   /// The window that shows it: a folder's own, or for a file the one on its git project, with the file
-  /// selected. A file in no git project gets the folder right around it (Ken, 2026-12-26, #113).
+  /// selected. A file in no git project gets the folder right around it (Ken, 2026-12-26, #113). Git's own
+  /// files and folders get their project's, whose page says they aren't shown.
   public var window: OpenFolders.Window {
     if kind == .folder {
       OpenFolders.Window(folder: url, state: WindowState())

@@ -37,6 +37,24 @@ struct AppDelegateSpec {
     }
 
     @Test
+    func `each window comes back showing hidden items or not, as it was left`() throws {
+      let folder = try TestFolder(files: ["note.md": "# Note", ".hidden.md": "# Hidden"])
+      let other = try TestFolder(named: "Other")
+      let mac = TestSurroundings()
+      let app = mac.launch(handedIn: [folder.url, other.url])
+      let model = try #require(mac.controllers.first?.model)
+      model.toggleHiddenItems()
+      model.select(folder.file(".hidden.md"))
+
+      let later = TestSurroundings()
+      later.defaults.set(mac.defaults.data(forKey: "openFolders"), forKey: "openFolders")
+      _ = later.launch()
+      let states = later.controllers.map(\.model.state)
+      #expect(states.map(\.showsHiddenItems) == [true, false], "\(app)")
+      #expect(states.first?.selection?.lastPathComponent == ".hidden.md")
+    }
+
+    @Test
     func `with no default folder it asks for one`() {
       let mac = TestSurroundings()
       _ = mac.launch()

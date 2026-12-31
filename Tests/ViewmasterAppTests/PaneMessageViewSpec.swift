@@ -34,9 +34,35 @@ struct PaneMessageViewSpec {
   }
 
   @Test
+  func `a hidden file deleted while hidden items aren't listed says so`() async throws {
+    let window = try await TestWindow(files: ["note.md": "# Note", ".drafts/idea.md": "# Idea"])
+    try await window.select(".drafts/idea.md")
+    try FileManager.default.removeItem(at: window.folder.appending(path: ".drafts/idea.md"))
+    try await window.waitToSay(headline(.missing, "idea.md"))
+  }
+
+  @Test
+  func `git's own files say they aren't shown`() async throws {
+    let window = try await TestWindow(files: ["note.md": "# Note", ".git/config": "[core]"])
+    window.ask(for: ".git/config")
+    try await window.waitToSay(headline(.gitFile, "config"))
+  }
+
+  @Test
   func `a folder with no README says what's in it`() async throws {
     let window = try await TestWindow()
     window.model.navigator.didOpen(window.folder)
+    try await window.waitToSay("0 folders, 1 file")
+  }
+
+  @Test
+  func `a folder's counts take in hidden items as they show, and leave them out again`() async throws {
+    let window = try await TestWindow(files: ["note.md": "# Note", ".drafts/idea.md": "# Idea"])
+    window.model.navigator.didOpen(window.folder)
+    try await window.waitToSay("0 folders, 1 file")
+    window.model.toggleHiddenItems()
+    try await window.waitToSay("1 folder, 1 file")
+    window.model.toggleHiddenItems()
     try await window.waitToSay("0 folders, 1 file")
   }
 

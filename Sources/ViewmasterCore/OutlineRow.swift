@@ -38,6 +38,9 @@ public struct OutlineRow: Equatable, Hashable, Identifiable, Sendable {
 
     /// A folder that loops back to one that holds it, named: it doesn't open.
     case loop(targetName: String)
+
+    /// Git's own: it's dimmed, and can't even be selected (Ken, 2026-12-30).
+    case closed
   }
 
   public enum Content: Equatable, Hashable, Sendable {
@@ -94,6 +97,15 @@ public struct OutlineRow: Equatable, Hashable, Identifiable, Sendable {
   /// Whether this row opens: only a folder with a chevron.
   public var canExpand: Bool {
     marker == .chevron
+  }
+
+  /// Whether a click or an arrow key can land on this row: not on a note, or on git's own.
+  public var canSelect: Bool {
+    switch content {
+    case .folder: true
+    case .item(_, _, let marker): marker != .closed
+    case .note: false
+    }
   }
 
   /// Whether rows can sit under this one: the folder row, or a folder that opens.

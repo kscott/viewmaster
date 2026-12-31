@@ -7,32 +7,46 @@ enum FolderListingSpec {
   // MARK: Internal
 
   struct HiddenItems {
+
+    // MARK: Internal
+
     @Test
     func `names starting with a dot aren't listed`() {
-      let names = listed([file(".DS_Store"), folder(".git"), file("plan.md")])
-
-      #expect(names == ["plan.md"])
+      #expect(listed(showingHidden: false) == ["Projects", "plan.md"])
     }
+
+    @Test
+    func `shown, hidden folders are among the folders and hidden files among the files`() {
+      #expect(listed(showingHidden: true) == [".drafts", "Projects", ".gitignore", "plan.md"])
+    }
+
+    // MARK: Private
+
+    private func listed(showingHidden: Bool) -> [String] {
+      let items = FolderListing.items(from: [file("plan.md"), file(".gitignore"), folder("Projects"), folder(".drafts")])
+      return FolderListing.listed(items, showingHidden: showingHidden).map(\.name)
+    }
+
   }
 
   struct Order {
     @Test
     func `subfolders come before files`() {
-      let names = listed([file("a.md"), folder("zebra")])
+      let names = sorted([file("a.md"), folder("zebra")])
 
       #expect(names == ["zebra", "a.md"])
     }
 
     @Test
     func `names sort regardless of case`() {
-      let names = listed([file("beta.md"), file("Alpha.md")])
+      let names = sorted([file("beta.md"), file("Alpha.md")])
 
       #expect(names == ["Alpha.md", "beta.md"])
     }
 
     @Test
     func `numbers sort in numeric order, as Finder sorts them`() {
-      let names = listed([file("note 10.md"), file("note 2.md")])
+      let names = sorted([file("note 10.md"), file("note 2.md")])
 
       #expect(names == ["note 2.md", "note 10.md"])
     }
@@ -41,13 +55,13 @@ enum FolderListingSpec {
   struct EmptyInput {
     @Test
     func `an empty folder lists nothing`() {
-      #expect(listed([]).isEmpty)
+      #expect(sorted([]).isEmpty)
     }
   }
 
   // MARK: Private
 
-  private static func listed(_ entries: [FolderEntry]) -> [String] {
+  private static func sorted(_ entries: [FolderEntry]) -> [String] {
     FolderListing.items(from: entries).map(\.name)
   }
 

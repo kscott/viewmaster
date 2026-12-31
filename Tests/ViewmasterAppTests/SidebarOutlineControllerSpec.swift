@@ -84,6 +84,99 @@ struct SidebarOutlineControllerSpec {
   }
 
   @MainActor
+  struct HiddenItems {
+
+    // MARK: Internal
+
+    @Test
+    func `hidden items join the sidebar, and leave it`() async throws {
+      let window = try await TestWindow(files: ["note.md": "# Note", ".drafts/idea.md": "# Idea"])
+      window.model.toggleHiddenItems()
+      try await window.wait { window.rowNames == ["Notes", ".drafts", "note.md"] }
+      window.model.toggleHiddenItems()
+      try await window.wait { window.rowNames == ["Notes", "note.md"] }
+    }
+
+    @Test
+    func `hiding them leaves a hidden file's page showing, with no row selected`() async throws {
+      let window = try await showingIdea()
+      window.model.toggleHiddenItems()
+      try await window.wait { window.selectedRow == nil && !window.rowNames.contains(".drafts") }
+      try await window.waitForPage("document.querySelector('h1')?.textContent", toBe: "Idea")
+    }
+
+    @Test
+    func `shown again, its folder is open and its row is selected`() async throws {
+      let window = try await showingIdea()
+      window.model.toggleHiddenItems()
+      try await window.wait { window.selectedRow == nil }
+      window.model.toggleHiddenItems()
+      try await window.wait { window.selectedRow == "idea.md" }
+    }
+
+    @Test
+    func `the row at the top stays there when hidden ones come and go above it`() async throws {
+      let window = try await TestWindow(files: ["note.md": "# Note", ".a.md": "", ".b.md": "", ".c.md": ""])
+      for number in 100..<200 {
+        try window.save("", to: "\(number).md")
+      }
+
+      try await window.wait { window.rowNames.count == 102 }
+      try window.outline.scroll(NSPoint(x: 0, y: window.outline.rect(ofRow: 40).minY + 5))
+      let place = try topRow(in: window)
+
+      window.model.toggleHiddenItems()
+      try await window.wait { window.rowNames.count == 105 }
+      #expect(try topRow(in: window) == place)
+
+      window.model.toggleHiddenItems()
+      try await window.wait { window.rowNames.count == 102 }
+      #expect(try topRow(in: window) == place)
+    }
+
+    @Test
+    func `a click on git's folder changes nothing`() async throws {
+      let window = try await TestWindow(files: ["note.md": "# Note", ".git/config": "[core]"])
+      window.model.toggleHiddenItems()
+      try await window.pressRow(".git")
+      #expect(window.model.selectedItem?.url.lastPathComponent == "note.md")
+    }
+
+    @Test
+    func `git's folder isn't highlighted when a file handed in leads there`() async throws {
+      let window = try await TestWindow(files: ["note.md": "# Note", ".git/config": "[core]"])
+      window.model.toggleHiddenItems()
+      try await window.wait { window.selectedRow == "note.md" && window.rowNames.contains(".git") }
+      window.model.navigator.didAsk(for: window.folder.appending(path: ".git"), start: .top)
+      try await window.wait { window.selectedRow != "note.md" }
+      #expect(window.selectedRow == nil)
+    }
+
+    // MARK: Private
+
+    /// `.drafts/idea.md` showing, and selected in the sidebar.
+    private func showingIdea() async throws -> TestWindow {
+      let window = try await TestWindow(files: ["note.md": "# Note", ".drafts/idea.md": "# Idea"])
+      window.model.toggleHiddenItems()
+      try await window.clickRow(".drafts")
+      try await window.clickRow("idea.md")
+      try await window.waitForPage("document.querySelector('h1')?.textContent", toBe: "Idea")
+      try await window.wait { window.selectedRow == "idea.md" }
+      return window
+    }
+
+    /// The first row in sight, and how far down the sidebar's top it is.
+    private func topRow(in window: TestWindow) throws -> [String] {
+      let outline = try window.outline
+      let scroll = try #require(outline.enclosingScrollView)
+      let top = scroll.contentView.bounds.minY + scroll.contentInsets.top
+      let row = try #require((0..<outline.numberOfRows).first { outline.rect(ofRow: $0).maxY > top })
+      return [window.rowNames[row], "\((outline.rect(ofRow: row).minY - top).rounded())"]
+    }
+
+  }
+
+  @MainActor
   struct Colors {
 
     // MARK: Internal

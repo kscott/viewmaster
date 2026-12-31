@@ -3,53 +3,22 @@ import Testing
 @testable import ViewmasterCore
 
 enum FolderContentsSpec {
-
-  // MARK: Internal
-
   struct Items {
     @Test
-    func `a listed folder gives its items`() {
+    func `a folder that's been read gives its items`() {
+      let url = URL(fileURLWithPath: "/notes/plan.md")
+      let plan = FolderItem(entry: FolderEntry(url: url, isFolder: false, resolvedURL: url))
+
       #expect(FolderContents.items([plan]).items == [plan])
     }
 
-    @Test
-    func `a folder that couldn't be read gives no items`() {
-      #expect(FolderContents.unreadable(reason: "Permission denied.").items.isEmpty)
-    }
-
-    @Test
-    func `a folder that loops back gives no items`() {
-      #expect(FolderContents.loop(ancestorName: "Notes").items.isEmpty)
-    }
-  }
-
-  struct Notes {
-    @Test
-    func `a folder with items needs no note`() {
-      #expect(FolderContents.items([plan]).note == nil)
-    }
-
-    @Test
-    func `an empty folder says it's empty`() {
-      #expect(FolderContents.items([]).note == "Empty folder")
-    }
-
-    @Test
-    func `a folder that couldn't be read leaves the explaining to the pane`() {
-      #expect(FolderContents.unreadable(reason: "Permission denied.").note == nil)
-    }
-
-    @Test
-    func `a folder that loops back leaves the explaining to the pane`() {
-      #expect(FolderContents.loop(ancestorName: "Notes").note == nil)
+    @Test(arguments: [
+      FolderContents.unreadable(reason: "Permission denied."),
+      .loop(ancestorName: "Notes"),
+      .closed,
+    ])
+    func `a folder that can't be listed gives no items`(contents: FolderContents) {
+      #expect(contents.items.isEmpty)
     }
   }
-
-  // MARK: Private
-
-  private static let plan: FolderItem = {
-    let url = URL(fileURLWithPath: "/notes/plan.md")
-    return FolderItem(entry: FolderEntry(url: url, isFolder: false, resolvedURL: url))
-  }()
-
 }

@@ -14,6 +14,7 @@ public struct WindowState: Codable, Equatable, Sendable {
     place: PagePlace? = nil,
     textSize: TextSize? = nil,
     zoom: PictureZoom? = nil,
+    showsHiddenItems: Bool = false,
   ) {
     self.selection = selection
     self.expanded = expanded
@@ -22,6 +23,7 @@ public struct WindowState: Codable, Equatable, Sendable {
     self.place = place
     self.textSize = textSize
     self.zoom = zoom
+    self.showsHiddenItems = showsHiddenItems
   }
 
   // MARK: Public
@@ -44,6 +46,12 @@ public struct WindowState: Codable, Equatable, Sendable {
   /// zoom doesn't change its source's text. Optional so that state stored before zooms still reads.
   public var zoom: PictureZoom?
 
+  /// Whether the sidebar lists items whose names start with a dot (spec 010).
+  public var showsHiddenItems: Bool {
+    get { hiddenItemsShown == true }
+    set { hiddenItemsShown = newValue ? true : nil }
+  }
+
   /// Nil shows the top folder (spec clarification 2). The place, the text size and the zoom belong to
   /// the page being left, so the next one starts at its top, at the normal size (spec 005, FR-005).
   public var selection: URL? {
@@ -65,5 +73,10 @@ public struct WindowState: Codable, Equatable, Sendable {
     state.expanded = expanded.filter { !tree.isGone($0) }.union(holdingSelection)
     return state
   }
+
+  // MARK: Private
+
+  /// As stored: there only when hidden items show, so that state stored before this still reads.
+  private var hiddenItemsShown: Bool?
 
 }

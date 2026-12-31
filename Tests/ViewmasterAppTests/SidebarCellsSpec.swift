@@ -38,6 +38,33 @@ struct SidebarCellsSpec {
   }
 
   @MainActor
+  struct Dimming {
+    @Test
+    func `git's folder is dimmed, icon and name`() async throws {
+      let window = try await TestWindow(files: ["note.md": "# Note", ".git/config": "[core]", ".drafts/idea.md": ""])
+      window.model.toggleHiddenItems()
+      try await window.wait { window.rowNames.contains(".git") }
+      #expect(window.colors(inRow: ".git") == [.disabledControlTextColor, .disabledControlTextColor])
+    }
+
+    @Test
+    func `another hidden folder looks like any other`() async throws {
+      let window = try await TestWindow(files: ["note.md": "# Note", "Inside/deep.md": "", ".drafts/idea.md": ""])
+      window.model.toggleHiddenItems()
+      try await window.wait { window.rowNames.contains(".drafts") }
+      #expect(window.colors(inRow: ".drafts").map(\.?.shown) == window.colors(inRow: "Inside").map(\.?.shown))
+    }
+
+    @Test
+    func `VoiceOver says git's folder is dimmed`() async throws {
+      let window = try await TestWindow(files: ["note.md": "# Note", ".git/config": "[core]"])
+      window.model.toggleHiddenItems()
+      try await window.wait { window.rowNames.contains(".git") }
+      #expect(window.textField(inRow: ".git")?.isAccessibilityEnabled() == false)
+    }
+  }
+
+  @MainActor
   struct Badges {
     @Test
     func `a link's icon has a badge, and a note's has none`() async throws {
@@ -76,6 +103,15 @@ extension TestWindow {
 
   fileprivate func badge(inRow name: String) -> LinkBadgeView? {
     cell(name)?.subviews.lazy.compactMap { $0 as? LinkBadgeView }.first
+  }
+
+  fileprivate func textField(inRow name: String) -> NSTextField? {
+    (cell(name) as? NSTableCellView)?.textField
+  }
+
+  /// The icon's color, then the name's.
+  fileprivate func colors(inRow name: String) -> [NSColor?] {
+    [(cell(name) as? NSTableCellView)?.imageView?.contentTintColor, textField(inRow: name)?.textColor]
   }
 
   // MARK: Private

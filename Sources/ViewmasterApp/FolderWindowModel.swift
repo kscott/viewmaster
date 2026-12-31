@@ -41,6 +41,8 @@ final class FolderWindowModel {
   /// Makes what the pane shows, in the background.
   let loader = PaneLoader()
 
+  let reader = FolderReader()
+
   /// Told whenever the folder or what the window remembers changes, so the open windows can be stored.
   @ObservationIgnored var didChange: (() -> Void)?
 
@@ -70,50 +72,9 @@ final class FolderWindowModel {
     }
   }
 
-  /// What the window shows: the selection, or the folder with nothing selected.
-  var shownItem: URL? {
-    state.selection ?? folder
-  }
-
-  /// Which document he chose, so a new file can be told from an edit to the same one.
-  var documentID: PageID? {
-    shownItem.map { PageID(item: $0, form: form) }
-  }
-
-  /// What's selected, as the sidebar lists it; nil for the opened folder, or when it's gone.
-  var selectedItem: FolderItem? {
-    state.selection.flatMap { tree?.item(at: $0) ?? reader.item(at: $0) }
-  }
-
-  /// The file the page showing was made from.
-  var pageFile: URL? {
-    page?.file
-  }
-
-  /// Where Ken last was on the page showing, which a relaunch goes back to; a source has no place.
-  var place: PageStart? {
-    guard !isShowingSource else {
-      return nil
-    }
-
-    return state.place?.offset(for: shownItem).map { .place(offset: $0, size: textSize) }
-  }
-
-  var title: String {
-    guard let folder else {
-      return "Viewmaster"
-    }
-
-    return WindowTitle.text(root: folder, selection: state.selection)
-  }
-
-  /// The file behind the title's proxy icon: what's shown, a link followed to its target.
-  var proxyItem: URL? {
-    guard let tree, let shownItem else {
-      return shownItem
-    }
-
-    return tree.resolvedURL(of: shownItem)
+  /// What's been read of the opened folder; nil in an empty window.
+  var tree: FolderTree? {
+    opened?.tree
   }
 
   /// Opens another folder in this window, showing what `window` has selected, or the folder's top
@@ -154,6 +115,18 @@ final class FolderWindowModel {
     didChoose(Outline.key(key, state: state, rows: rows), by: .arrowKey)
   }
 
+  /// View > Show Hidden Files, and Hide. The page stays, though it may be a hidden file's; only a
+  /// folder's counts, or a page still being made, are made again (spec 010, FR-006, FR-009).
+  func toggleHiddenItems() {
+    var next = state
+    next.showsHiddenItems.toggle()
+    apply(next)
+
+    if content.countsItems || contentID != documentID {
+      showSelection()
+    }
+  }
+
   func didSetSidebarVisible(_ isVisible: Bool) {
     state.isSidebarVisible = isVisible
   }
@@ -176,7 +149,6 @@ final class FolderWindowModel {
   // MARK: Private
 
   private let theme: Result<ThemeFiles, PaneProblem>
-  private let reader = FolderReader()
 
   /// The opened folder on disk; nil in an empty window.
   private var opened: OpenedFolder?
@@ -189,10 +161,6 @@ final class FolderWindowModel {
 
   /// How large the page last said its picture is drawn, and which document's page that was.
   private var drawn: (id: PageID, percent: Double)?
-
-  private var tree: FolderTree? {
-    opened?.tree
-  }
 
   /// Starts on `folder`; the one before, its reads and its watcher go as it's released.
   private func read(_ folder: URL?) {
@@ -235,7 +203,7 @@ final class FolderWindowModel {
     }
 
     state = state.reconciled(with: opened.tree)
-    rows = Outline.rows(tree: opened.tree, expanded: state.expanded)
+    rows = Outline.rows(tree: opened.tree, expanded: state.expanded, showingHidden: state.showsHiddenItems)
     opened.read(Outline.foldersToLoad(state: state, tree: opened.tree))
 
     if !opened.isReading {
@@ -264,8 +232,15 @@ final class FolderWindowModel {
       navigator.didShow()
     }
 
-    let work = { @Sendable [selection = state.selection, form, tree, reader, theme] in
-      SelectionPreview.content(for: selection, form: form, in: tree, reader: reader, theme: theme)
+    let work = { @Sendable [state, form, tree, reader, theme] in
+      SelectionPreview.content(
+        for: state.selection,
+        form: form,
+        showingHidden: state.showsHiddenItems,
+        in: tree,
+        reader: reader,
+        theme: theme,
+      )
     }
 
     loader.load(documentID, work: work) { [weak self, reads = opened?.reads] content in
@@ -300,8 +275,6 @@ final class FolderWindowModel {
 
 extension FolderWindowModel {
 
-  // MARK: Internal
-
   var isShowingSource: Bool {
     form == .source
   }
@@ -334,17 +307,6 @@ extension FolderWindowModel {
     loader.didStopPage()
     content = .problem(PaneProblem(itemName: page.file.lastPathComponent, kind: .pageStopped))
     finder.didShow(documentID: documentID, isPage: false)
-  }
-
-  // MARK: Private
-
-  private var page: RenderedPage? {
-    switch content {
-    case .page(let page):
-      page
-    default:
-      nil
-    }
   }
 
 }

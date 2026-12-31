@@ -46,4 +46,42 @@ enum FolderItemSpec {
     }
 
   }
+
+  struct Hidden {
+
+    // MARK: Internal
+
+    @Test
+    func `a name that starts with a dot is hidden`() {
+      #expect(item("/notes/.drafts").isHidden)
+    }
+
+    @Test
+    func `an item inside a hidden folder isn't hidden itself`() {
+      #expect(!item("/notes/.drafts/plan.md").isHidden)
+    }
+
+    @Test
+    func `git's folder is git's own`() {
+      #expect(item("/notes/.git").isGitFile)
+    }
+
+    @Test
+    func `a link by another name that leads to git's folder is git's own`() {
+      #expect(item("/notes/history", leadingTo: "/notes/.git").isGitFile)
+    }
+
+    @Test
+    func `any other hidden item isn't git's own`() {
+      #expect(!item("/notes/.gitignore").isGitFile)
+    }
+
+    // MARK: Private
+
+    private func item(_ path: String, leadingTo target: String? = nil) -> FolderItem {
+      let resolved = URL(fileURLWithPath: target ?? path)
+      return FolderItem(entry: FolderEntry(url: URL(fileURLWithPath: path), isFolder: true, resolvedURL: resolved))
+    }
+
+  }
 }

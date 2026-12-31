@@ -20,16 +20,22 @@ public enum Outline {
   /// The visible rows: the opened folder's own row, then depth-first through expanded folders
   /// that have been read. The top level sits under the folder row, at depth 1, as a sidebar's
   /// rows sit under its section heading. Nothing shows until the opened folder can be listed.
-  public static func rows(tree: FolderTree, expanded: Set<URL>) -> [OutlineRow] {
-    let below = rows(in: tree.root, depth: 1, tree: tree, expanded: expanded)
+  /// Hidden items are left out unless the window shows them.
+  public static func rows(tree: FolderTree, expanded: Set<URL>, showingHidden: Bool = false) -> [OutlineRow] {
+    let below = rows(in: tree.root, depth: 1, tree: tree, expanded: expanded, showingHidden: showingHidden)
     return below.isEmpty ? [] : [OutlineRow(folder: tree.root)] + below
   }
 
   /// A click selects the row's item; on a folder that opens it also expands it, or collapses it
   /// when it was already selected and expanded. The folder row selects nothing, so the folder's
   /// page shows. ⌘-click on the selected item deselects it, as in Finder; on the folder row,
-  /// which can't be deselected, it does nothing; elsewhere it's a plain click.
+  /// which can't be deselected, it does nothing; elsewhere it's a plain click. A row that can't be
+  /// selected is left alone.
   public static func clicked(_ row: OutlineRow, state: WindowState, holdingCommand: Bool = false) -> WindowState {
+    guard row.canSelect else {
+      return state
+    }
+
     var next = state
 
     if row.isFolderRow, !holdingCommand {
@@ -81,8 +87,9 @@ public enum Outline {
   /// Up and down move the selection, reaching the folder row above the tree; right expands a
   /// folder; left collapses it, or else selects what holds the selection: its folder, or the
   /// folder row for the top level. A selection that isn't on view moves to the first or last row.
+  /// Rows that can't be selected are passed over.
   public static func key(_ key: OutlineKey, state: WindowState, rows: [OutlineRow]) -> WindowState {
-    let selectable = rows.filter { $0.isFolderRow || $0.item != nil }
+    let selectable = rows.filter(\.canSelect)
     guard !selectable.isEmpty else {
       return state
     }
@@ -117,54 +124,99 @@ public enum Outline {
   }
 
   /// Folders to read next: the opened folder and every folder on view, or, once read, their
-  /// subfolders. Two levels ahead, so a folder opens at once with its chevrons already right.
+  /// subfolders. Two levels ahead, so a folder opens at once with its chevrons already right. Then the
+  /// folders above the selection, though the sidebar may hide them: only a read can tell it's gone.
   public static func foldersToLoad(state: WindowState, tree: FolderTree) -> [URL] {
-    let onView = rows(tree: tree, expanded: state.expanded).compactMap { $0.item?.isFolder == true ? $0.item?.url : nil }
-    return ([tree.root] + onView).flatMap { unread(in: $0, tree: tree) }
+    let showingHidden = state.showsHiddenItems
+    let onView = rows(tree: tree, expanded: state.expanded, showingHidden: showingHidden)
+      .compactMap { $0.item?.isFolder == true ? $0.item?.url : nil }
+
+    let next = ([tree.root] + onView).flatMap { unread(in: $0, tree: tree, showingHidden: showingHidden) }
+    let aboveSelection = state.selection.map(tree.listedFolders(above:)) ?? []
+    return next + aboveSelection.filter { tree.contents(of: $0) == nil && !next.contains($0) }
   }
 
   // MARK: Private
 
-  /// `folder` itself if it hasn't been read; otherwise its subfolders that haven't.
-  private static func unread(in folder: URL, tree: FolderTree) -> [URL] {
+  /// `folder` itself if it hasn't been read; otherwise its listed subfolders that haven't.
+  private static func unread(in folder: URL, tree: FolderTree, showingHidden: Bool) -> [URL] {
     guard let contents = tree.contents(of: folder) else {
       return [folder]
     }
 
-    return contents.items.filter { $0.isFolder && tree.contents(of: $0.url) == nil }.map(\.url)
+    return FolderListing.listed(contents.items, showingHidden: showingHidden)
+      .filter { isUnread($0, in: tree) }
+      .map(\.url)
   }
 
-  /// A folder's items show only once it and each of its subfolders have been read, so every
-  /// chevron is right when it's first drawn and none appears or disappears afterward.
-  private static func rows(in folder: URL, depth: Int, tree: FolderTree, expanded: Set<URL>) -> [OutlineRow] {
-    guard let contents = tree.contents(of: folder), unread(in: folder, tree: tree).isEmpty else {
+  private static func isUnread(_ item: FolderItem, in tree: FolderTree) -> Bool {
+    item.isFolder && tree.contents(of: item.url) == nil
+  }
+
+  /// A folder's items show only once it and each of its listed subfolders have been read, so every
+  /// chevron is right when it's first drawn and none appears or disappears afterward. While only
+  /// hidden ones are still unread, the rest show without them, so the sidebar never empties when
+  /// hidden items are first shown. Nil when nothing can show.
+  private static func itemsReady(in folder: URL, tree: FolderTree, showingHidden: Bool) -> [FolderItem]? {
+    guard case .items(let items) = tree.contents(of: folder) else {
+      return nil
+    }
+
+    return [showingHidden, false].lazy
+      .map { FolderListing.listed(items, showingHidden: $0) }
+      .first { listed in !listed.contains { isUnread($0, in: tree) } }
+  }
+
+  /// Subfolders with nothing listed don't open, so only the opened folder ever says it's empty. One
+  /// that's gone or can't be read leaves the sidebar empty and the pane says why (Ken, 2026-12-02).
+  private static func rows(
+    in folder: URL,
+    depth: Int,
+    tree: FolderTree,
+    expanded: Set<URL>,
+    showingHidden: Bool,
+  ) -> [OutlineRow] {
+    guard let items = itemsReady(in: folder, tree: tree, showingHidden: showingHidden) else {
       return []
     }
 
-    if let note = contents.note {
-      return [OutlineRow(note: note, in: folder, depth: depth)]
+    if items.isEmpty, folder == tree.root {
+      return [OutlineRow(note: "Empty folder", in: folder, depth: depth)]
     }
 
-    return contents.items.flatMap { item in
-      let marker = marker(for: item, tree: tree)
+    return items.flatMap { item in
+      let marker = marker(for: item, tree: tree, showingHidden: showingHidden)
       let isExpanded = marker == .chevron && expanded.contains(item.url)
       let row = OutlineRow(item: item, depth: depth, isExpanded: isExpanded, marker: marker)
-      let children = isExpanded ? rows(in: item.url, depth: depth + 1, tree: tree, expanded: expanded) : []
-      return [row] + children
+      return [row] + (
+        isExpanded
+          ? rows(in: item.url, depth: depth + 1, tree: tree, expanded: expanded, showingHidden: showingHidden)
+          : []
+      )
     }
   }
 
-  /// A chevron only for a folder with something in it; a folder that can't be listed says so.
-  private static func marker(for item: FolderItem, tree: FolderTree) -> OutlineRow.Marker {
+  /// A chevron only for a folder with something listed in it; a folder that can't be listed says so.
+  private static func marker(for item: FolderItem, tree: FolderTree, showingHidden: Bool) -> OutlineRow.Marker {
+    // In a worktree or a submodule `.git` is a file.
+    if item.isGitFile {
+      return .closed
+    }
+
     // Rows show only once every subfolder has been read, so a folder's contents are known here.
     guard item.isFolder, let contents = tree.contents(of: item.url) else {
       return .none
     }
 
     switch contents {
-    case .items(let items): return items.isEmpty ? .none : .chevron
-    case .unreadable: return .cannotRead
-    case .loop(let ancestorName): return .loop(targetName: ancestorName)
+    case .items(let items):
+      return FolderListing.listed(items, showingHidden: showingHidden).isEmpty ? .none : .chevron
+    case .unreadable:
+      return .cannotRead
+    case .loop(let ancestorName):
+      return .loop(targetName: ancestorName)
+    case .closed:
+      return .closed
     }
   }
 
