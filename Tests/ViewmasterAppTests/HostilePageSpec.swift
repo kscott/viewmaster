@@ -175,8 +175,8 @@ struct HostilePageSpec {
       await loaded;
       const canvas = document.createElement("canvas");
       canvas.getContext("2d").drawImage(picture, 0, 0);
-      // Being given any pixels at all is the way in; their exact color depends on the Mac.
-      return `swordfish ${canvas.getContext("2d").getImageData(0, 0, 1, 1).data}`
+      // Being let read it is the way in. getImageData also fails on a Mac that can't read any canvas back.
+      return `swordfish ${canvas.toDataURL()}`
       """),
     Attack(name: "a stylesheet's rules", script: """
       const link = document.createElement("link");
