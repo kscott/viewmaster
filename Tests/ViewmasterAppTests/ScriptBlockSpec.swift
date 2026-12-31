@@ -25,10 +25,11 @@ struct ScriptBlockSpec {
     #expect(try await Self.word(in: name, as: "text", on: page) == "blocked")
   }
 
-  @Test(arguments: ["json", "text"])
-  func `without the block it could`(type: String) async throws {
+  /// `HostilePageSpec` tries the same with text, which not every version of WebKit can import.
+  @Test
+  func `without the block it could`() async throws {
     let page = try await Self.page(isBlocked: false)
-    #expect(try await Self.word(in: "secret.json", as: type, on: page).contains("swordfish"))
+    #expect(try await Self.word(in: "secret.json", as: "json", on: page).contains("swordfish"))
   }
 
   @Test
