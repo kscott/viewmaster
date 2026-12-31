@@ -28,6 +28,10 @@ with; anything that reads a project's history or changes, which is the Inspector
 - Q: What happens when he clicks `.git`? → A: Nothing. It can't be selected, and the arrow keys skip it.
 - Q: How do the other hidden items look? → A: Like any other item. Only `.git` is dimmed, so dimmed always means it
   can't be opened.
+- Q: A folder's page of counts is showing when he shows or hides hidden items. Does it change? → A: The counts update,
+  to match the sidebar. No other page changes.
+- Q: What about ways into `.git` other than the sidebar and links? → A: `.git` and everything in it is dimmed in the Open
+  dialog. Reached any other way, the page says Viewmaster doesn't show what's inside `.git`.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -121,14 +125,17 @@ With hidden items showing, he sees that a folder is a git project, and never end
 - **FR-005**: A hidden item other than `.git` MUST open, expand, show, find, zoom and update as the same item would if it
   weren't hidden.
 - **FR-006**: Showing or hiding hidden items MUST NOT change the page, the open folders or the sidebar's place, even
-  when the page is a hidden item's.
+  when the page is a hidden item's. The one exception is a folder's page of counts (FR-009).
 - **FR-007**: Each window MUST keep its own choice, through quitting and opening Viewmaster again. A window with no
   choice remembered starts with hidden items hidden.
 - **FR-008**: With hidden items showing, `.git` MUST be in the sidebar, dimmed and with no chevron, and MUST NOT be
   selectable by mouse or keyboard. No other hidden item is dimmed. Viewmaster MUST NOT list or show anything inside
   `.git`.
-- **FR-009**: A folder's page that counts what's in the folder MUST count what the sidebar lists.
+- **FR-009**: A folder's page that counts what's in the folder MUST count what the sidebar lists, and update when hidden
+  items are shown or hidden.
 - **FR-010**: Nothing MUST be written to the folder being viewed.
+- **FR-011**: The Open dialog MUST dim `.git` and everything inside it. When a file handed in, Back or a restored window
+  leads to `.git` or inside it, the page MUST say Viewmaster doesn't show what's inside `.git`.
 
 ## Success Criteria *(mandatory)*
 

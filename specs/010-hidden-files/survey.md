@@ -72,8 +72,8 @@ Read from the code; nothing was built or run. What's inferred says so.
 - **#133**, VoiceOver: dimming can't be heard, so `.git` needs to be spoken as unavailable.
 - **#48**, the Inspector: anything about git status belongs there.
 
-## For Ken to settle before the plan
+## Settled by Ken, 2026-12-30, after reading this
 
-- FR-006 says showing hidden items never changes the page; FR-009 says a folder's page counts what the sidebar lists.
-  When a page of counts is showing, both can't hold.
-- What he sees when something other than a link leads inside `.git`.
+- A folder's page of counts updates when hidden items are shown or hidden, to match the sidebar.
+- `.git` and everything in it is dimmed in the Open dialog. Reached any other way, the page says Viewmaster doesn't show
+  what's inside.
