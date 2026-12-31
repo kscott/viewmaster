@@ -39,8 +39,10 @@ normal dependency; `Package.resolved` holds the exact version. It brings two Git
 assembled and signed by `scripts/build-app`. Cost: no SwiftUI previews; rebuild to see layout
 changes.
 
-**2026-11-29 — macOS 26 minimum.** Ken runs macOS 26 on every Mac that matters. Gets current
-SwiftUI (inspector, split views, full screen) without availability checks.
+**2026-12-30 — macOS 27 minimum (#112).** Replaces the macOS 26 minimum of 2026-11-29. On macOS 26 an HTML file's
+script can read a JSON file by importing it as a module; on 27 WebKit refuses. Ken's work Mac isn't on 27 yet, and he
+uses the app on his others until it is. CI runs on GitHub's macOS 27 machine (`xcode-27`), since `macos-latest` is
+still 26.
 
 **2026-11-29 — Not sandboxed; Developer ID distribution.** The embedded terminal (SwiftTerm's
 `LocalProcessTerminalView`) runs a real shell that has to reach Ken's files, and the sandbox

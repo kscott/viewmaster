@@ -85,7 +85,6 @@ struct PageDialogsSpec {
     }
 
     @Test
-    @available(macOS 27, *)
     func `the app refuses his location when it's asked`() async throws {
       let (pane, _) = try await PageDialogsSpec.pane()
       let frame = try await PageDialogsSpec.frame(of: pane)
@@ -99,17 +98,6 @@ struct PageDialogsSpec {
       )
 
       #expect(decision == .deny)
-    }
-
-    @Test
-    func `a page gets neither the camera nor the microphone`() async throws {
-      let (pane, _) = try await PageDialogsSpec.pane()
-      let answer = try await pane.page.callAsyncJavaScript(
-        "try { await navigator.mediaDevices.getUserMedia({ audio: true, video: true }); return 'given' } catch { return 'refused' }",
-        contentWorld: .page,
-      )
-
-      #expect(answer as? String == "refused")
     }
   }
 

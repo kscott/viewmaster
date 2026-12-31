@@ -4,7 +4,7 @@ import PackageDescription
 
 let package = Package(
   name: "Viewmaster",
-  platforms: [.macOS("26.0")],
+  platforms: [.macOS("27.0")],
   products: [
     .executable(name: "viewmaster-app", targets: ["ViewmasterApp"]),
     .executable(name: "viewmaster-release", targets: ["ViewmasterRelease"]),

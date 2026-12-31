@@ -6,7 +6,7 @@ Click through your notes the way you clicked through a View-Master reel: one fol
 the folder tree on the left, the rendered document in the middle, an Inspector on the right.
 A viewer, except that task-list checkboxes can be checked off and saved.
 
-Personal project, macOS 26 or later. See `docs/spec.md` for the product and `ARCHITECTURE.md`
+Personal project, macOS 27 or later. See `docs/spec.md` for the product and `ARCHITECTURE.md`
 for how it's built.
 
 ```bash

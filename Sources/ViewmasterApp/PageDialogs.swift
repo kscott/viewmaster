@@ -83,7 +83,6 @@ final class PageDialogs: NSObject, WKUIDelegate {
     decisionHandler(.deny)
   }
 
-  @available(macOS 27, *)
   func webView(
     _: WKWebView,
     requestGeolocationPermissionFor _: WKSecurityOrigin,

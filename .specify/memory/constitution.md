@@ -83,7 +83,7 @@ thing.
 
 - **Toolchain.** Swift package, built with SwiftPM and the Command Line Tools. No Xcode project, no
   XCTest.
-- **Platform.** macOS 26 minimum, Apple Silicon. No availability checks below it.
+- **Platform.** macOS 27 minimum, Apple Silicon. No availability checks below it.
 - **Distribution.** Not sandboxed (the embedded terminal runs a real shell). Signed with Ken's
   Developer ID and notarized. Development happens on primo; other Macs get the notarized app,
   never a dev checkout.
@@ -107,7 +107,7 @@ thing.
   the plan.
 - **Gates.** `./scripts/lint` passes with zero warnings and no `swiftlint:disable`. `./scripts/coverage`
   passes with 98% line coverage or higher over all the code (Core, the app, the release tool and the
-  page's scripts), and over ViewmasterCore on its own. The pre-push hook and CI both enforce them;
+  page's scripts), and over each of those on its own. The pre-push hook and CI both enforce them;
   nothing merges red. The threshold rises when it can, and drops or leaves a part out only on Ken's
   say-so. A lint limit changes only with Ken's agreement and a comment saying why.
 - **Constitution Check.** Every plan checks itself against principles I–VII. A violation is
@@ -129,4 +129,4 @@ clarifications.
 Compliance: `/speckit-plan` runs the Constitution Check, `/speckit-analyze` flags conflicts with it,
 and `/critique` reviews the whole codebase against it once features have landed.
 
-**Version**: 2.2.0 | **Ratified**: 2026-11-29 | **Last Amended**: 2026-12-27
+**Version**: 2.3.0 | **Ratified**: 2026-11-29 | **Last Amended**: 2026-12-30
