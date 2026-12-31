@@ -143,7 +143,7 @@ With hidden items showing, he sees that a folder is a git project, and never end
 
 ## Assumptions
 
-Claude's choices, for Ken to confirm or change:
+Claude's choices, confirmed by Ken, 2026-12-30:
 
 - The View menu item (FR-003). Finder has only the shortcut, but in Viewmaster a command with no menu item can't be
   found.

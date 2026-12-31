@@ -31,5 +31,4 @@
 
 ## Notes
 
-- Ken's answers of 2026-12-30 are in the spec's Clarifications. The spec's Assumptions are Claude's, still for him to
-  confirm.
+- Ken's answers of 2026-12-30 are in the spec's Clarifications. He confirmed the Assumptions the same day.
