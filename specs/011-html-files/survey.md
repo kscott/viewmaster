@@ -42,10 +42,9 @@ file is cited, and is listed at the end to be measured.
 - **The app's own scripts and messages** have to be out of an HTML page's reach.
 - **Only a real click** may take the window anywhere (FR-006).
 
-**Ways to load it.** Today's scheme and a string with a base address read too much or load too little. A file address
-with folder access fails for `../shared.css` and across drives. A sandboxed frame breaks find, zoom and the place.
-The best candidate is a new scheme with the page and its files on different hosts, so files load but can't be read,
-with a list in Core of the kinds it serves: pictures, styles, scripts, fonts and media, never notes, text or data.
+**Ways to load it.** A string with a base address loads too little. A sandboxed frame breaks find, zoom and the place. That
+leaves the file's own address, as Safari does it, and a new scheme with the page and its files on different hosts. The
+trials settled it: the file's own address ([research.md](research.md)).
 
 **Ways out to cover:** pictures drawn to a canvas, style rules, captions, SVG references, workers, frames, fonts,
 links whose target is a private file, `..` in an address, redirects from the web, and an address changed before a

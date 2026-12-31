@@ -123,8 +123,11 @@ an editor.
 - **FR-001**: Selecting an `.html`, `.htm` or `.xhtml` file MUST show the page it makes, with none of Viewmaster's
   theme, margins or fonts applied to it.
 - **FR-002**: The page's own scripts MUST run, whether written in the file or stored beside it.
-- **FR-003**: Pictures, styles, fonts and scripts the page names MUST load from disk and from the web.
-- **FR-004**: A page's scripts MUST NOT be able to read the contents of any other file on the Mac.
+- **FR-003**: Pictures, styles, fonts, scripts and anything else the page names MUST load, from disk and from any web
+  address, `http:` as well as `https:` (Ken, 2026-12-30: "all that should be allowed if it exists"). What isn't there
+  is left out, as in a browser.
+- **FR-004**: A page's scripts MUST NOT be able to read the contents of any other file on the Mac. Known limit, as in
+  Safari: a page that shows a picture from disk can tell that it's there and its dimensions.
 - **FR-005**: A page MUST NOT be able to reach the app: not its commands, its settings, its saved state or another
   window's page.
 - **FR-006**: Only a click MUST take the window to another file. A page MUST NOT move the window by itself.
