@@ -27,10 +27,9 @@ final class FindBarController: NSViewController, NSSearchFieldDelegate {
   }
 
   override func loadView() {
+    // Typing and the clear button both reach the delegate. An action would send the text again a moment later,
+    // bringing back a search he had since changed (#142).
     field.delegate = self
-    field.target = self
-    field.action = #selector(didSearch)
-    field.sendsSearchStringImmediately = true
     field.placeholderString = "Find"
 
     count.alignment = .center
@@ -166,12 +165,6 @@ final class FindBarController: NSViewController, NSSearchFieldDelegate {
     } onChange: { [weak self] in
       Task { @MainActor in self?.showMenu() }
     }
-  }
-
-  /// The field's clear button.
-  @objc
-  private func didSearch() {
-    finder.didType(field.stringValue)
   }
 
   @objc

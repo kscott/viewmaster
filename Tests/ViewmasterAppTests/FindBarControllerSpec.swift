@@ -50,6 +50,17 @@ struct FindBarControllerSpec {
       try await window.wait { window.finder.text == "rela" }
     }
 
+    /// A search field sends what was typed a moment later too, which brought the old search back (#142).
+    @Test
+    func `a search changed before the field sends the old one stays changed`() async throws {
+      let window = try await TestWindow(files: note)
+      try await window.find("relay")
+      let field = try #require(window.searchField)
+      window.finder.didType("clicks")
+      field.sendAction(field.action, to: field.target)
+      #expect(window.finder.text == "clicks")
+    }
+
     @Test
     func `Escape closes the bar`() async throws {
       let window = try await TestWindow(files: note)
@@ -84,6 +95,16 @@ struct FindBarControllerSpec {
       let window = try await TestWindow(files: note)
       try await window.find("lamp")
       #expect(try !window.isEnabled("Find next"))
+    }
+
+    @Test
+    func `the field's clear button clears the search`() async throws {
+      let window = try await TestWindow(files: note)
+      try await window.find("relay")
+      let field = try #require(window.searchField)
+      let button = field.cancelButtonBounds
+      try window.click(at: field.convert(NSPoint(x: button.midX, y: button.midY), to: nil))
+      try await window.wait { window.finder.text.isEmpty }
     }
   }
 
