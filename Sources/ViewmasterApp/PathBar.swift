@@ -8,25 +8,14 @@ import ViewmasterCore
 /// showing, at the left as in Finder (spec 006, FR-012; #119).
 struct PathBar: View {
 
-  // MARK: Internal
-
   let navigator: PageNavigator
-  let finder: PageFinder
   let theme: Theme
 
   var body: some View {
     PathControl(parts: navigator.path, didOpen: navigator.didOpen)
       .frame(maxWidth: .infinity, alignment: .leading)
-      .bottomBar(
-        isOverPage: navigator.isShowingPage,
-        isTopmost: !StatusBar.isShown(isChosen: isStatusBarVisible, finder: finder),
-        theme: theme,
-      )
+      .bottomBar(isOverPage: navigator.isShowingPage, theme: theme)
   }
-
-  // MARK: Private
-
-  @AppStorage(BottomBar.status.visibleKey) private var isStatusBarVisible = true
 
 }
 

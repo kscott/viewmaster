@@ -33,10 +33,7 @@ final class FolderSplitViewController: NSSplitViewController {
     sidebar.canCollapse = true
     sidebar.isCollapsed = !model.state.isSidebarVisible
 
-    let pathBar = Self.accessory(
-      PathBar(navigator: model.navigator, finder: model.finder, theme: .github).defaultAppStorage(defaults)
-    )
-
+    let pathBar = Self.accessory(PathBar(navigator: model.navigator, theme: .github))
     let statusBar = Self.accessory(StatusBar(navigator: model.navigator, finder: model.finder, theme: .github))
 
     let column = PaneColumn(model: model) { [weak pathBar, weak statusBar] bar, isVisible in

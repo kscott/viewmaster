@@ -23,7 +23,7 @@ struct StatusBar: View {
         .truncationMode(.middle)
         .frame(maxWidth: .infinity)
     }
-    .bottomBar(isOverPage: navigator.isShowingPage, isTopmost: true, theme: theme)
+    .bottomBar(isOverPage: navigator.isShowingPage, theme: theme)
   }
 
   /// Finding shows the bar even when he has it hidden, until the find bar closes (Ken, 2026-12-27).
