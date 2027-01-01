@@ -54,8 +54,8 @@ struct BottomBarItem: View {
 extension View {
   /// The bars' shared size and color. The split view draws the system's glass behind them; over a page,
   /// WebKit colors the toolbar's glass and nothing colors theirs, so the theme does.
-  /// The one line is where the page goes under; the bars run together, as Finder's do.
-  func bottomBar(isOverPage: Bool, isTopmost: Bool, theme: Theme) -> some View {
+  /// Each has a line along its top, so the two read as two (Ken, 2027-01-01).
+  func bottomBar(isOverPage: Bool, theme: Theme) -> some View {
     padding(.horizontal, 8)
       .frame(height: 24)
       .background {
@@ -64,9 +64,7 @@ extension View {
         }
       }
       .overlay(alignment: .top) {
-        if isTopmost {
-          Divider()
-        }
+        Divider()
       }
   }
 }

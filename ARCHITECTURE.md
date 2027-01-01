@@ -317,7 +317,7 @@ colors only the toolbar's glass, so the bars lay `Theme.bottomBars` over theirs 
 and bottom bars in vw to be consistent with each other"). The path is AppKit's `NSPathControl` with names
 alone: with symbols it squeezed and skewed them. With the status bar hidden, nothing is said, broken links
 included; that's Ken's exception to "no silent failures". (2026-12-27, #119: the status bar is on top now, the
-path bar at the very bottom.)
+path bar at the very bottom. 2027-01-01, #144: each bar has the separator along its top; they ran together before.)
 
 **2026-12-25 — The app says which SDK it was built with (#93).** SwiftPM stamps an executable with the
 deployment target (26.0) as its SDK, and AppKit keeps old behavior for old SDKs: in full screen it drew
