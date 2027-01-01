@@ -477,6 +477,10 @@ size, which its source has.
 even when it has a dark look, so `page.js` reads the color an empty page would have (`Canvas`) instead. The tint goes
 in only when that's white and neither the page nor its body has a background.
 
+**2027-01-01 — A small visual change skips the full run (#146).** Ken, after a divider line waited on every test:
+"yes for small visual changes that have nothing else changed with them". `VISUAL_TESTS` names the tests to run, and
+`scripts/check-visual-change` refuses the push if any other kind of file changed. CI on `main` still runs everything.
+
 ---
 
 ## Improvement backlog

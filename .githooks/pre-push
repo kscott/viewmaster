@@ -9,5 +9,11 @@ root="$(git rev-parse --show-toplevel)"
 # Git exports GIT_DIR and friends to hooks. SwiftPM runs git on its dependency checkouts,
 # and with these set, those commands hit this repo instead and the build fails.
 unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_PREFIX GIT_COMMON_DIR GIT_OBJECT_DIRECTORY
+
+# A small visual change, with the tests to run named (#146).
+if [[ -n "${VISUAL_TESTS:-}" ]]; then
+  exec "$root/scripts/check-visual-change"
+fi
+
 "$root/scripts/lint"
 "$root/scripts/coverage"

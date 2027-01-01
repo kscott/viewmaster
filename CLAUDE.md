@@ -172,6 +172,12 @@ of one item and nothing else in the file.
      and merge if they all pass. The clean machine still gets its say: after a merge like that,
      CI on `main` must go green before the next merge. A CI job that ran and failed is red, never
      an exception.
+   - **A small visual change with nothing else changed with it** (Ken, 2027-01-01, #146): a line, a color, a
+     spacing. Once Ken has seen it, push with `VISUAL_TESTS="<pattern>" git push`, which runs lint and only the
+     tests named, and merge without waiting for the PR's CI job. Name every suite that covers what changed.
+     `scripts/check-visual-change` refuses files beyond the app's own views, the page's styles, tests and
+     docs; whether the change is small and only visual is yours to judge, and in doubt it isn't. CI on
+     `main` runs everything afterwards and must go green before the next merge.
 8. **Anything user-visible gets a live review.** Build the app, run it, and Ken confirms it's
    what he wants. Green tests check that the code did what it was told; the live review checks
    that it was the right thing.

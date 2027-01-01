@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+# check-visual-change — what a small visual change needs before a push, in place of every test (Ken, 2027-01-01, #146):
+# nothing changed but how the app looks, lint, and the tests of what changed. CI on main still runs them all.
+#
+# It can tell which files changed, not whether the change is small or only visual: that's for whoever uses it.
+#
+# Usage: VISUAL_TESTS="<pattern for scripts/test --filter>" git push
+
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+allowed='^(Sources/ViewmasterApp/[^/]+\.swift|Sources/ViewmasterCore/Resources/Theme/[^/]+\.css|Tests/.+\.swift|docs/.+|ARCHITECTURE\.md)$'
+others="$(git diff --name-only origin/main...HEAD | grep -vE "$allowed" || true)"
+
+if [[ -n "$others" ]]; then
+    echo "check-visual-change: more changed than how the app looks. Push without VISUAL_TESTS." >&2
+    echo "$others" >&2
+    exit 1
+fi
+
+./scripts/lint
+./scripts/test --filter "$VISUAL_TESTS"
