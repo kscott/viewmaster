@@ -109,7 +109,9 @@ thing.
   passes with 98% line coverage or higher over all the code (Core, the app, the release tool and the
   page's scripts), and over each of those on its own. The pre-push hook and CI both enforce them;
   nothing merges red. The threshold rises when it can, and drops or leaves a part out only on Ken's
-  say-so. A lint limit changes only with Ken's agreement and a comment saying why.
+  say-so. A lint limit changes only with Ken's agreement and a comment saying why. One exception: a small
+  visual change with nothing else changed with it runs lint and its own tests before the push, and
+  merges without waiting for its CI job; CI on `main` still runs everything (Ken, 2027-01-01).
 - **Constitution Check.** Every plan checks itself against principles I–VII. A violation is
   either redesigned away or written up in the plan's Complexity Tracking table with why the
   simpler option fails. Ken approves any recorded violation.
@@ -129,4 +131,4 @@ clarifications.
 Compliance: `/speckit-plan` runs the Constitution Check, `/speckit-analyze` flags conflicts with it,
 and `/critique` reviews the whole codebase against it once features have landed.
 
-**Version**: 2.3.0 | **Ratified**: 2026-11-29 | **Last Amended**: 2026-12-30
+**Version**: 2.4.0 | **Ratified**: 2026-11-29 | **Last Amended**: 2027-01-01
