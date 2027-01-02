@@ -12,8 +12,8 @@ let package = Package(
   dependencies: [
     .package(url: "https://github.com/ApexMarkdown/apex.git", from: "1.1.65"),
     // Airbnb Swift Style Guide: `swift package format` plugin with pinned SwiftFormat and SwiftLint.
-    // Pinned to a master commit: the last tag (1.2.0, Dec 2025) predates its Swift 6.4 config.
-    .package(url: "https://github.com/airbnb/swift", revision: "b70e94302e6d92b7ea57ef5aa3d97bc719a64fad"),
+    // Exact: a new version can change the rules, so moving to one is a change of its own.
+    .package(url: "https://github.com/airbnb/swift", exact: "1.3.0"),
     // In-app updates (spec 002). Exact: scripts/release depends on its sign_update's output.
     .package(url: "https://github.com/sparkle-project/Sparkle", exact: "2.11.2"),
   ],

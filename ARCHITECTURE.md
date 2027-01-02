@@ -79,7 +79,7 @@ views are checked by live review. Enforced by `.githooks/pre-push` and CI, both 
 **2026-11-29 — Standards: Swift API Design Guidelines, then Airbnb, then ours.** Replaces the
 hand-written SwiftFormat/SwiftLint configs from earlier the same day. Airbnb's guide comes in
 as the `airbnb/swift` package, pinned to master commit b70e943 (2026-11-21): its last tag
-(1.2.0, Dec 2025) predates its Swift 6.4 config. `scripts/lint` and `scripts/format` call the
+(1.2.0, Dec 2025) predates its Swift 6.4 config. (1.3.0 has it, so the pin is a release since 2027-01-02, #165.) `scripts/lint` and `scripts/format` call the
 package's downloaded SwiftFormat and SwiftLint binaries with its configs directly, not via
 `swift package format`, so our own limits run with the same tools. No Homebrew tools, so no version drift. Viewmaster
 adds `.swiftlint-metrics.yml` (size, complexity, force operations) on Sources. Airbnb's AI
@@ -528,6 +528,6 @@ script, or the run fails.
 
 ## Improvement backlog
 
-- **Moving the Airbnb pin.** Bump the `revision:` in `Package.swift` deliberately, run
-  `swift package resolve` in Ken's terminal, then `./scripts/format` and review the diff as
+- **Moving the Airbnb pin.** Raise the version in `Package.swift` deliberately, run
+  `swift package resolve`, then `./scripts/format` and review the diff as
   its own commit.
