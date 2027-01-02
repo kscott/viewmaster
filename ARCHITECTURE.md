@@ -226,7 +226,7 @@ can't stall the window. The content policy allows only that scheme for disk file
 Release assets have to be public. Ken made the repo public after a credentials scan of its
 history came up clean.
 
-**2026-12-05 — Updates with Sparkle (spec 002, #25).** Sparkle 2.10.1 (MIT), pinned `exact:`,
+**2026-12-05 — Updates with Sparkle (spec 002, #25).** Sparkle (MIT), pinned `exact:` in `Package.swift`,
 the standard Mac updater; its binary framework is the one exception to constitution V, approved
 by Ken. It checks at launch, daily and from Viewmaster > Check for Updates…; asks the first
 time, with "install automatically" offered; menu checks report failures, automatic ones stay
