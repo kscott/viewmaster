@@ -123,6 +123,15 @@ enum TrailSpec {
     }
 
     @Test
+    func `going back to a PDF finds its thumbnails as he left them`() {
+      var trail = Trail(item: a)
+      trail.leave(trail.current.id, at: .start, size: .normal, showsThumbnails: true)
+      trail.visit(b, by: .click, at: start)
+
+      #expect(trail.next(.back)?.showsThumbnails == true)
+    }
+
+    @Test
     func `each visit to an item keeps its own place`() {
       var trail = Trail(item: a)
       trail.leave(trail.current.id, at: .scrolled(PageOffset(down: 100)), size: .normal)

@@ -37,6 +37,7 @@ final class QuietPane {
       state.selection = folder.file(name)
       state.place = remembered.place.map { [folder] in PagePlace(file: folder.file(name), position: $0.position) }
       state.zoom = remembered.zoom
+      state.showsThumbnails = remembered.showsThumbnails
     }
 
     model = try FolderWindowModel(

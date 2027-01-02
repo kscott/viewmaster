@@ -32,6 +32,11 @@ Viewmaster doesn't have yet; PDF details in the status bar (#100); every other k
 - Q: What size does a PDF open at? → A: The page fills the width of the pane.
 - Q: What color are the pages in dark mode? → A: The pale tint used behind pictures and HTML pages.
 
+In the live review (Ken, 2027-01-01: "show thumbnails should probably reset on a new page, shouldn't it?"):
+
+- The thumbnails belong to the PDF, as its zoom does. Another file starts without them. This replaces the window
+  remembering the choice.
+
 After the survey (Ken, 2027-01-01: "continue"):
 
 - A link to `report.pdf#page=3` goes to that page, as in a browser.
@@ -98,8 +103,8 @@ He wants a page he remembers by its look, somewhere in the middle of a long PDF.
    shows at the left of the PDF, beside the sidebar.
 2. **Given** the strip is showing, **When** he clicks a thumbnail, **Then** the PDF goes to that page.
 3. **Given** the strip is showing, **When** he scrolls the PDF, **Then** the strip marks the page he's on.
-4. **Given** the strip is showing, **When** he picks another PDF, or quits and opens Viewmaster again, **Then** it's
-   still showing.
+4. **Given** the strip is showing, **When** he picks another PDF, **Then** that one has no strip; **When** he goes Back,
+   or quits and opens Viewmaster again, **Then** the first PDF still has it.
 5. **Given** a note is showing, **When** he opens the View menu, **Then** the command is dimmed.
 
 ---
@@ -157,7 +162,7 @@ He follows a link from a note to a PDF, goes back, and returns to the page he wa
 - **FR-007**: The zoom MUST belong to that PDF in that window: another file starts at its normal size, and Back or a
   relaunch returns the PDF at the size and place he left.
 - **FR-008**: The View menu MUST have a command that shows and hides page thumbnails, dimmed when no PDF is showing.
-  They MUST be hidden at first, and the window MUST remember the choice, across PDFs and relaunches.
+  They MUST be hidden when a PDF is first shown, and Back or a relaunch MUST return the PDF with them as he left them.
 - **FR-009**: Clicking a thumbnail MUST go to its page, and the strip MUST mark the page he's on. The strip's
   width is fixed.
 - **FR-010**: A link inside a PDF to one of its own pages MUST go there, and count for Back and Forward as a jump to a

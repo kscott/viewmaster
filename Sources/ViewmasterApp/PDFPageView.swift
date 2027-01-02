@@ -6,8 +6,8 @@ struct PDFPageView: NSViewRepresentable {
   let page: RenderedPage
   let theme: Theme
 
-  /// Whether the PDF is what he chose last; until the next page is ready, it isn't, and the zoom is already the
-  /// next one's.
+  /// Whether the PDF is what he chose last; until the next page is ready, it isn't, and the zoom and the
+  /// thumbnails are already the next one's.
   let isCurrent: Bool
 
   let zoom: Zoom
@@ -35,10 +35,10 @@ struct PDFPageView: NSViewRepresentable {
   func updateNSView(_ pane: PDFPane, context: Context) {
     context.coordinator.didScroll = didScroll
     pane.covered = NSEdgeInsets(top: covered.top, left: 0, bottom: covered.bottom, right: 0)
-    pane.showsThumbnails = showsThumbnails
     context.coordinator.show(page)
 
     if isCurrent {
+      pane.showsThumbnails = showsThumbnails
       context.coordinator.zoom(to: zoom)
     }
   }

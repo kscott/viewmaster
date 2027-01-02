@@ -93,7 +93,7 @@ final class FolderWindowModel {
   }
 
   /// Shows `item`, as a link or the trail asks; nil is the opened folder. The sidebar opens down to it.
-  /// `stop` says how it was zoomed when he left it; nil leaves it as it opens.
+  /// `stop` says how it was zoomed, and whether it had thumbnails, when he left it; nil leaves it as it opens.
   func select(_ item: URL?, asLeftAt stop: Trail.Stop? = nil) {
     var next = state
     next.selection = item.map { tree?.item(at: $0)?.url ?? $0 }
@@ -101,6 +101,7 @@ final class FolderWindowModel {
     if let stop {
       next.zoom = stop.zoom
       next.pageZoom = stop.pageZoom
+      next.showsThumbnails = stop.showsThumbnails
     }
 
     apply(next)

@@ -257,10 +257,22 @@ final class PageNavigator {
     let left = trail.current.id
     let zoom = window.zoom
     let pageZoom = window.pageZoom
+    let showsThumbnails = window.state.showsThumbnails
+
+    let leave = { @MainActor [weak self] (position: PagePosition, size: TextSize) in
+      self?.trail.leave(
+        left,
+        at: position,
+        size: size,
+        zoom: zoom,
+        pageZoom: pageZoom,
+        showsThumbnails: showsThumbnails,
+      )
+    }
 
     if window.isShowingSource {
       if case .place(let position, let size) = window.pagePlace {
-        trail.leave(left, at: position, size: size, zoom: zoom, pageZoom: pageZoom)
+        leave(position, size)
       }
 
       return
@@ -269,16 +281,16 @@ final class PageNavigator {
     let size = window.textSize
 
     if let position = known ?? window.state.place?.position {
-      trail.leave(left, at: position, size: size, zoom: zoom, pageZoom: pageZoom)
+      leave(position, size)
     }
 
     guard known == nil else {
       return
     }
 
-    page?.position { [weak self] position in
+    page?.position { position in
       if let position {
-        self?.trail.leave(left, at: position, size: size, zoom: zoom, pageZoom: pageZoom)
+        leave(position, size)
       }
     }
   }

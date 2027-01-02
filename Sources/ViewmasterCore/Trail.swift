@@ -30,6 +30,9 @@ public struct Trail: Equatable, Sendable {
     /// How far an HTML page was zoomed.
     public fileprivate(set) var pageZoom = TextSize.normal
 
+    /// Whether a PDF had its thumbnails beside it.
+    public fileprivate(set) var showsThumbnails = false
+
     /// The page starts where he left it.
     public var start: PageStart {
       .place(position, size: size)
@@ -97,12 +100,14 @@ public struct Trail: Equatable, Sendable {
     size: TextSize,
     zoom: Zoom = .automatic,
     pageZoom: TextSize = .normal,
+    showsThumbnails: Bool = false,
   ) {
     if let left = stops.firstIndex(where: { $0.id == id }) {
       stops[left].position = position
       stops[left].size = size
       stops[left].zoom = zoom
       stops[left].pageZoom = pageZoom
+      stops[left].showsThumbnails = showsThumbnails
     }
   }
 

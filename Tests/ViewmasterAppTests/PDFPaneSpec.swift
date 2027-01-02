@@ -31,10 +31,14 @@ struct PDFPaneSpec {
     }
 
     @Test
-    func `another PDF has them too`() async throws {
+    func `another PDF starts without them, and Back brings them back`() async throws {
       let pane = try await QuietPane(pdfs: ["report.pdf": SamplePDF.numbered(3), "other.pdf": SamplePDF.data()])
       pane.model.toggleThumbnails()
+      try await pane.wait { !pane.window.views(PDFThumbnailView.self).isEmpty }
       try await pane.select("other.pdf")
+      try await pane.wait { pane.window.views(PDFThumbnailView.self).isEmpty }
+      pane.model.navigator.go(.back)
+      try await pane.waitToShow("report.pdf")
       try await pane.wait { !pane.window.views(PDFThumbnailView.self).isEmpty }
     }
 

@@ -148,11 +148,11 @@ enum WindowStateSpec {
     }
 
     @Test
-    func `another PDF still shows them`() {
+    func `another file starts without them`() {
       var state = WindowState(selection: manual, showsThumbnails: true)
       state.selection = nil
 
-      #expect(state.showsThumbnails)
+      #expect(!state.showsThumbnails)
     }
 
     @Test

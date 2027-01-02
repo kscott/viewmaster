@@ -60,14 +60,14 @@ public struct WindowState: Codable, Equatable, Sendable {
     set { hiddenItemsShown = newValue ? true : nil }
   }
 
-  /// Whether a strip of page thumbnails shows beside a PDF (spec 012, FR-008).
+  /// Whether a strip of page thumbnails shows beside the PDF showing (spec 012, FR-008).
   public var showsThumbnails: Bool {
     get { thumbnailsShown == true }
     set { thumbnailsShown = newValue ? true : nil }
   }
 
-  /// Nil shows the top folder (spec clarification 2). The place, the text size and the zooms belong to
-  /// the page being left, so the next one starts at its top, at the normal size (spec 005, FR-005).
+  /// Nil shows the top folder (spec clarification 2). The place, the text size, the zooms and the thumbnails belong
+  /// to the page being left, so the next one starts at its top, at the normal size, without them (spec 005, FR-005).
   public var selection: URL? {
     didSet {
       if selection != oldValue {
@@ -75,6 +75,7 @@ public struct WindowState: Codable, Equatable, Sendable {
         textSize = nil
         zoom = nil
         pageZoom = nil
+        showsThumbnails = false
       }
     }
   }
