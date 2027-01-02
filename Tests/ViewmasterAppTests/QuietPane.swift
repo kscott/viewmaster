@@ -120,8 +120,12 @@ final class QuietPane {
   }
 
   /// Waits, with the pane drawn again each time: a window that never appears doesn't do that by itself.
-  func wait(sourceLocation: SourceLocation = #_sourceLocation, until isDone: () async throws -> Bool) async throws {
-    try await Wait.until(sourceLocation: sourceLocation) {
+  func wait(
+    sourceLocation: SourceLocation = #_sourceLocation,
+    problem: () -> String = { "It never got there." },
+    until isDone: () async throws -> Bool,
+  ) async throws {
+    try await Wait.until(sourceLocation: sourceLocation, problem: problem) {
       window.contentView?.layoutSubtreeIfNeeded()
       return try await isDone()
     }

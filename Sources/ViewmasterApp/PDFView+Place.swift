@@ -86,6 +86,11 @@ extension PDFView {
       return
     }
 
+    // PDFKit is a moment behind after a scroll, and a change of size then would bring back the page it was on (#159).
+    if currentPage != page {
+      go(to: page)
+    }
+
     let offset = place.within(pageCount: document.pageCount).offset
     let frame = frame(of: page)
     scroll(NSPoint(x: frame.minX + offset.across * scaleFactor, y: frame.maxY - offset.down * scaleFactor), to: target)
