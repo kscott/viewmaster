@@ -72,7 +72,7 @@ struct PageFinderSpec {
       try await window.waitForCount("2 of 3")
 
       // As WebKit does when the Mac ends an idle page's process: the page really loads again.
-      let page = try #require(window.finder.script.page)
+      let page = try #require(window.finder.webView)
       page.navigationDelegate?.webViewWebContentProcessDidTerminate?(page)
       try await window.waitForCount("1 of 3")
     }

@@ -121,18 +121,18 @@ enum FileKindSpec {
   }
 
   struct Showing {
-    @Test(arguments: ["plan.md", "films.csv", "App.swift", "LICENSE", "run", "icon.svg", "photo.jpg", "mockup.html"])
-    func `Viewmaster shows text, pictures and HTML pages itself`(name: String) {
+    @Test(arguments: ["plan.md", "films.csv", "App.swift", "LICENSE", "run", "icon.svg", "photo.jpg", "page.html", "a.pdf"])
+    func `Viewmaster shows text, pictures, HTML pages and PDFs itself`(name: String) {
       #expect(FileKind(fileName: name).isShown)
     }
 
-    @Test(arguments: ["bill.pdf", "budget.xlsx"])
+    @Test(arguments: ["photo.dng", "budget.xlsx"])
     func `it doesn't show anything else yet`(name: String) {
       #expect(!FileKind(fileName: name).isShown)
     }
 
-    @Test(arguments: ["photo.jpg", "mockup.html"])
-    func `neither an image's page nor an HTML file's is made from its text`(name: String) {
+    @Test(arguments: ["photo.jpg", "mockup.html", "bill.pdf"])
+    func `an image, an HTML file and a PDF aren't made from their text`(name: String) {
       #expect(!FileKind(fileName: name).isText)
     }
   }

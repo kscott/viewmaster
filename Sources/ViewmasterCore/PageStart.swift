@@ -4,9 +4,9 @@ public enum PageStart: Equatable, Sendable {
 
   /// Where he was reading, with the text at the size it had then. The same words are somewhere else at
   /// another size.
-  case place(offset: PageOffset, size: TextSize)
+  case place(PagePosition, size: TextSize)
 
-  /// A heading or footnote; the top when the page has none by that ID.
+  /// A heading or footnote, or a PDF's `page=12`; the top when the page has none by that ID.
   case heading(id: String)
 
   // MARK: Lifecycle

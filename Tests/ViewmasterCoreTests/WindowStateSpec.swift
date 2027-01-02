@@ -97,7 +97,7 @@ enum WindowStateSpec {
     private var reading: WindowState {
       WindowState(
         selection: plan,
-        place: PagePlace(file: plan, offset: PageOffset(down: 412.5)),
+        place: PagePlace(file: plan, position: .scrolled(PageOffset(down: 412.5))),
         textSize: TextSize(percent: 150),
       )
     }
@@ -135,6 +135,37 @@ enum WindowStateSpec {
     // MARK: Private
 
     private let plan = URL(fileURLWithPath: "/notes/.drafts/plan.md")
+
+  }
+
+  struct Thumbnails {
+
+    // MARK: Internal
+
+    @Test
+    func `a new window leaves them out`() {
+      #expect(!WindowState().showsThumbnails)
+    }
+
+    @Test
+    func `another file starts without them`() {
+      var state = WindowState(selection: manual, showsThumbnails: true)
+      state.selection = nil
+
+      #expect(!state.showsThumbnails)
+    }
+
+    @Test
+    func `hidden again, the state is as it was before they showed`() {
+      var state = WindowState(selection: manual, showsThumbnails: true)
+      state.showsThumbnails = false
+
+      #expect(state == WindowState(selection: manual))
+    }
+
+    // MARK: Private
+
+    private let manual = URL(fileURLWithPath: "/notes/manual.pdf")
 
   }
 
@@ -198,11 +229,12 @@ enum WindowStateSpec {
         expanded: [notes.appendingPathComponent("projects", isDirectory: true)],
         sidebarWidth: 310,
         isSidebarVisible: false,
-        place: PagePlace(file: notes.appendingPathComponent("plan.md"), offset: PageOffset(down: 412.5)),
+        place: PagePlace(file: notes.appendingPathComponent("plan.md"), position: .scrolled(PageOffset(down: 412.5))),
         textSize: TextSize(percent: 150),
         zoom: .percent(40),
         pageZoom: TextSize(percent: 175),
         showsHiddenItems: true,
+        showsThumbnails: true,
       )
 
       let stored = try JSONEncoder().encode(state)

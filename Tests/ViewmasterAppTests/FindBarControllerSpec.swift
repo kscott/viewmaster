@@ -115,14 +115,14 @@ struct FindBarControllerSpec {
       let window = try await TestWindow(files: note)
       try await window.find("relay")
       try window.click("Done")
-      #expect(window.window.firstResponder === window.finder.script.page)
+      #expect(window.window.firstResponder === window.finder.webView)
     }
 
     @Test
     func `opening it again brings the keyboard back to the field`() async throws {
       let window = try await TestWindow(files: note)
       try await window.find("relay")
-      window.window.makeFirstResponder(window.finder.script.page)
+      window.window.makeFirstResponder(window.finder.webView)
       window.finder.open()
       #expect(window.isTypingInField)
     }

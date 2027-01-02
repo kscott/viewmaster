@@ -172,7 +172,7 @@ struct ViewmasterJSSpec {
     @Test
     func `one that takes the size it's drawn at for its own still zooms to the size asked for`() async throws {
       let window = try await TestWindow(files: ["note.md": "# Note", "square.svg": square(4000)])
-      let scripts = try #require(window.finder.script.page).configuration.userContentController
+      let scripts = try #require(window.finder.webView).configuration.userContentController
 
       scripts.addUserScript(WKUserScript(
         source: """
@@ -203,7 +203,7 @@ struct ViewmasterJSSpec {
     @Test
     func `a bitmap is drawn at its own pixels on another screen`() async throws {
       let window = try await TestWindow(files: ["note.md": "# Note", "square.svg": square(100)])
-      let scripts = try #require(window.finder.script.page).configuration.userContentController
+      let scripts = try #require(window.finder.webView).configuration.userContentController
 
       scripts.addUserScript(WKUserScript(
         source: """
@@ -287,7 +287,7 @@ struct ViewmasterJSSpec {
     func `where scrolling stops is remembered`() async throws {
       let window = try await TestWindow(files: ["note.md": long])
       try await window.run("scrollTo(0, 1000)")
-      try await window.wait { window.model.state.place?.offset(for: window.model.shownItem)?.down == 1000 }
+      try await window.wait { window.model.state.place?.position == .scrolled(PageOffset(down: 1000)) }
     }
 
     @Test

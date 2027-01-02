@@ -12,6 +12,9 @@ public struct Theme: Equatable, Sendable {
     darkSyntax: "syntax-github-dark.css",
     accent: ThemeColor(light: RGBColor(hex: 0xE0_38_3E), dark: RGBColor(hex: 0xFF_52_57)),
     page: ThemeColor(light: RGBColor(hex: 0xFF_FF_FF), dark: RGBColor(hex: 0x25_2A_2A)),
+    darkPaper: RGBColor(hex: 0xE6_E5_E3),
+    match: RGBColor(hex: 0xFF_E5_8A),
+    currentMatch: RGBColor(hex: 0xFF_9F_0A),
   )
 
   public let name: String
@@ -26,6 +29,14 @@ public struct Theme: Equatable, Sendable {
 
   /// The page's background, as the stylesheet has it.
   public let page: ThemeColor
+
+  /// What a PDF's white paper is in dark mode: the pale tint behind pictures and HTML pages, as the stylesheets
+  /// have it (spec 012, FR-004).
+  public let darkPaper: RGBColor
+
+  /// What Find marks a match and the current match with in a PDF, as `find.css` does on a page.
+  public let match: RGBColor
+  public let currentMatch: RGBColor
 
   /// Laid thinly over the path bar and status bar, it brings them to the toolbar's tone, which is a
   /// little lighter than the page. Measured on macOS 27 (Ken, 2026-12-25: "I want top and bottom bars

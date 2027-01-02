@@ -6,12 +6,13 @@ public enum SelectionPreview {
   // MARK: Public
 
   /// The window's pane: no folder open, the theme missing, or the sidebar selection's content, as its
-  /// page or its source. A folder's counts take in hidden items only when the sidebar lists them. Reads
-  /// and renders, so it's called off the main thread.
+  /// page or its source. A folder's counts take in hidden items only when the sidebar lists them. `password` is
+  /// what he gave for the selection, a PDF that takes one. Reads and renders, so it's called off the main thread.
   public static func content(
     for selection: URL?,
     form: PageID.Form = .page,
     showingHidden: Bool = false,
+    password: String? = nil,
     in tree: FolderTree?,
     reader: FolderReader,
     theme: Result<ThemeFiles, PaneProblem>,
@@ -22,7 +23,7 @@ public enum SelectionPreview {
 
     switch theme {
     case .success(let theme):
-      let maker = FilePage(reader: reader, theme: theme)
+      let maker = FilePage(reader: reader, theme: theme, password: password)
       return selected(selection, form: form, showingHidden: showingHidden, in: tree, maker: maker)
 
     case .failure(let problem):

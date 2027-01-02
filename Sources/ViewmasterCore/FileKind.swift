@@ -23,7 +23,7 @@ public enum FileKind: Equatable, Hashable, Sendable {
   /// No extension, and no name that says: its first line decides, once it's opened (spec 007, FR-005).
   case undetermined
 
-  /// Shown in the Mac's PDF viewer.
+  /// Shown in the Mac's PDF viewer (spec 012).
   case pdf
 
   /// Handed to Quick Look.
@@ -52,7 +52,7 @@ public enum FileKind: Equatable, Hashable, Sendable {
 
   /// Whether Viewmaster shows it itself, on a page.
   var isShown: Bool {
-    isText || self == .picture(.bitmap) || self == .webPage
+    self != .other
   }
 
   /// Whether its page is made from its text.

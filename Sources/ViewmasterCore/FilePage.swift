@@ -1,6 +1,6 @@
 import Foundation
 
-/// Makes one file's page: chooses how its kind is drawn, and says so when it can't be (specs 007, 008).
+/// Makes one file's page: chooses how its kind is drawn, and says so when it can't be (specs 007, 008, 011, 012).
 struct FilePage {
 
   // MARK: Internal
@@ -8,6 +8,9 @@ struct FilePage {
   let reader: FolderReader
   let theme: ThemeFiles
   var limits = RenderLimits.standard
+
+  /// What he gave for a PDF that takes a password.
+  var password: String?
 
   /// `id` says which document the page is, and whether he asked for its source.
   func content(of file: URL, kind: FileKind, id: PageID) -> PaneContent {
@@ -23,6 +26,10 @@ struct FilePage {
 
       guard kind != .webPage else {
         return try webPage(file, id: id)
+      }
+
+      guard kind != .pdf else {
+        return try pdf(file, id: id)
       }
 
       guard kind.isText else {
@@ -143,6 +150,31 @@ struct FilePage {
 
     page.hasSource = true
     return .page(page)
+  }
+
+  /// A PDF is handed on as it is, once it's known to open. The version is read first: a file saved between the
+  /// two is then only read again.
+  private func pdf(_ file: URL, id: PageID) throws(FolderReadError) -> PaneContent {
+    let name = file.lastPathComponent
+    let version = try reader.version(of: file)
+    let data = try reader.data(of: file)
+    guard !data.isEmpty else {
+      return .problem(PaneProblem(itemName: name, kind: .empty))
+    }
+
+    switch PDFFile(data, password: password) {
+    case .damaged:
+      return .problem(PaneProblem(itemName: name, kind: .unreadable(reason: "It’s damaged, or it isn’t a PDF.")))
+
+    case .locked:
+      return .locked(name: name, wasWrong: password != nil)
+
+    case .readable:
+      let shown = FileKind(fileName: name) == .pdf ? file : reader.resolvedURL(of: file)
+      var page = RenderedPage(id: id, contents: .pdf(version: version, data: data, password: password), file: shown)
+      page.sizing = .pdf
+      return .page(page)
+    }
   }
 
   private func source(_ text: String, _ language: SourceLanguage?) -> String {

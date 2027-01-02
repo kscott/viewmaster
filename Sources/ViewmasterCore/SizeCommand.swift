@@ -29,7 +29,7 @@ public enum SizeCommand: Equatable, Hashable, Sendable {
   }
 
   /// The window's state after the command; nil when it would change nothing, and the item is dimmed.
-  /// `drawnPercent` is how large the page says its picture is drawn, nil until it has.
+  /// `drawnPercent` is how large the page says its picture or PDF is drawn, nil until it has.
   public func applied(to state: WindowState, sizing: PageSizing, drawnPercent: Double?) -> WindowState? {
     var next = state
 
@@ -54,6 +54,13 @@ public enum SizeCommand: Equatable, Hashable, Sendable {
       }
 
       next.zoom = zoom
+
+    case .pdf:
+      guard let zoom = pdfZoom(from: state.zoom ?? .automatic, drawnPercent: drawnPercent) else {
+        return nil
+      }
+
+      next.zoom = zoom
     }
 
     return next
@@ -70,18 +77,34 @@ public enum SizeCommand: Equatable, Hashable, Sendable {
     }
   }
 
-  private func zoom(from zoom: PictureZoom, format: PictureFormat, drawnPercent: Double?) -> PictureZoom? {
+  private func zoom(from zoom: Zoom, format: PictureFormat, drawnPercent: Double?) -> Zoom? {
     switch self {
     case .actualSize:
-      let actualSize = PictureZoom.actualSize(of: format)
-      let isThere = zoom == actualSize || (format == .bitmap && drawnPercent.map(PictureZoom.isFullSize) == true)
+      let actualSize = Zoom.actualSize(of: format)
+      let isThere = zoom == actualSize || (format == .bitmap && drawnPercent.map(Zoom.isFullSize) == true)
       return isThere ? nil : actualSize
 
     case .step(let step):
-      return drawnPercent.flatMap { PictureZoom.moved(step, from: $0) }
+      return drawnPercent.flatMap { Zoom.moved(step, from: $0) }
 
     case .zoomToFit:
       return zoom == .fit ? nil : .fit
+    }
+  }
+
+  /// A PDF's actual size is the size it would print, and it fits by filling the width, as it opens (spec 012,
+  /// FR-006).
+  private func pdfZoom(from zoom: Zoom, drawnPercent: Double?) -> Zoom? {
+    switch self {
+    case .actualSize:
+      let actualSize = Zoom.percent(Zoom.fullSize)
+      return zoom == actualSize || drawnPercent.map(Zoom.isFullSize) == true ? nil : actualSize
+
+    case .step(let step):
+      return drawnPercent.flatMap { Zoom.moved(step, from: $0) }
+
+    case .zoomToFit:
+      return zoom == .automatic ? nil : .automatic
     }
   }
 }

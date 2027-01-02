@@ -39,7 +39,7 @@ extension FolderWindowModel {
       return nil
     }
 
-    return state.place?.offset(for: shownItem).map { .place(offset: $0, size: textSize) }
+    return state.place?.position(for: shownItem).map { .place($0, size: textSize) }
   }
 
   var title: String {

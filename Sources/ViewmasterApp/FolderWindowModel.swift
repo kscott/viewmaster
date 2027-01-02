@@ -19,7 +19,9 @@ final class FolderWindowModel {
     start: PageStart? = nil,
     theme: Result<ThemeFiles, PaneProblem>,
     finder: PageFinder,
+    loader: PaneLoader = PaneLoader(),
   ) {
+    self.loader = loader
     self.folder = folder
     self.state = state
     self.theme = theme
@@ -39,7 +41,7 @@ final class FolderWindowModel {
   let navigator = PageNavigator()
 
   /// Makes what the pane shows, in the background.
-  let loader = PaneLoader()
+  let loader: PaneLoader
 
   let reader = FolderReader()
 
@@ -59,6 +61,9 @@ final class FolderWindowModel {
 
   /// Where he was on the page when he switched to its source.
   @ObservationIgnored private(set) var pagePlace: PageStart?
+
+  /// How large the page last said its picture or PDF is drawn, and which document's page that was.
+  private(set) var drawn: (id: PageID, percent: Double)?
 
   private(set) var folder: URL? {
     didSet { didChange?() }
@@ -90,7 +95,7 @@ final class FolderWindowModel {
   }
 
   /// Shows `item`, as a link or the trail asks; nil is the opened folder. The sidebar opens down to it.
-  /// `stop` says how it was zoomed when he left it; nil leaves it as it opens.
+  /// `stop` says how it was zoomed, and whether it had thumbnails, when he left it; nil leaves it as it opens.
   func select(_ item: URL?, asLeftAt stop: Trail.Stop? = nil) {
     var next = state
     next.selection = item.map { tree?.item(at: $0)?.url ?? $0 }
@@ -98,6 +103,7 @@ final class FolderWindowModel {
     if let stop {
       next.zoom = stop.zoom
       next.pageZoom = stop.pageZoom
+      next.showsThumbnails = stop.showsThumbnails
     }
 
     apply(next)
@@ -141,9 +147,9 @@ final class FolderWindowModel {
 
   /// The page stopped scrolling, or its text or picture changed size. A late report, from a document no
   /// longer shown, is dropped.
-  func didScroll(to offset: PageOffset, in documentID: PageID) {
+  func didScroll(to position: PagePosition, in documentID: PageID) {
     if let shownItem, documentID == self.documentID, !isShowingSource {
-      state.place = PagePlace(file: shownItem, offset: offset)
+      state.place = PagePlace(file: shownItem, position: position)
     }
   }
 
@@ -160,8 +166,10 @@ final class FolderWindowModel {
   /// The document `content` was made for; behind `documentID` until the next is ready.
   private var contentID: PageID?
 
-  /// How large the page last said its picture is drawn, and which document's page that was.
-  private var drawn: (id: PageID, percent: Double)?
+  private let keeper = PageKeeper()
+
+  /// The password he just gave, until it has opened the PDF or he's gone elsewhere.
+  @ObservationIgnored private var enteredPassword: String?
 
   /// Starts on `folder`; the one before, its reads and its watcher go as it's released.
   private func read(_ folder: URL?) {
@@ -190,6 +198,7 @@ final class FolderWindowModel {
     loadOutline()
 
     if isNewSelection {
+      enteredPassword = nil
       form = .page
       showSelection()
     }
@@ -233,20 +242,36 @@ final class FolderWindowModel {
       navigator.didShow()
     }
 
+    let password = enteredPassword ?? PDFPasswords.shared.password(for: state.selection)
+
     let work = { @Sendable [state, form, tree, reader, theme] in
       SelectionPreview.content(
         for: state.selection,
         form: form,
         showingHidden: state.showsHiddenItems,
+        password: password,
         in: tree,
         reader: reader,
         theme: theme,
       )
     }
 
-    loader.load(documentID, work: work) { [weak self, reads = opened?.reads] content in
+    keeper.cancelRetry()
+
+    loader.load(documentID, work: work, isWanted: { [weak self] in self?.isWanted($0) == true }) {
+      [weak self, reads = opened?.reads] content in
       self?.didMake(content, afterReads: reads)
     }
+  }
+
+  /// Not when the PDF showing is better kept a moment longer.
+  private func isWanted(_ content: PaneContent) -> Bool {
+    guard documentID == contentID else {
+      keeper.reset()
+      return true
+    }
+
+    return !keeper.keeps(self.content, over: content) { [weak self] in self?.showSelection() }
   }
 
   /// A selection whose folders weren't read yet is shown again once the reads land, or now if they did
@@ -259,6 +284,7 @@ final class FolderWindowModel {
 
     self.content = content
     contentID = documentID
+    keepPassword()
     finder.didShow(documentID: documentID, isPage: content.showsPage)
 
     if content == .notReadYet {
@@ -312,35 +338,9 @@ extension FolderWindowModel {
 
 }
 
-// MARK: - Size
+// MARK: - Changing size
 
 extension FolderWindowModel {
-
-  // MARK: Internal
-
-  /// How big the page's text is.
-  var textSize: TextSize {
-    state.textSize ?? .normal
-  }
-
-  /// How large the picture is drawn.
-  var zoom: PictureZoom {
-    state.zoom ?? .automatic
-  }
-
-  /// How far the HTML page is zoomed.
-  var pageZoom: TextSize {
-    state.pageZoom ?? .normal
-  }
-
-  /// What the size items change on the page showing; nil without one.
-  var sizing: PageSizing? {
-    page?.sizing
-  }
-
-  func canResize(_ command: SizeCommand) -> Bool {
-    resized(command) != nil
-  }
 
   func resize(_ command: SizeCommand) {
     if let next = resized(command) {
@@ -348,21 +348,45 @@ extension FolderWindowModel {
     }
   }
 
-  /// The page drew its picture, at this percentage of its full size.
-  func didDrawPicture(at percent: Double, in documentID: PageID) {
+  /// The page drew its picture or its PDF, at this percentage of its full size.
+  func didDraw(at percent: Double, in documentID: PageID) {
     drawn = (documentID, percent)
+  }
+
+  /// He pinched the page to another size.
+  func didZoom(to zoom: Zoom, in documentID: PageID) {
+    if documentID == self.documentID {
+      state.zoom = zoom
+    }
+  }
+
+}
+
+// MARK: - PDFs
+
+extension FolderWindowModel {
+
+  // MARK: Internal
+
+  /// View > Show Thumbnails, and Hide.
+  func toggleThumbnails() {
+    state.showsThumbnails.toggle()
+  }
+
+  /// He gave a password for the PDF that asks for one.
+  func didEnter(password: String) {
+    enteredPassword = password
+    showSelection()
   }
 
   // MARK: Private
 
-  /// Nil when the command would change nothing, or the page isn't yet what he chose.
-  private func resized(_ command: SizeCommand) -> WindowState? {
-    guard let page, page.id == documentID else {
-      return nil
+  /// Remembers the password that opened the PDF, for every window, until he quits.
+  private func keepPassword() {
+    if let file = state.selection, case .pdf(_, _, let password?) = page?.contents {
+      PDFPasswords.shared.keep(password, for: file)
+      enteredPassword = nil
     }
-
-    let drawnPercent = drawn?.id == page.id ? drawn?.percent : nil
-    return command.applied(to: state, sizing: page.sizing, drawnPercent: drawnPercent)
   }
 
 }

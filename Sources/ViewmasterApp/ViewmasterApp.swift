@@ -65,6 +65,7 @@ struct ViewmasterApp: App {
         .disabled(appDelegate.frontWindow.model == nil)
 
         HiddenItemsItem(frontWindow: appDelegate.frontWindow)
+        ThumbnailsItem(frontWindow: appDelegate.frontWindow)
       }
 
       CommandMenu("Go") {
