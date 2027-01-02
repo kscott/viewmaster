@@ -70,15 +70,15 @@ public enum SizeCommand: Equatable, Hashable, Sendable {
     }
   }
 
-  private func zoom(from zoom: PictureZoom, format: PictureFormat, drawnPercent: Double?) -> PictureZoom? {
+  private func zoom(from zoom: Zoom, format: PictureFormat, drawnPercent: Double?) -> Zoom? {
     switch self {
     case .actualSize:
-      let actualSize = PictureZoom.actualSize(of: format)
-      let isThere = zoom == actualSize || (format == .bitmap && drawnPercent.map(PictureZoom.isFullSize) == true)
+      let actualSize = Zoom.actualSize(of: format)
+      let isThere = zoom == actualSize || (format == .bitmap && drawnPercent.map(Zoom.isFullSize) == true)
       return isThere ? nil : actualSize
 
     case .step(let step):
-      return drawnPercent.flatMap { PictureZoom.moved(step, from: $0) }
+      return drawnPercent.flatMap { Zoom.moved(step, from: $0) }
 
     case .zoomToFit:
       return zoom == .fit ? nil : .fit

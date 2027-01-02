@@ -13,7 +13,7 @@ public struct WindowState: Codable, Equatable, Sendable {
     isSidebarVisible: Bool = true,
     place: PagePlace? = nil,
     textSize: TextSize? = nil,
-    zoom: PictureZoom? = nil,
+    zoom: Zoom? = nil,
     pageZoom: TextSize? = nil,
     showsHiddenItems: Bool = false,
   ) {
@@ -46,7 +46,7 @@ public struct WindowState: Codable, Equatable, Sendable {
 
   /// How large the picture showing is drawn; nil is as it opens. Apart from the text size, so an SVG's
   /// zoom doesn't change its source's text. Optional so that state stored before zooms still reads.
-  public var zoom: PictureZoom?
+  public var zoom: Zoom?
 
   /// How far the HTML page showing is zoomed; nil is not at all. Apart from the text size, which its
   /// source has. Optional so that state stored before HTML pages showed still reads.

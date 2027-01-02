@@ -17,8 +17,8 @@ final class PageFinder {
 
   // MARK: Internal
 
-  /// The page the search looks in.
-  let script = FindScript()
+  /// The page the search looks in; nil until the pane has had one.
+  @ObservationIgnored var page: (any ShownPage)?
 
   /// Told on every ⌘F, so the bar shows and its field takes the keyboard.
   @ObservationIgnored var didOpen: (() -> Void)?
@@ -121,7 +121,7 @@ final class PageFinder {
 
   /// ⌘E. The search goes on from the selected match.
   func useSelection() {
-    script.selectedText { [weak self] selected in
+    page?.selectedText { [weak self] selected in
       guard let self, !selected.isEmpty else {
         return
       }
@@ -140,7 +140,7 @@ final class PageFinder {
     if let position, hasMatches {
       show(position)
     } else {
-      script.showSelection()
+      page?.showSelection()
     }
   }
 
@@ -167,7 +167,7 @@ final class PageFinder {
 
   /// The page was updated in place: the search goes on in its new text, without scrolling.
   func didUpdatePage() {
-    script.pageChanged()
+    page?.pageChanged()
 
     if isOpen {
       search(from: .current)
@@ -208,7 +208,7 @@ final class PageFinder {
     isSearching = true
     waitingSteps = []
 
-    script.search(pattern, marks: isOpen) { [weak self, searchID] answer in
+    page?.search(pattern, marks: isOpen) { [weak self, searchID] answer in
       if let self, searchID == self.searchID {
         isSearching = false
         didSearch(answer, from: start)
@@ -216,7 +216,7 @@ final class PageFinder {
     }
   }
 
-  private func didSearch(_ answer: FindScript.Answer?, from start: SearchStart) {
+  private func didSearch(_ answer: FindAnswer?, from start: SearchStart) {
     hasFailed = answer == nil
 
     guard let answer else {
@@ -257,7 +257,7 @@ final class PageFinder {
     self.position = position
 
     if let current = position.current {
-      script.show(current, scrolls: scrolls)
+      page?.show(current, scrolls: scrolls)
     }
   }
 
@@ -269,8 +269,8 @@ final class PageFinder {
       return
     }
 
-    script.page?.window?.makeFirstResponder(script.page)
-    script.select(current)
+    page?.takeKeyboard()
+    page?.select(current)
   }
 
   private func clear() {
@@ -279,7 +279,7 @@ final class PageFinder {
     waitingSteps = []
     hasFailed = false
     position = nil
-    script.clear()
+    page?.clear()
   }
 
 }

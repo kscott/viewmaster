@@ -24,7 +24,7 @@ struct PageViewSpec {
     @Test
     func `an idle page whose process ended loads again`() async throws {
       let window = try await TestWindow()
-      let page = try #require(window.finder.script.page)
+      let page = try #require(window.finder.webView)
       try await window.run("window.isOld = true")
       page.navigationDelegate?.webViewWebContentProcessDidTerminate?(page)
       try await window.wait { !window.model.loader.isPageBusy }
@@ -34,7 +34,7 @@ struct PageViewSpec {
     @Test
     func `a page that was busy when its process ended says so`() async throws {
       let window = try await TestWindow()
-      let page = try #require(window.finder.script.page)
+      let page = try #require(window.finder.webView)
       window.model.loader.didChangeColoring(isBusy: true)
       page.navigationDelegate?.webViewWebContentProcessDidTerminate?(page)
       #expect(window.model.content == .problem(PaneProblem(itemName: "note.md", kind: .pageStopped)))
@@ -69,7 +69,7 @@ struct PageViewSpec {
     @Test
     func `a page that fails to load isn't waited for`() async throws {
       let window = try await TestWindow()
-      let page = try #require(window.finder.script.page)
+      let page = try #require(window.finder.webView)
       window.model.loader.willReloadPage()
       page.navigationDelegate?.webView?(page, didFail: nil, withError: URLError(.cannotOpenFile))
       #expect(!window.model.loader.isPageBusy)

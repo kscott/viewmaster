@@ -47,7 +47,7 @@ final class QuietPane {
   }
 
   isolated deinit {
-    PageCoverage.save(from: finder.script.page)
+    PageCoverage.save(from: finder.webView)
     window.contentView = nil
     pasteboard.releaseGlobally()
   }
@@ -63,12 +63,12 @@ final class QuietPane {
   private(set) var opened = [URL]()
 
   var page: WKWebView {
-    get throws { try #require(finder.script.page) }
+    get throws { try #require(finder.webView) }
   }
 
   /// The name of the file whose page is in the web view.
   var shownName: String? {
-    finder.script.page?.url?.lastPathComponent
+    finder.webView?.url?.lastPathComponent
   }
 
   /// Shows another file and waits for its page.
@@ -85,7 +85,7 @@ final class QuietPane {
 
   func waitForPage() async throws {
     try await wait {
-      model.page?.id == model.documentID && !model.loader.isPageBusy && finder.script.page?.isHidden == false
+      model.page?.id == model.documentID && !model.loader.isPageBusy && finder.webView?.isHidden == false
     }
   }
 

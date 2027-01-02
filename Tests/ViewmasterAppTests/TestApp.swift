@@ -26,7 +26,7 @@ final class TestApp {
     try await wait { mac.controllers.first != nil && NSApp.mainMenu != nil }
     try window.becomeMain()
     try await show("note.md")
-    try await PageCoverage.follow(#require(model.finder.script.page))
+    try await PageCoverage.follow(#require(model.finder.webView))
   }
 
   // MARK: Internal
@@ -75,7 +75,7 @@ final class TestApp {
   /// drops the selection of a page that's losing it.
   func selectHeading() async throws {
     let finder = try model.finder
-    let page = try #require(finder.script.page)
+    let page = try #require(finder.webView)
     try window.makeFirstResponder(page)
     _ = try await page.evaluateJavaScript("getSelection().selectAllChildren(document.querySelector('h1')); true")
     try await wait { finder.hasSelection }

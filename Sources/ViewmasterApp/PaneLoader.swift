@@ -15,10 +15,10 @@ final class PaneLoader {
   /// Whether the page can be read, but its colors are taking a while.
   private(set) var isColoringSlowly = false
 
-  /// Which web view the pane uses. One left while its page is still busy would hold up the next page,
-  /// so that page gets a new one (research). An HTML file always has one of its own, set up another way, and
-  /// its script may be stuck without anyone knowing (spec 011, FR-016).
-  private(set) var webViewID = 0
+  /// Which view of a page the pane uses. A web view left while its page is still busy would hold up the next
+  /// page, so that page gets a new one (research). Anything but a page Viewmaster wrote always has one of its
+  /// own, set up another way; an HTML file's script may be stuck without anyone knowing (spec 011, FR-016).
+  private(set) var pageViewID = 0
 
   /// The page is still loading, or being colored.
   var isPageBusy: Bool {
@@ -95,8 +95,8 @@ final class PaneLoader {
   /// The document whose page the web view has, or is loading; nil when the pane isn't a page.
   @ObservationIgnored private var shownID: PageID?
 
-  /// Whether that page is an HTML file.
-  @ObservationIgnored private var isFileShown = false
+  /// What draws that page.
+  @ObservationIgnored private var shownDrawing = PageDrawing.built
 
   @ObservationIgnored private var isLoadingPage = false
   @ObservationIgnored private var isColoring = false
@@ -108,18 +108,18 @@ final class PaneLoader {
 
   private func willShow(_ content: PaneContent) {
     switch content {
-    case .page(let page) where page.id == shownID && page.isFile == isFileShown:
+    case .page(let page) where page.id == shownID && page.drawing == shownDrawing:
       if !isLoadingPage {
         stopWaiting()
       }
 
     case .page(let page):
-      if isPageBusy || page.isFile || isFileShown {
-        webViewID += 1
+      if isPageBusy || page.drawing != .built || shownDrawing != .built {
+        pageViewID += 1
       }
 
       shownID = page.id
-      isFileShown = page.isFile
+      shownDrawing = page.drawing
       isLoadingPage = true
       didChangeColoring(isBusy: false)
 

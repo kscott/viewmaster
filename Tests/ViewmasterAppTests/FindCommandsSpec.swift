@@ -40,7 +40,7 @@ extension ViewmasterAppSpec {
     func `Jump to Selection scrolls back to it`() async throws {
       let app = try await TestApp.showingNote()
       try await app.selectHeading()
-      let page = try #require(app.model.finder.script.page)
+      let page = try #require(app.model.finder.webView)
       _ = try await page.evaluateJavaScript("document.body.style.minHeight = '5000px'; scrollTo(0, 3000); true")
       try await app.choose("Jump to Selection")
       try await app.wait { try await page.evaluateJavaScript("scrollY < 1000") as? Bool ?? false }

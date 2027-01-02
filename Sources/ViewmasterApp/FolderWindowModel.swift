@@ -60,6 +60,9 @@ final class FolderWindowModel {
   /// Where he was on the page when he switched to its source.
   @ObservationIgnored private(set) var pagePlace: PageStart?
 
+  /// How large the page last said its picture or PDF is drawn, and which document's page that was.
+  private(set) var drawn: (id: PageID, percent: Double)?
+
   private(set) var folder: URL? {
     didSet { didChange?() }
   }
@@ -141,9 +144,9 @@ final class FolderWindowModel {
 
   /// The page stopped scrolling, or its text or picture changed size. A late report, from a document no
   /// longer shown, is dropped.
-  func didScroll(to offset: PageOffset, in documentID: PageID) {
+  func didScroll(to position: PagePosition, in documentID: PageID) {
     if let shownItem, documentID == self.documentID, !isShowingSource {
-      state.place = PagePlace(file: shownItem, offset: offset)
+      state.place = PagePlace(file: shownItem, position: position)
     }
   }
 
@@ -159,9 +162,6 @@ final class FolderWindowModel {
 
   /// The document `content` was made for; behind `documentID` until the next is ready.
   private var contentID: PageID?
-
-  /// How large the page last said its picture is drawn, and which document's page that was.
-  private var drawn: (id: PageID, percent: Double)?
 
   /// Starts on `folder`; the one before, its reads and its watcher go as it's released.
   private func read(_ folder: URL?) {
@@ -312,35 +312,9 @@ extension FolderWindowModel {
 
 }
 
-// MARK: - Size
+// MARK: - Changing size
 
 extension FolderWindowModel {
-
-  // MARK: Internal
-
-  /// How big the page's text is.
-  var textSize: TextSize {
-    state.textSize ?? .normal
-  }
-
-  /// How large the picture is drawn.
-  var zoom: PictureZoom {
-    state.zoom ?? .automatic
-  }
-
-  /// How far the HTML page is zoomed.
-  var pageZoom: TextSize {
-    state.pageZoom ?? .normal
-  }
-
-  /// What the size items change on the page showing; nil without one.
-  var sizing: PageSizing? {
-    page?.sizing
-  }
-
-  func canResize(_ command: SizeCommand) -> Bool {
-    resized(command) != nil
-  }
 
   func resize(_ command: SizeCommand) {
     if let next = resized(command) {
@@ -348,21 +322,9 @@ extension FolderWindowModel {
     }
   }
 
-  /// The page drew its picture, at this percentage of its full size.
-  func didDrawPicture(at percent: Double, in documentID: PageID) {
+  /// The page drew its picture or its PDF, at this percentage of its full size.
+  func didDraw(at percent: Double, in documentID: PageID) {
     drawn = (documentID, percent)
-  }
-
-  // MARK: Private
-
-  /// Nil when the command would change nothing, or the page isn't yet what he chose.
-  private func resized(_ command: SizeCommand) -> WindowState? {
-    guard let page, page.id == documentID else {
-      return nil
-    }
-
-    let drawnPercent = drawn?.id == page.id ? drawn?.percent : nil
-    return command.applied(to: state, sizing: page.sizing, drawnPercent: drawnPercent)
   }
 
 }

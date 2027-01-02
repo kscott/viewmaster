@@ -97,7 +97,7 @@ enum WindowStateSpec {
     private var reading: WindowState {
       WindowState(
         selection: plan,
-        place: PagePlace(file: plan, offset: PageOffset(down: 412.5)),
+        place: PagePlace(file: plan, position: .scrolled(PageOffset(down: 412.5))),
         textSize: TextSize(percent: 150),
       )
     }
@@ -198,7 +198,7 @@ enum WindowStateSpec {
         expanded: [notes.appendingPathComponent("projects", isDirectory: true)],
         sidebarWidth: 310,
         isSidebarVisible: false,
-        place: PagePlace(file: notes.appendingPathComponent("plan.md"), offset: PageOffset(down: 412.5)),
+        place: PagePlace(file: notes.appendingPathComponent("plan.md"), position: .scrolled(PageOffset(down: 412.5))),
         textSize: TextSize(percent: 150),
         zoom: .percent(40),
         pageZoom: TextSize(percent: 175),

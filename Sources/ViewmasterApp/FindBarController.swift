@@ -135,7 +135,8 @@ final class FindBarController: NSViewController, NSSearchFieldDelegate {
   /// a button.
   private func giveKeyboardBack() {
     if let window = view.window, (window.firstResponder as? NSView)?.isDescendant(of: view) == true {
-      window.makeFirstResponder(finder.script.page)
+      window.makeFirstResponder(nil)
+      finder.page?.takeKeyboard()
     }
   }
 

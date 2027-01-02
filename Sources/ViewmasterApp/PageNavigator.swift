@@ -10,8 +10,8 @@ final class PageNavigator {
 
   // MARK: Internal
 
-  /// The page it asks for its place, and moves.
-  let script = PageScript()
+  /// The page it asks for its place, and moves; nil until the pane has had one.
+  @ObservationIgnored var page: (any ShownPage)?
 
   /// The window it moves around in, which owns it.
   @ObservationIgnored weak var window: FolderWindowModel?
@@ -152,7 +152,7 @@ final class PageNavigator {
 
   /// The page goes to another place in itself. An HTML page goes there by itself at his click, and by the time
   /// it could be asked it has gone, so `place` is where it was then.
-  func willJump(from place: PageOffset? = nil) {
+  func willJump(from place: PagePosition? = nil) {
     leave(from: place)
     trail.jump()
   }
@@ -182,7 +182,7 @@ final class PageNavigator {
     if start == .top, window.textSize.isNormal, window.zoom == .automatic {
       finish()
     } else {
-      script.start(at: start, showing: window.textSize, zoom: window.zoom, completion: finish)
+      page?.start(at: start, showing: window.textSize, zoom: window.zoom, completion: finish)
     }
   }
 
@@ -239,7 +239,7 @@ final class PageNavigator {
     if isShowing, window.isShowingSource {
       window.showPage(at: start)
     } else if isShowing, isPageLoaded {
-      script.start(at: start, showing: window.textSize, zoom: window.zoom)
+      page?.start(at: start, showing: window.textSize, zoom: window.zoom) { }
     } else {
       self.start = start
       window.select(item, asLeftAt: stop)
@@ -249,7 +249,7 @@ final class PageNavigator {
   /// Keeps the place he's leaving: the last one the page reported, then its answer, which comes
   /// before the page is replaced (research). A page still loading leaves the stop's place alone. Leaving
   /// a file's source keeps the place he had on its page. A `known` place needs no asking.
-  private func leave(from known: PageOffset? = nil) {
+  private func leave(from known: PagePosition? = nil) {
     guard let window, isPageLoaded else {
       return
     }
@@ -259,8 +259,8 @@ final class PageNavigator {
     let pageZoom = window.pageZoom
 
     if window.isShowingSource {
-      if case .place(let offset, let size) = window.pagePlace {
-        trail.leave(left, at: offset, size: size, zoom: zoom, pageZoom: pageZoom)
+      if case .place(let position, let size) = window.pagePlace {
+        trail.leave(left, at: position, size: size, zoom: zoom, pageZoom: pageZoom)
       }
 
       return
@@ -268,17 +268,17 @@ final class PageNavigator {
 
     let size = window.textSize
 
-    if let offset = known ?? window.state.place?.offset {
-      trail.leave(left, at: offset, size: size, zoom: zoom, pageZoom: pageZoom)
+    if let position = known ?? window.state.place?.position {
+      trail.leave(left, at: position, size: size, zoom: zoom, pageZoom: pageZoom)
     }
 
     guard known == nil else {
       return
     }
 
-    script.place { [weak self] offset in
-      if let offset {
-        self?.trail.leave(left, at: offset, size: size, zoom: zoom, pageZoom: pageZoom)
+    page?.position { [weak self] position in
+      if let position {
+        self?.trail.leave(left, at: position, size: size, zoom: zoom, pageZoom: pageZoom)
       }
     }
   }

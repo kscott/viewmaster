@@ -267,7 +267,7 @@ enum SelectionPreviewSpec {
 
       let content = try page(preview(item(site, isFolder: true), in: notes))
 
-      #expect(content?.isFile == true && content?.id == PageID(item: site, form: .page))
+      #expect(content?.drawing == .webFile && content?.id == PageID(item: site, form: .page))
     }
 
     @Test

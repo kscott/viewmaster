@@ -13,9 +13,9 @@ struct PaneView: View {
   let documentID: PageID?
 
   let textSize: TextSize
-  let zoom: PictureZoom
+  let zoom: Zoom
   let pageZoom: TextSize
-  let didScroll: (_ offset: PageOffset, _ documentID: PageID) -> Void
+  let didScroll: (_ position: PagePosition, _ documentID: PageID) -> Void
   let loader: PaneLoader
   let finder: PageFinder
   let navigator: PageNavigator
@@ -59,7 +59,7 @@ struct PaneView: View {
           finder: finder,
           navigator: navigator,
         )
-        .id(loader.webViewID)
+        .id(loader.pageViewID)
         .ignoresSafeArea(edges: .vertical)
       }
 

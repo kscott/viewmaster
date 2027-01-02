@@ -159,7 +159,7 @@ struct PageJSSpec {
       let web = try await SilentServer()
       let html = "<img src=\"\(try web.address(of: "slow.svg"))\">"
       let pane = try await QuietPane(files: ["other.html": "<p>Other", "page.html": html])
-      let place = PageStart.place(offset: PageOffset(down: 700), size: .normal)
+      let place = PageStart.place(.scrolled(PageOffset(down: 700)), size: .normal)
       pane.model.navigator.didAsk(for: pane.folder.file("page.html"), start: place)
       try await pane.waitToShow("page.html")
       try await pane.wait { web.wasAsked }

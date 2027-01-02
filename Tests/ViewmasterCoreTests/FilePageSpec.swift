@@ -117,7 +117,7 @@ enum FilePageSpec {
   struct WebPages {
     @Test
     func `an HTML file is its own page`() throws {
-      #expect(try page("mockup.html", "<p>Hi").isFile)
+      #expect(try page("mockup.html", "<p>Hi").drawing == .webFile)
     }
 
     @Test

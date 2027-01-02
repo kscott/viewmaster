@@ -8,7 +8,7 @@ extension TestWindow {
 
   /// Clicks the link with this text, as he does: a script's click leads nowhere (spec 011, FR-006).
   func clickLink(_ text: String) async throws {
-    try await #require(finder.script.page).click(text)
+    try await #require(finder.webView).click(text)
   }
 
   /// Moves the pointer onto the link with this text, as the page sees it.
@@ -18,7 +18,7 @@ extension TestWindow {
 
   /// Runs a line of JavaScript in the page.
   func run(_ script: String) async throws {
-    _ = try await #require(finder.script.page).evaluateJavaScript("\(script); true")
+    _ = try await #require(finder.webView).evaluateJavaScript("\(script); true")
   }
 
   // MARK: Private
