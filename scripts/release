@@ -66,6 +66,7 @@ tool="$(swift build -c release --show-bin-path)/viewmaster-release"
 published=$(gh release view --json tagName --jq '.tagName' 2>/dev/null || true)
 published=${published#v}
 "$tool" rises "$version" "${published:-none}"
+title="Viewmaster $("$tool" name "$version")"
 
 source scripts/artifact-tool
 sign_update=$(artifact_tool "sparkle/Sparkle/bin/sign_update")
@@ -127,6 +128,27 @@ end run
 APPLESCRIPT
 }
 
+# Whether the window's size was saved with the volume. Finder lost it once, and the installer
+# opened at Finder's own size, bigger than the background (Ken, 2027-01-02, #170).
+window_size_saved() {
+  sync
+  grep -aqF "{540, 380}}" "$1/.DS_Store" 2>/dev/null
+}
+
+# Lays the window out until its size is saved; an installer without it is never made.
+lay_out_window_for_sure() {
+  for _ in {1..3}; do
+    lay_out_window
+    for _ in {1..5}; do
+      window_size_saved "$mount" && return
+      sleep 1
+    done
+    echo "Finder didn't save the installer window's size; laying it out again..."
+  done
+  diskutil eject "$mount" >/dev/null
+  fail "Finder never saved the installer window's size; run it again"
+}
+
 notarize() {
   echo "Notarizing $1..."
   xcrun notarytool submit "$1" --keychain-profile "$profile" --wait
@@ -157,7 +179,7 @@ diskutil image create blank --format RAW --size 200m --volumeName "$volume" "$wr
 diskutil image attach --mountPoint "$mount" "$writable" >/dev/null
 ditto "$staging" "$mount"
 make_background "$mount/.background"
-lay_out_window
+lay_out_window_for_sure
 sync
 diskutil eject "$mount" >/dev/null
 diskutil image create from --format UDZO "$writable" "$dmg" >/dev/null
@@ -178,7 +200,7 @@ signature=$("$sign_update" -p "$dmg")
 "$tool" verify-feed --version "$version" --url "$download_url" "$appcast"
 
 if $dry_run; then
-  echo "Dry run: $dmg and $appcast are ready; no release made."
+  echo "Dry run of $title: $dmg and $appcast are ready; no release made."
   exit 0
 fi
 
@@ -188,7 +210,7 @@ fi
   echo
   echo "Download $(basename "$dmg"), open it, and drag Viewmaster to Applications."
 } >"$work/body.md"
-gh release create "$tag" "$dmg" "$appcast" --target main --title "Viewmaster $version" --notes-file "$work/body.md"
+gh release create "$tag" "$dmg" "$appcast" --target main --title "$title" --notes-file "$work/body.md"
 echo "Released $tag"
 
 # Read the published feed back until it lists this release; GitHub's latest-release redirect

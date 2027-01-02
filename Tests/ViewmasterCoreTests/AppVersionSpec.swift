@@ -53,6 +53,18 @@ enum AppVersionSpec {
     }
   }
 
+  struct ReleaseName {
+    @Test
+    func `a version before 1 is called a beta`() {
+      #expect(version("0.5.0").releaseName == "0.5.0 beta")
+    }
+
+    @Test
+    func `from 1 on it's the number alone`() {
+      #expect(version("1.0.0").releaseName == "1.0.0")
+    }
+  }
+
   struct Ordering {
     @Test
     func `a higher major version is newer whatever the rest`() {

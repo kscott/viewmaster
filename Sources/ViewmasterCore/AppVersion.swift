@@ -36,6 +36,12 @@ public struct AppVersion: Comparable, CustomStringConvertible, Hashable, Sendabl
     "\(major).\(minor).\(patch)"
   }
 
+  /// What the release is called. Anything before 1.0.0 is a beta, said here and never in the number:
+  /// "0.5.0 beta" (#170).
+  public var releaseName: String {
+    major == 0 ? "\(description) beta" : description
+  }
+
   public static func <(lhs: AppVersion, rhs: AppVersion) -> Bool {
     (lhs.major, lhs.minor, lhs.patch) < (rhs.major, rhs.minor, rhs.patch)
   }

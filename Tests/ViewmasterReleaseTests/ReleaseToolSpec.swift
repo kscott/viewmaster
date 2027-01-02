@@ -38,6 +38,13 @@ enum ReleaseToolSpec {
     }
   }
 
+  struct Name {
+    @Test
+    func `a release's name comes back`() {
+      #expect(ReleaseTool.run(["name", "0.5.0"]).output == "0.5.0 beta")
+    }
+  }
+
   struct Feed {
     @Test
     func `the feed it writes passes its own check`() throws {
