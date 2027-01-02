@@ -54,7 +54,12 @@ struct PDFPaneSpec {
       let pane = try await QuietPane(pdfs: ["report.pdf": SamplePDF.numbered(9)], state: WindowState(showsThumbnails: true))
       try await pane.go(toPage: 6, in: "report.pdf")
       let strip = try #require(pane.window.views(PDFThumbnailView.self).first)
-      try await pane.wait { strip.selectedPages?.map(\.label) == ["6"] }
+      let problem = {
+        "It marks \(strip.selectedPages?.compactMap(\.label) ?? []), with page \(strip.pdfView?.currentPage?.label ?? "none") "
+          + "showing. It's \(strip.window == nil ? "gone from" : "in") the window."
+      }
+
+      try await pane.wait(problem: problem) { strip.selectedPages?.map(\.label) == ["6"] }
     }
   }
 

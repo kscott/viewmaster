@@ -218,6 +218,26 @@ struct ShownPDFSpec {
 
   @MainActor
   struct Starting {
+    /// PDFKit goes back to the page it thinks it's on when its size changes, and it's slow to notice a scroll (#159).
+    @Test
+    func `a window resized right after a jump stays on the page`() async throws {
+      let pane = try await QuietPane(pdfs: ["report.pdf": SamplePDF.numbered(9)])
+      try await pane.go(toPage: 6, in: "report.pdf")
+      pane.window.setContentSize(NSSize(width: 900, height: 500))
+      pane.window.contentView?.layoutSubtreeIfNeeded()
+      #expect(try pane.shownPage == 6)
+    }
+
+    @Test
+    func `thumbnails shown right after a jump leave it on the page`() async throws {
+      let pane = try await QuietPane(pdfs: ["report.pdf": SamplePDF.numbered(9)])
+      try await pane.go(toPage: 6, in: "report.pdf")
+      let full = try pane.viewer.frame.width
+      pane.model.toggleThumbnails()
+      try await pane.wait { try pane.viewer.frame.width < full }
+      #expect(try pane.shownPage == 6)
+    }
+
     @Test
     func `a place from when it wasn't shown as a PDF is its top`() async throws {
       let pane = try await QuietPane(pdfs: ["report.pdf": SamplePDF.numbered(9)])
