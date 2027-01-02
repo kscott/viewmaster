@@ -524,6 +524,11 @@ passed over: it opens a pull request that changes the pin, can't follow highligh
 doesn't offer a release for a package pinned to a commit. A package added to `Package.swift` has to be named in the
 script, or the run fails.
 
+**2027-01-02 — highlight.js 11.13.0, from its own package (#166).** It came with Marked before, at 11.10.0. It knows
+every language the old one did, and colors more: function calls in Swift and Python, a command's flags in a shell
+script. A script inside a YAML file is one color throughout, where it used to change at a blank line. The colors
+themselves are the same, so the two theme files stay.
+
 ---
 
 ## Improvement backlog
