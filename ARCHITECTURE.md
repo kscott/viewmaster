@@ -8,7 +8,8 @@ belongs here except the improvement backlog.
 
 ## Current structure
 
-Swift package, built with SwiftPM and the Command Line Tools. No Xcode project.
+Swift package, built with SwiftPM and Xcode's tools, from the command line. No Xcode project. Every script that
+builds, tests, checks or releases gets those tools from `scripts/xcode-tools`, whatever the Mac is set to.
 
 | Target | Kind | Imports | Job |
 |---|---|---|---|
@@ -37,7 +38,7 @@ normal dependency; `Package.resolved` holds the exact version. It brings two Git
 
 **2026-11-29 — SwiftPM only, no Xcode.** Same toolchain as Get Clear. The app bundle is
 assembled and signed by `scripts/build-app`. Cost: no SwiftUI previews; rebuild to see layout
-changes.
+changes. (The tools are Xcode's since 2027-01-01, #155; still no Xcode project.)
 
 **2026-12-30 — macOS 27 minimum (#112).** Replaces the macOS 26 minimum of 2026-11-29. It was raised because an HTML
 file's script can read a JSON file on macOS 26 by importing it as a module, and WebKit on 27.3 refuses. 27.0.1 doesn't,
@@ -80,8 +81,7 @@ hand-written SwiftFormat/SwiftLint configs from earlier the same day. Airbnb's g
 as the `airbnb/swift` package, pinned to master commit b70e943 (2026-11-21): its last tag
 (1.2.0, Dec 2025) predates its Swift 6.4 config. `scripts/lint` and `scripts/format` call the
 package's downloaded SwiftFormat and SwiftLint binaries with its configs directly, not via
-`swift package format`: SwiftPM's plugin sandbox strips `DYLD_FRAMEWORK_PATH`, and SwiftLint
-needs it with only the Command Line Tools. No Homebrew tools, so no version drift. Viewmaster
+`swift package format`, so our own limits run with the same tools. No Homebrew tools, so no version drift. Viewmaster
 adds `.swiftlint-metrics.yml` (size, complexity, force operations) on Sources. Airbnb's AI
 skill is installed unmodified as `.claude/skills/swift/`. `swift-tools-version` went to 6.2
 so the formatter allows raw-identifier test names. Effects: 2-space indent; tests named as
@@ -89,7 +89,8 @@ raw-identifier sentences with no display strings; `enum` namespaces for spec fil
 
 **2026-11-29 — `scripts/test` from Get Clear.** With only the Command Line Tools, SwiftPM
 sometimes omits Swift Testing's macro plugin path ("plugin for module 'TestingMacros' not
-found"). The script passes it, plus Testing's framework paths, on every run.
+found"). The script passes it, plus Testing's framework paths, on every run. (Gone 2027-01-01, #155: Xcode's tools
+find both by themselves.)
 
 **2026-11-29 — Bundle our own theme CSS and highlight.js.** Ken's call. Nothing is read from
 `/Applications/Marked.app` at runtime, so the app works without Marked installed and isn't
@@ -269,7 +270,8 @@ The place is only the open note's: moving to another clears it.
 no saved frame opens by AppKit's `cascadeTopLeft` from the window in front, stepping on while
 another window is exactly there. Settings' folder chooser runs with `beginSheetModal`. SwiftUI's
 `fileImporter` was the simpler route but needs `@State`, now a macro whose plugin comes only with
-Xcode: with the Command Line Tools, `@State` can't be used anywhere in the app.
+Xcode: with the Command Line Tools, `@State` can't be used anywhere in the app. (It can since 2027-01-01, #155:
+Viewmaster is built with Xcode's tools. `PasswordView` uses it.)
 
 **2026-12-23 — The find bar is our own, not `NSTextFinder` (spec 004, #71).** With a web view as its
 client, Apple's bar counted matches but never highlighted or stepped through them while typing, and
@@ -327,7 +329,7 @@ deployment target (26.0) as its SDK, and AppKit keeps old behavior for old SDKs:
 the toolbar's background on the strip that holds the buttons, solid, instead of in the window over the
 page. `scripts/build-app` stamps the real SDK with `vtool` before signing. `swift run` still has SwiftPM's
 stamp, so judge looks only in the built app. A new SDK can change how AppKit draws the app: look it over
-after updating the Command Line Tools.
+after updating Xcode.
 
 **2026-12-26 — The Open dialog asks Core about each file (#37).** It takes notes as well as folders. As the
 panel's delegate, the app dims whatever `OpenDialogChoice` has no window for, rather than giving the panel
@@ -509,6 +511,11 @@ changes screens. A pinch becomes the window's zoom, so the menu and buttons step
 
 **2027-01-01 — A PDF that can't be read keeps its last version for three seconds (#58).** Apps write a PDF in place, and
 half of one is a broken one. `LastGoodPage` decides, and `PageKeeper` has the file tried again meanwhile.
+
+**2027-01-01 — The scripts choose Xcode themselves (#155).** The Command Line Tools leave out what compiles `@State`
+and what tells Shortcuts about an app's actions (#134). `scripts/xcode-tools` sets `DEVELOPER_DIR` for the run: the
+Xcode the Mac is set to, or else the one in Applications, if it's new enough. `xcode-select -s` would have changed
+Ken's other projects too. `swift build` typed by hand still uses whatever the Mac is set to.
 
 ---
 

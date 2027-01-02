@@ -1,6 +1,7 @@
 # airbnb-tools — sourced by scripts/lint and scripts/format. Locates the pinned Airbnb
 # toolchain inside .build and sets the shared variables. Not executable on its own.
 
+source scripts/xcode-tools
 source scripts/artifact-tool
 
 AIRBNB_CONFIG=".build/checkouts/swift/Sources/AirbnbSwiftFormatTool"
@@ -17,7 +18,3 @@ if [ ! -f "$AIRBNB_CONFIG/airbnb.swiftformat" ]; then
     echo "  swift package resolve"
     exit 1
 fi
-
-# With only the Command Line Tools (no Xcode), SwiftLint's SourceKitten can't find
-# sourcekitdInProc.framework on its own. Point it at the CLT copy. Harmless with Xcode.
-export DYLD_FRAMEWORK_PATH="$(xcode-select -p)/usr/lib${DYLD_FRAMEWORK_PATH:+:$DYLD_FRAMEWORK_PATH}"

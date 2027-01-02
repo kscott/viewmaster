@@ -1,0 +1,28 @@
+# xcode-tools — sourced by every script that builds, tests, checks or releases Viewmaster. Chooses Xcode's
+# tools for that run, whatever the Mac is set to, or says what to install and stops. Not executable on its own.
+#
+# The Command Line Tools leave out parts Viewmaster needs, such as what compiles SwiftUI's @State. Only the
+# script that asks gets Xcode, and the programs it runs: the Mac's own setting (`xcode-select`) stays as it is,
+# so Ken's other projects keep the tools they have (Ken, 2026-12-28, #155).
+
+# Xcode 27 is the first with macOS 27's SDK, and macOS 27 is the oldest Viewmaster runs on.
+XCODE_NEEDED=27
+
+# The Xcode the Mac is set to comes first, if it's set to one. Otherwise it's the one in Applications.
+for developer in "$(xcode-select -p 2>/dev/null)" /Applications/Xcode.app/Contents/Developer; do
+  about="${developer%/Developer}/version.plist"
+  [[ -f "$about" ]] || continue
+  xcode_version=$(/usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" "$about")
+  if (( ${xcode_version%%.*} >= XCODE_NEEDED )); then
+    export DEVELOPER_DIR="$developer"
+    return
+  fi
+  xcode_found=$xcode_version
+done
+
+if [[ -n "${xcode_found:-}" ]]; then
+  echo "Viewmaster needs Xcode $XCODE_NEEDED or later, and this Mac has $xcode_found. Update Xcode from the App Store." >&2
+else
+  echo "Viewmaster needs Xcode $XCODE_NEEDED or later, in Applications. Install Xcode from the App Store, and open it once." >&2
+fi
+exit 1

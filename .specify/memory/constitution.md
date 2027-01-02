@@ -81,8 +81,8 @@ thing.
 
 ## Technical Constraints
 
-- **Toolchain.** Swift package, built with SwiftPM and the Command Line Tools. No Xcode project, no
-  XCTest.
+- **Toolchain.** Swift package, built with SwiftPM and Xcode's tools, from the command line. The scripts
+  choose them and change no setting on the Mac. No Xcode project, no XCTest.
 - **Platform.** macOS 27 minimum, Apple Silicon. No availability checks below it.
 - **Distribution.** Not sandboxed (the embedded terminal runs a real shell). Signed with Ken's
   Developer ID and notarized. Development happens on primo; other Macs get the notarized app,
@@ -131,4 +131,4 @@ clarifications.
 Compliance: `/speckit-plan` runs the Constitution Check, `/speckit-analyze` flags conflicts with it,
 and `/critique` reviews the whole codebase against it once features have landed.
 
-**Version**: 2.4.0 | **Ratified**: 2026-11-29 | **Last Amended**: 2027-01-01
+**Version**: 2.4.1 | **Ratified**: 2026-11-29 | **Last Amended**: 2027-01-01

@@ -41,7 +41,7 @@ def helper():
 
 
 def environment():
-    """What `swift test` sets: where a full Xcode keeps Swift Testing."""
+    """What `swift test` sets: where Xcode keeps Swift Testing."""
     platform = "Platforms/MacOSX.platform/Developer"
     return dict(
         os.environ,
