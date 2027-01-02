@@ -63,7 +63,7 @@ Ken. One user, his own Macs. Not a product for anyone else.
 - **Get Info in Finder.** ⌘I, or Get Info in the right-click menu, on any sidebar item opens Finder's own Get Info window for it, for permissions and anything the Inspector doesn't cover.
 - **Images show as the note has them.** Local or remote. Any image that doesn't load shows a broken-image icon; hovering shows its alt text and source.
 - **iCloud Drive files work.** A file macOS hasn't downloaded yet is listed like any other and downloads when selected.
-- **Updates come to the app.** Installed by dragging a notarized `.dmg` to Applications; new versions arrive through an in-app feed (Sparkle). Never Homebrew.
+- **Updates come to the app.** Installed by dragging a notarized `.dmg` to Applications; new versions arrive through an in-app feed (Sparkle). Never Homebrew. Everything before 1.0.0 is a beta, and each release's title says so, starting with 0.5.0 (Ken, 2027-01-02: "I'd call this an early beta and version it so", #170).
 - **Never writes anything else.** No settings files, caches or indexes inside `~/Notes`, and no changes to files beyond checkbox toggles. (The nvALT `Notes & Settings` file is the thing to avoid.)
 
 ## Non-goals

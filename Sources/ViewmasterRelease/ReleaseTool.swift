@@ -28,6 +28,7 @@ enum ReleaseTool {
   private static let usage = """
     usage: viewmaster-release notes <version> <notes.md>
            viewmaster-release rises <version> <published version | none>
+           viewmaster-release name <version>
            viewmaster-release appcast --version V --url U --length N --signature S --notes FILE --date ISO8601
            viewmaster-release verify-feed --version V --url U <feed.xml>
     """
@@ -38,6 +39,8 @@ enum ReleaseTool {
       try notes(version: version(arguments[1]), file: arguments[2]).html
     case "rises" where arguments.count == 3:
       try rises(version(arguments[1]), published: arguments[2])
+    case "name" where arguments.count == 2:
+      try version(arguments[1]).releaseName
     case "appcast":
       try appcast(Options(arguments.dropFirst()))
     case "verify-feed" where arguments.count == 6:

@@ -66,6 +66,7 @@ tool="$(swift build -c release --show-bin-path)/viewmaster-release"
 published=$(gh release view --json tagName --jq '.tagName' 2>/dev/null || true)
 published=${published#v}
 "$tool" rises "$version" "${published:-none}"
+title="Viewmaster $("$tool" name "$version")"
 
 source scripts/artifact-tool
 sign_update=$(artifact_tool "sparkle/Sparkle/bin/sign_update")
@@ -178,7 +179,7 @@ signature=$("$sign_update" -p "$dmg")
 "$tool" verify-feed --version "$version" --url "$download_url" "$appcast"
 
 if $dry_run; then
-  echo "Dry run: $dmg and $appcast are ready; no release made."
+  echo "Dry run of $title: $dmg and $appcast are ready; no release made."
   exit 0
 fi
 
@@ -188,7 +189,7 @@ fi
   echo
   echo "Download $(basename "$dmg"), open it, and drag Viewmaster to Applications."
 } >"$work/body.md"
-gh release create "$tag" "$dmg" "$appcast" --target main --title "Viewmaster $version" --notes-file "$work/body.md"
+gh release create "$tag" "$dmg" "$appcast" --target main --title "$title" --notes-file "$work/body.md"
 echo "Released $tag"
 
 # Read the published feed back until it lists this release; GitHub's latest-release redirect
