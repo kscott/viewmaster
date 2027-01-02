@@ -77,8 +77,8 @@ struct FilePage {
       hasSource = true
       sizing = .picture(format)
 
-    case .delimited(let delimiter):
-      fragment = table(text, delimiter: delimiter)
+    case .delimited(let named):
+      fragment = table(text, named: named)
 
     case .source(let language):
       fragment = source(text, language)
@@ -150,8 +150,8 @@ struct FilePage {
     return SourceFragment.html(from: shown, language: language, limits: limits)
   }
 
-  private func table(_ text: String, delimiter: FileKind.Delimiter) -> String {
-    let rows = DelimitedText.rows(in: text, delimiter: delimiter)
+  private func table(_ text: String, named: Delimiter) -> String {
+    let rows = DelimitedText.rows(in: text, named: named)
     guard rows.count * (rows.first?.count ?? 0) <= limits.tableCells else {
       return PageNote.noTable.html + source(text, nil)
     }
