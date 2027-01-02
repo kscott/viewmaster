@@ -57,7 +57,10 @@ final class PDFPane: NSView {
     strip?.frame = stripFrame
     tint.frame = stripFrame
     viewer.frame = NSRect(x: stripWidth, y: 0, width: max(0, bounds.width - stripWidth), height: bounds.height)
-    viewer.additionalSafeAreaInsets = NSEdgeInsets(top: 0, left: 0, bottom: covered.bottom, right: 0)
+
+    // The window's own bars are taken into account already.
+    let uncounted = max(0, covered.bottom - safeAreaInsets.bottom)
+    viewer.additionalSafeAreaInsets = NSEdgeInsets(top: 0, left: 0, bottom: uncounted, right: 0)
   }
 
   // MARK: Private
@@ -80,6 +83,9 @@ final class PDFPane: NSView {
       addSubview(strip)
       addSubview(tint)
       self.strip = strip
+
+      // It marks the page he's on only when it hears of a change, so it hears of one now.
+      NotificationCenter.default.post(name: .PDFViewPageChanged, object: viewer)
     }
 
     needsLayout = true

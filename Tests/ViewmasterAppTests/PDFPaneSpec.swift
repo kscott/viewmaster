@@ -39,6 +39,13 @@ struct PDFPaneSpec {
     }
 
     @Test
+    func `the page he's on is marked as they appear`() async throws {
+      let pane = try await QuietPane(pdfs: ["report.pdf": SamplePDF.numbered(9)])
+      pane.model.toggleThumbnails()
+      try await pane.wait { pane.window.views(PDFThumbnailView.self).first?.selectedPages?.map(\.label) == ["1"] }
+    }
+
+    @Test
     func `the strip marks the page he's on`() async throws {
       let pane = try await QuietPane(pdfs: ["report.pdf": SamplePDF.numbered(9)], state: WindowState(showsThumbnails: true))
       try await pane.go(toPage: 6, in: "report.pdf")
@@ -56,6 +63,16 @@ struct PDFPaneSpec {
       pane.covered = NSEdgeInsets(top: 0, left: 0, bottom: 50, right: 0)
       pane.layoutSubtreeIfNeeded()
       #expect(pane.viewer.frame == pane.bounds && pane.viewer.clearArea.minY == 50)
+    }
+
+    @Test
+    func `bars the window has counted already aren't counted again`() {
+      let pane = PDFPane(theme: .github)
+      pane.frame = NSRect(x: 0, y: 0, width: 600, height: 400)
+      pane.additionalSafeAreaInsets = NSEdgeInsets(top: 0, left: 0, bottom: 50, right: 0)
+      pane.covered = NSEdgeInsets(top: 0, left: 0, bottom: 50, right: 0)
+      pane.layoutSubtreeIfNeeded()
+      #expect(pane.viewer.clearArea.minY == 50)
     }
 
     @Test
