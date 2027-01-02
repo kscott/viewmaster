@@ -138,8 +138,8 @@ of one item and nothing else in the file.
 
 1. **Tests ship with the code.** New source file and its test file land in the same commit. Edge
    cases and bad input are first-class tests, not follow-ups.
-2. **Framework is Swift Testing** (`import Testing`), run with `./scripts/test`. Toolchain-bundled;
-   no Xcode, no XCTest.
+2. **Framework is Swift Testing** (`import Testing`), run with `./scripts/test`. It comes with Xcode's
+   tools; no Xcode project, no XCTest.
 3. **One test file per source file**, named `<Source>Spec.swift`, mirroring the source layout.
 4. **Structure:** a top-level `enum <Source>Spec` namespace for the type under test, nested
    `struct`s for scenarios (UpperCamelCase, e.g. `DelimitedFiles`), one `@Test` per behavior,
@@ -203,15 +203,19 @@ One issue, one branch, one PR. Squash merges only: never a merge commit or a reb
 
 ## Build and test
 
+Viewmaster needs Xcode's tools, always from the command line. The scripts choose them themselves
+(`scripts/xcode-tools`), whatever the Mac is set to, and change no setting on it: Ken's other projects keep
+the tools they have. A new script that builds, tests, checks or releases sources it first.
+
 ```bash
 ./scripts/format                  # apply Airbnb style
 ./scripts/lint                    # Airbnb style + Viewmaster limits; zero warnings
 ./scripts/coverage                # all tests + 98% of all the code covered
-./scripts/test                    # tests only (wires Swift Testing for the CLT; use over `swift test`)
+./scripts/test                    # tests only, window tests spread over processes (use over `swift test`)
 ```
 
-**"plugin for module 'TestingMacros' not found" is never an answer on its own.** It's a real
-SwiftPM build-order behavior (see `scripts/test`), and it also hides real compile errors behind
+**"plugin for module 'TestingMacros' not found" is never an answer on its own.** It happens
+when a build gets the Command Line Tools instead of Xcode's, and it also hides real compile errors behind
 it; in Get Clear, treating it as "known" did exactly that. When it appears: rebuild through
 `./scripts/test` and confirm zero other errors and warnings before saying it's the toolchain.
 

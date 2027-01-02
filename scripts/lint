@@ -7,8 +7,7 @@
 # Tools and rules come from the pinned airbnb/swift package (Package.swift), not Homebrew:
 #   - SwiftFormat and SwiftLint binaries it downloaded, checksum-verified by SwiftPM
 #   - its airbnb.swiftformat and swiftlint.yml configs
-# We call them directly instead of `swift package format --lint` because SwiftPM's plugin
-# sandbox strips DYLD_FRAMEWORK_PATH, and SwiftLint needs it with only the Command Line Tools.
+# We call them directly instead of `swift package format --lint`, so our own limits run with the same tools.
 #
 # Usage: ./scripts/lint
 

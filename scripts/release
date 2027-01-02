@@ -23,6 +23,7 @@
 
 set -euo pipefail
 cd "$(dirname "$0")/.."
+source scripts/xcode-tools
 
 profile="apple-notary"
 identity="${SIGN_IDENTITY:-Developer ID Application: Kenneth Scott (6Q96Q79QN8)}"

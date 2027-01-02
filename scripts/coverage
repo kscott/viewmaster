@@ -12,6 +12,7 @@
 
 set -euo pipefail
 cd "$(dirname "$0")/.."
+source scripts/xcode-tools
 
 THRESHOLD=98
 TOOL=scripts/page-coverage
@@ -26,7 +27,6 @@ rm -rf "$WORK/counts"
 mkdir "$WORK/counts"
 node "$TOOL/instrument.mjs" Sources/ViewmasterCore/Resources/Theme "$WORK/theme"
 
-# scripts/test wires in Swift Testing's paths for the Command Line Tools (see its header).
 VIEWMASTER_MARKED_THEME="$WORK/theme" VIEWMASTER_PAGE_COUNTS="$WORK/counts" \
     ./scripts/test --quiet
 
