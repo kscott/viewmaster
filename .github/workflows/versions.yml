@@ -1,0 +1,23 @@
+name: New versions
+
+# GitHub stops a schedule after 60 days without a commit, and emails when it does.
+on:
+  schedule:
+    - cron: "0 13 * * 1"   # Mondays, early morning in Denver
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Open an issue for anything Viewmaster is built on that has a new version
+        run: ./scripts/check-versions
+        env:
+          GH_TOKEN: ${{ github.token }}

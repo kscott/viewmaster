@@ -517,6 +517,13 @@ and what tells Shortcuts about an app's actions (#134). `scripts/xcode-tools` se
 Xcode the Mac is set to, or else the one in Applications, if it's new enough. `xcode-select -s` would have changed
 Ken's other projects too. `swift build` typed by hand still uses whatever the Mac is set to.
 
+**2027-01-01 — A weekly check for new versions (#123).** `scripts/check-versions` runs on GitHub every Monday and opens
+an issue labeled `new version`, with the release notes, when Apex, Sparkle, Airbnb's style or highlight.js has one. It
+only tells: a move is a change of its own, and for Apex every note is rendered both ways and compared. Dependabot was
+passed over: it opens a pull request that changes the pin, can't follow highlight.js, which is a file in the repo, and
+doesn't offer a release for a package pinned to a commit. A package added to `Package.swift` has to be named in the
+script, or the run fails.
+
 ---
 
 ## Improvement backlog

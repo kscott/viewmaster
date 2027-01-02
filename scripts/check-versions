@@ -1,0 +1,137 @@
+#!/usr/bin/env python3
+"""Opens an issue, with the release notes, when something Viewmaster is built on has a new version (#123).
+
+It only tells. Moving to a version stays a change made on purpose, in the issue it opens. Each new version is told
+once: closing its issue means "not this one", and the next version opens another. While an issue is still open, a
+newer version takes it over, so there's one at a time for each thing watched.
+
+GitHub runs it every week (.github/workflows/versions.yml). What can't be checked fails the run, and GitHub emails.
+
+Usage: ./scripts/check-versions            → opens and updates issues
+       ./scripts/check-versions --dry-run  → only says what it would do
+"""
+import json
+import re
+import subprocess
+import sys
+
+REPO = "kscott/viewmaster"
+LABEL = "new version"
+
+# What's watched among the pinned packages, by the name Package.resolved has for it.
+PACKAGES = {
+    "apex": ("Apex", "Renders Markdown. Before moving, render every note both ways and compare."),
+    "sparkle": ("Sparkle", "Updates the app."),
+    "swift": ("Airbnb's Swift style", "The style rules and the tools that check them."),
+}
+# These only come along with one of the above.
+BROUGHT_ALONG = {"swift-argument-parser"}
+
+HIGHLIGHTER = "Sources/ViewmasterCore/Resources/Theme/highlight.min.js"
+
+# GitHub refuses a longer issue.
+NOTES_LIMIT = 50_000
+
+
+def gh(*arguments, given=None):
+    return subprocess.run(["gh", *arguments], input=given, capture_output=True, text=True, check=True).stdout
+
+
+def number(version):
+    """1.10.2 as (1, 10, 2). None for a beta, or a tag that isn't a version."""
+    found = re.fullmatch(r"v?(\d+(?:\.\d+)*)", version)
+    return tuple(int(part) for part in found[1].split(".")) if found else None
+
+
+def watched():
+    """A name, what it's for, its GitHub repo, and the version or the commit Viewmaster has."""
+    with open("Package.resolved") as file:
+        pins = {pin["identity"]: pin for pin in json.load(file)["pins"]}
+    strangers = pins.keys() - PACKAGES.keys() - BROUGHT_ALONG
+    if strangers:
+        sys.exit(f"check-versions: say in this script whether to watch {', '.join(sorted(strangers))}")
+    for identity, (name, job) in PACKAGES.items():
+        pin = pins[identity]
+        repo = re.fullmatch(r"https://github\.com/(.+?)(?:\.git)?", pin["location"])[1]
+        yield name, job, repo, pin["state"].get("version"), pin["state"]["revision"]
+
+    with open(HIGHLIGHTER) as file:
+        version = re.search(r"Highlight\.js v(\S+)", file.read())[1]
+    yield "highlight.js", "Colors code.", "highlightjs/highlight.js", version, None
+
+
+def newer(repo, version, commit):
+    """The releases after the one Viewmaster has, newest first."""
+    releases = json.loads(gh("api", f"repos/{repo}/releases?per_page=100"))
+    releases = [release for release in releases if not release["prerelease"] and number(release["tag_name"])]
+    if not releases:
+        sys.exit(f"check-versions: {repo} has no releases to compare with")
+    if version:
+        later = [release for release in releases if number(release["tag_name"]) > number(version)]
+    else:
+        # Pinned to a commit between releases, so it goes by date.
+        made = gh("api", f"repos/{repo}/commits/{commit}", "--jq", ".commit.committer.date").strip()
+        later = [release for release in releases if release["published_at"] > made]
+    return sorted(later, key=lambda release: number(release["tag_name"]), reverse=True)
+
+
+def quiet(notes):
+    """The notes without calling anyone: on GitHub a bare @name notifies, and a link to an issue shows up there."""
+    notes = re.sub(r"@(?=\w)", "@\u200b", notes)
+    notes = re.sub(r"#(?=\d)", "#\u200b", notes)
+    return notes.replace("https://github.com/", "https://redirect.github.com/")
+
+
+def issue(name, job, repo, has, releases):
+    """The issue's title and text. Its first line says what it's about, for the next run to find."""
+    latest = releases[0]["tag_name"].removeprefix("v")
+    notes = "\n\n".join(f"## {release['tag_name']}\n\n{quiet(release['body'] or 'No notes.')}" for release in releases)
+    if len(notes) > NOTES_LIMIT:
+        notes = notes[:NOTES_LIMIT] + "\n\n(Cut short. The rest is on the releases page.)"
+    text = f"{mark(name, latest)}\n{job} Viewmaster has {has}.\n\n[Releases](https://redirect.github.com/{repo}/releases)\n\n{notes}\n"
+    return f"{name} {latest} is out", text
+
+
+def mark(name, version):
+    return f"<!-- check-versions: {name} {version} -->"
+
+
+def tell(name, latest, title, text, told, dry_run):
+    """Opens the issue, hands an open one the newer version, or leaves it: that version has been told."""
+    first_lines = {known["number"]: known["body"].split("\n")[0].strip() for known in told}
+    if mark(name, latest) in first_lines.values():
+        return "told already"
+    about = f"<!-- check-versions: {name} "
+    still_open = [known["number"] for known in told if known["state"] == "OPEN" and first_lines[known["number"]].startswith(about)]
+    if still_open:
+        if not dry_run:
+            gh("issue", "edit", str(still_open[0]), "--repo", REPO, "--title", title, "--body-file", "-", given=text)
+            gh("issue", "comment", str(still_open[0]), "--repo", REPO, "--body", f"Now {latest}.")
+        return f"issue {still_open[0]} moves to it"
+    if not dry_run:
+        gh("issue", "create", "--repo", REPO, "--title", title, "--label", LABEL, "--body-file", "-", given=text)
+    return "a new issue"
+
+
+def main():
+    dry_run = sys.argv[1:] == ["--dry-run"]
+    if sys.argv[1:] and not dry_run:
+        sys.exit(__doc__)
+    listed = gh("issue", "list", "--repo", REPO, "--label", LABEL, "--state", "all", "--limit", "1000", "--json", "number,state,body")
+    told = json.loads(listed)
+    for name, job, repo, version, commit in watched():
+        has = version or f"commit {commit[:7]}"
+        releases = newer(repo, version, commit)
+        if not releases:
+            print(f"{name}: {has} is the latest")
+            continue
+        title, text = issue(name, job, repo, has, releases)
+        latest = releases[0]["tag_name"].removeprefix("v")
+        print(f"{name}: has {has}, {latest} is out: {tell(name, latest, title, text, told, dry_run)}")
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except subprocess.CalledProcessError as error:
+        sys.exit(f"check-versions: {' '.join(error.cmd[:4])} failed: {error.stderr.strip()}")
