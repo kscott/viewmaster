@@ -1,0 +1,29 @@
+name: Retry without a Mac
+
+# GitHub runs short of macOS 27 machines and fails a CI run that never began (#90). scripts/retry-ci
+# starts it again. It only reads the run and reruns it; nothing from a pull request is checked out.
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+
+permissions:
+  actions: write
+  contents: read
+
+concurrency:
+  group: retry-${{ github.event.workflow_run.id }}
+
+jobs:
+  retry:
+    if: github.event.workflow_run.conclusion == 'failure'
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+
+    steps:
+      - uses: actions/checkout@v5
+      - run: ./scripts/retry-ci "$RUN"
+        env:
+          RUN: ${{ github.event.workflow_run.id }}
+          GH_TOKEN: ${{ github.token }}

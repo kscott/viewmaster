@@ -533,6 +533,12 @@ themselves are the same, so the two theme files stay.
 title; `VERSION`, the tag and the feed keep the number alone, which is what Sparkle compares. Releases are never marked
 as pre-releases on GitHub: `releases/latest/` skips those, and that's where installed copies look for the feed.
 
+**2027-01-02 — A CI run that never got a Mac starts again by itself (#172).** GitHub's macOS 27 machines are few, and it
+fails a job that has waited about 15 minutes for one. `.github/workflows/retry.yml` runs `scripts/retry-ci` after a
+failed run: it reruns one whose jobs have no steps, while its commit is still its branch's newest, up to a limit. A run
+that began and failed is never retried. It waits for the rerun itself, since a rerun made with GitHub's own token may
+not start another workflow.
+
 ---
 
 ## Improvement backlog
