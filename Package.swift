@@ -15,7 +15,7 @@ let package = Package(
     // Pinned to a master commit: the last tag (1.2.0, Dec 2025) predates its Swift 6.4 config.
     .package(url: "https://github.com/airbnb/swift", revision: "b70e94302e6d92b7ea57ef5aa3d97bc719a64fad"),
     // In-app updates (spec 002). Exact: scripts/release depends on its sign_update's output.
-    .package(url: "https://github.com/sparkle-project/Sparkle", exact: "2.10.1"),
+    .package(url: "https://github.com/sparkle-project/Sparkle", exact: "2.11.2"),
   ],
   targets: [
     // All decisions: file classification, rendering, checkbox toggling. No AppKit or SwiftUI.
