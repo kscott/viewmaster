@@ -232,12 +232,11 @@ final class PageCoordinator: NSObject, WKNavigationDelegate {
     dialogs.willLoadPage()
 
     switch page.contents {
-    case .file:
-      address = page.file
-      loadFile(page, in: webView)
-
     case .built(let html, _):
       load(html, in: webView)
+    default:
+      address = page.file
+      loadFile(page, in: webView)
     }
   }
 

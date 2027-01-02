@@ -29,7 +29,7 @@ public enum SizeCommand: Equatable, Hashable, Sendable {
   }
 
   /// The window's state after the command; nil when it would change nothing, and the item is dimmed.
-  /// `drawnPercent` is how large the page says its picture is drawn, nil until it has.
+  /// `drawnPercent` is how large the page says its picture or PDF is drawn, nil until it has.
   public func applied(to state: WindowState, sizing: PageSizing, drawnPercent: Double?) -> WindowState? {
     var next = state
 
@@ -50,6 +50,13 @@ public enum SizeCommand: Equatable, Hashable, Sendable {
 
     case .picture(let format):
       guard let zoom = zoom(from: state.zoom ?? .automatic, format: format, drawnPercent: drawnPercent) else {
+        return nil
+      }
+
+      next.zoom = zoom
+
+    case .pdf:
+      guard let zoom = pdfZoom(from: state.zoom ?? .automatic, drawnPercent: drawnPercent) else {
         return nil
       }
 
@@ -82,6 +89,22 @@ public enum SizeCommand: Equatable, Hashable, Sendable {
 
     case .zoomToFit:
       return zoom == .fit ? nil : .fit
+    }
+  }
+
+  /// A PDF's actual size is the size it would print, and it fits by filling the width, as it opens (spec 012,
+  /// FR-006).
+  private func pdfZoom(from zoom: Zoom, drawnPercent: Double?) -> Zoom? {
+    switch self {
+    case .actualSize:
+      let actualSize = Zoom.percent(Zoom.fullSize)
+      return zoom == actualSize || drawnPercent.map(Zoom.isFullSize) == true ? nil : actualSize
+
+    case .step(let step):
+      return drawnPercent.flatMap { Zoom.moved(step, from: $0) }
+
+    case .zoomToFit:
+      return zoom == .automatic ? nil : .automatic
     }
   }
 }

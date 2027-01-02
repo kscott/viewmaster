@@ -31,6 +31,11 @@ public enum Zoom: Codable, Equatable, Sendable {
 
   // MARK: Public
 
+  /// The smallest and largest anything is drawn, as percentages.
+  public static let range = 1.0...1600.0
+
+  public static let fullSize = 100.0
+
   /// Full size. An SVG has no size in pixels, so its actual size is the window's (Ken, 2026-12-27).
   public static func actualSize(of format: PictureFormat) -> Zoom {
     switch format {
@@ -82,8 +87,6 @@ public enum Zoom: Codable, Equatable, Sendable {
 
   // MARK: Private
 
-  private static let fullSize = 100.0
-  private static let range = 1.0...1600.0
   private static let stepFactor = 1.25
 
   /// The page measures what it drew, so a percentage can come back a hair off.

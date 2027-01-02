@@ -163,6 +163,11 @@ final class FolderWindowModel {
   /// The document `content` was made for; behind `documentID` until the next is ready.
   private var contentID: PageID?
 
+  private let keeper = PageKeeper()
+
+  /// The password he just gave, until it has opened the PDF or he's gone elsewhere.
+  @ObservationIgnored private var enteredPassword: String?
+
   /// Starts on `folder`; the one before, its reads and its watcher go as it's released.
   private func read(_ folder: URL?) {
     opened?.didRead = nil
@@ -190,6 +195,7 @@ final class FolderWindowModel {
     loadOutline()
 
     if isNewSelection {
+      enteredPassword = nil
       form = .page
       showSelection()
     }
@@ -233,20 +239,36 @@ final class FolderWindowModel {
       navigator.didShow()
     }
 
+    let password = enteredPassword ?? PDFPasswords.shared.password(for: state.selection)
+
     let work = { @Sendable [state, form, tree, reader, theme] in
       SelectionPreview.content(
         for: state.selection,
         form: form,
         showingHidden: state.showsHiddenItems,
+        password: password,
         in: tree,
         reader: reader,
         theme: theme,
       )
     }
 
-    loader.load(documentID, work: work) { [weak self, reads = opened?.reads] content in
+    keeper.cancelRetry()
+
+    loader.load(documentID, work: work, isWanted: { [weak self] in self?.isWanted($0) == true }) {
+      [weak self, reads = opened?.reads] content in
       self?.didMake(content, afterReads: reads)
     }
+  }
+
+  /// Not when the PDF showing is better kept a moment longer.
+  private func isWanted(_ content: PaneContent) -> Bool {
+    guard documentID == contentID else {
+      keeper.reset()
+      return true
+    }
+
+    return !keeper.keeps(self.content, over: content) { [weak self] in self?.showSelection() }
   }
 
   /// A selection whose folders weren't read yet is shown again once the reads land, or now if they did
@@ -259,6 +281,7 @@ final class FolderWindowModel {
 
     self.content = content
     contentID = documentID
+    keepPassword()
     finder.didShow(documentID: documentID, isPage: content.showsPage)
 
     if content == .notReadYet {
@@ -325,6 +348,42 @@ extension FolderWindowModel {
   /// The page drew its picture or its PDF, at this percentage of its full size.
   func didDraw(at percent: Double, in documentID: PageID) {
     drawn = (documentID, percent)
+  }
+
+  /// He pinched the page to another size.
+  func didZoom(to zoom: Zoom, in documentID: PageID) {
+    if documentID == self.documentID {
+      state.zoom = zoom
+    }
+  }
+
+}
+
+// MARK: - PDFs
+
+extension FolderWindowModel {
+
+  // MARK: Internal
+
+  /// View > Show Thumbnails, and Hide.
+  func toggleThumbnails() {
+    state.showsThumbnails.toggle()
+  }
+
+  /// He gave a password for the PDF that asks for one.
+  func didEnter(password: String) {
+    enteredPassword = password
+    showSelection()
+  }
+
+  // MARK: Private
+
+  /// Remembers the password that opened the PDF, for every window, until he quits.
+  private func keepPassword() {
+    if let file = state.selection, case .pdf(_, _, let password?) = page?.contents {
+      PDFPasswords.shared.keep(password, for: file)
+      enteredPassword = nil
+    }
   }
 
 }

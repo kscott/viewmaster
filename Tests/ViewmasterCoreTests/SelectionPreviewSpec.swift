@@ -293,9 +293,9 @@ enum SelectionPreviewSpec {
     @Test
     func `a file Viewmaster can't show has no preview`() throws {
       let notes = try TemporaryFolder()
-      let pdf = try notes.file("minutes.pdf")
+      let budget = try notes.file("budget.xlsx")
 
-      #expect(try preview(item(pdf, isFolder: false), in: notes) == .noPreview(name: "minutes.pdf"))
+      #expect(try preview(item(budget, isFolder: false), in: notes) == .noPreview(name: "budget.xlsx"))
     }
 
     @Test

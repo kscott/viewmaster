@@ -5,4 +5,7 @@ public enum PageDrawing: Equatable, Sendable {
 
   /// A web view of its own, from an HTML file at its own address (spec 011).
   case webFile
+
+  /// The Mac's PDF viewer (spec 012).
+  case pdf
 }

@@ -16,7 +16,9 @@ enum WebViewSetup {
     let world: WKContentWorld
 
     switch page.contents {
-    case .built:
+    // A PDF never gets here: `PDFPageView` draws it.
+    case .built,
+         .pdf:
       world = .page
       configuration.setURLSchemeHandler(coordinator.files, forURLScheme: PageAddress.scheme)
 

@@ -26,10 +26,12 @@ final class PaneLoader {
   }
 
   /// Runs `work` in the background for the document `id`, in place of any earlier request. The same
-  /// document again is an update, which shows no spinner.
+  /// document again is an update, which shows no spinner. `completion` isn't called for an answer that
+  /// `isWanted` turns down: what's showing stays.
   func load(
     _ id: PageID?,
     work: @escaping @Sendable () -> PaneContent,
+    isWanted: @escaping @MainActor (PaneContent) -> Bool,
     completion: @escaping @MainActor (PaneContent) -> Void,
   ) {
     request?.cancel()
@@ -41,7 +43,7 @@ final class PaneLoader {
 
     request = Task {
       let content = await Self.running(work)
-      if !Task.isCancelled {
+      if !Task.isCancelled, isWanted(content) {
         willShow(content)
         completion(content)
       }
@@ -129,6 +131,7 @@ final class PaneLoader {
 
     case .folderPlaceholder,
          .noPreview,
+         .locked,
          .problem,
          .noFolderOpen:
       didStopPage()

@@ -5,7 +5,11 @@ final class TestFolder {
 
   // MARK: Lifecycle
 
-  init(named name: String = "Notes", files: KeyValuePairs<String, String> = ["note.md": "# Note"]) throws {
+  init(
+    named name: String = "Notes",
+    files: KeyValuePairs<String, String> = ["note.md": "# Note"],
+    pdfs: KeyValuePairs<String, Data> = [:],
+  ) throws {
     home = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString, directoryHint: .isDirectory)
     url = home.appending(path: name, directoryHint: .isDirectory)
     try FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
@@ -15,6 +19,10 @@ final class TestFolder {
       let folder = file(name).deletingLastPathComponent()
       try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
       try Data(text.utf8).write(to: file(name))
+    }
+
+    for (name, data) in pdfs {
+      try data.write(to: file(name))
     }
   }
 

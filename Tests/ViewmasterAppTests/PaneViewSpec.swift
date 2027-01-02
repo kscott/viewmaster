@@ -13,7 +13,7 @@ struct PaneViewSpec {
 
     // Asked for again each time: the folder's watcher may have the note shown again meanwhile.
     try await window.wait {
-      window.model.loader.load(slow, work: { .notReadYet }) { _ in }
+      window.model.loader.load(slow, work: { .notReadYet }, isWanted: { _ in true }) { _ in }
       return !window.views(NSProgressIndicator.self).isEmpty
     }
   }

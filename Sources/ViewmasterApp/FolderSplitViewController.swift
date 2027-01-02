@@ -142,6 +142,7 @@ private struct PaneColumn: View {
       textSize: model.textSize,
       zoom: model.zoom,
       pageZoom: model.pageZoom,
+      showsThumbnails: model.state.showsThumbnails,
       didScroll: model.didScroll,
       loader: model.loader,
       finder: model.finder,

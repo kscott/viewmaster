@@ -15,6 +15,7 @@ struct PaneView: View {
   let textSize: TextSize
   let zoom: Zoom
   let pageZoom: TextSize
+  let showsThumbnails: Bool
   let didScroll: (_ position: PagePosition, _ documentID: PageID) -> Void
   let loader: PaneLoader
   let finder: PageFinder
@@ -48,20 +49,14 @@ struct PaneView: View {
     case .page(let page):
       // Under the title bar and the status bar, so both show the page through them.
       GeometryReader { pane in
-        PageView(
-          page: page,
-          isCurrent: page.id == documentID,
-          textSize: textSize,
-          zoom: zoom,
-          pageZoom: pageZoom,
-          covered: pane.safeAreaInsets,
-          didScroll: didScroll,
-          finder: finder,
-          navigator: navigator,
-        )
-        .id(loader.pageViewID)
-        .ignoresSafeArea(edges: .vertical)
+        drawn(page, covered: pane.safeAreaInsets)
+          .id(loader.pageViewID)
+          .ignoresSafeArea(edges: .vertical)
       }
+
+    case .locked(let name, let wasWrong):
+      PasswordView(name: name, wasWrong: wasWrong) { navigator.window?.didEnter(password: $0) }
+        .id(name)
 
     case .folderPlaceholder(let name, let folderCount, let fileCount):
       PaneMessageView.placeholder(name: name, folderCount: folderCount, fileCount: fileCount)
@@ -77,6 +72,38 @@ struct PaneView: View {
 
     case .notReadYet:
       Color.clear
+    }
+  }
+
+  @ViewBuilder
+  private func drawn(_ page: RenderedPage, covered: EdgeInsets) -> some View {
+    switch page.drawing {
+    case .pdf:
+      PDFPageView(
+        page: page,
+        theme: theme,
+        isCurrent: page.id == documentID,
+        zoom: zoom,
+        showsThumbnails: showsThumbnails,
+        covered: covered,
+        didScroll: didScroll,
+        finder: finder,
+        navigator: navigator,
+      )
+
+    case .built,
+         .webFile:
+      PageView(
+        page: page,
+        isCurrent: page.id == documentID,
+        textSize: textSize,
+        zoom: zoom,
+        pageZoom: pageZoom,
+        covered: covered,
+        didScroll: didScroll,
+        finder: finder,
+        navigator: navigator,
+      )
     }
   }
 

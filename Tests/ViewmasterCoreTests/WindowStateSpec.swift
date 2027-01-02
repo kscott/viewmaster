@@ -138,6 +138,37 @@ enum WindowStateSpec {
 
   }
 
+  struct Thumbnails {
+
+    // MARK: Internal
+
+    @Test
+    func `a new window leaves them out`() {
+      #expect(!WindowState().showsThumbnails)
+    }
+
+    @Test
+    func `another PDF still shows them`() {
+      var state = WindowState(selection: manual, showsThumbnails: true)
+      state.selection = nil
+
+      #expect(state.showsThumbnails)
+    }
+
+    @Test
+    func `hidden again, the state is as it was before they showed`() {
+      var state = WindowState(selection: manual, showsThumbnails: true)
+      state.showsThumbnails = false
+
+      #expect(state == WindowState(selection: manual))
+    }
+
+    // MARK: Private
+
+    private let manual = URL(fileURLWithPath: "/notes/manual.pdf")
+
+  }
+
   struct Reconciling {
 
     // MARK: Internal
@@ -203,6 +234,7 @@ enum WindowStateSpec {
         zoom: .percent(40),
         pageZoom: TextSize(percent: 175),
         showsHiddenItems: true,
+        showsThumbnails: true,
       )
 
       let stored = try JSONEncoder().encode(state)

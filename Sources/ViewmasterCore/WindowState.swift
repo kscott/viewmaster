@@ -16,6 +16,7 @@ public struct WindowState: Codable, Equatable, Sendable {
     zoom: Zoom? = nil,
     pageZoom: TextSize? = nil,
     showsHiddenItems: Bool = false,
+    showsThumbnails: Bool = false,
   ) {
     self.selection = selection
     self.expanded = expanded
@@ -26,6 +27,7 @@ public struct WindowState: Codable, Equatable, Sendable {
     self.zoom = zoom
     self.pageZoom = pageZoom
     self.showsHiddenItems = showsHiddenItems
+    self.showsThumbnails = showsThumbnails
   }
 
   // MARK: Public
@@ -44,7 +46,7 @@ public struct WindowState: Codable, Equatable, Sendable {
   /// were remembered still reads.
   public var textSize: TextSize?
 
-  /// How large the picture showing is drawn; nil is as it opens. Apart from the text size, so an SVG's
+  /// How large the picture or PDF showing is drawn; nil is as it opens. Apart from the text size, so an SVG's
   /// zoom doesn't change its source's text. Optional so that state stored before zooms still reads.
   public var zoom: Zoom?
 
@@ -56,6 +58,12 @@ public struct WindowState: Codable, Equatable, Sendable {
   public var showsHiddenItems: Bool {
     get { hiddenItemsShown == true }
     set { hiddenItemsShown = newValue ? true : nil }
+  }
+
+  /// Whether a strip of page thumbnails shows beside a PDF (spec 012, FR-008).
+  public var showsThumbnails: Bool {
+    get { thumbnailsShown == true }
+    set { thumbnailsShown = newValue ? true : nil }
   }
 
   /// Nil shows the top folder (spec clarification 2). The place, the text size and the zooms belong to
@@ -85,5 +93,8 @@ public struct WindowState: Codable, Equatable, Sendable {
 
   /// As stored: there only when hidden items show, so that state stored before this still reads.
   private var hiddenItemsShown: Bool?
+
+  /// Stored the same way, and for the same reason.
+  private var thumbnailsShown: Bool?
 
 }
