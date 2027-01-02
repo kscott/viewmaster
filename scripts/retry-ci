@@ -1,0 +1,61 @@
+#!/usr/bin/env bash
+# retry-ci — start a CI run again when GitHub never had a Mac for it (#90).
+#
+# GitHub gives up on a job after about 15 minutes without a machine and marks the run failed, though
+# none of its steps began. A run like that starts again, until it gets a Mac or has been tried
+# enough. A run that began and failed is left alone, and so is one cancelled by hand, or one for a
+# commit that's no longer its branch's newest.
+#
+# .github/workflows/retry.yml runs it after every failed CI run, and it stays until the run is settled.
+#
+# Usage: ./scripts/retry-ci <run id>            → starts it again as needed
+#        ./scripts/retry-ci <run id> --dry-run  → says what it would do, once
+
+set -euo pipefail
+
+run="${1:?usage: retry-ci <run id> [--dry-run]}"
+mode="${2:-}"
+repository="${GITHUB_REPOSITORY:-kscott/viewmaster}"
+most_attempts=12
+
+api() { gh api "repos/$repository/$1" --jq "$2"; }
+
+while true; do
+  IFS=$'\t' read -r status conclusion attempt commit branch < <(
+    api "actions/runs/$run" '[.status, .conclusion // "none", .run_attempt, .head_sha, .head_branch] | @tsv'
+  )
+
+  if [[ $status != completed ]]; then
+    echo "Attempt $attempt is $status."
+    [[ $mode == --dry-run ]] && exit 0
+    sleep 60
+    continue
+  fi
+
+  if [[ $conclusion != failure ]]; then
+    echo "Attempt $attempt ended: $conclusion. Nothing to do."
+    exit 0
+  fi
+
+  begun=$(api "actions/runs/$run/jobs" '[.jobs[].steps | length] | add // 0')
+  if ((begun > 0)); then
+    echo "Attempt $attempt began and failed. That's a real failure, so it stays."
+    exit 0
+  fi
+
+  newest=$(api "git/ref/heads/$branch" '.object.sha' 2>/dev/null || true)
+  if [[ $newest != "$commit" ]]; then
+    echo "$branch has moved on, or is gone. Nothing to do."
+    exit 0
+  fi
+
+  if ((attempt >= most_attempts)); then
+    echo "No Mac after $attempt attempts. Giving up."
+    exit 1
+  fi
+
+  echo "Attempt $attempt never got a Mac. Starting it again."
+  [[ $mode == --dry-run ]] && exit 0
+  gh run rerun "$run" --repo "$repository"
+  sleep 60
+done
