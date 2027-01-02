@@ -103,7 +103,11 @@ struct FindBarControllerSpec {
       try await window.find("relay")
       let field = try #require(window.searchField)
       let button = field.cancelButtonBounds
-      try window.click(at: field.convert(NSPoint(x: button.midX, y: button.midY), to: nil))
+      let place = field.convert(NSPoint(x: button.midX, y: button.midY), to: nil)
+
+      // The text being typed covers the button's place until the field has made room for it (#159).
+      try await window.wait { !(window.window.contentView?.superview?.hitTest(place) is NSTextView) }
+      try window.click(at: place)
       try await window.wait { window.finder.text.isEmpty }
     }
   }
