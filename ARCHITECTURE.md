@@ -496,8 +496,9 @@ holds only if the view overrides `mouseDown`, even just to call `super`. Without
 a test. `HostilePDFSpec` clicks a script, a program and a Print button, and a plain link to show the click was real.
 
 **2027-01-01 — The document tints its pages, not the view (#58).** PDFKit draws pages in pieces off the main thread,
-which stops the app if the view, held to the main thread, draws the tint. `TintedPDFPage` can draw it there. PDFKit makes its
-thumbnails without it, so the strip has a tinted layer over it.
+which stops the app if the view, held to the main thread, draws the tint. `TintedPDFPage` can draw it there. It goes under what
+the page draws, so pictures keep their colors; a page that paints its own white stays white. PDFKit makes its
+thumbnails without it, so the strip has a tinted layer over it, pictures and all.
 
 **2027-01-01 — A PDF's 100% is the size it prints (#58).** PDFKit's own 100% is one point to a screen point, which is a
 different size on each screen. `PrintSize` works it out from how wide the screen says it is, again when the window

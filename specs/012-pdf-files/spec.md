@@ -36,6 +36,8 @@ In the live review (Ken, 2027-01-01: "show thumbnails should probably reset on a
 
 - The thumbnails belong to the PDF, as its zoom does. Another file starts without them. This replaces the window
   remembering the choice.
+- The dark tint colors only bare paper. Pictures on a page keep their own colors (Ken: "that seems wrong", of the
+  tint laid over them).
 
 After the survey (Ken, 2027-01-01: "continue"):
 
@@ -153,8 +155,8 @@ He follows a link from a note to a PDF, goes back, and returns to the page he wa
   until he zooms.
 - **FR-003**: Text in a PDF MUST be selectable and copyable, unless the PDF forbids copying.
 - **FR-004**: The area around the pages MUST follow light and dark mode. In dark mode the pages MUST sit on the pale
-  tint used behind pictures (spec 008); in light mode they're as they were made. The
-  thumbnails MUST do the same.
+  tint used behind pictures (spec 008), and what's drawn on them MUST keep its own colors; in light mode they're as
+  they were made. The thumbnails are tinted whole.
 - **FR-005**: Find MUST use the same bar, options, count and highlights as in a note, and the same rule for straight
   and curly quotation marks. A match MAY run from one line to the next, but not from one page to the next.
 - **FR-006**: ⌘+, ⌘−, the toolbar buttons and pinching MUST all change one zoom. ⌘0 MUST show the size it would print,
@@ -195,7 +197,7 @@ Claude's choices, for Ken to confirm or change:
 
 - ⌘9 makes the page fill the width, the way a PDF opens, rather than showing one whole page.
 - Pages run in a single column. There's no side-by-side view of two pages.
-- The tint colors the whole page, so pictures and colors on it shift slightly with it, in dark mode only.
+- A page that paints its own white background, as a scan does, stays white in dark mode.
 - The thumbnails are for PDFs only. An outline of a PDF's chapters waits for the outline step (#42).
 - A password is asked for again after a relaunch.
 - Finder offers Viewmaster under Open With for PDFs, never as the default, as it does for notes.

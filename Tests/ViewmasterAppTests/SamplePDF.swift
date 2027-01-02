@@ -12,10 +12,11 @@ enum SamplePDF {
   static let linkFrame = CGRect(x: 50, y: 652, width: 200, height: 40)
 
   /// A page for each of `pages`, with its lines of text from the top down. `edit` adds to it what drawing can't:
-  /// links, fields and the like.
+  /// links, fields and the like. A `background` is painted over each page first, as a scan's picture is.
   static func data(
     pages: [String] = ["Page one"],
     size: CGSize = CGSize(width: 612, height: 792),
+    background: CGColor? = nil,
     password: String? = nil,
     forbidsCopying: Bool = false,
     edit: ((PDFDocument) throws -> Void)? = nil,
@@ -38,6 +39,12 @@ enum SamplePDF {
 
     for text in pages {
       context.beginPage(mediaBox: &box)
+
+      if let background {
+        context.setFillColor(background)
+        context.fill(box)
+      }
+
       draw(text, in: context, height: size.height)
       context.endPage()
     }

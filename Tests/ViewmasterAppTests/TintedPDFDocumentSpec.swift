@@ -20,6 +20,12 @@ enum TintedPDFDocumentSpec {
       #expect(try TintedPDFDocumentSpec.corners(paper: nil) == [0xFF, 0xFF, 0xFF])
     }
 
+    @Test
+    func `a picture on the page keeps its own colors`() throws {
+      let picture = CGColor(srgbRed: 1, green: 1, blue: 1, alpha: 1)
+      #expect(try TintedPDFDocumentSpec.corners(paper: Theme.github.darkPaper, under: picture) == [0xFF, 0xFF, 0xFF])
+    }
+
     @Test(arguments: [90, 180, 270])
     func `a turned and trimmed page is tinted to its edges`(rotation: Int) throws {
       let color = try TintedPDFDocumentSpec.corners(paper: Theme.github.darkPaper) { page in
@@ -53,9 +59,13 @@ enum TintedPDFDocumentSpec {
 
   // MARK: Private
 
-  /// The color in all four corners of a blank page; nil when they differ.
-  private static func corners(paper: ViewmasterCore.RGBColor?, edit: (PDFPage) -> Void = { _ in }) throws -> [Int]? {
-    let document = try #require(try TintedPDFDocument(data: SamplePDF.data(pages: [""])))
+  /// The color in all four corners of a page that's blank but for `picture`, which covers it; nil when they differ.
+  private static func corners(
+    paper: ViewmasterCore.RGBColor?,
+    under picture: CGColor? = nil,
+    edit: (PDFPage) -> Void = { _ in },
+  ) throws -> [Int]? {
+    let document = try #require(try TintedPDFDocument(data: SamplePDF.data(pages: [""], background: picture)))
     document.paper = paper
     let page = try #require(document.page(at: 0))
     edit(page)

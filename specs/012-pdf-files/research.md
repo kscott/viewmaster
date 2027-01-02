@@ -24,7 +24,8 @@ PDFs made in code. "To check" means it waits for the implementation.
 
 ## R3: The dark tint
 
-- **Decision**: draw the page, then multiply the tint over it, in dark mode only. For the thumbnails, a layer over
+- **Decision**: fill the page with the tint, then draw the page on it, in dark mode only. Multiplying the tint over
+  the page, the first choice, dimmed its pictures too. For the thumbnails, a layer over
   the strip that multiplies, and lets clicks through.
 - **Why**: both came out the right color. Switching light and dark redraws by itself. Highlights stay clear, and the
   current match can have its own color.

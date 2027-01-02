@@ -28,20 +28,17 @@ final class TintedPDFDocument: PDFDocument {
 
 // MARK: - TintedPDFPage
 
-/// A page with its document's tint laid over what's drawn on it, which leaves black black.
+/// A page on paper of its document's tint. What's drawn on it, pictures included, keeps its own colors.
 private final class TintedPDFPage: PDFPage {
   override func draw(with box: PDFDisplayBox, to context: CGContext) {
-    super.draw(with: box, to: context)
-
-    guard let paper = (document as? TintedPDFDocument)?.paper else {
-      return
+    if let paper = (document as? TintedPDFDocument)?.paper {
+      context.saveGState()
+      transform(context, for: box)
+      context.setFillColor(CGColor(srgbRed: paper.red, green: paper.green, blue: paper.blue, alpha: 1))
+      context.fill(bounds(for: box))
+      context.restoreGState()
     }
 
-    context.saveGState()
-    transform(context, for: box)
-    context.setBlendMode(.multiply)
-    context.setFillColor(CGColor(srgbRed: paper.red, green: paper.green, blue: paper.blue, alpha: 1))
-    context.fill(bounds(for: box))
-    context.restoreGState()
+    super.draw(with: box, to: context)
   }
 }
