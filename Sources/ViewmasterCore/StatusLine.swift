@@ -40,7 +40,8 @@ public struct StatusLine: Equatable, Sendable {
       return link.absoluteString
     }
 
-    let heading = LinkTarget.heading(in: file).map { "#\($0)" } ?? ""
+    let named = LinkTarget.heading(in: file)
+    let heading = named.map { "#\($0)" } ?? ""
 
     // In a note `#id` comes as a link to its folder, in an HTML file as one to the file itself.
     if
@@ -48,6 +49,10 @@ public struct StatusLine: Equatable, Sendable {
       let page,
       [page, page.deletingLastPathComponent()].map(FolderTree.key).contains(FolderTree.key(file))
     {
+      if FileKind(fileName: page.lastPathComponent) == .pdf, let place = named.flatMap(PDFPlace.init) {
+        return "Page \(place.page + 1)"
+      }
+
       return page.lastPathComponent + heading
     }
 

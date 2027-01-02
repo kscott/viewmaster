@@ -24,9 +24,17 @@ enum LinkTargetSpec {
     @Test
     func `a file Viewmaster can't show opens in its app`() throws {
       let notes = try TemporaryFolder()
+      try notes.file("budget.xlsx")
+
+      #expect(try target("budget.xlsx", in: notes) == .openInApp(listed("budget.xlsx", in: notes)))
+    }
+
+    @Test
+    func `a link to a page of a PDF shows the PDF at that page`() throws {
+      let notes = try TemporaryFolder()
       try notes.file("bill.pdf")
 
-      #expect(try target("bill.pdf", in: notes) == .openInApp(listed("bill.pdf", in: notes)))
+      #expect(try target("bill.pdf#page=3", in: notes) == .show(item: listed("bill.pdf", in: notes), heading: "page=3"))
     }
 
     @Test

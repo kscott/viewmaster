@@ -8,4 +8,7 @@ public enum PageSizing: Equatable, Sendable {
 
   /// All of an HTML page, pictures included, as in a browser (spec 011, FR-010).
   case page
+
+  /// How large a PDF's pages are drawn (spec 012, FR-006).
+  case pdf
 }

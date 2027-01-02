@@ -15,6 +15,7 @@ enum PaneContentSpec {
     @Test(arguments: [
       PaneContent.folderPlaceholder(name: "Projects", folderCount: 1, fileCount: 2),
       .noPreview(name: "photo.png"),
+      .locked(name: "bill.pdf", wasWrong: false),
       .problem(PaneProblem(itemName: "plan.md", kind: .missing)),
       .noFolderOpen,
       .notReadYet,

@@ -7,6 +7,13 @@ import ViewmasterCore
 @Observable
 final class PaneLoader {
 
+  // MARK: Lifecycle
+
+  /// `run` does the work it's given, off the main thread unless a test has other plans.
+  init(run: @escaping @MainActor (_ work: @Sendable () -> PaneContent) async -> PaneContent = PaneLoader.running) {
+    self.run = run
+  }
+
   // MARK: Internal
 
   /// Whether a spinner covers the pane: what he chose is taking a while.
@@ -15,10 +22,10 @@ final class PaneLoader {
   /// Whether the page can be read, but its colors are taking a while.
   private(set) var isColoringSlowly = false
 
-  /// Which web view the pane uses. One left while its page is still busy would hold up the next page,
-  /// so that page gets a new one (research). An HTML file always has one of its own, set up another way, and
-  /// its script may be stuck without anyone knowing (spec 011, FR-016).
-  private(set) var webViewID = 0
+  /// Which view of a page the pane uses. A web view left while its page is still busy would hold up the next
+  /// page, so that page gets a new one (research). Anything but a page Viewmaster wrote always has one of its
+  /// own, set up another way; an HTML file's script may be stuck without anyone knowing (spec 011, FR-016).
+  private(set) var pageViewID = 0
 
   /// The page is still loading, or being colored.
   var isPageBusy: Bool {
@@ -26,10 +33,12 @@ final class PaneLoader {
   }
 
   /// Runs `work` in the background for the document `id`, in place of any earlier request. The same
-  /// document again is an update, which shows no spinner.
+  /// document again is an update, which shows no spinner. `completion` isn't called for an answer that
+  /// `isWanted` turns down: what's showing stays.
   func load(
     _ id: PageID?,
     work: @escaping @Sendable () -> PaneContent,
+    isWanted: @escaping @MainActor (PaneContent) -> Bool,
     completion: @escaping @MainActor (PaneContent) -> Void,
   ) {
     request?.cancel()
@@ -40,8 +49,8 @@ final class PaneLoader {
     }
 
     request = Task {
-      let content = await Self.running(work)
-      if !Task.isCancelled {
+      let content = await run(work)
+      if !Task.isCancelled, isWanted(content) {
         willShow(content)
         completion(content)
       }
@@ -85,6 +94,8 @@ final class PaneLoader {
 
   // MARK: Private
 
+  private let run: @MainActor (_ work: @Sendable () -> PaneContent) async -> PaneContent
+
   @ObservationIgnored private var request: Task<Void, Never>?
   @ObservationIgnored private var waitingDelay: Task<Void, Never>?
   @ObservationIgnored private var coloringDelay: Task<Void, Never>?
@@ -95,8 +106,8 @@ final class PaneLoader {
   /// The document whose page the web view has, or is loading; nil when the pane isn't a page.
   @ObservationIgnored private var shownID: PageID?
 
-  /// Whether that page is an HTML file.
-  @ObservationIgnored private var isFileShown = false
+  /// What draws that page.
+  @ObservationIgnored private var shownDrawing = PageDrawing.built
 
   @ObservationIgnored private var isLoadingPage = false
   @ObservationIgnored private var isColoring = false
@@ -108,18 +119,18 @@ final class PaneLoader {
 
   private func willShow(_ content: PaneContent) {
     switch content {
-    case .page(let page) where page.id == shownID && page.isFile == isFileShown:
+    case .page(let page) where page.id == shownID && page.drawing == shownDrawing:
       if !isLoadingPage {
         stopWaiting()
       }
 
     case .page(let page):
-      if isPageBusy || page.isFile || isFileShown {
-        webViewID += 1
+      if isPageBusy || page.drawing != .built || shownDrawing != .built {
+        pageViewID += 1
       }
 
       shownID = page.id
-      isFileShown = page.isFile
+      shownDrawing = page.drawing
       isLoadingPage = true
       didChangeColoring(isBusy: false)
 
@@ -129,6 +140,7 @@ final class PaneLoader {
 
     case .folderPlaceholder,
          .noPreview,
+         .locked,
          .problem,
          .noFolderOpen:
       didStopPage()

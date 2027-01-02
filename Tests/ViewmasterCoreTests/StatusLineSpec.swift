@@ -36,6 +36,19 @@ enum StatusLineSpec {
     }
 
     @Test
+    func `a link to a place in the PDF showing says which page`() {
+      let page = URL(fileURLWithPath: "/Users/ken/Notes/work/manual.pdf")
+      let link = PDFClick.page(PDFPlace(page: 11, down: 500)).link(in: page)
+
+      #expect(StatusLine(root: root, page: page, pointingAt: link, message: nil, home: home)?.text == "Page 12")
+    }
+
+    @Test
+    func `a link from a note to a page of a PDF names the PDF`() throws {
+      #expect(try pointing(at: "viewmaster-file:///Users/ken/Notes/manual.pdf#page=12") == "manual.pdf#page=12")
+    }
+
+    @Test
     func `a link to the opened folder names it`() throws {
       #expect(try pointing(at: "viewmaster-file:///Users/ken/Notes/") == "Notes")
     }

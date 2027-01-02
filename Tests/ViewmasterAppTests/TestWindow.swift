@@ -33,11 +33,11 @@ final class TestWindow {
     window.showForTest()
 
     try await waitForPage()
-    try await PageCoverage.follow(#require(finder.script.page))
+    try await PageCoverage.follow(#require(finder.webView))
   }
 
   isolated deinit {
-    PageCoverage.save(from: finder.script.page)
+    PageCoverage.save(from: finder.webView)
     controller.close()
     pasteboard.releaseGlobally()
   }
@@ -51,7 +51,7 @@ final class TestWindow {
 
   /// Whether the page can be seen: in the window, with room, and neither hidden nor under a spinner.
   var isPageInSight: Bool {
-    finder.script.page.map { page in
+    finder.webView.map { page in
       page.window === window && !page.isHiddenOrHasHiddenAncestor && page.visibleRect.width > 300 && !model.loader.isWaiting
     } ?? false
   }
@@ -151,7 +151,7 @@ final class TestWindow {
     var answer: String?
 
     while true {
-      answer = try await finder.script.page?.evaluateJavaScript("String(\(script))") as? String
+      answer = try await finder.webView?.evaluateJavaScript("String(\(script))") as? String
 
       guard answer != expected else {
         return

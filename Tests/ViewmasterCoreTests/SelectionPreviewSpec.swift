@@ -267,7 +267,7 @@ enum SelectionPreviewSpec {
 
       let content = try page(preview(item(site, isFolder: true), in: notes))
 
-      #expect(content?.isFile == true && content?.id == PageID(item: site, form: .page))
+      #expect(content?.drawing == .webFile && content?.id == PageID(item: site, form: .page))
     }
 
     @Test
@@ -293,9 +293,9 @@ enum SelectionPreviewSpec {
     @Test
     func `a file Viewmaster can't show has no preview`() throws {
       let notes = try TemporaryFolder()
-      let pdf = try notes.file("minutes.pdf")
+      let budget = try notes.file("budget.xlsx")
 
-      #expect(try preview(item(pdf, isFolder: false), in: notes) == .noPreview(name: "minutes.pdf"))
+      #expect(try preview(item(budget, isFolder: false), in: notes) == .noPreview(name: "budget.xlsx"))
     }
 
     @Test

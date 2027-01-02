@@ -21,18 +21,21 @@ public struct Trail: Equatable, Sendable {
     /// Nil is the opened folder.
     public let item: URL?
 
-    public fileprivate(set) var offset = PageOffset.start
+    public fileprivate(set) var position = PagePosition.start
     public fileprivate(set) var size = TextSize.normal
 
-    /// How large a picture was drawn; going back to it draws it that way again.
-    public fileprivate(set) var zoom = PictureZoom.automatic
+    /// How large a picture or a PDF was drawn; going back to it draws it that way again.
+    public fileprivate(set) var zoom = Zoom.automatic
 
     /// How far an HTML page was zoomed.
     public fileprivate(set) var pageZoom = TextSize.normal
 
+    /// Whether a PDF had its thumbnails beside it.
+    public fileprivate(set) var showsThumbnails = false
+
     /// The page starts where he left it.
     public var start: PageStart {
-      .place(offset: offset, size: size)
+      .place(position, size: size)
     }
   }
 
@@ -93,16 +96,18 @@ public struct Trail: Equatable, Sendable {
   /// Where he left the stop `id`. A stop that's gone since is left alone.
   public mutating func leave(
     _ id: Int,
-    at offset: PageOffset,
+    at position: PagePosition,
     size: TextSize,
-    zoom: PictureZoom = .automatic,
+    zoom: Zoom = .automatic,
     pageZoom: TextSize = .normal,
+    showsThumbnails: Bool = false,
   ) {
     if let left = stops.firstIndex(where: { $0.id == id }) {
-      stops[left].offset = offset
+      stops[left].position = position
       stops[left].size = size
       stops[left].zoom = zoom
       stops[left].pageZoom = pageZoom
+      stops[left].showsThumbnails = showsThumbnails
     }
   }
 

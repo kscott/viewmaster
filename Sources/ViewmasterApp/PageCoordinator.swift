@@ -42,7 +42,7 @@ final class PageCoordinator: NSObject, WKNavigationDelegate {
   /// Makes the block an HTML file is loaded behind.
   var scriptBlock = ScriptBlock.rules
 
-  var didScroll: ((_ offset: PageOffset, _ documentID: PageID) -> Void)?
+  var didScroll: ((_ position: PagePosition, _ documentID: PageID) -> Void)?
 
   /// What he last did in the page, until it has led somewhere.
   var lastAction: PageAction?
@@ -78,7 +78,7 @@ final class PageCoordinator: NSObject, WKNavigationDelegate {
   }
 
   /// The same for the picture on the page showing.
-  func zoomPicture(to zoom: PictureZoom, in webView: WKWebView) {
+  func zoomPicture(to zoom: Zoom, in webView: WKWebView) {
     guard zoom != self.zoom else {
       return
     }
@@ -140,7 +140,7 @@ final class PageCoordinator: NSObject, WKNavigationDelegate {
       return
     }
 
-    if window.loader.isPageBusy || (shown.isFile && hasReloaded) {
+    if window.loader.isPageBusy || (shown.drawing == .webFile && hasReloaded) {
       window.didLosePage(shown, because: .pageStopped)
     } else {
       hasReloaded = true
@@ -162,7 +162,7 @@ final class PageCoordinator: NSObject, WKNavigationDelegate {
   /// Passes on where a page says it is; `documentID` is nil until the first one shows.
   func report(_ place: Any?, from documentID: PageID?) {
     if let documentID, let offset = PageOffset(reported: place) {
-      didScroll?(offset, documentID)
+      didScroll?(.scrolled(offset), documentID)
     }
   }
 
@@ -189,7 +189,7 @@ final class PageCoordinator: NSObject, WKNavigationDelegate {
   private var hasReloaded = false
 
   private var textSize = TextSize.normal
-  private var zoom = PictureZoom.automatic
+  private var zoom = Zoom.automatic
 
   private let pageFile: URL
 
@@ -212,7 +212,7 @@ final class PageCoordinator: NSObject, WKNavigationDelegate {
       return true
 
     case .jump:
-      navigator.willJump(from: lastAction?.place)
+      navigator.willJump(from: lastAction?.place.map(PagePosition.scrolled))
       lastAction = nil
       return true
 
@@ -232,12 +232,11 @@ final class PageCoordinator: NSObject, WKNavigationDelegate {
     dialogs.willLoadPage()
 
     switch page.contents {
-    case .file:
-      address = page.file
-      loadFile(page, in: webView)
-
     case .built(let html, _):
       load(html, in: webView)
+    default:
+      address = page.file
+      loadFile(page, in: webView)
     }
   }
 
@@ -276,7 +275,7 @@ final class PageCoordinator: NSObject, WKNavigationDelegate {
 
   /// Runs `script` with `size` in the page showing, once it's loaded, and reports the place it gives back.
   private func resize(_ script: String, to size: Any, in webView: WKWebView) {
-    guard let loadedID, loadedID == shown?.id, shown?.isFile == false else {
+    guard let loadedID, loadedID == shown?.id, shown?.drawing == .built else {
       return
     }
 

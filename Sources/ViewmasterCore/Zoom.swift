@@ -1,15 +1,16 @@
-/// How large a picture is drawn, and the steps it moves in (spec 008, FR-002, FR-006, FR-012).
+/// How large a picture or a PDF is drawn, and the steps it moves in (spec 008, FR-002, FR-006, FR-012; spec
+/// 012, FR-006).
 ///
 /// This isn't `TextSize`, though both answer to ⌘+: a photo fitted to the window can be a tenth of its
 /// full size, and fitting follows the window, which no percentage does.
-public enum PictureZoom: Codable, Equatable, Sendable {
-  /// At its own size, or shrunk to fit: how every picture opens.
+public enum Zoom: Codable, Equatable, Sendable {
+  /// As it opens: a picture at its own size, or shrunk to fit; a PDF's page filling the width.
   case automatic
 
-  /// As large as fits the window, a small one enlarged.
+  /// As large as fits the window, a small picture enlarged. A PDF has no use for it.
   case fit
 
-  /// This percentage of its full size.
+  /// This percentage of a picture's full size, or of the size a PDF would print.
   case percent(Double)
 
   // MARK: Lifecycle
@@ -30,8 +31,13 @@ public enum PictureZoom: Codable, Equatable, Sendable {
 
   // MARK: Public
 
+  /// The smallest and largest anything is drawn, as percentages.
+  public static let range = 1.0...1600.0
+
+  public static let fullSize = 100.0
+
   /// Full size. An SVG has no size in pixels, so its actual size is the window's (Ken, 2026-12-27).
-  public static func actualSize(of format: PictureFormat) -> PictureZoom {
+  public static func actualSize(of format: PictureFormat) -> Zoom {
     switch format {
     case .bitmap: .percent(fullSize)
     case .svg: .fit
@@ -40,7 +46,7 @@ public enum PictureZoom: Codable, Equatable, Sendable {
 
   /// One step on from `drawnPercent`, the size the picture is drawn at now; nil at an end. Full size is
   /// never stepped over.
-  public static func moved(_ step: SizeStep, from drawnPercent: Double) -> PictureZoom? {
+  public static func moved(_ step: SizeStep, from drawnPercent: Double) -> Zoom? {
     let unlimited =
       switch step {
       case .bigger: drawnPercent * stepFactor
@@ -81,8 +87,6 @@ public enum PictureZoom: Codable, Equatable, Sendable {
 
   // MARK: Private
 
-  private static let fullSize = 100.0
-  private static let range = 1.0...1600.0
   private static let stepFactor = 1.25
 
   /// The page measures what it drew, so a percentage can come back a hair off.

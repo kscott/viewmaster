@@ -13,6 +13,9 @@ public enum PaneContent: Equatable, Sendable {
   /// A file Viewmaster doesn't preview yet (FR-017).
   case noPreview(name: String)
 
+  /// A PDF that takes a password, and whether the last one given didn't open it. Never holds the password.
+  case locked(name: String, wasWrong: Bool)
+
   /// Something that couldn't be shown, and why.
   case problem(PaneProblem)
 
@@ -31,6 +34,7 @@ public enum PaneContent: Equatable, Sendable {
     case .page: true
     case .folderPlaceholder,
          .noPreview,
+         .locked,
          .problem,
          .noFolderOpen,
          .notReadYet: false
@@ -43,6 +47,7 @@ public enum PaneContent: Equatable, Sendable {
     case .folderPlaceholder: true
     case .page,
          .noPreview,
+         .locked,
          .problem,
          .noFolderOpen,
          .notReadYet: false

@@ -75,7 +75,7 @@ extension PageCoordinator: WKScriptMessageHandler {
 
     case .picture:
       if let reportingID, let percent = body?["percent"] as? Double {
-        navigator.window?.didDrawPicture(at: percent, in: reportingID)
+        navigator.window?.didDraw(at: percent, in: reportingID)
       }
 
     case .ready:

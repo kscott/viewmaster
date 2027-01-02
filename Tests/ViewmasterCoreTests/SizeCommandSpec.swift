@@ -22,8 +22,40 @@ enum SizeCommandSpec {
       (.step(.smaller), "Zoom Out"),
       (.zoomToFit, "Zoom to Fit"),
     ])
-    func `on a picture and an HTML page they zoom`(command: SizeCommand, title: String) {
-      #expect([.picture(.bitmap), .page].map(command.title) == [title, title])
+    func `on a picture, an HTML page and a PDF they zoom`(command: SizeCommand, title: String) {
+      #expect([.picture(.bitmap), .page, .pdf].map(command.title) == [title, title, title])
+    }
+  }
+
+  struct OnAPDF {
+    @Test
+    func `zooming in steps from the size it's drawn at, a pinch's included`() {
+      #expect(applied(.step(.bigger), to: WindowState(), .pdf, drawnPercent: 160)?.zoom == .percent(200))
+    }
+
+    @Test
+    func `actual size is the size it would print`() {
+      #expect(applied(.actualSize, to: WindowState(), .pdf, drawnPercent: 160)?.zoom == .percent(100))
+    }
+
+    @Test
+    func `a PDF that fills the width at the size it would print is already there`() {
+      #expect(applied(.actualSize, to: WindowState(), .pdf, drawnPercent: 100) == nil)
+    }
+
+    @Test
+    func `actual size does nothing twice, though the PDF hasn't been drawn again yet`() {
+      #expect(applied(.actualSize, to: WindowState(zoom: .percent(100)), .pdf, drawnPercent: 160) == nil)
+    }
+
+    @Test
+    func `zoom to fit fills the width again`() {
+      #expect(applied(.zoomToFit, to: WindowState(zoom: .percent(160)), .pdf)?.zoom == .automatic)
+    }
+
+    @Test
+    func `a PDF that fills the width already does`() {
+      #expect(applied(.zoomToFit, to: WindowState(), .pdf) == nil)
     }
   }
 

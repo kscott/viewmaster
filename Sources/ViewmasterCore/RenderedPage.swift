@@ -26,14 +26,14 @@ public struct RenderedPage: Equatable, Sendable {
   /// Whether View > Show Source has something to switch to: the source behind the page, or back.
   public internal(set) var hasSource = false
 
-  /// What ⌘+ changes: the text, how large the picture is drawn, or the whole page.
+  /// What ⌘+ changes: the text, how large the picture or PDF is drawn, or the whole page.
   public internal(set) var sizing = PageSizing.text
 
-  /// Whether it's an HTML file, shown at its own address.
-  public var isFile: Bool {
+  public var drawing: PageDrawing {
     switch contents {
-    case .built: false
-    case .file: true
+    case .built: .built
+    case .file: .webFile
+    case .pdf: .pdf
     }
   }
 

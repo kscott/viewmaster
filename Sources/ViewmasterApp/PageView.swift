@@ -16,7 +16,7 @@ struct PageView: NSViewRepresentable {
   let textSize: TextSize
 
   /// How large the page's picture is drawn.
-  let zoom: PictureZoom
+  let zoom: Zoom
 
   /// How far an HTML page is zoomed.
   let pageZoom: TextSize
@@ -27,7 +27,7 @@ struct PageView: NSViewRepresentable {
 
   /// Told where the page is once scrolling stops or its text or picture changes size, and which
   /// document's page it was.
-  let didScroll: (_ offset: PageOffset, _ documentID: PageID) -> Void
+  let didScroll: (_ position: PagePosition, _ documentID: PageID) -> Void
 
   /// Looks in the page; told when it loads, changes, or has something selected.
   let finder: PageFinder
@@ -45,8 +45,9 @@ struct PageView: NSViewRepresentable {
 
   func makeNSView(context: Context) -> WKWebView {
     let webView = WebViewSetup.webView(for: page, coordinator: context.coordinator)
-    finder.script.page = webView
-    navigator.script.page = webView
+    let shownPage = ShownWebPage(webView)
+    finder.page = shownPage
+    navigator.page = shownPage
 
     // A new web view backs itself in white and can show it before the first page draws, so it's
     // hidden until the first page finishes. Its backing color stays WebKit's own, the page's,
@@ -72,7 +73,7 @@ struct PageView: NSViewRepresentable {
     context.coordinator.zoomPicture(to: zoom, in: webView)
 
     // WebKit's own zoom takes in everything on the page, and keeps the place (spec 011, research).
-    if page.isFile {
+    if page.drawing == .webFile {
       webView.pageZoom = Double(pageZoom.percent) / 100
     }
   }

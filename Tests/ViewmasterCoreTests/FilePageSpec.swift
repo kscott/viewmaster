@@ -23,7 +23,7 @@ enum FilePageSpec {
 
     @Test
     func `a kind Viewmaster doesn't show has no preview`() throws {
-      #expect(try content("bill.pdf", "text") == .noPreview(name: "bill.pdf"))
+      #expect(try content("budget.xlsx", "text") == .noPreview(name: "budget.xlsx"))
     }
 
     @Test(arguments: ["tool", "movie.ts"])
@@ -117,7 +117,7 @@ enum FilePageSpec {
   struct WebPages {
     @Test
     func `an HTML file is its own page`() throws {
-      #expect(try page("mockup.html", "<p>Hi").isFile)
+      #expect(try page("mockup.html", "<p>Hi").drawing == .webFile)
     }
 
     @Test
@@ -154,8 +154,80 @@ enum FilePageSpec {
     }
   }
 
+  struct PDFs {
+
+    // MARK: Internal
+
+    @Test
+    func `a PDF is handed on as it is, and zooms`() throws {
+      let folder = try TemporaryFolder()
+      let bill = try SamplePDF.data()
+      let page = try page(of: folder.data("bill.pdf", bill), kind: .pdf)
+
+      #expect(page.drawing == .pdf && page.sizing == .pdf && !page.hasSource)
+    }
+
+    @Test
+    func `a PDF saved again is loaded again`() throws {
+      let folder = try TemporaryFolder()
+      let before = try page(of: folder.data("bill.pdf", SamplePDF.data()), kind: .pdf)
+      let after = try page(of: folder.data("bill.pdf", SamplePDF.data(pageCount: 2)), kind: .pdf)
+
+      #expect(after.change(from: before) == .load)
+    }
+
+    @Test
+    func `a PDF that's the same as before isn't loaded again`() throws {
+      let folder = try TemporaryFolder()
+      let bill = try folder.data("bill.pdf", SamplePDF.data())
+      let before = try page(of: bill, kind: .pdf)
+
+      #expect(try page(of: bill, kind: .pdf).change(from: before) == .none)
+    }
+
+    @Test(arguments: [nil, "wrong"])
+    func `a PDF with a password asks for it, and says when the one given didn't work`(password: String?) throws {
+      let folder = try TemporaryFolder()
+      let bill = try folder.data("bill.pdf", SamplePDF.data(password: "sesame"))
+
+      #expect(try content(of: bill, password: password) == .locked(name: "bill.pdf", wasWrong: password != nil))
+    }
+
+    @Test
+    func `its password opens it`() throws {
+      let folder = try TemporaryFolder()
+      let bill = try folder.data("bill.pdf", SamplePDF.data(password: "sesame"))
+
+      #expect(try content(of: bill, password: "sesame").showsPage)
+    }
+
+    @Test
+    func `text named as a PDF says it isn't one`() throws {
+      let problem = PaneProblem(itemName: "bill.pdf", kind: .unreadable(reason: "It’s damaged, or it isn’t a PDF."))
+
+      #expect(try FilePageSpec.content("bill.pdf", "text") == .problem(problem))
+    }
+
+    @Test
+    func `a link by another name is shown as its target, whose name says what it is`() throws {
+      let folder = try TemporaryFolder()
+      let link = try folder.symlink("latest", to: folder.data("bill.pdf", SamplePDF.data()))
+
+      #expect(try page(of: link, kind: .pdf).file.lastPathComponent == "bill.pdf")
+    }
+
+    // MARK: Private
+
+    private func content(of file: URL, password: String?) throws -> PaneContent {
+      let theme = try ThemeFiles(theme: .github, resources: Bundle.module.bundleURL.deletingLastPathComponent())
+      return FilePage(reader: FolderReader(), theme: theme, password: password)
+        .content(of: file, kind: .pdf, id: PageID(item: file, form: .page))
+    }
+
+  }
+
   struct Problems {
-    @Test(arguments: ["plan.md", "films.csv", "run", "photo.png", "mockup.html"])
+    @Test(arguments: ["plan.md", "films.csv", "run", "photo.png", "mockup.html", "bill.pdf"])
     func `an empty file says it's empty`(name: String) throws {
       #expect(try content(name, "") == .problem(PaneProblem(itemName: name, kind: .empty)))
     }

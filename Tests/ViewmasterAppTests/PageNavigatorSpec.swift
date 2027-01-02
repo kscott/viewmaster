@@ -165,11 +165,11 @@ struct PageNavigatorSpec {
       try await window.select("other.md")
       window.model.navigator.go(.back)
       try await window.waitForPage("document.querySelector('h1')?.textContent", toBe: "Note")
-      let left = window.finder.script.page
+      let left = window.finder.webView
       window.model.loader.didChangeColoring(isBusy: true)
       window.model.navigator.go(.forward)
       try await window.waitForPage("document.querySelector('h1')?.textContent", toBe: "Other")
-      #expect(window.finder.script.page !== left)
+      #expect(window.finder.webView !== left)
     }
 
     @Test
