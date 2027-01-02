@@ -32,6 +32,17 @@ Viewmaster doesn't have yet; PDF details in the status bar (#100); every other k
 - Q: What size does a PDF open at? → A: The page fills the width of the pane.
 - Q: What color are the pages in dark mode? → A: The pale tint used behind pictures and HTML pages.
 
+After the survey (Ken, 2027-01-01: "continue"):
+
+- A link to `report.pdf#page=3` goes to that page, as in a browser.
+- Pointing at a link to a page in the same PDF shows "Page 12" in the status bar.
+- The thumbnails are tinted in dark mode as the pages are, and the strip's width is fixed.
+- Find matches words split across two lines, as in a note. A match doesn't cross from one page to the next.
+- A password is kept in memory until he quits, so saving the file again or going Back doesn't ask twice.
+- A PDF that forbids copying stays that way, as in Preview. A PDF's own Print button does nothing (#73).
+- A PDF caught half-written keeps the last good version for a few seconds, then says it can't be shown.
+- A PDF over 100 MB says it's too big, as any other file does.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Read a PDF (Priority: P1)
@@ -115,14 +126,16 @@ He follows a link from a note to a PDF, goes back, and returns to the page he wa
 
 ### Edge Cases
 
-- A PDF with a password: it asks for it in the window. A wrong one says so and asks again. The password isn't saved.
+- A PDF with a password: it asks for it in the window. A wrong one says so and asks again.
 - A file named as a PDF whose contents aren't one, or a damaged PDF: the window names it and says it can't be shown.
 - An empty file: the window says it's empty.
 - A scanned PDF with no text in it: find says there are no matches.
 - A PDF with pages of different sizes, or turned sideways: each shows the way up it was made, and the widest fills
   the width.
 - A PDF replaced by a shorter one while he's past its new end: it shows the last page.
-- A PDF being written by another app as he looks at it: the last good version stays until the new one can be read.
+- A PDF being written by another app as he looks at it: the last good version stays for a few seconds while the new
+  one can't be read, then the window says it can't be shown.
+- A PDF over 100 MB: the window says it's too big.
 - A PDF with a form: he can't change it.
 - A PDF iCloud hasn't downloaded yet: it downloads, then shows.
 
@@ -133,23 +146,27 @@ He follows a link from a note to a PDF, goes back, and returns to the page he wa
 - **FR-001**: Selecting a PDF MUST show it in the Mac's own PDF viewer, its pages one after another.
 - **FR-002**: A PDF MUST open with its page filling the width of the pane, and keep filling it as the pane changes,
   until he zooms.
-- **FR-003**: Text in a PDF MUST be selectable and copyable.
+- **FR-003**: Text in a PDF MUST be selectable and copyable, unless the PDF forbids copying.
 - **FR-004**: The area around the pages MUST follow light and dark mode. In dark mode the pages MUST sit on the pale
-  tint used behind pictures (spec 008); in light mode they're as they were made.
+  tint used behind pictures (spec 008); in light mode they're as they were made. The
+  thumbnails MUST do the same.
 - **FR-005**: Find MUST use the same bar, options, count and highlights as in a note, and the same rule for straight
-  and curly quotation marks.
+  and curly quotation marks. A match MAY run from one line to the next, but not from one page to the next.
 - **FR-006**: ⌘+, ⌘−, the toolbar buttons and pinching MUST all change one zoom. ⌘0 MUST show the size it would print,
   and ⌘9 MUST make the page fill the width.
 - **FR-007**: The zoom MUST belong to that PDF in that window: another file starts at its normal size, and Back or a
   relaunch returns the PDF at the size and place he left.
 - **FR-008**: The View menu MUST have a command that shows and hides page thumbnails, dimmed when no PDF is showing.
   They MUST be hidden at first, and the window MUST remember the choice, across PDFs and relaunches.
-- **FR-009**: Clicking a thumbnail MUST go to its page, and the strip MUST mark the page he's on.
+- **FR-009**: Clicking a thumbnail MUST go to its page, and the strip MUST mark the page he's on. The strip's
+  width is fixed.
 - **FR-010**: A link inside a PDF to one of its own pages MUST go there, and count for Back and Forward as a jump to a
-  heading does. Any other link MUST follow the rules a note's links do, and the status bar MUST show where it goes.
+  heading does. Any other link MUST follow the rules a note's links do, and the status bar MUST show where it goes:
+  "Page 12" for one of its own pages. A link from elsewhere that names a page (`report.pdf#page=3`) MUST open there.
 - **FR-011**: Live update, Back and Forward, File > Open…, and files handed in from Finder, the Dock or the command
   line MUST work for a PDF as they do for a note, each keeping his place.
-- **FR-012**: A PDF with a password MUST ask for it in the window, and MUST NOT save it.
+- **FR-012**: A PDF with a password MUST ask for it in the window. It MUST be kept only in memory, until he quits, and
+  MUST NOT be saved.
 - **FR-013**: A PDF MUST NOT be able to run a script or a program, or move the window to another file without a click.
 - **FR-014**: View > Show Source MUST be dimmed for a PDF.
 - **FR-015**: A PDF that can't be shown MUST say so in the window, by name and with the reason.
@@ -162,7 +179,8 @@ He follows a link from a note to a PDF, goes back, and returns to the page he wa
 
 - **SC-001**: Every PDF in `~/Notes` shows; none says "No preview available".
 - **SC-002**: A PDF of a hundred pages shows its first page within a second of the click.
-- **SC-003**: Find gives the same matches in a PDF as Preview does, but for what the find bar's own options change.
+- **SC-003**: Find in a PDF misses nothing Preview finds, but for what the find bar's own options change. It may find more:
+  other quotation marks, and words split across lines.
 - **SC-004**: After any use of a PDF in Viewmaster, the file is the same, byte for byte.
 - **SC-005**: Ken reviews it live, in light and dark, and says it's what he wants.
 
