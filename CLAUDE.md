@@ -12,6 +12,9 @@ Current ISO week only, resets each Monday, syncs across machines. Older weeks ar
 `.../Productivity/Archive/session-logs/session-log-YYYY-MM.md`. Reconstruct context from it before
 asking Ken to re-explain anything already there.
 
+Then `gh issue list --label "new version"`: what Viewmaster is built on that has a new version (#123). If there are
+any, tell Ken in your first reply, by name and version, and ask whether to take them. It's how he finds out.
+
 ## Before writing any code
 
 Read these every session, without exception:

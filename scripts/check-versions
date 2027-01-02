@@ -15,7 +15,8 @@ import re
 import subprocess
 import sys
 
-REPO = "kscott/viewmaster"
+OWNER = "kscott"   # Each issue is assigned to Ken, so GitHub tells him of it. He doesn't watch the repo.
+REPO = f"{OWNER}/viewmaster"
 LABEL = "new version"
 
 # What's watched among the pinned packages, by the name Package.resolved has for it.
@@ -109,7 +110,8 @@ def tell(name, latest, title, text, told, dry_run):
             gh("issue", "comment", str(still_open[0]), "--repo", REPO, "--body", f"Now {latest}.")
         return f"issue {still_open[0]} moves to it"
     if not dry_run:
-        gh("issue", "create", "--repo", REPO, "--title", title, "--label", LABEL, "--body-file", "-", given=text)
+        labeled = ("--label", LABEL, "--assignee", OWNER)
+        gh("issue", "create", "--repo", REPO, "--title", title, *labeled, "--body-file", "-", given=text)
     return "a new issue"
 
 
