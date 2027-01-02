@@ -54,56 +54,73 @@ struct FilePage {
   // MARK: Private
 
   private func page(of text: String, in file: URL, kind: FileKind, id: PageID) -> PaneContent {
-    let fragment: String
-    var hasSource = false
-    var sizing = PageSizing.text
+    let language = language(of: text, kind: kind)
+    let drawing: TextDrawing
+
+    do {
+      drawing = id.form == .source
+        ? TextDrawing(source: text, language, limits: limits, hasSource: true)
+        : try self.drawing(of: text, in: file, kind: kind, language: language)
+    } catch {
+      return .problem(PaneProblem(itemName: file.lastPathComponent, kind: .unreadable(reason: error.reason)))
+    }
+
+    var page = PageBuilder.page(fragment: drawing.fragment, file: file, id: id, theme: theme)
+    page.hasSource = drawing.hasSource
+    page.sizing = drawing.sizing
+    return .page(page)
+  }
+
+  private func drawing(
+    of text: String,
+    in file: URL,
+    kind: FileKind,
+    language: SourceLanguage?,
+  ) throws(PictureProblem) -> TextDrawing {
+    func asItIs() -> TextDrawing {
+      TextDrawing(source: text, language, limits: limits)
+    }
 
     switch kind {
-    case .markdown where id.form == .source:
-      fragment = source(text, .markdown)
-      hasSource = true
-
     case .markdown where text.utf8.count > limits.noteBytes:
-      fragment = PageNote.noPage.html + source(text, .markdown)
+      return asItIs().noting(.noPage)
 
     case .markdown:
-      fragment = MarkdownRenderer.html(from: MarkdownSource(text: text, file: file))
-      hasSource = true
-
-    case .picture where id.form == .source:
-      fragment = source(text, .svg)
-      hasSource = true
+      return TextDrawing(interpreted: MarkdownRenderer.html(from: MarkdownSource(text: text, file: file)))
 
     case .picture(let format):
-      do {
-        fragment = try PictureFragment.html(from: text, name: file.lastPathComponent)
-      } catch {
-        return .problem(PaneProblem(itemName: file.lastPathComponent, kind: .unreadable(reason: error.reason)))
-      }
-
-      hasSource = true
-      sizing = .picture(format)
+      let picture = try PictureFragment.html(from: text, name: file.lastPathComponent)
+      return TextDrawing(interpreted: picture, sizing: .picture(format))
 
     case .delimited(let named):
-      fragment = table(text, named: named)
+      return table(text, named: named).map { TextDrawing(interpreted: $0) } ?? asItIs().noting(.noTable)
 
-    case .source(let language):
-      fragment = source(text, language)
+    case .source(let language) where language.name == "json":
+      let shown = JSONLayout.spreadOut(text)
+      return TextDrawing(source: shown, language, limits: limits, hasSource: shown != text)
 
-    case .undetermined:
-      fragment = source(text, SourceLanguage(firstLineOf: text))
-
-    case .plainText,
+    case .source,
+         .undetermined,
+         .plainText,
          .webPage,
          .pdf,
          .other:
-      fragment = source(text, nil)
+      return asItIs()
     }
+  }
 
-    var page = PageBuilder.page(fragment: fragment, file: file, id: id, theme: theme)
-    page.hasSource = hasSource
-    page.sizing = sizing
-    return .page(page)
+  private func language(of text: String, kind: FileKind) -> SourceLanguage? {
+    switch kind {
+    case .markdown: .markdown
+    case .picture: .svg
+    case .source(let language): language
+    case .undetermined: SourceLanguage(firstLineOf: text)
+    case .webPage: .html
+    case .delimited,
+         .plainText,
+         .pdf,
+         .other: nil
+    }
   }
 
   /// The page loads the picture by its address, but only once it's known to be one: a page can't say
@@ -138,7 +155,8 @@ struct FilePage {
 
     var page: RenderedPage
     if id.form == .source {
-      let fragment = try source(MarkupText.text(from: reader.data(of: file)), .html)
+      let text = try MarkupText.text(from: reader.data(of: file))
+      let fragment = SourceFragment.html(from: text, language: .html, limits: limits)
       page = PageBuilder.page(fragment: fragment, file: file, id: id, theme: theme)
     } else {
       let version = try reader.version(of: file)
@@ -177,15 +195,11 @@ struct FilePage {
     }
   }
 
-  private func source(_ text: String, _ language: SourceLanguage?) -> String {
-    let shown = language?.name == "json" ? JSONLayout.spreadOut(text) : text
-    return SourceFragment.html(from: shown, language: language, limits: limits)
-  }
-
-  private func table(_ text: String, named: Delimiter) -> String {
+  /// Nil when it has too many cells to show as a table.
+  private func table(_ text: String, named: Delimiter) -> String? {
     let rows = DelimitedText.rows(in: text, named: named)
     guard rows.count * (rows.first?.count ?? 0) <= limits.tableCells else {
-      return PageNote.noTable.html + source(text, nil)
+      return nil
     }
 
     return TableFragment.html(from: rows)

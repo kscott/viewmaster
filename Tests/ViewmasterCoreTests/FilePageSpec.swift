@@ -43,12 +43,34 @@ enum FilePageSpec {
       #expect(try page("icon.svg", svg, form: .source).fragment.contains("lang=\"xml\""))
     }
 
-    @Test(arguments: ["plan.md", "icon.svg"], [PageID.Form.page, .source])
-    func `a note and a picture can switch to their source and back`(name: String, form: PageID.Form) throws {
+    @Test(arguments: ["films.csv", "films.tsv"])
+    func `a table's source is its text as it is, quotation marks and all`(name: String) throws {
+      let fragment = try page(name, "\"Film\"|\"Year\"\n\"Heat\"|\"1995\"", form: .source).fragment
+
+      #expect(fragment.contains("<code>&quot;Film&quot;|&quot;Year&quot;\n&quot;Heat&quot;|&quot;1995&quot;</code>"))
+    }
+
+    @Test(arguments: ["plan.md", "icon.svg", "films.csv", "films.tsv"], [PageID.Form.page, .source])
+    func `a note, a picture and a table can switch to their source and back`(name: String, form: PageID.Form) throws {
       #expect(try page(name, svg, form: form).hasSource)
     }
 
-    @Test(arguments: ["App.swift", "films.csv", "todo.txt"])
+    @Test
+    func `the source of JSON squeezed onto one line is that line`() throws {
+      #expect(try page("data.json", "[1,2]", form: .source).fragment.contains("[1,2]"))
+    }
+
+    @Test(arguments: [PageID.Form.page, .source])
+    func `JSON spread out to read can switch to its source and back`(form: PageID.Form) throws {
+      #expect(try page("data.json", "[1,2]", form: form).hasSource)
+    }
+
+    @Test
+    func `JSON shown as it is has no source to switch to`() throws {
+      #expect(try !page("data.json", "[\n  1\n]").hasSource)
+    }
+
+    @Test(arguments: ["App.swift", "todo.txt"])
     func `nothing else has a source to switch to`(name: String) throws {
       #expect(try !page(name, "a").hasSource)
     }
@@ -253,6 +275,11 @@ enum FilePageSpec {
       let fragment = try page("a.csv", "a,b\n1,2", limits: RenderLimits(tableCells: 3)).fragment
 
       #expect(fragment.hasPrefix(PageNote.noTable.html + "<pre class=\"viewmaster-source viewmaster-wraps\"><code>a,b"))
+    }
+
+    @Test
+    func `a table shown as its text for its size has no table to switch to`() throws {
+      #expect(try !page("a.csv", "a,b\n1,2", limits: RenderLimits(tableCells: 3)).hasSource)
     }
 
     @Test
