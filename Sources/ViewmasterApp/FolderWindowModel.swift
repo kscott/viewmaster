@@ -19,7 +19,9 @@ final class FolderWindowModel {
     start: PageStart? = nil,
     theme: Result<ThemeFiles, PaneProblem>,
     finder: PageFinder,
+    loader: PaneLoader = PaneLoader(),
   ) {
+    self.loader = loader
     self.folder = folder
     self.state = state
     self.theme = theme
@@ -39,7 +41,7 @@ final class FolderWindowModel {
   let navigator = PageNavigator()
 
   /// Makes what the pane shows, in the background.
-  let loader = PaneLoader()
+  let loader: PaneLoader
 
   let reader = FolderReader()
 

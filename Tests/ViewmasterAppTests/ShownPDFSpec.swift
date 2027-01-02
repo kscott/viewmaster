@@ -9,6 +9,8 @@ import ViewmasterCore
 @MainActor
 struct ShownPDFSpec {
 
+  // MARK: Internal
+
   @MainActor
   struct Size {
     @Test
@@ -194,6 +196,84 @@ struct ShownPDFSpec {
       pane.finder.step(.next)
       try await pane.wait { try pane.viewer.currentSelection?.string == "swordfish" }
     }
+
+    @Test
+    func `a search put away before it's done gives no answer`() async throws {
+      let pane = try await QuietPane(pdfs: ["report.pdf": SamplePDF.numbered(9)])
+      let shown = try #require(pane.finder.page)
+      var hasAnswered = false
+      try shown.search(ShownPDFSpec.pattern(), marks: true) { _ in hasAnswered = true }
+      shown.clear()
+      try await pane.settle()
+      #expect(!hasAnswered)
+    }
+
+    @Test
+    func `a match that's gone selects nothing`() async throws {
+      let pane = try await QuietPane(pdfs: ["report.pdf": SamplePDF.numbered(2)])
+      try #require(pane.finder.page).select(5)
+      #expect(try pane.viewer.currentSelection == nil)
+    }
+  }
+
+  @MainActor
+  struct Starting {
+    @Test
+    func `a place from when it wasn't shown as a PDF is its top`() async throws {
+      let pane = try await QuietPane(pdfs: ["report.pdf": SamplePDF.numbered(9)])
+      try await pane.go(toPage: 5, in: "report.pdf")
+      let place = PageStart.place(.scrolled(PageOffset(down: 3000)), size: .normal)
+      try #require(pane.finder.page).start(at: place, showing: .normal, zoom: .automatic) { }
+      try await pane.waitToShow(page: 1)
+    }
+  }
+
+  @MainActor
+  struct Nothing {
+
+    // MARK: Internal
+
+    @Test
+    func `what PDFKit can't read has no place`() {
+      let view = GuardedPDFView(frame: NSRect(x: 0, y: 0, width: 400, height: 400))
+      let shown = ShownPDF(view, theme: .github)
+      shown.open(data: Data("not a PDF".utf8), password: nil)
+      #expect(Self.place(in: shown) == nil)
+    }
+
+    @Test
+    func `a search there counts none`() async throws {
+      let view = GuardedPDFView(frame: NSRect(x: 0, y: 0, width: 400, height: 400))
+      let shown = ShownPDF(view, theme: .github)
+      shown.open(data: Data("not a PDF".utf8), password: nil)
+      let pattern = try ShownPDFSpec.pattern()
+      let answer = await withCheckedContinuation { done in shown.search(pattern, marks: true) { done.resume(returning: $0) } }
+      #expect(answer == FindAnswer(count: 0, firstOnScreen: 0, selected: nil))
+    }
+
+    @Test
+    func `once its viewer is gone, a start still finishes`() {
+      let shown = autoreleasepool { ShownPDF(GuardedPDFView(frame: .zero), theme: .github) }
+      shown.didChangeScreen()
+      var isDone = false
+      shown.start(at: .top, showing: .normal, zoom: .automatic) { isDone = true }
+      #expect(isDone && shown.drawnPercent == nil)
+    }
+
+    // MARK: Private
+
+    private static func place(in shown: ShownPDF) -> PagePosition? {
+      var place: PagePosition?
+      shown.position { place = $0 }
+      return place
+    }
+
+  }
+
+  // MARK: Private
+
+  private static func pattern() throws -> FindPattern {
+    try #require(FindPattern(text: "swordfish", options: FindOptions()))
   }
 
 }

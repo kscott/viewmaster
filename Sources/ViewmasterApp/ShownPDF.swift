@@ -110,15 +110,15 @@ final class ShownPDF: ShownPage {
     current = match
     highlight()
 
-    if scrolls, let selection = selection(of: match) {
-      reveal(selection)
+    if scrolls {
+      frame(of: match).map(reveal)
     }
   }
 
   func select(_ match: Int) {
     if let selection = selection(of: match) {
       view?.setCurrentSelection(selection, animate: false)
-      reveal(selection)
+      showSelection()
     }
   }
 
@@ -140,7 +140,7 @@ final class ShownPDF: ShownPage {
   }
 
   func showSelection() {
-    view?.currentSelection.map(reveal)
+    view?.currentSelection.flatMap(frame(of:)).map(reveal)
   }
 
   func takeKeyboard() {
@@ -259,20 +259,16 @@ final class ShownPDF: ShownPage {
     }
   }
 
-  /// Brings it into view if it isn't, a third of the way down, as on any other page.
-  private func reveal(_ selection: PDFSelection) {
-    guard let view, let frame = frame(of: selection) else {
-      return
-    }
-
-    let clear = view.clearArea
+  /// Brings what's drawn in `frame` into view if it isn't, a third of the way down, as on any other page.
+  private func reveal(_ frame: NSRect) {
+    let clear = view?.clearArea ?? frame
     let isAcross = frame.minX >= clear.minX && frame.maxX <= clear.maxX
     let isDown = frame.minY >= clear.minY && frame.maxY <= clear.maxY
 
     if !isAcross || !isDown {
       let corner = NSPoint(x: frame.minX, y: frame.maxY)
 
-      view.scroll(corner, to: NSPoint(
+      view?.scroll(corner, to: NSPoint(
         x: isAcross ? corner.x : clear.minX + clear.width / 3,
         y: isDown ? corner.y : clear.maxY - clear.height / 3,
       ))

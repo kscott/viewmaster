@@ -98,4 +98,47 @@ struct PDFCoordinatorSpec {
     }
   }
 
+  @MainActor
+  struct Loading {
+
+    // MARK: Internal
+
+    @Test
+    func `a PDF replaced before it was ready isn't shown`() async throws {
+      let (coordinator, viewer) = begun()
+      try coordinator.show(page("first.pdf", SamplePDF.data()))
+      viewer.frame = .zero
+      try coordinator.show(page("second.pdf", SamplePDF.data()))
+      try await Task.sleep(for: .milliseconds(100))
+      #expect(viewer.isHidden)
+    }
+
+    @Test
+    func `what PDFKit can't read doesn't leave the pane waiting`() async throws {
+      let (coordinator, viewer) = begun()
+      coordinator.show(page("damaged.pdf", Data("not a PDF".utf8)))
+      try await Wait.until { !viewer.isHidden }
+    }
+
+    // MARK: Private
+
+    private func begun() -> (coordinator: PDFCoordinator, viewer: GuardedPDFView) {
+      let finder = PageFinder(pasteboard: FindPasteboard(board: .withUniqueName()))
+      let coordinator = PDFCoordinator(finder: finder, navigator: PageNavigator())
+      let viewer = GuardedPDFView(frame: NSRect(x: 0, y: 0, width: 400, height: 400))
+      coordinator.begin(with: viewer, theme: .github)
+      return (coordinator, viewer)
+    }
+
+    private func page(_ name: String, _ data: Data) -> RenderedPage {
+      let file = URL(filePath: "/").appending(path: name)
+      return RenderedPage(
+        id: PageID(item: file, form: .page),
+        contents: .pdf(version: "1", data: data, password: nil),
+        file: file,
+      )
+    }
+
+  }
+
 }

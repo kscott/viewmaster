@@ -79,8 +79,8 @@ The window stops assuming a web page. Nothing new to see, and every test there i
 ## Finish
 
 - [x] T020 [P] The module table and decision log in `ARCHITECTURE.md`; `docs/spec.md` is up to date
-- [ ] T021 `./scripts/lint` and `./scripts/coverage`; then walk [quickstart.md](quickstart.md) in the built app
-- [ ] T022 Live review with Ken (SC-005), then merge
+- [x] T021 `./scripts/lint` and `./scripts/coverage`; then walk [quickstart.md](quickstart.md) in the built app
+- [x] T022 Live review with Ken (SC-005), then merge
 
 ## Order
 

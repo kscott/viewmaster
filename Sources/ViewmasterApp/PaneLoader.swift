@@ -7,6 +7,13 @@ import ViewmasterCore
 @Observable
 final class PaneLoader {
 
+  // MARK: Lifecycle
+
+  /// `run` does the work it's given, off the main thread unless a test has other plans.
+  init(run: @escaping @MainActor (_ work: @Sendable () -> PaneContent) async -> PaneContent = PaneLoader.running) {
+    self.run = run
+  }
+
   // MARK: Internal
 
   /// Whether a spinner covers the pane: what he chose is taking a while.
@@ -42,7 +49,7 @@ final class PaneLoader {
     }
 
     request = Task {
-      let content = await Self.running(work)
+      let content = await run(work)
       if !Task.isCancelled, isWanted(content) {
         willShow(content)
         completion(content)
@@ -86,6 +93,8 @@ final class PaneLoader {
   }
 
   // MARK: Private
+
+  private let run: @MainActor (_ work: @Sendable () -> PaneContent) async -> PaneContent
 
   @ObservationIgnored private var request: Task<Void, Never>?
   @ObservationIgnored private var waitingDelay: Task<Void, Never>?
