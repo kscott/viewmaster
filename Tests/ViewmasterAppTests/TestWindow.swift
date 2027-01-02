@@ -18,7 +18,7 @@ final class TestWindow {
     folder = contents.url
 
     // His own search text, which Mac apps share, stays as it is.
-    pasteboard = NSPasteboard.withUniqueName()
+    pasteboard = .withUniqueName()
     finder = PageFinder(pasteboard: FindPasteboard(board: pasteboard))
 
     model = try FolderWindowModel(
