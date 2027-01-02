@@ -1,4 +1,5 @@
 import Foundation
+import JavaScriptCore
 import Testing
 @testable import ViewmasterCore
 
@@ -40,10 +41,11 @@ enum SourceLanguageSpec {
     func `the bundled highlighter knows every language used`() throws {
       let resources = Bundle.module.bundleURL.deletingLastPathComponent()
       let files = try ThemeFiles(theme: .github, resources: resources)
-      let script = try String(contentsOf: files.highlighter, encoding: .utf8)
+      let context = try #require(JSContext())
+      try context.evaluateScript(String(contentsOf: files.highlighter, encoding: .utf8))
       let used = Set([SourceLanguage.byExtension, SourceLanguage.byName].flatMap(\.values).map(\.name)).union(["markdown", "xml"])
 
-      #expect(used.filter { !script.contains("registerLanguage(\"\($0)\"") } == [])
+      #expect(used.filter { context.evaluateScript("hljs.getLanguage('\($0)') !== undefined")?.toBool() != true } == [])
     }
   }
 }
