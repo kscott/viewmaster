@@ -55,6 +55,9 @@ rule. Core imports no UI framework, so the package graph enforces the boundary.
 `mmd`), CSV/TSV, PDF, a fixed map of code extensions to highlight.js language names, everything
 else → Quick Look. No content sniffing. `.txt` and `.html` deliberately go to Quick Look for
 now. (Replaced 2026-12-26 by "Every text file is a page", but for `.html`, which waits for #112.)
+What parts a CSV's or TSV's columns is found in the file since 2027-01-01 (`Delimiter`, #153): the mark that
+gives the most of the first rows the same number of columns. A library was considered; the reader was already
+here, and only the choice was missing. Going by contents for other kinds of file is #154.
 
 **2026-11-29 — Spec Kit 1.4.5 with Python scripts.** Same workflow as Get Clear, current
 version. The shell variant of Spec Kit's scripts calls `sed` (`create-new-feature.sh`, a

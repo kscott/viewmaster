@@ -5,7 +5,7 @@ public enum FileKind: Equatable, Hashable, Sendable {
   /// Rendered with Apex in the Marked theme.
   case markdown
 
-  /// Rendered as a table.
+  /// Rendered as a table. The name says what parts the columns only when the file itself doesn't make it clear.
   case delimited(Delimiter)
 
   /// Shown as highlighted source.
@@ -44,13 +44,6 @@ public enum FileKind: Equatable, Hashable, Sendable {
     } else {
       self = ext.isEmpty ? .undetermined : .other
     }
-  }
-
-  // MARK: Public
-
-  public enum Delimiter: Equatable, Hashable, Sendable {
-    case comma
-    case tab
   }
 
   // MARK: Internal

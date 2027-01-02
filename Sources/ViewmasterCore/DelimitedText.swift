@@ -5,9 +5,9 @@ struct DelimitedText {
 
   // MARK: Lifecycle
 
-  private init(_ text: String, delimiter: FileKind.Delimiter) {
-    bytes = Array(text.utf8)
-    self.delimiter = delimiter == .comma ? UInt8(ascii: ",") : UInt8(ascii: "\t")
+  private init(_ bytes: [UInt8], delimiter: Delimiter) {
+    self.bytes = bytes
+    self.delimiter = delimiter.byte
 
     // A byte order mark isn't part of the first cell.
     if bytes.starts(with: [0xEF, 0xBB, 0xBF]) {
@@ -17,12 +17,19 @@ struct DelimitedText {
 
   // MARK: Internal
 
-  /// Every row as long as the longest, short ones filled out with empty cells.
-  static func rows(in text: String, delimiter: FileKind.Delimiter) -> [[String]] {
-    var reader = DelimitedText(text, delimiter: delimiter)
-    let rows = reader.readRows()
+  /// Every row as long as the longest, short ones filled out with empty cells. `named` is what the file's name
+  /// says parts its columns; the file itself decides.
+  static func rows(in text: String, named: Delimiter) -> [[String]] {
+    let bytes = Array(text.utf8)
+    let rows = rows(in: bytes, delimiter: Delimiter(in: bytes, named: named))
     let width = rows.lazy.map(\.count).max() ?? 0
     return rows.map { $0 + repeatElement("", count: width - $0.count) }
+  }
+
+  /// The first `limit` rows, each as long as it is.
+  static func rows(in bytes: [UInt8], delimiter: Delimiter, limit: Int = .max) -> [[String]] {
+    var reader = DelimitedText(bytes, delimiter: delimiter)
+    return reader.readRows(limit: limit)
   }
 
   // MARK: Private
@@ -35,9 +42,9 @@ struct DelimitedText {
   private let delimiter: UInt8
   private var index = 0
 
-  private mutating func readRows() -> [[String]] {
+  private mutating func readRows(limit: Int) -> [[String]] {
     var rows = [[String]]()
-    while index < bytes.count {
+    while index < bytes.count, rows.count < limit {
       rows.append(readRow())
     }
 
